@@ -1,7 +1,6 @@
 package de.derpeterson.app.views;
 
 import static de.derpeterson.app.ComponentTestTree.streamComponentTree;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
@@ -13,7 +12,6 @@ import static org.mockito.Mockito.when;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.helper.ui.NotificationHelper;
@@ -27,8 +25,6 @@ import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class ConfirmEmailChangeViewTest {
   private UI testUi;
@@ -77,15 +73,6 @@ class ConfirmEmailChangeViewTest {
             .orElseThrow();
   }
 
-  private SvgIcon findConfirmationStatusSvgIcon() {
-    return (SvgIcon)
-        streamComponentTree(emailConfirmationView)
-            .filter(candidateComponent ->
-                candidateComponent.getClassNames().contains("cosmos-status-icon"))
-            .findFirst()
-            .orElseThrow();
-  }
-
   @Test
   void openingTheLinkNeverChangesTheAccountAndConfirmationNeedsAnExplicitClick() {
     when(accountSecurityService.inspect("own-token")).thenReturn(Confirmation.READY);
@@ -112,18 +99,12 @@ class ConfirmEmailChangeViewTest {
             .getElement()
             .getTextRecursively()
             .contains(messageProperties.getPublicEmailFormTitle()));
-    assertEquals(
-        "icons/lucide/mail.svg", findConfirmationStatusSvgIcon().getElement().getAttribute("src"));
 
     findConfirmEmailButton().click();
 
     verify(accountSecurityService).confirm("own-token");
     assertFalse(findConfirmEmailButton().isVisible());
     assertFalse(confirmationHintComponent.isVisible());
-    assertEquals(
-        "icons/lucide/circle-check.svg",
-        findConfirmationStatusSvgIcon().getElement().getAttribute("src"));
-    assertTrue(findConfirmationStatusSvgIcon().hasClassName("cosmos-text-success"));
     assertTrue(
         emailConfirmationView
             .getElement()
@@ -131,29 +112,32 @@ class ConfirmEmailChangeViewTest {
             .contains(messageProperties.getAccountEmailConfirmationSuccess()));
   }
 
-  @ParameterizedTest
-  @EnumSource(
-      value = Confirmation.class,
-      names = {"INVALID", "EXPIRED", "CONFLICT"})
-  void unavailableLinksNeverOfferAnAction(Confirmation confirmationState) {
-    when(accountSecurityService.inspect(any())).thenReturn(confirmationState);
+  @Test
+  void invalidLinkExplainsWhyConfirmationIsUnavailable() {
+    assertUnavailableLinkShowsMessage(
+        Confirmation.INVALID, messageProperties.getAccountEmailConfirmationInvalid());
+  }
+
+  @Test
+  void expiredLinkExplainsWhyConfirmationIsUnavailable() {
+    assertUnavailableLinkShowsMessage(
+        Confirmation.EXPIRED, messageProperties.getAccountEmailConfirmationExpired());
+  }
+
+  @Test
+  void emailAddressConflictExplainsWhyConfirmationIsUnavailable() {
+    assertUnavailableLinkShowsMessage(
+        Confirmation.CONFLICT, messageProperties.getAccountEmailConfirmationConflict());
+  }
+
+  private void assertUnavailableLinkShowsMessage(
+      Confirmation confirmationState, String expectedMessageText) {
+    when(accountSecurityService.inspect("own-token")).thenReturn(confirmationState);
     emailConfirmationView.setParameter(mock(BeforeEvent.class), "own-token");
 
     assertFalse(findConfirmEmailButton().isVisible());
-    assertEquals(
-        confirmationState == Confirmation.EXPIRED
-            ? "icons/lucide/triangle-alert.svg"
-            : "icons/lucide/circle-x.svg",
-        findConfirmationStatusSvgIcon().getElement().getAttribute("src"));
     assertTrue(
-        findConfirmationStatusSvgIcon()
-            .hasClassName(
-                confirmationState == Confirmation.EXPIRED
-                    ? "cosmos-text-warning"
-                    : "cosmos-text-error"));
-    assertEquals(
-        confirmationState == Confirmation.EXPIRED,
-        findConfirmationStatusSvgIcon().hasClassName("cosmos-status-icon--warning"));
+        emailConfirmationView.getElement().getTextRecursively().contains(expectedMessageText));
     verify(accountSecurityService, never()).confirm(any());
   }
 
@@ -164,10 +148,6 @@ class ConfirmEmailChangeViewTest {
     emailConfirmationView.setParameter(mock(BeforeEvent.class), "own-token");
 
     assertFalse(findConfirmEmailButton().isVisible());
-    assertEquals(
-        "icons/lucide/circle-x.svg",
-        findConfirmationStatusSvgIcon().getElement().getAttribute("src"));
-    assertTrue(findConfirmationStatusSvgIcon().hasClassName("cosmos-text-error"));
     String confirmationPageText = emailConfirmationView.getElement().getTextRecursively();
 
     assertTrue(

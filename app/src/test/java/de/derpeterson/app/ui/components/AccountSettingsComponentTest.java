@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -481,22 +480,34 @@ class AccountSettingsComponentTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void failedAndConflictingSavesKeepDraftsAndShowTranslatedErrors(String languageTag) {
+  void saveConflictKeepsDraftAndShowsTranslatedConflictMessage(String languageTag) {
     activeLocaleReference.set(Locale.forLanguageTag(languageTag));
-    ((TextField) findAccountComponentById("account-first-name")).setValue("Keep draft");
+    TextField firstNameTextField = (TextField) findAccountComponentById("account-first-name");
+    firstNameTextField.setValue("Keep draft");
     when(saveProfileFunction.apply(any()))
         .thenThrow(new OptimisticLockingFailureException("changed"));
+
     clickSaveProfileButton();
+
     assertProfileSaveNotification(
         new MessageProperties(customI18NProvider).getBaseUserUpdateConflict(), true);
+    assertEquals("Keep draft", firstNameTextField.getValue());
+    assertEquals("Alex", testUserEntity.getFirstName());
+  }
 
-    doThrow(new IllegalStateException("Unavailable")).when(saveProfileFunction).apply(any());
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
+  void technicalSaveFailureKeepsDraftAndShowsTranslatedError(String languageTag) {
+    activeLocaleReference.set(Locale.forLanguageTag(languageTag));
+    TextField firstNameTextField = (TextField) findAccountComponentById("account-first-name");
+    firstNameTextField.setValue("Keep draft");
+    when(saveProfileFunction.apply(any())).thenThrow(new IllegalStateException("Unavailable"));
+
     clickSaveProfileButton();
+
     assertProfileSaveNotification(
         new MessageProperties(customI18NProvider).getAccountSettingsSaveFailed(), true);
-
-    assertEquals(
-        "Keep draft", ((TextField) findAccountComponentById("account-first-name")).getValue());
+    assertEquals("Keep draft", firstNameTextField.getValue());
     assertEquals("Alex", testUserEntity.getFirstName());
   }
 

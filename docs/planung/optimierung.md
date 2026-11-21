@@ -234,7 +234,7 @@ Verteilung der Klassen auf die Worker und eigene Aufbauzeiten.
 Die Fehlerberichte und Einzelwerte stehen im lokalen
 [Messvergleich](../../browser-tests/runs/optimierung/vergleich.md).
 
-## Lombok – Bestandsanalyse und Umsetzung
+## Lombok – abgeschlossen
 
 Die Bestandsanalyse erfasste alle 613 versionierten Java-Dateien in App, Shared
 und Browsermodul. Lombok ist in der App eingerichtet. Die expliziten
@@ -252,24 +252,31 @@ Acht JPA-Entitäten verwenden gezielte Annotationen anstelle von `@Data`.
 Ihre Textdarstellung enthält nur die interne ID. Konstruktoren, fachliche
 Setter, Builder und die bisherige Gleichheitssemantik sind erhalten.
 
-- [ ] Bei der Sichtung entscheiden, ob die Identitätssemantik der JPA-Entitäten
-  eine eigene Untersuchung braucht. Änderungen an Gleichheit und Hashwerten
-  erfordern eine Prüfung der Verwendungen in Persistenz und Sammlungen.
+**Entscheidung:** `equals()` und `hashCode()` der JPA-Entitäten bleiben bewusst
+unverändert. Wenn ein Fachablauf prüfen muss, ob zwei bereits gespeicherte
+Objekte dieselbe Datenbankzeile repräsentieren, kann er ihre IDs direkt
+vergleichen. Die Prüfung des Ticketbesitzers verwendet bereits diesen Ansatz.
 
 ## JUnit – Aussagekraft und Lesbarkeit
 
-Die Stichprobe umfasst 16 Klassen mit 328 von 3.288 in den lokalen
-Surefire-Berichten erfassten Fällen. Parametrisierte Ausführungen sind
-mitgezählt. Für die Analyse wurden die Berichte als Inventar und die
-Testquellen für die Beurteilung verwendet.
+Die Ausgangsstichprobe umfasste 16 Klassen mit 328 von 3.288 in den lokalen
+Surefire-Berichten erfassten Fällen. Parametrisierte Ausführungen sind mitgezählt.
+Für die Analyse dienten die Berichte als Inventar und die Testquellen zur Beurteilung.
+
+Im Pilot wurden `ConfirmEmailChangeViewTest`, `AccountSettingsComponentTest`
+und `EmailQueueServiceTest` gezielt umgebaut. Bestätigungsfälle prüfen ihre
+Meldungen und Aktionen. Speicherkonflikt und technischer Fehler sind auf DE und EN
+getrennt benannt. Die adressierte Mitteilung für ein Entwicklerkonto wird einmal
+geprüft. Die Prüfung pro Mailtyp bleibt für die kontogebundene Queueaufnahme
+erhalten. Alle 124 Ausführungen vor und 127 nach dem Umbau waren erfolgreich.
 
 | Klasse und Fälle | Befund für die gemeinsame Sichtung |
 | --- | --- |
-| `PortalReleaseNotesComponentTest` (7), `ConfirmEmailChangeViewTest` (5) | Die Prüfung des exakten SVG-Pfads und der CSS-Klasse macht die Fälle von Designentscheidungen abhängig. Sichtbare Release-Auswahl, lokalisierte Downloads, ausdrücklicher Bestätigungsklick und verständliche Fehler bleiben klare Verträge. Abschnittsstruktur und Zuordnung der Release-Icons lassen sich mit kleineren, gezielt gewählten Testdaten prüfen. |
-| `AccountSettingsComponentTest` (30) | `failedAndConflictingSavesKeepDraftsAndShowTranslatedErrors` wechselt mitten im Test den simulierten Fehler. Konflikt und technischer Fehler als benannte Eingaben mit erwarteter Meldung prüfen. Bei `successUsesReturnedDataAndNewVersionForTheNextSave` die zwei Speichervorgänge behalten und den Versionswechsel sichtbar machen. Den vorhandenen `ComponentTestTree` für gemeinsame Navigation nutzen und Tab-/Dialog-Besonderheiten lokal kapseln. |
+| `PortalReleaseNotesComponentTest` (7) | Sichtbare Release-Auswahl und lokalisierte Downloads sind die fachlichen Verträge. Abschnittsstruktur und Zuordnung der Release-Icons lassen sich mit kleineren, gezielt gewählten Testdaten prüfen. |
+| `AccountSettingsComponentTest` (32) | Bei `successUsesReturnedDataAndNewVersionForTheNextSave` die zwei Speichervorgänge behalten und den Versionswechsel sichtbar machen. Den vorhandenen `ComponentTestTree` für gemeinsame Navigation nutzen und Tab-/Dialog-Besonderheiten lokal kapseln. |
 | `CosmosSegmentedTabsTest` (3) | Gutes Beispiel für eine kompakte Prüfung. Die Auswahl eines Reiters löst genau eine fachliche Änderung aus. Aktualisierte Beschriftungen erhalten Auswahl und Fokusziel. |
 | `ConfigurationCatalogTest` (6) | `startupOnlySecretsNeverBecomeGeneralDatabaseEntriesAndMappingsResolve` prüft für jeden der zwei Schlüssel erneut alle Umgebungszuordnungen. Die vollständige Zuordnung einmal prüfen und die beiden Speichergrenzen separat benannt lassen. |
-| `EmailQueueServiceTest` (89) | `developmentAccountsNeverQueueAccountMailFromStaleSnapshots` ruft dieselbe adressierte Mitteilung für jeden Mailtyp erneut auf. Den typunabhängigen Weg einmal prüfen. Die Fallgruppen für Queueaufnahme, SMTP/Retry und Bereinigung getrennt lesbar machen. Vorbedingungen wie aktueller Kontostand und Reihenfolge von Sperre und Eintrag direkt im jeweiligen Fall sichtbar halten. |
+| `EmailQueueServiceTest` (90) | Die Fallgruppen für Queueaufnahme, SMTP/Retry und Bereinigung getrennt lesbar machen. Vorbedingungen wie aktueller Kontostand und Reihenfolge von Sperre und Eintrag direkt im jeweiligen Fall sichtbar halten. |
 | `VerificationServiceTest` (50) | `prepareResend` und `resend` verteilen den gewählten Einstieg über zwei Hilfsmethoden mit String-Verzweigungen. Benannte Varianten für Token, Adresse und Konto verwenden. Doppelsende-Schutz und Ablaufgrenzen bleiben erhalten. Die echte Vorlage und das Escaping sind eigene fachliche Nachweise. |
 | `SmtpRejectionExceptionTest` (7), `LogSafetyTest` (5), `EntityLogSummaryTest` (3) | Die Eingaben und die beobachtbare Erwartung sind weitgehend direkt lesbar. Explizite SMTP-Ablehnung, unklarer Ausgang, bereinigte Fehler und sichere Entitätsdarstellung decken unterschiedliche Grenzen ab. |
 | `AdminRolePolicyPrincipalSnapshotTest` (7), `CsrfAdmissionTest` (5) | Sicherheitsgrenzen behalten. Benannte Szenarien können die String-Verzweigungen für fehlende Anmeldungen und die drei Login-Einstiege ersetzen. Rotation der Sitzungs-ID und Erhalt des CSRF-Tokens nach der Anmeldung im Test als getrennte Schritte sichtbar machen. |
@@ -278,10 +285,8 @@ Testquellen für die Beurteilung verwendet.
 | `EmailQueueCleanupPersistenceTest` (32) | `roleRevocationBeforeTheFirstBatchFailsTheQueuedRunWithoutChangingClaims` und `revokedPendingActorFailsInsteadOfUsingTheWorkersMissingPrincipal` prüfen beide widerrufene Rechte vor der Verarbeitung. Der verzögerte Fall kann auch den einzelnen gespeicherten Lauf absichern. Die realen Datenbankprüfungen zu Kontozuständen und Rollback behalten. |
 | `AccountLifecycleServicePersistenceTest` (19) | Die beiden Löschtests wiederholen Teile des Aufbaus für Mail, Benachrichtigung und Sitzungen. Der breite Test für eigene, administrative und abgelaufene Löschung kann die noch eigenständigen Erwartungen zum abgelaufenen Sitzungsdatensatz und zur Queueaufnahme übernehmen. SQL-Fixtures nach Fachzweck benennen und Rollback separat prüfen. |
 
-- [ ] Die Fundstellen gemeinsam sichten. Für den Vorher-Nachher-Vergleich
-  zuerst zwei UI-Klassen und eine Serviceklasse auswählen. Danach die
-  überarbeiteten Klassen gezielt ausführen und die fachlichen Prüfungen vor
-  und nach dem Umbau gegenüberstellen.
+- [ ] Auf Grundlage des abgenommenen Piloten entscheiden, welche weiteren
+  Fundstellen überarbeitet werden.
 
 ## Erste Prüfpunkte
 
