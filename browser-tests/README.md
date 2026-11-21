@@ -34,9 +34,26 @@ als Ersatz für eine passende UI-Wartebedingung verwenden.
 [Playwright: Seitenbereitschaft](https://playwright.dev/java/docs/navigations#when-is-the-page-loaded).
 
 Offene Browserergänzungen stehen zentral im [Testbedarf](../docs/testbedarf.md#browser-tests).
-Vor neuen Fällen vorhandene Abdeckung prüfen; erledigte Einträge erst nach passender
-Implementierung und erfolgreicher DE-/EN-Prüfung entfernen. Nicht erledigte oder
-wegen einer Entscheidung wartende Aufgaben dort erhalten.
+Erledigte Einträge erst nach passender Implementierung und erfolgreicher DE-/EN-Prüfung
+entfernen. Nicht erledigte oder wegen einer Entscheidung wartende Aufgaben dort erhalten.
+
+### Review neuer Browserfälle
+
+Im Review muss für jeden neuen Browserfall kurz begründet werden, welche Lücke in
+einem Nutzerablauf er schließt und warum die Prüfung einen echten Browser braucht.
+Vorhandene Abdeckung prüfen und einen passenden Fall erweitern, wenn er dieselbe
+Lücke abdecken kann. Fachregeln und Grenzwerte in JUnit prüfen. Die Wirkung von
+Icons, Typografie und Abständen gehört zur
+[visuellen Abnahme](../docs/manual-tests/README.md#hum-01). Im Browser prüfen, ob
+wichtige Inhalte und Aktionen sichtbar, erreichbar und bedienbar bleiben.
+
+Die Gesamtsuite deckt Desktop-, Tablet- und Smartphone-Breiten ab. Im Review
+die gewählten Bildschirmbreiten, Wartezeiten und gespeicherten Belege prüfen.
+Eine repräsentative Breite pro Ablauf wählen. Weitere Breiten prüfen, wenn sich
+dort Bedienung oder Erreichbarkeit ändern. Auf den erwarteten UI-Zustand warten
+und echte Fristen nur abwarten, wenn sie Teil des geprüften Ablaufs sind.
+Screenshots und Traces erfolgreicher Fälle nur bei konkretem Nachweisbedarf
+behalten. Fehlerbelege für die Diagnose erhalten.
 
 ## Starten
 
@@ -284,6 +301,21 @@ des ersten Workers. Fehlende Shared-Klassen/-Quellen, fehlende Archive und berei
 vorhandene Extraktionsverzeichnisse führen zum Fehler statt zu Teilberichten oder
 zur Wiederverwendung alter Messstände. Die optionale Browsermessung ersetzt keine
 JUnit-Coverage und startet durch sich selbst keine Journeys.
+
+## Laufzeit und Speicher bei Vollrunden
+
+Bei jeder vollständigen Runde mit `-Suite all` Laufzeit und Speicherverbrauch je
+Sprache mit der letzten vergleichbaren Vollrunde abgleichen. Rechner, Workerzahl
+und Laufoptionen berücksichtigen. Die Dauer einschließlich Aufbau und Abbau
+erfassen und den einmaligen Image-Bau separat ausweisen. Die Größe der fertigen
+Laufordner und die höchste zusätzliche Belegung während des Laufs getrennt
+angeben, damit temporäre Daten im Vergleich sichtbar bleiben.
+
+Fehlen vergleichbare Messwerte, die aktuellen Werte als Ausgangspunkt festhalten.
+Zusätzlicher Aufwand soll zur erweiterten fachlichen Abdeckung passen. Wachsen
+Laufzeit oder Speicherverbrauch stärker, als es die neuen Prüfziele erklären,
+die Ursache im Abschlussreview gezielt untersuchen. Messwerte und wesentliche
+Abweichungen knapp im [aktuellen Prüfstand](../docs/status.md) festhalten.
 
 ## Isolation
 
