@@ -143,17 +143,18 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `account-behavior` | Vollständige Kontoklassen für Profil, Sicherheit, Verifikation der E-Mail-Änderung und Kontolebenszyklus | 22 |
 | `presentation` | Sprachwechsel, gespeicherte Sprache, schmale Registrierung mit Datumeingabe/Kalenderauswahl und Tastaturlogin | 5 |
 | `token-configuration` | Je Tokenfeld einen ungültigen Wert ablehnen, die Mindestdauer speichern und beide Zustände nach Neuladen prüfen | 4 |
-| `user-management` | Suche/Pagination, Filterentwürfe/Badges, Anlage, Bearbeitung, sichere Dialogaktionen und Passwortbestätigung und kompakte Zeit | 18 |
-| `metric-cards` | Konten-Karte und Postfach-Kennzahlen auf Desktop/Smartphone: Darstellung, Zähleränderungen, Filter und Sprache | 4 |
+| `user-management` | Konten anlegen, suchen und bearbeiten. Filter, Pagination, Löschung und geändertes Passwort mit echten UI-Aktionen prüfen. | 17 |
+| `user-administration` | Vollständige Klassen für Benutzerrechte, Verwaltung, Filter und Anwesenheitsstatus | 27 |
+| `metric-cards` | Kontenzahl und Postfach-Kennzahlen folgen Änderungen, Filtern und Sprache | 3 |
 | `confirmation-dialog` | Sammellesebestätigung in Inbox und Glockenvorschau: Vergleichsaufnahmen/Messwerte, Abbrechen, Close, Escape, Außenklick, Tastaturfokus und bestätigte persistente Lesemarkierung auf Desktop/Smartphone | 2 |
-| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 12 |
+| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 11 |
 | `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 9 |
 | `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
 | `native-cards` | Erreichbarkeit der Konto- und Verwaltungskarten auf Desktop und Smartphone, Mailqueue-Assistent und Ticketablauf mit Direktlink | 2 |
-| `account-forms` | Registrierung und Benutzeranlage/-bearbeitung, Speichern und Korrektur von Eingabefehlern | 7 |
+| `account-forms` | Registrierung und Benutzeranlage/-bearbeitung, Speichern und Korrektur von Eingabefehlern | 6 |
 | `profile-form` | Persönliche Daten speichern und korrigieren, erreichbare Felder bei breiter und schmaler Ansicht, Formularschutz und Sprachwahl | 4 |
-| `user-filters` | Entwürfe/Anwenden/Badges, Kalender/Datumabhängigkeit, Zeitoverlay und kombinierte Filter/Reset und kompakte Zeit mit Sprachwechsel | 5 |
-| `aura-fields` | Kalender und erneut geöffnete Zeitauswahl der Benutzerfilter auf Desktop und Smartphone | 2 |
+| `user-filters` | Kombinierte Filter, Entwürfe und Reset, Datums- und Zeitauswahl sowie Sprachwechsel | 6 |
+| `aura-fields` | Kalender und erneut geöffnete Zeitauswahl am Smartphone | 1 |
 | `user-access` | Sperren/Freigeben, Rollenvergabe/-entzug mit und ohne bestehende Sitzung, Superadmin-/Gastzugriff, unverifizierte Konten, zwei offene Formulare und Selbstschutz | 8 |
 | `session-security` | Alte Aktionen nach Rollenentzug, Sperre und Löschung. Gespeicherte Anmeldung respektiert Sperre und Löschung. | 3 |
 | `blocked-links` | Alte Verifikations-/Resetbuttons nach Adminänderung; neutrale Anfrage gesperrter Adresse | 5 |
@@ -176,10 +177,10 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 21 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
-| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 35 |
+| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 34 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
-| `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 33 |
+| `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliche Inbox/Header-Vorschau, Sammellesebestätigung, Löschaktionen und Versandarchiv | 11 |
 | `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 10 |

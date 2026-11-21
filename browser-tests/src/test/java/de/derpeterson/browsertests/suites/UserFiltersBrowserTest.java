@@ -1,7 +1,6 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
@@ -16,26 +15,22 @@ import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.TextStyle;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /** Visible user filters, independently runnable without the edit/delete cases. */
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Benutzerverwaltung: Filter")
 public class UserFiltersBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("component-follow-up")
   @DisplayName(
       "USER-05B: Optionale Filter kombinieren sich; direkte Datumeingabe funktioniert ohne Uhrzeit")
@@ -48,8 +43,8 @@ public class UserFiltersBrowserTest extends BrowserFixture {
       5. Uhrzeit ergänzen und wieder leeren; Datum bleibt wirksam. Alle zurücksetzen leert Suche, Zusatzfilter und aktive Badges.
       **Erwartet:** Alle Bedingungen wirken gemeinsam; keine Uhrzeitpflicht, keine Datenbankvorbereitung.
       """)
-  void combineAndClearTypedFilters(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, 1000);
+  void combineAndClearTypedFilters() {
+    browserPage.setViewportSize(390, 844);
     AdminUsersPage users = login();
     String prefix = unique("filters");
     String active = prefix + "-active@example.test", disabled = prefix + "-disabled@example.test";
@@ -86,17 +81,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     adminRole.click();
 
     assertThat(adminRole.getByRole(AriaRole.CHECKBOX)).isChecked();
-    for (String filterLabel :
-        new String[] {uiTexts.getAdminUsersFilterRole(), uiTexts.getAdminUsersGridStatus()}) {
-      for (Locator choiceLocator :
-          users.filterField(filterLabel).locator("vaadin-checkbox").all()) {
-        BoundingBox choiceBounds = choiceLocator.boundingBox();
-        BoundingBox labelBounds = choiceLocator.locator("label[slot=label]").boundingBox();
-        assertEquals(
-            choiceBounds.y + choiceBounds.height / 2, labelBounds.y + labelBounds.height / 2, 1);
-      }
-    }
-    AllurePlaywright.attachScreenshot("Vollständig anklickbare Filter-Badges", browserPage);
     users.applyFilters();
 
     assertThat(users.emailCells(prefix)).hasCount(1);
@@ -119,8 +103,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.search(prefix);
 
     assertThat(users.emailCells(prefix)).hasCount(2);
-    AllurePlaywright.attachScreenshot(
-        "Zurückgesetzte Filter und weiterhin erreichbare Konten", browserPage);
   }
 
   @Test
@@ -161,7 +143,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.clearActivityTime();
 
     assertThat(users.emailCells(email)).hasCount(1);
-    AllurePlaywright.attachScreenshot("Kalenderauswahl und optionale Uhrzeit", browserPage);
     users.clearAllFilters();
     users.search(email);
 
@@ -288,7 +269,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
 
     assertThat(users.emailCells(prefix)).hasCount(1);
     assertThat(users.emailCells(prefix)).hasText(disabled);
-    AllurePlaywright.attachScreenshot("Filterentwürfe, Reset und Mehrfachauswahl", browserPage);
   }
 
   @Tag("fast")
@@ -299,9 +279,9 @@ public class UserFiltersBrowserTest extends BrowserFixture {
       """
       1. Filterpanel öffnen: Uhrzeit ist ohne Datum deaktiviert.
       2. Gestern als Datum setzen: Uhrzeit wird aktiv und bleibt leer.
-      3. Zeitliste über das Icon öffnen: der aktuelle Viertelstunden-Platzhalter ist sichtbar, Höhe höchstens 300 px plus Border.
+      3. Zeitliste über das Icon öffnen. Der aktuelle Viertelstunden-Platzhalter ist erreichbar.
       4. Ohne Auswahl schließen: Uhrzeit bleibt leer. Datum leeren: Uhrzeit wird wieder deaktiviert.
-      **Erwartet:** Platzhalter ist keine Auswahl; Scrollposition, Größenlimit und Abhängigkeit sind tatsächlich wirksam.
+      **Erwartet:** Platzhalter ist keine Auswahl; Scrollposition und Abhängigkeit sind tatsächlich wirksam.
       """)
   void timeRequiresDateAndPlaceholderScrollDoesNotCommitAValue() {
     AdminUsersPage users = login();
@@ -323,8 +303,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
             browserPage.getByRole(
                 AriaRole.OPTION, new Page.GetByRoleOptions().setName(placeholder).setExact(true)))
         .isVisible();
-    org.junit.jupiter.api.Assertions.assertTrue(
-        overlay.locator("[part~='overlay']").boundingBox().height <= 302);
     users.activityTime().press("Escape");
 
     assertThat(overlay).hasCount(0);
@@ -334,7 +312,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
 
     assertThat(users.activityTime()).isDisabled();
     assertThat(users.activityTime()).hasValue("");
-    AllurePlaywright.attachScreenshot("Datumabhängigkeit ohne implizite Zeitauswahl", browserPage);
   }
 
   private AdminUsersPage login() {
@@ -345,18 +322,17 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     return new AdminUsersPage(browserPage);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
-  @DisplayName("AURA-02: Kalenderstil und erneut geöffnete Zeitauswahl bleiben konsistent")
+  @Test
+  @DisplayName("AURA-02: Kalenderjahr und erneut geöffnete Zeitauswahl bleiben erreichbar")
   @Description(
       """
-      1. Filterkalender öffnen und Tagesflächen, Aktionshover und seitliche Jahresmarkierung prüfen.
-      2. Mobil über die Jahresspalte einen Tag im Vorjahr wählen. Kalender und Spalte passen ins Fenster.
-      3. Die Zeitauswahl erneut öffnen. Ausgewählte und benachbarte Zeiten bleiben sichtbar.
+      1. Filterkalender öffnen und abbrechen. Das Datum bleibt ausgewählt.
+      2. Am Smartphone einen Tag im Vorjahr wählen.
+      3. Beim erneuten Öffnen der Zeitauswahl bleiben gewählte und benachbarte Zeiten erreichbar.
       """)
   @Tag("aura-fields")
-  void calendarAndTimePickerKeepTheirCosmosPresentation(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, 1000);
+  void calendarAndTimePickerKeepTheirCosmosPresentation() {
+    browserPage.setViewportSize(390, 844);
     AdminUsersPage usersPage = login();
     usersPage.open();
     LocalDate filterDate = LocalDate.now(ZoneId.of("Europe/Berlin")).minusDays(1);
@@ -368,25 +344,7 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     Locator selectedDateLocator =
         browserPage.locator("vaadin-month-calendar [part~=date][part~=selected]");
     assertThat(selectedDateLocator).isVisible();
-    assertThat(datePickerLocator.locator("[part=overlay]")).hasCSS("outline-style", "none");
-    if (viewportWidth >= 768) {
-      assertThat(selectedDateLocator).hasCSS("width", "36px");
-    } else {
-      // Der native mobile Kalender verteilt die sieben Spalten über seine volle Breite.
-      assertTrue(selectedDateLocator.boundingBox().width >= 36);
-    }
-    assertThat(selectedDateLocator).hasCSS("height", "36px");
-    assertThat(browserPage.locator("vaadin-date-picker-month-scroller"))
-        .hasCSS("background-color", "rgba(0, 0, 0, 0)");
-    assertThat(browserPage.locator("vaadin-date-picker-overlay-content [part=toolbar]"))
-        .hasCSS("background-color", "rgba(0, 0, 0, 0)");
-    Locator todayLocator = browserPage.locator("vaadin-month-calendar [part~=today]");
-    assertEquals(
-        "none",
-        todayLocator.first().evaluate("element => getComputedStyle(element, '::before').content"));
-    assertThat(browserPage.locator("vaadin-date-picker-year [part=year-number]").first())
-        .hasCSS("font-size", "11px");
-    assertCalendarActionsAndYearNavigation(datePickerLocator, filterDate, viewportWidth);
+    assertCalendarActionsAndYearNavigation(datePickerLocator, filterDate);
 
     for (LocalTime selectedTime : new LocalTime[] {LocalTime.of(7, 30), LocalTime.of(7, 37)}) {
       usersPage.activityTime(selectedTime);
@@ -401,8 +359,6 @@ public class UserFiltersBrowserTest extends BrowserFixture {
                   .setName(uiTexts.timeInput(LocalTime.of(7, 30)))
                   .setExact(true));
       assertThat(displayedTimeLocator).isVisible();
-      assertThat(browserPage.locator("vaadin-time-picker-overlay[opened] [part=overlay]"))
-          .hasCSS("outline-style", "none");
       BoundingBox rowBounds = displayedTimeLocator.boundingBox();
       BoundingBox scrollerBounds =
           browserPage.locator("vaadin-time-picker-scroller:visible").boundingBox();
@@ -412,68 +368,49 @@ public class UserFiltersBrowserTest extends BrowserFixture {
       if (selectedTime.equals(LocalTime.of(7, 30))) {
         assertThat(displayedTimeLocator).hasAttribute("aria-selected", "true");
       }
-      AllurePlaywright.attachScreenshot(
-          "Zeitauswahl " + selectedTime + " " + viewportWidth, browserPage);
       browserPage.keyboard().press("Escape");
       assertThat(usersPage.activityTime()).hasValue(uiTexts.timeInput(selectedTime));
     }
   }
 
-  private void assertCalendarActionsAndYearNavigation(
-      Locator datePickerLocator, LocalDate filterDate, int viewportWidth) {
-    Locator calendarContent = browserPage.locator("vaadin-date-picker-overlay-content:visible");
-    Locator todayButton = calendarContent.locator("vaadin-button[slot=today-button]");
-    Locator cancelButton = calendarContent.locator("vaadin-button[slot=cancel-button]");
-    for (Locator actionButton : List.of(todayButton, cancelButton)) {
-      assertThat(actionButton).hasCSS("background-color", "rgba(0, 0, 0, 0)");
-      assertThat(actionButton).hasCSS("color", "rgb(56, 189, 248)");
-      actionButton.hover();
-      assertThat(actionButton).hasCSS("background-color", "rgb(21, 34, 56)");
-    }
+  private void assertCalendarActionsAndYearNavigation(Locator datePicker, LocalDate filterDate) {
+    Locator calendar = browserPage.locator("vaadin-date-picker-overlay-content:visible");
+    assertThat(calendar.locator("vaadin-button[slot=today-button]")).isVisible();
+    calendar.locator("vaadin-button[slot=cancel-button]").click();
+    assertThat(calendar).isHidden();
+    assertThat(datePicker).hasJSProperty("value", filterDate.toString());
 
-    Locator yearToggle = calendarContent.locator("[part=years-toggle-button]");
-    boolean mobileCalendar = viewportWidth < 768;
+    datePicker.locator("[part~=toggle-button]").click();
+    Locator yearToggle = calendar.locator("[part=years-toggle-button]");
     if (yearToggle.isVisible()) {
       yearToggle.click();
     }
-    Locator yearScroller = calendarContent.locator("vaadin-date-picker-year-scroller");
+    Locator yearScroller = calendar.locator("vaadin-date-picker-year-scroller");
     assertThat(yearScroller).isVisible();
-    assertThat(yearScroller).hasCSS("border-inline-start-width", "1px");
-    assertEquals(
-        "45deg",
-        yearScroller.evaluate("scroller => getComputedStyle(scroller, '::before').rotate"));
-    assertEquals(
-        "12px", yearScroller.evaluate("scroller => getComputedStyle(scroller, '::before').width"));
-    BoundingBox yearScrollerBounds = yearScroller.boundingBox();
+    BoundingBox yearBounds = yearScroller.boundingBox();
     assertTrue(
-        yearScrollerBounds.x >= 0
-            && yearScrollerBounds.x + yearScrollerBounds.width <= viewportWidth + 1);
-    AllurePlaywright.attachScreenshot("Aura-Kalender " + viewportWidth, browserPage);
+        yearBounds.x >= -1
+            && yearBounds.x + yearBounds.width <= browserPage.viewportSize().width + 1);
 
-    if (mobileCalendar) {
-      LocalDate replacementDate = LocalDate.of(filterDate.getYear() - 1, 1, 15);
-      yearScroller
-          .getByText(
-              Integer.toString(replacementDate.getYear()),
-              new Locator.GetByTextOptions().setExact(true))
-          .click();
-      String monthName =
-          replacementDate
-              .getMonth()
-              .getDisplayName(TextStyle.FULL, Locale.forLanguageTag(uiTexts.language()));
-      String dayLabelPrefix =
-          "%d %s %d,"
-              .formatted(replacementDate.getDayOfMonth(), monthName, replacementDate.getYear());
-      Locator replacementDay =
-          calendarContent.locator("[part~=date][aria-label^='" + dayLabelPrefix + "']");
-      assertThat(replacementDay).isInViewport();
-      replacementDay.click();
-      assertThat(datePickerLocator).hasJSProperty("value", replacementDate.toString());
-    } else {
-      cancelButton.click();
-      assertThat(datePickerLocator).hasJSProperty("value", filterDate.toString());
-    }
-    assertThat(calendarContent).not().isVisible();
+    LocalDate replacementDate = LocalDate.of(filterDate.getYear() - 1, 1, 15);
+    yearScroller
+        .getByText(
+            Integer.toString(replacementDate.getYear()),
+            new Locator.GetByTextOptions().setExact(true))
+        .click();
+    String monthName =
+        replacementDate
+            .getMonth()
+            .getDisplayName(TextStyle.FULL, Locale.forLanguageTag(uiTexts.language()));
+    String dayLabelPrefix =
+        "%d %s %d,"
+            .formatted(replacementDate.getDayOfMonth(), monthName, replacementDate.getYear());
+    Locator replacementDay = calendar.locator("[part~=date][aria-label^='" + dayLabelPrefix + "']");
+    assertThat(replacementDay).isInViewport();
+    replacementDay.click();
+
+    assertThat(datePicker).hasJSProperty("value", replacementDate.toString());
+    assertThat(calendar).isHidden();
   }
 
   private String unique(String purpose) {

@@ -160,6 +160,17 @@ Chromium-Neustarts bleiben eigene Fälle.
 | DE | 30 → 25 | 637,9 → 470,6 s (−26,2 %) | 1866,87 → 548,13 MiB (−70,6 %) |
 | EN | 30 → 25 | 621,6 → 460,9 s (−25,9 %) | 1755,09 → 515,38 MiB (−70,6 %) |
 
+Das Paket „Benutzerverwaltung“ (`user-administration`) prüft Zugriffsrechte,
+Kontenanlage, Suche und Seitenwechsel, Bearbeiten und Löschen, kombinierte
+Filter sowie den Statuswechsel. Die echte zweite Seite benötigt elf eigene
+Konten. Die Abwesenheitsprüfung nutzt ein kürzeres zulässiges Intervall und
+wartet weiterhin auf den echten Scheduler.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 32 → 27 | 578,6 → 408,3 s (−29,4 %) | 1558,10 → 187,91 MiB (−87,9 %) |
+| EN | 32 → 27 | 569,9 → 415,3 s (−27,1 %) | 1473,59 → 179,11 MiB (−87,8 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -167,11 +178,6 @@ Chromium-Neustarts bleiben eigene Fälle.
 
 ### Noch offene Klassenpakete
 
-- [ ] Benutzerverwaltung
-  `UserAccessBrowserTest`,
-  `UserFiltersBrowserTest`,
-  `UserManagementBrowserTest`,
-  `UserStatusBrowserTest`
 - [ ] Mitteilungen
   `NotificationInboxBrowserTest`,
   `UserNotificationsBrowserTest`,

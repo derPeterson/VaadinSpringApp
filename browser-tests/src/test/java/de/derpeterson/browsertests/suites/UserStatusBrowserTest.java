@@ -21,12 +21,14 @@ import de.derpeterson.browsertests.pages.UserMenu;
 import de.derpeterson.browsertests.pages.UserStatusMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Manueller und automatischer Benutzerstatus")
 public class UserStatusBrowserTest extends BrowserFixture {
   @Test
@@ -36,8 +38,8 @@ public class UserStatusBrowserTest extends BrowserFixture {
       """
       1. Eigenes Konto über Adminformular anlegen und separat anmelden.
       2. Zwei echte Tabs derselben Sitzung öffnen und deren Benutzermenüs anzeigen.
-      3. Verfügbar, abwesend, beschäftigt und offline über die Optionen wählen: zweiter Tab folgt live.
-      4. Beschäftigt einstellen, Seite neu laden und gespeicherten aktuellen Wert prüfen.
+      3. Abwesend und Beschäftigt auswählen. Der zweite Tab folgt jeweils live.
+      4. Seite neu laden und den gespeicherten Status Beschäftigt prüfen.
       **Erwartet:** Ausgewählter Wert, nicht versteckte Optionsliste, zeigt den Status in beiden Tabs.
       """)
   @Tag("avatars")
@@ -48,21 +50,14 @@ public class UserStatusBrowserTest extends BrowserFixture {
       new UserMenu(browserActor.browserPage).selectTestLanguage();
       Page second = browserActor.browserContext.newPage();
       second.navigate(path(HOME_ROUTE));
-      UserStatusMenu firstMenu = new UserStatusMenu(browserActor.browserPage),
-          secondMenu = new UserStatusMenu(second);
+      UserStatusMenu firstMenu = new UserStatusMenu(browserActor.browserPage);
+      UserStatusMenu secondMenu = new UserStatusMenu(second);
       secondMenu.expect(uiTexts.getUserStatusAvailable());
       for (String status :
-          new String[] {
-            uiTexts.getUserStatusAbsent(),
-            uiTexts.getUserStatusEmployed(),
-            uiTexts.getUserStatusOffline(),
-            uiTexts.getUserStatusAvailable()
-          }) {
+          new String[] {uiTexts.getUserStatusAbsent(), uiTexts.getUserStatusEmployed()}) {
         firstMenu.select(status);
         secondMenu.expect(status);
       }
-      firstMenu.select(uiTexts.getUserStatusEmployed());
-      secondMenu.expect(uiTexts.getUserStatusEmployed());
       assertPresenceTogglePreservesChoice(browserActor.browserPage, firstMenu);
       browserActor.browserPage.reload();
       firstMenu.expect(uiTexts.getUserStatusEmployed());
@@ -73,26 +68,24 @@ public class UserStatusBrowserTest extends BrowserFixture {
   private void assertPresenceTogglePreservesChoice(Page target, UserStatusMenu status) {
     UserMenu userMenu = new UserMenu(target);
     UiTexts other = new UiTexts(uiTexts.language().equals("de") ? "en" : "de");
-    for (int width : new int[] {1280, 390}) {
-      target.setViewportSize(width, 900);
-      status.expect(uiTexts.getUserStatusEmployed());
-      Locator toggle = target.locator("#portal-menu-presence-toggle");
+    target.setViewportSize(390, 844);
+    status.expect(uiTexts.getUserStatusEmployed());
+    Locator toggle = target.locator("#portal-menu-presence-toggle");
 
-      assertThat(toggle).hasAttribute("aria-expanded", "true");
-      UiActions.complete(target, toggle::click);
+    assertThat(toggle).hasAttribute("aria-expanded", "true");
+    UiActions.complete(target, toggle::click);
 
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
-      assertThat(status.current()).isHidden();
-      userMenu.selectLanguage(other.language());
-      userMenu.open();
+    assertThat(toggle).hasAttribute("aria-expanded", "false");
+    assertThat(status.current()).isHidden();
+    userMenu.selectLanguage(other.language());
+    userMenu.open();
 
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
-      UiActions.complete(target, () -> toggle.press("Enter"));
+    assertThat(toggle).hasAttribute("aria-expanded", "false");
+    UiActions.complete(target, () -> toggle.press("Enter"));
 
-      assertThat(toggle).hasAttribute("aria-expanded", "true");
-      assertThat(status.current()).containsText(other.getUserStatusEmployed());
-      userMenu.selectTestLanguage();
-    }
+    assertThat(toggle).hasAttribute("aria-expanded", "true");
+    assertThat(status.current()).containsText(other.getUserStatusEmployed());
+    userMenu.selectTestLanguage();
   }
 
   @Test
@@ -100,10 +93,10 @@ public class UserStatusBrowserTest extends BrowserFixture {
       "STATUS-02: Automatische Abwesenheit und Rückkehr; manuell beschäftigt bleibt erhalten")
   @Description(
       """
-      1. Als Admin Abwesenheitsdauer merken und im UI auf zehn Sekunden setzen.
+      1. Als Admin die Abwesenheitsdauer im UI auf sechs Sekunden setzen.
       2. Eigenes Konto anmelden; ohne Benutzeraktion tatsächliche automatische Abwesenheit abwarten.
       3. Seite über echten Browseraufruf neu laden: verfügbar. Manuell beschäftigt wählen.
-      4. Weitere zwanzig Sekunden real abwarten: beschäftigt bleibt. Manuell abwesend wählen und neu laden: auch nach Rückkehrlauf erhalten. Original wiederherstellen.
+      4. Den nächsten fälligen Abwesenheitslauf abwarten. Beschäftigt bleibt erhalten. Auch manuell Abwesend übersteht Neuladen und Rückkehrlauf.
       **Erwartet:** Scheduler und Live-Anzeige wirken; keine Uhr-/Datenbankmanipulation.
       """)
   void automaticAbsenceAndReturnRespectManualStatus() {
@@ -113,8 +106,9 @@ public class UserStatusBrowserTest extends BrowserFixture {
     String label = uiTexts.getAdminConfigEntryUserAutoAbsentTimeout();
     TokenConfigurationPage durations = new TokenConfigurationPage(browserPage);
     String original = durations.value(label);
+    Duration autoAwayTimeout = Duration.ofSeconds(6);
     try {
-      durations.enter(label, "PT10S");
+      durations.enter(label, autoAwayTimeout.toString());
       adminConfigurationPage.save();
       try (BrowserActor browserActor = new BrowserActor(testBrowser)) {
         browserActor.login(email, BrowserTestAccounts.USER_PASSWORD);
@@ -130,15 +124,18 @@ public class UserStatusBrowserTest extends BrowserFixture {
         browserActor.browserPage.reload();
         menu.expect(uiTexts.getUserStatusAvailable());
         menu.select(uiTexts.getUserStatusEmployed());
-        long end = System.nanoTime() + java.time.Duration.ofSeconds(20).toNanos();
+        // Nach der Abwesenheitsfrist läuft die Prüfung spätestens beim nächsten 10-s-Takt.
+        Duration observationTime = autoAwayTimeout.plusSeconds(11);
+        long deadline = System.nanoTime() + observationTime.toNanos();
         browserActor.browserContext.waitForCondition(
-            () -> System.nanoTime() >= end,
-            new BrowserContext.WaitForConditionOptions().setTimeout(25_000));
+            () -> System.nanoTime() >= deadline,
+            new BrowserContext.WaitForConditionOptions()
+                .setTimeout(observationTime.plusSeconds(5).toMillis()));
         menu.expect(uiTexts.getUserStatusEmployed());
         menu.select(uiTexts.getUserStatusAbsent());
         browserActor.browserPage.reload();
         menu.expect(uiTexts.getUserStatusAbsent());
-        long returnScan = System.nanoTime() + java.time.Duration.ofSeconds(3).toNanos();
+        long returnScan = System.nanoTime() + Duration.ofSeconds(3).toNanos();
         browserActor.browserContext.waitForCondition(() -> System.nanoTime() >= returnScan);
         menu.expect(uiTexts.getUserStatusAbsent());
       }

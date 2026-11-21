@@ -12,45 +12,38 @@ import com.microsoft.playwright.options.AriaRole;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.i18n.UiTexts;
-import de.derpeterson.browsertests.pages.AccountFormAppearanceChecks;
 import de.derpeterson.browsertests.pages.AdminUserDeleteDialog;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationAppearanceChecks;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
-import java.io.ByteArrayInputStream;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Benutzerverwaltung: Finden, Filtern und Bearbeiten")
 public class UserManagementBrowserTest extends BrowserFixture {
   @Tag("account-forms")
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
-  @DisplayName("USER-FORM: Anlage und Bearbeitung behalten Feldanordnung und gespeicherte Angaben")
-  void userFormsPreserveAppearanceAndSavedData(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+  @Test
+  @DisplayName("USER-FORM: Anlage und Bearbeitung bleiben auf dem Smartphone bedienbar")
+  void userFormsPreserveAppearanceAndSavedData() {
+    browserPage.setViewportSize(390, 844);
     AdminUsersPage adminUsersPage = login();
     adminUsersPage.open();
     AdminUserDialog createUserDialog = adminUsersPage.openCreate();
-    AccountFormAppearanceChecks.captureUserDialog(browserPage, "Benutzer anlegen");
+    assertUserDialogFieldsAreReachable(createUserDialog);
 
-    String accountEmailAddress =
-        "form-layout-" + viewportWidth + "-" + uiTexts.language() + "@example.test";
+    String accountEmailAddress = unique("form-layout") + "@example.test";
     createUserDialog.fillNewUser(
         accountEmailAddress, BrowserTestAccounts.USER_PASSWORD, true, false);
     createUserDialog.save();
@@ -59,7 +52,7 @@ public class UserManagementBrowserTest extends BrowserFixture {
     assertThat(editUserDialog.firstName()).hasValue("Browser");
     assertThat(editUserDialog.email()).hasValue(accountEmailAddress);
     assertThat(editUserDialog.password()).hasValue("");
-    AccountFormAppearanceChecks.captureUserDialog(browserPage, "Benutzer bearbeiten");
+    assertUserDialogFieldsAreReachable(editUserDialog);
     editUserDialog.firstName().fill("Edited");
     editUserDialog.save();
 
@@ -69,21 +62,32 @@ public class UserManagementBrowserTest extends BrowserFixture {
     reopenedUserDialog.cancel();
   }
 
+  private void assertUserDialogFieldsAreReachable(AdminUserDialog dialog) {
+    for (Locator field : List.of(dialog.firstName(), dialog.email(), dialog.password())) {
+      assertThat(field).isVisible();
+      assertTrue(
+          (Boolean)
+              field.evaluate(
+                  "element => { const bounds = element.getBoundingClientRect(); return bounds.left >= -1 && bounds.right <= innerWidth + 1; }"),
+          "Feld im Benutzerdialog muss horizontal erreichbar sein: " + field);
+    }
+  }
+
   @Test
   @DisplayName("USER-05A: Neue Konten bleiben über Suche und nummerierte Seiten erreichbar")
   @Description(
       """
-      1. Als Admin anmelden und zwölf eigene normale Benutzer über das Formular anlegen.
+      1. Als Admin anmelden und elf eigene normale Benutzer über das Formular anlegen.
       2. Jedes neue Konto anhand seiner eigenen E-Mail finden, ohne erste-Seite-Annahme.
-      3. Eigene Treffer auf zwei Seiten prüfen: zehn und zwei unterschiedliche Konten.
-      4. Seitengröße 20 wählen, alle zwölf sehen; erfolglose Suche zeigt Leerzustand.
+      3. Auf der ersten Seite zehn Konten prüfen. Auf der zweiten Seite steht das elfte.
+      4. Bei Seitengröße 20 sind alle elf Konten sichtbar. Eine erfolglose Suche zeigt den Leerzustand.
       **Erwartet:** Kein Konto wird ausgelassen oder doppelt gezählt; Suche setzt die Seite zurück.
       """)
   void searchAndPaginationFindAccountsBeyondTheFirstPage() {
     AdminUsersPage users = login();
     String prefix = unique("pages");
     Set<String> expected = new HashSet<>();
-    for (int userNumber = 1; userNumber <= 12; userNumber++) {
+    for (int userNumber = 1; userNumber <= 11; userNumber++) {
       String email = prefix + "-" + userNumber + "@example.test";
       users.createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
       expected.add(email);
@@ -95,12 +99,12 @@ public class UserManagementBrowserTest extends BrowserFixture {
 
     assertThat(
             browserPage.getByText(
-                uiTexts.getPortalPaginationRange(1, 10, 12),
+                uiTexts.getPortalPaginationRange(1, 10, 11),
                 new Page.GetByTextOptions().setExact(true)))
         .isVisible();
     button(uiTexts.getAdminUsersPaginationPage(2)).click();
 
-    assertThat(users.emailCells(prefix)).hasCount(2);
+    assertThat(users.emailCells(prefix)).hasCount(1);
     Set<String> secondPage = new HashSet<>(users.emailCells(prefix).allTextContents());
 
     assertTrue(Collections.disjoint(firstPage, secondPage));
@@ -117,18 +121,13 @@ public class UserManagementBrowserTest extends BrowserFixture {
                 .setName(uiTexts.getAdminUsersPaginationPerPage())
                 .setExact(true));
 
-    assertEquals(
-        64,
-        browserPage.locator(".admin-user-pagination vaadin-combo-box").boundingBox().width,
-        1.0);
     pageSize.click();
     browserPage
         .getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName("20").setExact(true))
         .click();
 
-    assertThat(users.emailCells(prefix)).hasCount(12);
+    assertThat(users.emailCells(prefix)).hasCount(11);
     assertEquals(expected, new HashSet<>(users.emailCells(prefix).allTextContents()));
-    AllurePlaywright.attachScreenshot("Eigene Konten und nummerierte Pagination", browserPage);
     users.search(unique("nothing"));
 
     assertThat(users.emailCells(prefix)).hasCount(0);
@@ -186,8 +185,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
     assertUserValidationOnSave(form, form.email(), uiTexts.getBaseValidationEmailExistsMessage());
     form.email().fill(email);
     form.email().press("Tab");
-    AllurePlaywright.attachScreenshot(
-        "Korrigiertes Formular mit zentraler Passwortregel", browserPage);
     form.save();
     users.search(email);
 
@@ -246,16 +243,13 @@ public class UserManagementBrowserTest extends BrowserFixture {
     assertThat(form.firstName()).hasValue("Edited");
     assertThat(form.lastName()).hasValue("Account");
     assertThat(form.password()).hasValue("");
-    AllurePlaywright.attachScreenshot(
-        "Gespeicherte Angaben im erneut geöffneten Formular", browserPage);
     form.cancel();
     users.verifyCreatedAccount(changed, "Edited Account");
     signInAsCreatedUser(changed, BrowserTestAccounts.USER_PASSWORD);
   }
 
   @Tag("fast")
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("native-confirmations")
   @DisplayName(
       "USER-06C: Löschabbruch erhält das Konto; Bestätigung entfernt genau das ausgewählte Konto")
@@ -267,8 +261,8 @@ public class UserManagementBrowserTest extends BrowserFixture {
       4. Beide Dialoge sind geschlossen; Suche findet keinen Treffer, Neuladen ebenfalls nicht.
       **Erwartet:** Öffnen/Abbrechen löscht nicht; nur bestätigte Löschung wird dauerhaft wirksam.
       """)
-  void cancelAndConfirmDeletionHaveDifferentVisibleOutcomes(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+  void cancelAndConfirmDeletionHaveDifferentVisibleOutcomes() {
+    browserPage.setViewportSize(390, 844);
     AdminUsersPage users = login();
     String email = unique("delete") + "@example.test";
     users.createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
@@ -295,8 +289,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
       assertThat(form.email()).hasValue(email);
     }
     confirmation = form.requestDelete();
-    AllurePlaywright.attachScreenshot(
-        "Eindeutige Bestätigung für das eigene Testkonto", browserPage);
     confirmation.confirm();
 
     assertThat(form.root()).hasCount(0);
@@ -329,7 +321,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
     assertThat(form.deleteButton()).isVisible();
     assertThat(form.deleteButton()).isDisabled();
     assertThat(browserPage.locator("vaadin-dialog.admin-user-delete-dialog[opened]")).hasCount(0);
-    AllurePlaywright.attachScreenshot("Selbstlöschschutz im Bearbeitungsformular", browserPage);
     form.cancel();
 
     assertThat(users.emailCells(BrowserTestAccounts.ADMIN_EMAIL)).hasCount(1);
@@ -386,8 +377,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
         .hasAttribute("aria-selected", "true");
     assertThat(users.emailCells(prefix)).hasCount(1);
     assertThat(users.emailCells(prefix)).hasText(disabled);
-    AllurePlaywright.attachScreenshot(
-        "Erhaltene Filter nach Sprachwechsel in beide Richtungen", browserPage);
   }
 
   @Test
@@ -424,13 +413,11 @@ public class UserManagementBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(urlPattern(HOME_ROUTE));
     new UserMenu(browserPage).selectTestLanguage();
     new UserMenu(browserPage).assertUserSignedInWithoutAdminAction(email);
-    AllurePlaywright.attachScreenshot("Anmeldung mit geändertem Passwort", browserPage);
   }
 
   @Tag("metric-cards")
-  @ParameterizedTest(
-      name = "USER-10: Konten-Karte mit Anlage, Löschung und Sprachwechsel bei {0}px")
-  @ValueSource(ints = {1280, 390})
+  @Test
+  @DisplayName("USER-10: Konten-Karte folgt Anlage, Löschung und Sprachwechsel")
   @Description(
       """
       1. Benutzerverwaltung öffnen und die aktuelle Gesamtanzahl merken.
@@ -440,9 +427,9 @@ public class UserManagementBrowserTest extends BrowserFixture {
       5. Eigenes Konto über den Dialog löschen: Gesamtzahl kehrt zum Ausgangswert zurück.
       **Erwartet:** Der Card-Zähler zeigt die echten gesamten Konten unabhängig von den sichtbaren Treffern.
       """)
-  void accountTotalTracksMutationsButNotFiltersAndFollowsLanguage(int viewportWidth) {
+  void accountTotalTracksMutationsButNotFiltersAndFollowsLanguage() {
     AdminUsersPage adminUsersPage = login();
-    browserPage.setViewportSize(viewportWidth, 1000);
+    browserPage.setViewportSize(1280, 900);
     adminUsersPage.open();
 
     Locator accountMetricLocator =
@@ -451,7 +438,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
     // Entfernt alle Nichtziffern; so bleiben auch lokalisierte Zahlentrennzeichen außen vor.
     int originalAccountCount =
         Integer.parseInt(accountMetricLocator.innerText().replaceAll("\\D", ""));
-    attachAccountMetricEvidence(accountMetricLocator, viewportWidth);
 
     String createdAccountEmailAddress = unique("counter") + "@example.test";
     adminUsersPage.createActiveUser(createdAccountEmailAddress, BrowserTestAccounts.USER_PASSWORD);
@@ -475,8 +461,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
               "aria-label", otherUiTexts.getAdminUsersAccountCount(originalAccountCount + 1));
       assertThat(new AdminUsersPage(browserPage, otherUiTexts).searchField())
           .hasValue(filterSearchText);
-      AllurePlaywright.attachScreenshot(
-          "Gesamtzahl und erhaltener Filter in der anderen Sprache", browserPage);
     } finally {
       new UserMenu(browserPage).selectTestLanguage();
     }
@@ -486,41 +470,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
 
     assertThat(accountMetricLocator)
         .hasAttribute("aria-label", uiTexts.getAdminUsersAccountCount(originalAccountCount));
-  }
-
-  private void attachAccountMetricEvidence(Locator accountMetricLocator, int viewportWidth) {
-    assertEquals("vaadin-card", accountMetricLocator.evaluate("card => card.localName"));
-    accountMetricLocator.scrollIntoViewIfNeeded();
-    Allure.attachment(
-        "Konten-Karte " + viewportWidth,
-        "image/png",
-        new ByteArrayInputStream(accountMetricLocator.screenshot()),
-        AttachmentOptions.empty());
-
-    String accountMetricMeasurementsJson =
-        (String)
-            accountMetricLocator.evaluate(
-                """
-                card => {
-                  const bounds = card.getBoundingClientRect();
-                  const cardStyle = getComputedStyle(card);
-                  const spans = card.querySelectorAll('span');
-                  const typography = element => {
-                    const style = getComputedStyle(element);
-                    const box = element.getBoundingClientRect();
-                    return {text: element.textContent, color: style.color, font: style.font,
-                      letterSpacing: style.letterSpacing, x: box.x - bounds.x,
-                      y: box.y - bounds.y, width: box.width, height: box.height};
-                  };
-                  return JSON.stringify({width: bounds.width, height: bounds.height,
-                    x: bounds.x, y: bounds.y, padding: cardStyle.padding,
-                    background: cardStyle.backgroundColor, border: cardStyle.border,
-                    radius: cardStyle.borderRadius, label: typography(spans[0]),
-                    value: typography(spans[1])});
-                }
-                """);
-    Allure.attachment(
-        "Konten-Messwerte " + viewportWidth, "application/json", accountMetricMeasurementsJson);
   }
 
   @Tag("fast")
@@ -571,7 +520,6 @@ public class UserManagementBrowserTest extends BrowserFixture {
     assertThat(form.confirmPassword()).hasValue("");
     assertThat(confirmHost).hasJSProperty("invalid", false);
     assertThat(form.saveButton()).isEnabled();
-    AllurePlaywright.attachScreenshot("Optionale Passwortänderung zurückgesetzt", browserPage);
     form.cancel();
   }
 

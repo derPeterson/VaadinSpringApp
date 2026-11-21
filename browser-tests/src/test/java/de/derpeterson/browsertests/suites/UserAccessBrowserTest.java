@@ -23,7 +23,6 @@ import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +30,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Benutzerverwaltung: Freigabe, Rollen und Versionskonflikte")
 public class UserAccessBrowserTest extends BrowserFixture {
   @Test
@@ -200,8 +200,6 @@ public class UserAccessBrowserTest extends BrowserFixture {
 
       assertThat(stored.firstName()).hasValue("Winner");
       assertThat(stored.lastName()).hasValue("Testuser");
-      AllurePlaywright.attachScreenshot(
-          "Neuere Daten nach abgewiesenem alten Formular", browserPage);
       stored.cancel();
     }
   }
