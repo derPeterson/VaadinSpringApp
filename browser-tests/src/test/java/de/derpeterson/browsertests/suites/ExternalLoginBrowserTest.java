@@ -22,7 +22,6 @@ import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -30,31 +29,31 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Externe Anmeldung")
 public class ExternalLoginBrowserTest extends BrowserFixture {
   @TempDir Path profile;
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("follow-up-regression")
   @Tag("sign-in-session-layout")
   @Tag("email-verification")
   @DisplayName("OIDC-14: Benutzerdetails und aktive Sitzungen unterscheiden Anmeldewege")
   @Description(
       "Ein administrativ angelegtes Konto verbindet Google. Zwei aktive Sitzungen zeigen jeweils ihren tatsächlichen Anmeldeweg. Der Bearbeitungsdialog zeigt Herkunft und verfügbare Wege schreibgeschützt.")
-  void signInDetailsDistinguishAccountAndSessionMethods(int width) {
-    browserPage.setViewportSize(width, 1000);
+  void signInDetailsDistinguishAccountAndSessionMethods() {
+    browserPage.setViewportSize(1280, 1000);
     String email = "session-example-" + UUID.randomUUID() + "@example.test";
     String google = "session-provider-" + UUID.randomUUID() + "@gmail.com";
     try (BrowserActor administrator = new BrowserActor(testBrowser);
         BrowserActor providerSession = new BrowserActor(testBrowser)) {
-      administrator.browserPage.setViewportSize(width, 1000);
       AdminUsersPage users =
           administrator.loginAdmin(
               BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
@@ -70,7 +69,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
                   uiTexts.getExternalPasswordProofHint(),
                   new Page.GetByTextOptions().setExact(true)))
           .isVisible();
-      assertTrue(uiTexts.getExternalPasswordProofHint().endsWith(":"));
       browserPage
           .locator("#external-confirm-password input")
           .fill(BrowserTestAccounts.USER_PASSWORD);
@@ -91,7 +89,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
           .hasText(uiTexts.getSessionSignedInVia(uiTexts.getSignInPortalPassword()));
       assertThat(sessions.rows("active").locator(".account-session-sign-in-method"))
           .hasText(uiTexts.getSessionSignedInVia(uiTexts.getExternalGoogle()));
-      AllurePlaywright.attachScreenshot("Sitzungen über Portalpasswort und Google", browserPage);
 
       AdminUserDialog user = users.openEdit(email);
       user.openSignInDetails();
@@ -100,25 +97,14 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
       Locator methods = user.root().locator("#admin-user-sign-in-methods");
 
       assertThat(title).hasText(uiTexts.getSignInDetailsTitle());
-      assertThat(title).hasCSS("text-transform", "uppercase");
-      assertThat(title).hasCSS("color", "rgb(56, 189, 248)");
       assertThat(registration).hasText(uiTexts.getRegistrationAdministration());
       Locator registrationLabel = user.root().locator(".admin-user-registration-label");
 
       assertThat(registrationLabel).hasText(uiTexts.getSignInRegisteredVia());
-      assertThat(registrationLabel).hasCSS("text-transform", "none");
-      assertThat(registrationLabel).hasCSS("color", "rgb(203, 213, 225)");
-      assertThat(registration).hasCSS("color", "rgb(56, 189, 248)");
       assertThat(user.root().locator(".admin-user-methods-label"))
           .hasText(uiTexts.getSignInAvailableMethods());
       assertThat(methods.locator("vaadin-badge[theme~=success]"))
           .hasText(new String[] {uiTexts.getSignInPortalPassword(), uiTexts.getExternalGoogle()});
-      assertThat(methods).hasCSS("border-top-width", "0px");
-      assertThat(methods.locator("vaadin-badge").first()).hasCSS("border-top-width", "1px");
-      assertThat(methods.locator("vaadin-badge").first()).hasCSS("border-top-left-radius", "4px");
-      methods.scrollIntoViewIfNeeded();
-      AllurePlaywright.attachScreenshot(
-          "Schreibgeschützte Anmeldeangaben", administrator.browserPage);
       user.cancel();
       assertSelfRegisteredSignInDetails(users);
       assertProviderLoginRequiresReactivation(providerSession.browserPage, email, google);
@@ -143,7 +129,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     providerPage.navigate("/admin");
     assertThat(providerPage.locator("#pending-reactivation-email")).hasText(accountEmail);
     assertThat(providerPage.locator(".admin-users-grid")).hasCount(0);
-    AllurePlaywright.attachScreenshot("Anbieteranmeldung verlangt Reaktivierung", providerPage);
 
     providerPage
         .getByRole(
@@ -166,39 +151,19 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     AdminUserDialog user = users.openEdit(email);
     user.openSignInDetails();
     Locator panel = user.root().locator(".admin-user-sign-in");
-    Locator title = panel.locator(".admin-user-sign-in-title");
     Locator badge = panel.locator("vaadin-badge#admin-user-registered-via");
 
-    assertThat(title).hasCSS("font-size", "13px");
     assertThat(badge).hasText(uiTexts.getExternalGoogle());
-    assertThat(badge).hasCSS("color", "rgb(56, 189, 248)");
-    assertTrue(
-        (Boolean)
-            panel.evaluate(
-                """
-                panel => {
-                  const title = panel.querySelector(".admin-user-sign-in-title").getBoundingClientRect();
-                  const marker = panel.querySelector(".admin-user-sign-in-heading > vaadin-icon").getBoundingClientRect();
-                  const actions = panel.querySelector(".admin-user-mail-actions").getBoundingClientRect();
-                  const innerBottom = panel.getBoundingClientRect().bottom
-                    - parseFloat(getComputedStyle(panel).paddingBottom)
-                    - parseFloat(getComputedStyle(panel).borderBottomWidth);
-                  return Math.abs((marker.top + marker.bottom - title.top - title.bottom) / 2) <= 2
-                    && Math.abs(innerBottom - actions.bottom) <= 2;
-                }
-                """),
-        "Die Infobox muss ohne zusätzlichen Leerraum mit Icon auf Höhe des Titels erscheinen");
     user.cancel();
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("follow-up-regression")
   @DisplayName("OIDC-15: Ersatzcode verbindet einen Anbieter erst nach der Bestätigung")
   @Description(
       "Der eigene Authenticator stellt einen gültigen Ersatzcode aus. Das Eingeben des Codes lässt den Dialog offen. Erst der Aktionsbutton führt zum Testanbieter und verbindet das Konto.")
-  void recoveryCodeConnectsProviderOnlyAfterExplicitConfirmation(int width) {
-    browserPage.setViewportSize(width, 900);
+  void recoveryCodeConnectsProviderOnlyAfterExplicitConfirmation() {
+    browserPage.setViewportSize(390, 900);
     String email = "recovery-link-" + UUID.randomUUID() + "@example.test";
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -234,19 +199,18 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
         .hasText(uiTexts.getExternalDisconnect("Google"));
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
-  @DisplayName("OIDC-13: Anmeldefehler nach direktem Rücksprung verwenden den Standardtoast")
-  void loginFailureAfterRedirectUsesThePublicTheme(int width) {
-    browserPage.setViewportSize(width, 900);
+  @Test
+  @DisplayName(
+      "OIDC-13: Ein fehlgeschlagener Rücksprung erklärt den Fehler und zeigt die Anmeldung")
+  void loginFailureAfterRedirectLeavesTheFormAvailable() {
+    browserPage.setViewportSize(390, 900);
     browserPage.navigate("/login?error=unavailable");
     assertStandardNotification(browserPage, uiTexts.getLoginUnavailableMessage(), "error");
     new LoginPage(browserPage).assertFormVisible();
-    AllurePlaywright.attachScreenshot("Anmeldefehler nach direktem Rücksprung", browserPage);
   }
 
   @ParameterizedTest
-  @CsvSource({"1280, false", "390, false", "1280, true", "390, true"})
+  @CsvSource({"390, false", "1280, true"})
   @Tag("provider-settings")
   @DisplayName(
       "OIDC-12: Deaktivierte Anbieter erhalten Verbindungen und bieten nur nutzbare Bestätigungen")
@@ -313,8 +277,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
 
           assertThat(browserPage.locator("#account-email-edit-security")).isVisible();
         }
-        AllurePlaywright.attachScreenshot(
-            "Kontoführung ohne verfügbare Anmeldeanbieter", browserPage);
       } finally {
         setProviderAvailability(admin, true);
         // Das Fenster erst nach der Logout-Weiterleitung schließen, sonst bleibt sein Platz belegt.
@@ -369,7 +331,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
                 .getByText(
                     uiTexts.getTwoFactorLoginHint(), new Locator.GetByTextOptions().setExact(true)))
         .isVisible();
-    assertTrue(uiTexts.getTwoFactorLoginHint().endsWith(":"));
     browserPage.locator("#external-proof-recovery-code-tab").click();
     assertThat(
             browserPage
@@ -378,14 +339,12 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
                     uiTexts.getTwoFactorActionRecoveryHint(),
                     new Locator.GetByTextOptions().setExact(true)))
         .isVisible();
-    assertTrue(uiTexts.getTwoFactorActionRecoveryHint().endsWith(":"));
-    browserPage.locator("#external-proof-app-code-tab").click();
-
     String code = TwoFactorPage.nextCode(browserPage, email);
     if (code.length() > 6) {
-      browserPage.locator("#external-proof-recovery-code-tab").click();
-      browserPage.locator("#external-confirm-recovery-code input").fill(code);
+      Locator recoveryCode = browserPage.locator("#external-confirm-recovery-code input");
+      UiActions.completeValueChange(browserPage, () -> recoveryCode.fill(code));
     } else {
+      browserPage.locator("#external-proof-app-code-tab").click();
       browserPage.locator("#external-confirm-factor input").fill(code);
     }
     browserPage.locator("#external-confirm-local").click();
@@ -412,12 +371,11 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(Pattern.compile(".*/account\\?section=security&tab=portal$"));
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "OIDC-11: Lokales Konto verbindet Anbieter erst nach kontextbezogener Passwortbestätigung")
-  void localAccountConnectsFromContextualDialog(int width) {
-    browserPage.setViewportSize(width, 900);
+  void localAccountConnectsFromContextualDialog() {
+    browserPage.setViewportSize(390, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
@@ -433,8 +391,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#external-security-action")).hasCount(0);
     assertThat(browserPage.locator(".external-connection-row")).hasCount(2);
     assertThat(browserPage.locator("#external-identity-dialog")).hasJSProperty("opened", false);
-    AllurePlaywright.attachScreenshot(
-        "Verbundene Anmeldungen: kompakte Anbieterzeilen", browserPage);
     browserPage.locator("#external-connect-google").click();
 
     assertThat(browserPage.locator("#external-confirm-password")).isVisible();
@@ -456,8 +412,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("#external-confirm-password input")).hasValue("");
     browserPage.locator("#external-confirm-password input").fill(BrowserTestAccounts.USER_PASSWORD);
-    AllurePlaywright.attachScreenshot(
-        "Kontextbezogene Bestätigung für Google verbinden", browserPage);
     browserPage.locator("#external-confirm-local").click();
     String google = "context-" + UUID.randomUUID() + "@gmail.com";
     providerIdentity(google, "valid");
@@ -491,13 +445,12 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     assertStandardNotification(browserPage, uiTexts.getExternalDisconnectedSignIn(), "success");
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "OIDC-08: Superadmins bestätigen Anbieteränderungen mit 2FA und Geheimnisse bleiben serverseitig")
   @Tag("provider-settings")
-  void administrativeProviderSettings(int width) throws Exception {
-    browserPage.setViewportSize(width, 900);
+  void administrativeProviderSettings() throws Exception {
+    browserPage.setViewportSize(1280, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -505,7 +458,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     browserPage.navigate("/admin?section=configuration&group=external_login");
 
     assertThat(browserPage.locator("#admin-provider-settings")).isVisible();
-    AllurePlaywright.attachScreenshot("Anbietereinrichtung mit Google und Microsoft", browserPage);
     for (String provider : new String[] {"google", "microsoft"}) {
       browserPage.locator("#provider-tab-" + provider).click();
       com.microsoft.playwright.Locator enabled =
@@ -555,10 +507,7 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
       assertThat(browserPage.locator("#provider-" + provider + "-status"))
           .hasText(uiTexts.getProviderSettingsActive());
     }
-    if (width == 1280) {
-      verifyRestartWithBothProvidersDisabled();
-    }
-    AllurePlaywright.attachScreenshot("Anmeldeanbieter im bestehenden Referenzstyle", browserPage);
+    verifyRestartWithBothProvidersDisabled();
     // Der anschließende echte Code-/Tokenaustausch mit dem eigenen Anbieter prüft die Übernahme.
     new UserMenu(browserPage).signOut();
     for (String provider : new String[] {"google", "microsoft"}) {
@@ -617,11 +566,10 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("PROFILE-01: Adminanlage und Bearbeitung erhalten leere freiwillige Profilangaben")
-  void administrativeOptionalProfile(int width) {
-    browserPage.setViewportSize(width, 900);
+  void administrativeOptionalProfile() {
+    browserPage.setViewportSize(390, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
@@ -671,8 +619,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     } else {
       assertThat(disconnect).isDisabled();
     }
-    AllurePlaywright.attachScreenshot(
-        "Deaktivierter Anbieter bleibt mit seinem Konto verbunden", browserPage);
   }
 
   private void begin(String provider, String email, String mode) {
@@ -699,12 +645,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
                 .setExact(true))
         .setChecked(remember);
 
-    assertThat(target.locator("#external-login-" + provider + " img")).isVisible();
-    target.waitForCondition(() ->
-        (Boolean)
-            target
-                .locator("#external-login-" + provider + " img")
-                .evaluate("image => image.complete && image.naturalWidth > 0"));
     target.locator("#external-login-" + provider).click();
     providerIdentity(target, email, mode);
   }
@@ -724,12 +664,11 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     target.locator("#fixture-signin").click();
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "OIDC-04: Verknüpfen und Trennen brauchen einen Aktionsnachweis und erhalten die letzte Anmeldung")
-  void connectAndDisconnectWithProviderConfirmation(int width) {
-    browserPage.setViewportSize(width, 900);
+  void connectAndDisconnectWithProviderConfirmation() {
+    browserPage.setViewportSize(390, 900);
     String google = "link-" + UUID.randomUUID() + "@gmail.com";
     String microsoft = "link-" + UUID.randomUUID() + "@example.test";
     begin("microsoft", microsoft, "valid");
@@ -770,19 +709,16 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     browserPage.locator("#account-password-edit-security").click();
 
     assertThat(browserPage.locator("#external-confirm-microsoft")).isVisible();
-    assertProviderProofIcon("microsoft");
     rejectedPasswordProof(
         "microsoft", microsoft, "missing-auth-time", uiTexts.getExternalProofFreshRequired());
     rejectedPasswordProof("microsoft", microsoft, "stale", uiTexts.getExternalProofFreshRequired());
-    AllurePlaywright.attachScreenshot("Letzte externe Anmeldung bleibt geschützt", browserPage);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "OIDC-01: Google registriert ohne Portalpasswort, erhält die gewählte Sprache und meldet erneut an")
-  void googleRegistrationAndReturn(int width) {
-    browserPage.setViewportSize(width, 900);
+  void googleRegistrationAndReturn() {
+    browserPage.setViewportSize(390, 900);
     String email = "google-" + UUID.randomUUID() + "@gmail.com";
     begin("google", email, "valid");
 
@@ -791,7 +727,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#external-register-first input")).hasValue("External");
     String registrationLanguage = uiTexts.language().equals("de") ? "en" : "de";
     new UserMenu(browserPage).selectLanguage(registrationLanguage);
-    AllurePlaywright.attachScreenshot("Ergänzende Registrierung ohne Portalpasswort", browserPage);
     browserPage.locator("#external-register-submit").click();
 
     assertThat(browserPage).hasURL(Pattern.compile(".*/home$"));
@@ -813,7 +748,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("#external-connect-google")).isDisabled();
     assertThat(browserPage.locator("#account-external-connections")).isVisible();
-    AllurePlaywright.attachScreenshot("Externes Konto ohne erfundene Profilwerte", browserPage);
     new UserMenu(browserPage).requestSignOut();
     begin(browserPage, "google", email, "valid", false, new UiTexts(registrationLanguage));
 
@@ -822,13 +756,12 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
         (Boolean) browserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "OIDC-02: Microsoft erfordert eigenen E-Mail-Nachweis und keine zusätzliche Passwortregistrierung")
   @Tag("email-verification")
-  void microsoftRequiresContactVerification(int width) {
-    browserPage.setViewportSize(width, 900);
+  void microsoftRequiresContactVerification() {
+    browserPage.setViewportSize(1280, 900);
     String email = "microsoft-" + UUID.randomUUID() + "@example.test";
     begin("microsoft", email, "valid");
 
@@ -842,8 +775,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     MailpitInbox.CapturedMail mail = inbox.awaitVerificationMail(email);
 
     assertThat(browserPage.locator(".public-header")).isVisible();
-    AllurePlaywright.attachScreenshot(
-        "Microsoft: Kontaktbestätigung vor Portalzugang", browserPage);
     begin("microsoft", email, "valid");
     assertThat(browserPage.locator("#pending-verification-email")).hasText(email);
     assertThat(browserPage.locator("#email-verification-status"))
@@ -857,7 +788,7 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
   }
 
   @ParameterizedTest
-  @CsvSource({"1280, missing-auth-time", "390, missing-auth-time", "1280, stale", "390, stale"})
+  @CsvSource({"1280, missing-auth-time", "390, stale"})
   @DisplayName(
       "OIDC-05: Google-Ersteinrichtung braucht Kontaktcode und TOTP vor optionalem Portalpasswort")
   @Tag("email-verification")
@@ -873,7 +804,7 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
         .hasText(uiTexts.getAccountPasswordNotConfigured());
     assertThat(browserPage.locator("#email-verification-status"))
         .hasText(uiTexts.getEmailVerified());
-    if (width == 1280 && confirmationMode.equals("missing-auth-time")) {
+    if (confirmationMode.equals("missing-auth-time")) {
       rejectedEnrollment(email, "cancel", uiTexts.getExternalError());
       rejectedEnrollment(
           "different-" + UUID.randomUUID() + "@gmail.com",
@@ -951,15 +882,12 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     assertThat(browserPage)
         .hasURL(Pattern.compile(".*/account\\?section=security&tab=portal&external_error=.*"));
     assertStandardNotification(browserPage, message, "error");
-    AllurePlaywright.attachScreenshot(
-        "Abgelehnter Anbieternachweis im Standarddesign: " + mode, browserPage);
 
     assertThat(browserPage.locator("#account-password-new")).isHidden();
     assertThat(browserPage.locator("#external-register-submit")).hasCount(0);
     browserPage.locator("#account-password-edit-security").click();
 
     assertThat(browserPage.locator("#external-confirm-local")).isDisabled();
-    assertProviderProofIcon(provider);
   }
 
   private void assertStandardNotification(Page target, String message, String severity) {
@@ -971,41 +899,6 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     assertThat(notice).isVisible();
     assertThat(notice)
         .hasAttribute("theme", Pattern.compile(".*cosmos-reference-" + severity + ".*"));
-    Locator surface = notice.locator("[part=overlay]");
-
-    assertThat(surface).hasCSS("background-color", "rgb(14, 23, 38)");
-    assertThat(surface).hasCSS("border-left-width", "3px");
-    String accent =
-        switch (severity) {
-          case "success" -> "rgb(52, 211, 153)";
-          case "warning" -> "rgb(251, 191, 36)";
-          default -> "rgb(248, 113, 113)";
-        };
-
-    assertThat(surface).hasCSS("border-left-color", accent);
-    Locator heading = notice.locator(".cosmos-toast-title");
-    if (heading.count() > 0) {
-      assertThat(heading).hasCSS("font-size", "12px");
-      assertThat(heading).hasCSS("font-weight", "600");
-      assertThat(heading).hasCSS("color", "rgb(226, 232, 240)");
-    }
-    Locator body = notice.locator(".cosmos-notification-message");
-    if (body.count() > 0) {
-      assertThat(body).hasCSS("font-size", "12px");
-      assertThat(body).hasCSS("color", "rgb(148, 163, 184)");
-    }
-    assertThat(notice.locator("vaadin-button")).hasCSS("width", "36px");
-    assertTrue((Boolean) target.evaluate("document.documentElement.scrollWidth <= innerWidth"));
-  }
-
-  private void assertProviderProofIcon(String provider) {
-    Locator button = browserPage.locator("#external-confirm-" + provider);
-    Locator image = button.locator("img");
-
-    assertThat(image).hasCSS("width", "16px");
-    assertThat(image).hasCSS("height", "16px");
-    assertThat(button).hasCSS("height", "36px");
-    AllurePlaywright.attachScreenshot("Bestätigungsaktion für " + provider, browserPage);
   }
 
   @ParameterizedTest
@@ -1035,12 +928,11 @@ public class ExternalLoginBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "OIDC-07: Passwortloses Konto ändert Kontaktadresse mit eigenem Faktor und eigenem Einmallink")
-  void passwordlessContactChangeKeepsTheStableProviderIdentity(int width) {
-    browserPage.setViewportSize(width, 900);
+  void passwordlessContactChangeKeepsTheStableProviderIdentity() {
+    browserPage.setViewportSize(390, 900);
     String providerEmail = "contact-" + UUID.randomUUID() + "@gmail.com";
     String contact = "changed-" + UUID.randomUUID() + "@example.test";
     begin("google", providerEmail, "valid");

@@ -108,10 +108,10 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `authentication` | Admin-/Benutzerlogin, Fehler einschließlich Weiterleitungen, Gastzugriff und Logout | 8 |
 | `login-attempts` | Drei Fälle für Anmeldegrenze und Rücksetzen, acht Anmeldefälle und drei Fälle zur gespeicherten Anmeldung | 14 |
 | `session-limits` | Sitzungslimit, eigene Sitzungsverwaltung einschließlich Serverneustart und Login-/Remember-me-/Rechte-/Sitzungsregressionen | 36 |
-| `external-login` | Google/Microsoft mit eigenem OIDC-Anbieter, Admin-Anbietereinrichtung, freiwillige Profilfelder sowie bestehende Registrierungs-/Konto-/Sicherheitsfälle und Formularpanels | 62 |
-| `external-login-flow` | Externe Anmeldungen, Superadmin-Anbietereinrichtung mit 2FA, Verknüpfungen, geschützte Google-Ersteinrichtung und frische Microsoft-Bestätigung, Browserneustart, E-Mail-Änderung, Anmeldewege, optionale Adminprofilfelder, Kontobestätigung per Ersatzcode, vollständig deaktivierte Anbieter sowie Standardmeldungen nach Rücksprüngen | 33 |
-| `external-login-settings` | Bestehende Anbieterfälle gezielt: Superadmin-Einrichtung mit 2FA, verschlüsselte Zugangsdaten nach Speichern/Neustart und Kontozugriff bei deaktivierten Anbietern, jeweils Desktop/Smartphone | 6 |
-| `follow-up-regressions` | Anmeldewege, aktive und gespeicherte Sitzungen, 2FA-Hilfe und Ersatzcodes, Ticketliste und Live-Updates, Benachrichtigungsziele und Anwesenheitsauswahl | 20 |
+| `external-login` | Google/Microsoft mit eigenem OIDC-Anbieter, Admin-Anbietereinrichtung, freiwillige Profilfelder sowie bestehende Registrierungs-/Konto-/Sicherheitsfälle und Formularpanels | 48 |
+| `external-login-flow` | Google und Microsoft mit eigenem Anbieter, den jeweiligen Nachweisen, Anbietereinstellungen, Verknüpfungen, Kontaktänderung und Wiederanmeldung | 19 |
+| `external-login-settings` | Superadmin-Konfiguration mit 2FA, Neustart und Kontozugriff bei deaktivierten Anbietern | 3 |
+| `follow-up-regressions` | Anmeldewege, aktive und gespeicherte Sitzungen, 2FA-Hilfe und Ersatzcodes, Ticketliste und Live-Updates, Benachrichtigungsziele und Anwesenheitsauswahl | 18 |
 | `two-factor` | Einrichtung, erneute Anmeldung, aktionsgebundene Bestätigung, geschützter Faktorwechsel/Entfernen, Wiederherstellung mit dem letzten Ersatzcode nach Portal-/Google-/Microsoft-Anmeldung, Ersatzcodes/PDF, eingeschränkte Hilfe und Adminbearbeitung, Superadminrechte, Regelwechsel einer offenen Sitzung, echte Browser-/Anwendungsneustarts, Ticketaktivität und Inaktivität auch bei Push | 40 |
 | `two-factor-confirmation` | Nur Bestätigung mit nativer OTP-/Ersatzcodeumschaltung, geschützter Faktorwechsel und Hilfeanfrage auf Desktop/Smartphone | 2 |
 | `two-factor-otp` | Nur sechsstellige OTP-Eingaben: echter Anfangsfokus, Teilcodes, automatische Bestätigung nach Tippen und Einfügen, erneute Eingabe nach Fehler sowie freiwillige/verpflichtende Einrichtung, Anmeldung, Adminbestätigung, App-Wechsel und Wiederherstellung auf Desktop/Smartphone | 2 |
@@ -128,7 +128,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `external-login-layout` | Getrennte Anmelde- und Registrierungsbereiche, erreichbare Aktionen, Kontoreiter nach dem Neuladen, Bestätigungsdialoge, Anbieterentwürfe und Feldhilfen | 9 |
 | `registration` | Registrierung bis zur ausstehenden Bestätigung auf dem Smartphone, Pflichtfelder und Korrektur fehlerhafter Angaben | 3 |
 | `verification` | Echte Aktivierungsmails und Linkzustände, ausstehender Nachweis, Rollen bei der Kontoanlage und Startkonto mit Verifikationspflicht | 8 |
-| `email-verification` | `verification` plus Google-/Microsoft-Nachweis, Herkunft und verfügbare Anmeldewege | 16 |
+| `email-verification` | `verification` plus Google-/Microsoft-Nachweis, Herkunft und verfügbare Anmeldewege | 12 |
 | `verification-process` | Gemeinsame Auswahl für Verifikation, Mailvorlagen, Token-Grenzen und Ablauf | 25 |
 | `password-reset` | Echte Resetmail, Passwortwechsel, Fehler, Linkverhalten, Sprache neuer Anfragen und Tastaturbedienung bei schmaler Ansicht | 8 |
 | `public-panels` | E-Mail-Änderung und Reaktivierung über mobile Bestätigungsseiten mit echten Testmails | 2 |
@@ -137,7 +137,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `session-persistence` | Gezielte Neustartabnahme: Sitzungs-/Loginfälle, Wartung und eigene Kontosicherheit | 49 |
 | `session-management` | Eigene Sitzungen, Einzel- und Sammelwiderruf, gespeicherte Anmeldung, Neustart, Ablauf und eingeschränkter Login | 7 |
 | `session-behavior` | Vollständige Klassen für Anmeldegrenzen, Sitzungen, gespeicherte Anmeldung und gesperrte Maillinks | 25 |
-| `sign-in-session-layout` | Anmeldeinformationen im Benutzerformular, Sitzungsgruppen, Anmeldewege und Abmeldebestätigungen im Konto und am Sitzungslimit, Desktop und Smartphone | 4 |
+| `sign-in-session-layout` | Anmeldewege in Benutzer- und Sitzungsdaten sowie Zugriff und Abmeldung am Sitzungslimit | 3 |
 | `account-settings` | Profil speichern, Sprachwahl, Formularentwürfe, Bildwechsel, Status, Deaktivierung und Löschung mit tatsächlichen Bestätigungen | 13 |
 | `account-lifecycle` | Einzelvalidierungen, kanonisierte Dubletten, unverifizierte Anfrage und altes Resetformular | 5 |
 | `account-behavior` | Vollständige Kontoklassen für Profil, Sicherheit, Verifikation der E-Mail-Änderung und Kontolebenszyklus | 22 |

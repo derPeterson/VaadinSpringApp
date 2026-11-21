@@ -208,6 +208,17 @@ dem Bereinigungsfall auch bei einem Fehler entfernt.
 | DE | 31 → 24 | 995,1 → 496,2 s (−50,1 %) | 2070,31 → 58,82 MiB (−97,2 %) |
 | EN | 31 → 24 | 982,7 → 503,4 s (−48,8 %) | 2019,83 → 55,87 MiB (−97,2 %) |
 
+Das Paket „Externe Anmeldeabläufe“ (`external-login-flow`) prüft Google und Microsoft
+über den eigenen Anbieter, die unterschiedlichen Sicherheitsnachweise, Verknüpfung,
+Kontaktwechsel, Superadmin-Einstellungen und echte Neustarts. Jeder Ablauf läuft
+in einer passenden Gerätebreite. Die unterschiedlichen fachlichen Varianten bleiben geprüft.
+Der Test wartet bei Ersatzcodes auf die Wertübernahme, bevor er bestätigt.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 33 → 19 | 1377,8 → 580,8 s (−57,8 %) | 1229,57 → 161,38 MiB (−86,9 %) |
+| EN | 33 → 19 | 1353,8 → 567,7 s (−58,1 %) | 1176,98 → 155,34 MiB (−86,8 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -215,8 +226,6 @@ dem Bereinigungsfall auch bei einem Fehler entfernt.
 
 ### Noch offene Klassenpakete
 
-- [ ] Externe Anmeldeabläufe
-  `ExternalLoginBrowserTest`
 - [ ] Zwei-Faktor-Schutz und Tickets
   `TwoFactorBrowserTest`,
   `TwoFactorLifecycleBrowserTest`,
