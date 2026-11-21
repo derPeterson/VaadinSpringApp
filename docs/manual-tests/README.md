@@ -154,13 +154,12 @@ Bei Änderungen an diesen Ansichten die betroffenen Details ergänzend ansehen.
 
 #### Stand der menschlichen Abnahme
 
-Die bisherigen besprochenen Oberflächenänderungen sind vom Benutzer gesichtet
-und abgenommen. Sein „passt“ und der anschließende Wechsel zum nächsten Punkt
-gelten im laufenden Sichtungsablauf als Abnahme; bereits geprüfte Bereiche nicht
-erneut zur Abnahme vorlegen. Offene automatisierte Browsernachtests stehen im
-[Testbedarf](../testbedarf.md#browser-tests).
+Die Tabelle hält die bestätigten Sichtprüfungen fest. Im gemeinsamen
+Sichtungsablauf gilt ein „passt“ mit anschließendem Wechsel zum nächsten Punkt
+als Abnahme. Bei späteren Änderungen die betroffenen Bereiche erneut ansehen.
+Offene automatisierte Browserprüfungen stehen im [Testbedarf](../testbedarf.md#browser-tests).
 
-| Bereich | Vorhandene Abnahme / offene Sichtung |
+| Bereich | Bestätigte Abnahme |
 | --- | --- |
 | Auswahlfelder, Kalender, Formularschutz, Kontoverwaltung und Fristen | Vom Benutzer abgenommen |
 | Kennzahlkarten, Avatare, Formulare, Seitenpfade und segmentierte Umschalter | Vom Benutzer abgenommen; dienen als Vergleichsstandard |
@@ -169,29 +168,27 @@ erneut zur Abnahme vorlegen. Offene automatisierte Browsernachtests stehen im
 | Neun Nachbearbeitungen | Warnsymbole, Texte, lange Identitäten, mobile Aktionen und Reiterüberlauf nach Screenshots am 15.11.2026 abgenommen |
 | Native Notification-Texte | Repräsentative Varianten in DE/EN auf Desktop/Smartphone abgenommen; übrige Aufrufer auf Wunsch ohne eigene Browserrunde übernommen |
 | Einheitliche Dauerfelder | 2FA-Pilot mit Vergleichsaufnahmen; übrige Felder vom Benutzer gesichtet und ohne weitere Screenshotrunde übernommen |
-| Zahlenposition beim Leeren (neuer Punkt 3) | Korrektur des Positionssprungs zwischen Wert und Placeholder in Zahlen-/Dauerfeldern vom Benutzer gesichtet und abgenommen; automatisierter Browsernachtest bleibt offen. |
-| TextArea-Fokusrahmen und Größenänderung | Fokusrahmen abgenommen. Größenänderung im Mail-Test und Mitteilungsentwurf vom Benutzer am Desktop und in der Smartphone-Ansicht bestätigt; automatisierter Browsernachtest bleibt offen. |
+| Zahlenposition beim Leeren | Korrektur des Positionssprungs zwischen Wert und Platzhalter in Zahlen- und Dauerfeldern abgenommen. |
+| TextArea-Fokusrahmen und Größenänderung | Fokusrahmen abgenommen. Größenänderung im Mail-Test und Mitteilungsentwurf am Desktop und in der Smartphone-Ansicht bestätigt. |
 | Buttonlayouts | Sichtung der umgestellten Dialog- und Seitenaktionen vom Benutzer abgeschlossen. |
 | Zentrales Switch-Grundstyling | Gemeinsame Bahn-/Griffgestaltung, Farben und Fokus im Rahmen der Nachbearbeitung vom Benutzer abgenommen; Anordnung und Beschriftung bleiben lokal. |
-| Einheitliche Schließen-Icons | Gemeinsamer 18-px-Wert für Dialoge, Popovers und Notifications einschließlich Kreis-X in der Empfängerliste im Rahmen der Nachbearbeitung abgenommen; automatisierter Browsernachtest bleibt offen. |
-| Formular-/Benachrichtigungs-Nachbearbeitung 1–13 | Alle Punkte vom Benutzer abgenommen und abgeschlossen, einschließlich AvatarGroup und vollständiger Empfängerliste nach den Nachbesserungen aus neuem Punkt 5. Anwesenheitsstatus-Farbversuch auf Benutzerentscheidung zurückgenommen. |
-| Wiederherstellungsanleitung: erneute Anforderung | Im Rahmen der Nachbearbeitung vom Benutzer abgenommen; automatische Freigabe nach der Wartezeit zusätzlich in der laufenden Anwendung bestätigt. Automatisierter Browsernachtest bleibt offen. |
-| Native AvatarGroup und Empfängerliste (bisheriger Punkt 9 / neuer Punkt 5) | Vom Benutzer gesichtet und abgenommen: vollständige durchsuchbare VirtualList im 380-px-Popover, höchstens fünf sichtbare Zeilen, gemeinsamer Suchfeld-/Scrollbar-Stil, abgestimmte Farben, Untertitel und einfacher unterer Rahmen. Automatisierte Browsernachtests bleiben separat offen. |
-| Eigene Tickets in der Wiederherstellungsanfrage | Vom Benutzer gesichtet und abgenommen: VirtualList mit höchstens fünf sichtbaren Einträgen, Auswahl und Strg+Klick-Abwahl unter Erhalt der Antwortentwürfe sowie korrigierte Zeilenflächen. Admin-Grid bleibt erhalten. Automatisierter Browsernachtest für die große Testrunde offen. |
-| Visuelle Empfängerauswahl | Vom Benutzer gesichtet und abgenommen: Aktivmarkierung, Strg+Klick-Abwahl und kompakter Suchleerzustand mit Benutzer-Fragezeichen auf Content-Hintergrund. Reine Anzeigeauswahl; Versandempfänger bleiben erhalten. Touch-Abwahl später gemäß TODO abstimmen. Automatisierter Browsernachtest bleibt offen. |
+| Einheitliche Schließen-Icons | Gemeinsame Größe von 18 px für Dialoge, Popovers und Notifications einschließlich Kreis-X in der Empfängerliste abgenommen. |
+| Wiederherstellungsanleitung: erneute Anforderung | Abgenommen. Die automatische Freigabe nach der Wartezeit wurde in der laufenden Anwendung bestätigt. |
+| Empfängervorschau und Auswahl | Native AvatarGroup und vollständige durchsuchbare VirtualList im 380-px-Popover mit höchstens fünf sichtbaren Zeilen abgenommen. Dazu gehören Suchfeld, Scrollleiste, Farben, Untertitel, unterer Rahmen, Auswahlmarkierung und kompakter Suchleerzustand. Strg+Klick hebt die Anzeigeauswahl auf. Die Versandempfänger bleiben erhalten. |
+| Eigene Tickets in der Wiederherstellungsanfrage | VirtualList mit höchstens fünf sichtbaren Einträgen und korrigierten Zeilenflächen abgenommen. Auswahl und Strg+Klick-Abwahl wurden unter Erhalt der Antwortentwürfe bestätigt. |
 | Gemeinsame Inbox-Pagination und zentrierte Seitenzahlen | Vom Benutzer nach den Vorher-/Nachher-Vergleichen von Benutzerverwaltung, Versandhistorie und Inbox in DE/EN auf Desktop/Smartphone abgenommen |
-| Löschsymbol in der Glockenvorschau nach Aura-Umstellung | Vom Benutzer in der laufenden Anwendung wieder sichtbar bestätigt und abgenommen; automatisierter DE-/EN-Nachtest separat offen |
+| Löschsymbol in der Glockenvorschau | Sichtbarkeit in der laufenden Anwendung bestätigt und abgenommen. |
 | Responsive globale Notifications und Statussymbole | Vom Benutzer abgenommen, einschließlich responsiver Position, Aura-Innenabstand, Warn-/Fehlersymbole, rechtem Desktop-Randabstand und Titel ohne Ausrufezeichen einschließlich Statusseiten. |
-| Benutzer anlegen/bearbeiten: Prüfung beim Speichern | Im Rahmen der Nachbearbeitung abgenommen: konkrete Notifications und rote Markierungen ohne Inline-Fehler sowie Rollenfeld links und Switches über beide Spalten. Automatisierter Browsernachtest bleibt offen. |
-| Konfiguration: Prüfung beim Speichern | Im Rahmen der Nachbearbeitung abgenommen: konkrete Notifications, rote Markierungen ohne Inline-Fehler oder automatischen Fokuswechsel und bestehende Leerwertregeln. Automatisierter Browsernachtest bleibt offen. |
-| DatePicker-Overlay | Rahmenlose Akzentaktionen und abgedunkelte Jahresspalte mit Trennlinie und nativer seitlicher Markierung vom Benutzer abgenommen; automatisierter Browsernachtest separat offen |
-| Checkbox-Markierung | Weiße Haken und Teilauswahlstriche in aktiven Checkboxen vom Benutzer abgenommen; automatisierter Browsernachtest separat offen |
+| Benutzer anlegen/bearbeiten: Prüfung beim Speichern | Konkrete Notifications und rote Markierungen ohne Inline-Fehler sowie Rollenfeld links und Switches über beide Spalten abgenommen. |
+| Konfiguration: Prüfung beim Speichern | Konkrete Notifications, rote Markierungen ohne Inline-Fehler oder automatischen Fokuswechsel und die Leerwertregeln abgenommen. |
+| DatePicker-Overlay | Rahmenlose Akzentaktionen und abgedunkelte Jahresspalte mit Trennlinie und nativer seitlicher Markierung abgenommen. |
+| Checkbox-Markierung | Weiße Haken und Teilauswahlstriche in aktiven Checkboxen abgenommen. |
 | ComboBox-Overlayabstände | Gemeinsamer Außenabstand von 8 px für Einfach-/Mehrfachauswahl samt Pagination und 2 px zwischen Auswahlflächen vom Benutzer abgenommen |
-| Registrierungsvalidierung | Vom Benutzer abgenommen: Prüfung erst beim Absenden mit Notification, Feldmarkierung und Rücknahme alter Markierungen beim Bearbeiten. Automatisierter Browsernachtest bleibt offen. |
-| Loginvalidierung | Vom Benutzer abgenommen: Prüfung erst beim Anmelden und Rücknahme alter Feldmarkierungen beim Bearbeiten; falsche Zugangsdaten bleiben allgemein beschrieben. Automatisierter Browsernachtest bleibt offen. |
-| Pflichtfeldindikatoren | Native rote Sternchen statt blauer Punkte einschließlich Konfiguration und Tickets vom Benutzer abgenommen. Automatisierter Browsernachtest bleibt offen. |
-| Persönliche Daten | Prüfung erst beim Speichern, Rücknahme alter Fehlermarkierungen und native Löschkreuze bei Vor-/Nachname vom Benutzer abgenommen. Automatisierter Browsernachtest bleibt offen. |
-| Einheitliche Löschkreuze | Native X-Aktionen in bearbeitbaren Text-, E-Mail-, Passwortfeldern und TextAreas vom Benutzer abgenommen; OTP-Codeeingaben und reine Anzeige-/Kopierfelder bleiben ausgenommen. Automatisierter Browsernachtest bleibt offen. |
+| Registrierungsvalidierung | Prüfung erst beim Absenden mit Notification, Feldmarkierung und Rücknahme alter Markierungen beim Bearbeiten abgenommen. |
+| Loginvalidierung | Prüfung erst beim Anmelden und Rücknahme alter Feldmarkierungen beim Bearbeiten abgenommen. Die Meldung bei falschen Zugangsdaten bleibt allgemein. |
+| Pflichtfeldindikatoren | Native rote Sternchen einschließlich Konfiguration und Tickets abgenommen. |
+| Persönliche Daten | Prüfung erst beim Speichern und Rücknahme alter Fehlermarkierungen beim Bearbeiten abgenommen. |
+| Einheitliche Löschkreuze | Native X-Aktionen in bearbeitbaren Text-, E-Mail- und Passwortfeldern sowie TextAreas abgenommen, einschließlich Vor- und Nachname bei den persönlichen Daten. OTP-Codeeingaben und reine Anzeige- oder Kopierfelder bleiben ausgenommen. |
 
 Screenshots sind eine Grundlage für die ausdrückliche Abnahme durch den Benutzer,
 kein automatischer Ersatz dafür. Sie ersetzen auch keine Prüfung mit echtem
