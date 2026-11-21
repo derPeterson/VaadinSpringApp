@@ -110,6 +110,11 @@ final class BrowserSuites {
               InfrastructureBrowserTest.class,
               RestartAndSmtpBrowserTest.class,
               MaintenanceBrowserTest.class);
+      case "mail-and-configuration" ->
+          List.of(
+              MailQueueResolutionBrowserTest.class,
+              AdminMailBrowserTest.class,
+              ConfigurationBrowserTest.class);
       case "notification-interaction" ->
           List.of(
               NotificationInboxBrowserTest.class,

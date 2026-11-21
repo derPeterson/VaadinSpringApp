@@ -119,7 +119,7 @@ class BrowserExecutionPlanTest {
                   "logoutOthersKeepsCurrentSessionAndItsSavedSignIn",
                   "cancelAndConfirmDeletionHaveDifferentVisibleOutcomes",
                   "recoverySupportRemainsContactInsteadOfFactorReset",
-                  "manualCleanupConfirmationKeepsItsLayoutAndCanBeCancelled");
+                  "manualCleanupConfirmationCanBeCancelled");
           case "confirmation-dialog" -> Set.of("markAllRequiresExplicitConfirmation");
           case "metric-cards" ->
               Set.of(
@@ -152,8 +152,8 @@ class BrowserExecutionPlanTest {
               Set.of(
                   "unresolvedRequestNeedsExplicitResolutionBeforeAnotherVerificationMail",
                   "explicitSmtpRejectionReachesItsRetryLimitInsteadOfQuarantine",
-                  "manualCleanupConfirmationKeepsItsLayoutAndCanBeCancelled",
-                  "fullCleanupWaitsForTransportAndAggregatesMoreThanOneBatch",
+                  "manualCleanupConfirmationCanBeCancelled",
+                  "queuedCleanupWaitsForTransportAndRunsWithoutAnotherClick",
                   "revokedWaitingCleanupShowsFailureWithoutClaimingSuccess",
                   "queueTabUrlsSurviveReloadAndRejectUnauthorizedAssistantAccess",
                   "queueTabsKeepDraftsAndSeparateGeneralSettingsFromSuperadminAssistants");
@@ -182,9 +182,8 @@ class BrowserExecutionPlanTest {
           case "identity-overflow" ->
               Set.of("identitySurfacesKeepFullValuesWithinTheirAvailableSpace");
           case "queue-full-run" ->
-              Set.of("fullCleanupWaitsForTransportAndAggregatesMoreThanOneBatch");
-          case "queue-cleanup-appearance" ->
-              Set.of("manualCleanupConfirmationKeepsItsLayoutAndCanBeCancelled");
+              Set.of("queuedCleanupWaitsForTransportAndRunsWithoutAnotherClick");
+          case "queue-cleanup-appearance" -> Set.of("manualCleanupConfirmationCanBeCancelled");
           case "background-variants" ->
               Set.of(
                   "chosenBackgroundRemainsDecorativeAcrossPublicPortalAndAdministration",
@@ -197,7 +196,7 @@ class BrowserExecutionPlanTest {
                   "administrativeCreationRequiresMailProof",
                   "developmentAccountIsExplicitAndDoesNotSendAccountMail",
                   "accountRetentionUsesFixedDaysAndIsRestrictedToSuperadmins",
-                  "remainingDurationFieldsPersistWithoutExposingTheCalculationBelowTheInput",
+                  "durationValuesPersistAndTheHelpExplainsThem",
                   "accountDeletionRejectsWrongPasswordAndSendsConfirmation",
                   "enrolledAccountCanBeDeletedWithARecoveryCode",
                   "securityCardsAndLifecycleProofRemainConsistent",
@@ -240,14 +239,14 @@ class BrowserExecutionPlanTest {
                   "accountRetentionUsesFixedDaysAndIsRestrictedToSuperadmins",
                   "changingConfigurationGroupRequiresDiscardingTheDraft",
                   "providerAndFactorDraftsRequireExplicitDiscard",
-                  "everyConfigurationFieldHasAnAccessibleLocalizedInfo",
-                  "remainingDurationFieldsPersistWithoutExposingTheCalculationBelowTheInput",
+                  "configurationHelpShowsSafeDefaultsAndRulesOnASmartphone",
+                  "durationValuesPersistAndTheHelpExplainsThem",
                   "expiredSessionLeavesOnlyItsSavedLogin",
                   "persistedConfigurationAndAccountsSurviveRestartWithoutBootstrap");
           case "configuration-field-help" ->
               Set.of(
                   "accountRetentionUsesFixedDaysAndIsRestrictedToSuperadmins",
-                  "everyConfigurationFieldHasAnAccessibleLocalizedInfo",
+                  "configurationHelpShowsSafeDefaultsAndRulesOnASmartphone",
                   "providerTabsKeepIndependentDrafts",
                   "superadminOnlyConfiguration");
           case "two-factor-ticket-layout" ->

@@ -194,6 +194,20 @@ beobachten. Rollen, erhaltene Sitzungen, alte Formulare und Mailtokens bleiben g
 | DE | 16 → 16 | 461,5 → 300,7 s (−34,8 %) | 829,76 → 108,75 MiB (−86,9 %) |
 | EN | 16 → 16 | 458,0 → 307,2 s (−32,9 %) | 781,66 → 105,35 MiB (−86,5 %) |
 
+Das Paket „Mailwarteschlange, Mailtest und Konfiguration“ (`mail-and-configuration`)
+prüft die Warteschlange mit zwei älteren Aufträgen und einem laufenden SMTP-Versand.
+Die Stapelgrenzen und die vollständige Matrix der Feldhilfen liegen in bestehenden
+JUnit-Tests. Browserprüfungen behalten Vormerkung, sichtbares Ergebnis, Empfängerfehler,
+mehrzeilige Testmail, Entwurfsschutz und Speicherung in den passenden Ansichten.
+Sieben gezielte JUnit-Fälle zu Stapelgrenzen und Feldhilfen sind grün.
+Die Vergleichsläufe enthalten die Korrektur, die das eigene Testkonto nach
+dem Bereinigungsfall auch bei einem Fehler entfernt.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 31 → 24 | 995,1 → 496,2 s (−50,1 %) | 2070,31 → 58,82 MiB (−97,2 %) |
+| EN | 31 → 24 | 982,7 → 503,4 s (−48,8 %) | 2019,83 → 55,87 MiB (−97,2 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -201,10 +215,6 @@ beobachten. Rollen, erhaltene Sitzungen, alte Formulare und Mailtokens bleiben g
 
 ### Noch offene Klassenpakete
 
-- [ ] Mailwarteschlange, Mailtest und Konfiguration
-  `MailQueueResolutionBrowserTest`,
-  `AdminMailBrowserTest`,
-  `ConfigurationBrowserTest`
 - [ ] Externe Anmeldeabläufe
   `ExternalLoginBrowserTest`
 - [ ] Zwei-Faktor-Schutz und Tickets

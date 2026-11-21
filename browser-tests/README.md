@@ -102,7 +102,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 7 |
 | `duration-custom-field` | 2FA-Inaktivitätsdauer am Smartphone mit Einheitenauswahl, Speichern mit 2FA, Eingabefehler und geschütztem Entwurf beim Neuladen | 1 |
 | `avatar-group` | Empfängervorschau mit Tastatur, Suche und größerer Empfängerliste am Smartphone | 1 |
-| `queue-cleanup-appearance` | Nur Assistentenwarnung und manuelle Bereinigungsbestätigung bei 1280/390 px: Gestaltung und alle vier Abbruchwege, ohne Bereinigung auszuführen | 2 |
+| `queue-cleanup-appearance` | Erreichbare Warnung und vier Abbruchwege der manuellen Bereinigung am Smartphone | 1 |
 | `infrastructure` | Startseite, Bilder, Loginformular, Mailpit-Erreichbarkeit und HTTPS-/HTTP-Grenze | 4 |
 | `https-night` | Infrastruktur und gespeicherte Anmeldung über echten Chromium- und Anwendungsneustart | 7 |
 | `authentication` | Admin-/Benutzerlogin, Fehler einschließlich Weiterleitungen, Gastzugriff und Logout | 8 |
@@ -147,7 +147,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `user-administration` | Vollständige Klassen für Benutzerrechte, Verwaltung, Filter und Anwesenheitsstatus | 27 |
 | `metric-cards` | Kontenzahl und Postfach-Kennzahlen folgen Änderungen, Filtern und Sprache | 2 |
 | `confirmation-dialog` | Sammellesebestätigung in Postfach und Glocke. Abbruchwege, Fokus und bestätigte Lesemarkierung am Smartphone prüfen. | 1 |
-| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 10 |
+| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 9 |
 | `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 9 |
 | `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
 | `native-cards` | Erreichbarkeit der Konto- und Verwaltungskarten auf Desktop und Smartphone, Mailqueue-Assistent und Ticketablauf mit Direktlink | 2 |
@@ -161,31 +161,32 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `security-journeys` | Rollenentzug, Sperre, Löschung und echte Maillinks mit diesen Kontozuständen | 8 |
 | `remember-me` | Echter Chromium-Neustart mit und ohne Remember-me. Zwei Konten prüfen unabhängig voneinander denselben Anwendungsneustart. | 3 |
 | `user-status` | Manuelle Wahl, Live-Anzeige in zweitem Tab, Abwesenheit/Rückkehr | 2 |
-| `configuration` | String-, Boolean- und Dauerwerte, Sprachwechsel mit Feldfehlern, Offline-Speichern, native SideNav, Klick-Infos und Enter-Bedienung | 15 |
-| `configuration-follow-up` | Feldhilfen, Zeitfelder und Formularschutz einschließlich Anbieter-/2FA-Entwürfen auf Desktop und Smartphone, bestehende und neue Sitzungsfristen sowie SMTP-Wechsel | 12 |
-| `configuration-field-help` | Wirksamkeit in den allgemeinen Feldhilfen, bei beiden Anmeldeanbietern und in den 2FA-Regeln auf Desktop und Smartphone | 8 |
+| `configuration` | Konfiguration speichern, validieren und wiederherstellen. Feldhilfen, Formularschutz, Offline-Zustand und Rollen prüfen. | 14 |
+| `configuration-follow-up` | Feldhilfen, Zeitfelder und Entwurfschutz in Konfiguration, Sitzungsfristen und SMTP-Wechsel | 7 |
+| `configuration-field-help` | Feldhilfen in Konfiguration, Anmeldeanbietern und 2FA-Regeln | 6 |
 | `operations` | Persistenz ohne Bootstrap, zwei eigene SMTP-Ziele und echte begrenzte Transportfehler mit einem kurzen Testintervall | 3 |
 | `operations-and-maintenance` | Infrastruktur, Neustart und SMTP sowie Wartungsmodus mit allen Rollen | 16 |
-| `mail-queue-resolution` | Echte SMTP-Ablehnung und Verbindungsabbruch nach DATA; vollständiger Lauf über 101 alte Aufträge, wartende Übernahme ohne zweiten Klick, Rechteentzug, Statusanzeigen, Reiter, Entwürfe und Feldhilfen in beiden Breiten | 9 |
-| `queue-full-run` | Vollständiger Lauf über 101 alte Aufträge mit echtem wartendem SMTP, automatischer Übernahme und Gesamtergebnis in beiden Breiten | 1 |
+| `mail-queue-resolution` | Echte SMTP-Ablehnung und Antwortabbruch, Mindestfrist, wartende Übernahme ohne zweiten Klick, Rechteentzug und Queue-Reiter | 8 |
+| `mail-and-configuration` | Vollständige Klassen für Konfiguration, Mailtest und Bearbeitung ungeklärter Mailaufträge | 24 |
+| `queue-full-run` | Echter laufender SMTP-Versand, Vormerkung und Abschluss ohne zweiten Klick. Stapelgrenzen prüft der Persistenztest. | 1 |
 | `background-variants` | Gemeinsamer Hintergrund in Besucherbereich, Portal und Administration auf Desktop und Smartphone. Parallaxe und reduzierte Bewegung bei der Anmeldung sowie der echte Link zur Registrierung | 3 |
-| `admin-mail` | Formularfehler, Feldinfos/Sprachwechsel, sicherer mehrzeiliger Text und tatsächliche Unicode-SMTP-Mails | 3 |
+| `admin-mail` | Formularfehler und echte mehrzeilige Unicode-SMTP-Mail, Feldhilfen und Sprachwechsel ohne Versand | 2 |
 | `token-expiry` | Echte Mindestdauer ab E-Mail-Eingang, erneuter Verifikationsversand, abgelaufener Link im offenen Resetformular und korrigierbare Anfragefehler | 3 |
-| `remaining-configuration` | Konfiguration, Adminmail und Tokenablauf gemeinsam | 21 |
-| `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 30 |
+| `remaining-configuration` | Konfiguration, Adminmail und Tokenablauf gemeinsam | 19 |
+| `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 24 |
 | `login-layout` | Anmeldung bei vier Fenstergrößen, Maus- und Tastaturbedienung, Anmeldefehler, erfolgreiche Wiederholung und Link zur Registrierung | 5 |
 | `responsive-foundation` | Gemeinsame Auswahl der vollständigen Klassen für Hintergrund, responsiven Login und native Karten | 9 |
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 21 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
-| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 31 |
+| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 29 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 8 |
 | `notification-interaction` | Vollständige Klassen für Postfach, Versand und Vorschau der Empfänger | 9 |
-| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 10 |
+| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 8 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
 | `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |
 | `breadcrumbs` | Native Elternpfade, Sprachwechsel, Überlauf und Profilentwurfsschutz. Bestätigungs- und Sicherheitswege bleiben ohne klickbare Elternlinks. | 2 |

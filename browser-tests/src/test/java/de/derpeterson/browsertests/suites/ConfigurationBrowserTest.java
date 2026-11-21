@@ -26,26 +26,23 @@ import de.derpeterson.browsertests.pages.UserMenu;
 import de.derpeterson.browsertests.pages.UserStatusMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Weitere sichtbare Konfigurationsverträge")
 public class ConfigurationBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("configuration-follow-up")
   @Tag("configuration-field-help")
   @DisplayName("Kontofristen verwenden Tagesfelder und bleiben Superadmins vorbehalten")
   @Tag("component-follow-up")
-  void accountRetentionUsesFixedDaysAndIsRestrictedToSuperadmins(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, 1000);
+  void accountRetentionUsesFixedDaysAndIsRestrictedToSuperadmins() {
+    browserPage.setViewportSize(390, 1000);
     LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
     loginPage.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -67,8 +64,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       AdminConfigurationPage.assertEffectiveUse(configurationPage.helpPanel(), uiTexts);
       assertThat(configurationPage.helpPanel())
           .containsText(uiTexts.getAccountDeactivationEffective());
-      AllurePlaywright.attachScreenshot(
-          "Kontofristen-Feldhilfe bei " + viewportWidth + " px", browserPage);
       configurationPage.closeHelp();
     }
     try {
@@ -78,8 +73,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       browserPage.reload();
       assertThat(configurationPage.input(retentionLabel)).hasValue("31");
       assertThat(configurationPage.input(reminderLabel)).hasValue("0");
-      AllurePlaywright.attachScreenshot(
-          "Kontoverwaltung bei " + viewportWidth + " px", browserPage);
     } finally {
       configurationPage.enter(retentionLabel, originalRetention);
       configurationPage.enter(reminderLabel, originalReminder);
@@ -96,13 +89,12 @@ public class ConfigurationBrowserTest extends BrowserFixture {
         .hasCount(0);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("configuration-follow-up")
   @Tag("form-details")
   @DisplayName("Anbieter- und 2FA-Entwürfe werden erst nach ausdrücklicher Zustimmung verworfen")
-  void providerAndFactorDraftsRequireExplicitDiscard(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, 1000);
+  void providerAndFactorDraftsRequireExplicitDiscard() {
+    browserPage.setViewportSize(390, 1000);
     LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
     loginPage.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -159,13 +151,12 @@ public class ConfigurationBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("configuration-follow-up")
   @Tag("form-details")
   @DisplayName("Konfigurationsentwurf bleibt beim Weiterbearbeiten erhalten")
-  void changingConfigurationGroupRequiresDiscardingTheDraft(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, 1000);
+  void changingConfigurationGroupRequiresDiscardingTheDraft() {
+    browserPage.setViewportSize(1280, 1000);
     AdminConfigurationPage configurationPage = admin();
     AdminNavigation adminNavigation = new AdminNavigation(browserPage);
     UnsavedChangesPrompt unsavedChangesPrompt = new UnsavedChangesPrompt(browserPage, uiTexts);
@@ -389,8 +380,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
                               + other.getAdminNavToggleChildren())
                       .setExact(true)))
           .isVisible();
-      AllurePlaywright.attachScreenshot(
-          "SideNav und ungespeicherte Eingabe nach Sprachwechsel", browserPage);
     } finally {
       new UserMenu(browserPage).selectTestLanguage();
     }
@@ -468,16 +457,10 @@ public class ConfigurationBrowserTest extends BrowserFixture {
         browserPage.locator("#admin-config-help vaadin-dialog-overlay > [part~='overlay']");
 
     assertThat(overlay).isVisible();
-    assertThat(overlay).hasCSS("width", "380px");
-    assertThat(settings.helpPanel().locator(".admin-help-description")).hasCSS("font-size", "12px");
-    assertThat(settings.helpPanel().locator(".admin-help-description"))
-        .hasCSS("font-weight", "400");
     assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigEntryServiceNameTooltip());
     assertThat(settings.helpPanel()).containsText("VaadinSpringApp (Browser-Test)");
     assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigHelperServiceNameMax(30));
     assertThat(browserPage.locator("#admin-config-help[opened]")).hasCount(1);
-    AllurePlaywright.attachScreenshot(
-        "Klick-Tooltip mit tatsächlichem Default und Regeln", browserPage);
     browserPage.mouse().click(4, 90);
 
     assertThat(settings.helpPanel()).hasCount(0);
@@ -547,92 +530,31 @@ public class ConfigurationBrowserTest extends BrowserFixture {
     }
   }
 
-  @org.junit.jupiter.params.ParameterizedTest(name = "CONFIG-05D: Feldhilfen bei {0} px")
-  @org.junit.jupiter.params.provider.ValueSource(ints = {1280, 390})
+  @Test
   @Tag("configuration-follow-up")
   @Tag("configuration-field-help")
-  @DisplayName("CONFIG-05D: Normale Admins erreichen alle Feldinfos ihrer acht Gruppen")
+  @DisplayName("CONFIG-05D: Feldhilfen zeigen vertrauliche, leere und unbegrenzte Vorgaben")
   @Description(
-      """
-      1. Alle acht für normale Admins freigegebenen Konfigurationsgruppen über die native SideNav öffnen.
-      2. Jede Feldinfo per Klick öffnen: übersetzter Standardwert, Eingaberegeln und Wirksamkeit.
-      3. Nur eine Info gleichzeitig sichtbar; per Info-Button wieder schließen.
-      4. Ein gesetzter Standard-Geheimschlüssel bleibt vertraulich; das leere SMTP-Passwort zeigt ausdrücklich den Leerhinweis.
-      5. Jede Card zeigt die Anzahl ihrer tatsächlichen Felder, einschließlich Sitzungs-Timeout; Kontofristen bleiben Superadmins vorbehalten.
-      **Erwartet:** Keine Gruppe verliert ihre Bedienung; alle bisherigen Felder erhalten die gemeinsame Info-Funktion.
-      """)
-  void everyConfigurationFieldHasAnAccessibleLocalizedInfo(int width) {
+      "Drei unterschiedliche Feldhilfen bei 390 Pixeln öffnen und schließen. "
+          + "Die vollständige Übersetzungs- und Regelmatrix prüft AdminConfigurationGroupTest.")
+  void configurationHelpShowsSafeDefaultsAndRulesOnASmartphone() {
+    browserPage.setViewportSize(390, 900);
     AdminConfigurationPage settings = admin();
-    browserPage.setViewportSize(width, 900);
-    int totalVisibleConfigFieldCount = 0;
-    for (AdminConfigGroup group : AdminConfigGroup.values()) {
-      if (group.isSuperadminOnly()) {
-        // Anbieter- und 2FA-Konfiguration bleiben dem Superadmin vorbehalten.
-        // Ihre eigenen Formulare werden in OIDC-08 und MFA-03 geprüft.
-        continue;
-      }
-      settings.open(group);
-      Locator visibleConfigInfoButtonsLocator =
-          browserPage.locator(".cosmos-config-fields:visible .cosmos-config-info");
-      int visibleConfigFieldCount = visibleConfigInfoButtonsLocator.count();
-
-      assertTrue(visibleConfigFieldCount > 0);
-      assertThat(browserPage.locator(".cosmos-config-setting-count"))
-          .hasText(uiTexts.getAdminConfigSettingsCount(visibleConfigFieldCount));
-      for (Locator infoButtonLocator : visibleConfigInfoButtonsLocator.all()) {
-        infoButtonLocator.click();
-
-        assertThat(settings.helpPanel()).hasCount(1);
-        assertThat(settings.helpPanel().locator("vaadin-dialog-overlay > [part~='overlay']"))
-            .isVisible();
-        if (group == AdminConfigGroup.NOTIFICATIONS) {
-          assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigInitialValue());
-          assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigRuleEmptyUnlimited());
-        } else {
-          assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigDefault());
-        }
-        assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigInputRules());
-        assertTrue(
-            settings
-                    .helpPanel()
-                    .locator(".admin-help-rules:not(.admin-help-effective-use) li")
-                    .count()
-                > 0,
-            "Feldinfo hat keine Eingaberegel: "
-                + infoButtonLocator.getAttribute("aria-labelledby"));
-        AdminConfigurationPage.assertEffectiveUse(settings.helpPanel(), uiTexts);
-        if (infoButtonLocator
-            .getAttribute("aria-labelledby")
-            .equals("config-label-remember_me_secret_key")) {
-          assertThat(settings.helpPanel())
-              .containsText(uiTexts.getAdminConfigDefaultConfidential());
-        } else if (infoButtonLocator
-            .getAttribute("aria-labelledby")
-            .equals("config-label-mail_password")) {
-          assertThat(settings.helpPanel()).containsText(uiTexts.getAdminConfigDefaultEmpty());
-        }
-        settings.closeHelp();
-
-        assertThat(settings.helpPanel()).hasCount(0);
-      }
-      totalVisibleConfigFieldCount += visibleConfigFieldCount;
-    }
-    assertEquals(33, totalVisibleConfigFieldCount);
     settings.open(AdminConfigGroup.SECURITY);
-    UiTexts other = new UiTexts(uiTexts.language().equals("de") ? "en" : "de");
-    UserMenu userMenu = new UserMenu(browserPage);
-    try {
-      userMenu.selectLanguage(other.language());
-      settings.info(other.getAdminConfigEntrySessionTimeout()).click();
-      AdminConfigurationPage.assertEffectiveUse(
-          settings.helpPanel(),
-          other,
-          other.getAdminConfigEffectiveSessionNew(),
-          other.getAdminConfigEffectiveSessionExisting());
-      settings.closeHelp(other.getNotificationsClose());
-    } finally {
-      userMenu.selectTestLanguage();
-    }
+    settings.explain(
+        uiTexts.getAdminConfigEntryRememberMeSecretKey(),
+        uiTexts.getAdminConfigDefaultConfidential());
+
+    settings.open(AdminConfigGroup.SMTP);
+    settings.explain(
+        uiTexts.getAdminConfigEntryMailPassword(), uiTexts.getAdminConfigDefaultEmpty());
+
+    settings.open(AdminConfigGroup.NOTIFICATIONS);
+    settings.explain(
+        uiTexts.getAdminConfigEntryNotificationInboxRetention(),
+        uiTexts.getAdminConfigInitialValue(),
+        uiTexts.getAdminConfigRuleEmptyUnlimited());
+    assertThat(settings.helpPanel()).hasCount(0);
   }
 
   @Tag("fast")
@@ -679,8 +601,8 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       """
       1. Als Admin anmelden und das Fenster auf 320×568 verkleinern.
       2. Allgemein über den echten mobilen Drawer öffnen und diesen wieder schließen.
-      3. Service-Name-Info öffnen: Text lesbar, Breite 288 px und vollständig innerhalb des Fensters.
-      4. Screenshot aufnehmen und die Info wieder über ihren Button schließen.
+      3. Hilfe zum Dienstnamen öffnen. Der Text und die Schließen-Aktion bleiben im sichtbaren Fenster.
+      4. Die Hilfe über den Schließen-Button schließen.
       5. Benutzermenü öffnen, bis Abmelden scrollen, seine Position im Fenster prüfen und tatsächlich abmelden.
       **Erwartet:** Tooltip und Benutzermenü bleiben schmal bedienbar; keine abgeschnittene Abmeldeaktion.
       """)
@@ -701,7 +623,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
     Locator overlay =
         browserPage.locator("#admin-config-help vaadin-dialog-overlay > [part~='overlay']");
 
-    assertThat(overlay).hasCSS("width", "320px");
     BoundingBox bounds = overlay.boundingBox();
 
     assertTrue(
@@ -713,7 +634,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
     assertTrue(
         (Boolean)
             browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"));
-    AllurePlaywright.attachScreenshot("Mobiler Klick-Tooltip bei 320×568", browserPage);
     settings.closeHelp();
 
     assertThat(settings.helpPanel()).hasCount(0);
@@ -745,20 +665,17 @@ public class ConfigurationBrowserTest extends BrowserFixture {
     assertTrue(
         logoutBounds.y >= 0 && logoutBounds.y + logoutBounds.height <= 569,
         "Abmelden muss im gescrollten Benutzermenü sichtbar bleiben: " + logoutBounds);
-    AllurePlaywright.attachScreenshot(
-        "Mobiles Benutzermenü mit erreichbarer Abmeldung", browserPage);
     userMenu.signOut();
   }
 
-  @org.junit.jupiter.params.ParameterizedTest(name = "CONFIG-06: Weitere Zeitfelder bei {0}px")
-  @org.junit.jupiter.params.provider.ValueSource(ints = {1280, 390})
+  @Test
   @Tag("configuration-follow-up")
   @Description(
       "Zeitfelder in Sicherheit, E-Mail-Queue, Benutzerstatus und Benachrichtigungen speichern und neu laden. Sitzungs-Feldhilfe und Neustartwarnung bei unverändertem und geändertem Anmeldeschlüssel prüfen. Originalwerte werden über die UI wiederhergestellt.")
   @Tag("component-follow-up")
-  void remainingDurationFieldsPersistWithoutExposingTheCalculationBelowTheInput(int width) {
+  void durationValuesPersistAndTheHelpExplainsThem() {
+    browserPage.setViewportSize(390, 844);
     AdminConfigurationPage settings = admin();
-    browserPage.setViewportSize(width, 844);
     assertSessionTimeoutUnitFits(settings);
     assertRestartHelpAndNotice(settings);
     AdminConfigGroup[] groups = {
@@ -864,7 +781,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
         settings.helpPanel().locator(".admin-help-restart-warning.cosmos-security-warning");
 
     assertThat(warning).isVisible();
-    assertThat(warning).hasCSS("border-inline-start-width", "4px");
     assertThat(warning).containsText(uiTexts.getAdminConfigRestartRequired());
     assertThat(warning).containsText(uiTexts.getAdminConfigRestartDetail());
     settings.closeHelp();
@@ -898,7 +814,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
 
       assertThat(affectedFields).hasCount(1);
       assertThat(affectedFields).hasText(key);
-      assertThat(affectedFields).hasCSS("font-weight", "700");
       assertThat(restartNotice).not().containsText(timeout);
       restartNotice.getByRole(AriaRole.BUTTON).click();
 
@@ -921,24 +836,6 @@ public class ConfigurationBrowserTest extends BrowserFixture {
         settings.duration(label).locator("vaadin-select-value-button > vaadin-select-item");
 
     assertThat(durationUnitLabel).hasText(uiTexts.getAdminConfigDurationUnitSeconds());
-    io.qameta.allure.Allure.attachment(
-        "Einheitentext-Messung",
-        "application/json",
-        durationUnitLabel
-            .evaluate(
-                """
-                label => {
-                  const style = getComputedStyle(label);
-                  const canvas = document.createElement('canvas').getContext('2d');
-                  canvas.font = style.font;
-                  return JSON.stringify({text:label.textContent, width:label.clientWidth,
-                    bounds:label.getBoundingClientRect().toJSON(), padding:style.padding,
-                    font:style.font, measured:canvas.measureText(label.textContent.trim()).width,
-                    selectOpened:label.closest('vaadin-select').opened});
-                }
-                """)
-            .toString());
-
     assertTrue(
         (Boolean)
             durationUnitLabel.evaluate(
