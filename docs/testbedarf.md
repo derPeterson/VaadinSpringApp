@@ -20,8 +20,8 @@ sofern das Szenario keine andere Breite vorgibt. Manuelle Abnahmen gelten weiter
   Kartentitel bleiben bei schmaler Breite lesbar. Karten zeigen die Icons ihrer
   Bereiche.
   Verbesserungen sind mit Tabler-Icons nummeriert. Mehrstellige Zahlen setzen
-  sich aus einzelnen Ziffernicons zusammen. Die Texte bleiben bündig. Der Abstand
-  nach der Überschrift ist XL, zwischen den Zeilen L. Ab zwei sichtbaren Ausgaben
+  sich aus einzelnen Ziffernicons zusammen. Die Texte bleiben bündig und die
+  Überschriften sind ihren Listen klar zugeordnet. Ab zwei sichtbaren Ausgaben
   erscheint „FRÜHERE VERSIONEN“ in Primärfarbe mit dem Tabler-Konturicon.
   Archiveinträge starten eingeklappt mit primärfarbenem 16-px-Aufklapppfeil,
   halbfettem Titel, Versionsbadge in Größe S und Datum. Die Metadaten sind durch

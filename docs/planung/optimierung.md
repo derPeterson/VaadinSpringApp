@@ -7,15 +7,6 @@ Jeder Punkt hält das beobachtete Verhalten, den erwarteten Nutzen, den Aufwand
 und eine passende Prüfung fest. Die Umsetzung einzelner Punkte wird nach der
 Sichtung gemeinsam festgelegt.
 
-## „Was ist neu?“ – Abstände im Release-Archiv
-
-Die Vorschau verwendet `Space M` (12 px) zwischen Pfeil und Titel.
-Der geöffnete Inhalt und die nummerierten Einträge verwenden `Space XL`
-(20 px). Der Abstand zwischen den Inhaltsbereichen war bereits `Space XL`.
-Der Download-Button bleibt am seitlichen Innenabstand des Textes ausgerichtet.
-
-- [ ] Die Vorher-Nachher-Screenshots des geöffneten Eintrags 0.2.0 gemeinsam sichten.
-
 ## Vorrangig: Browserläufe wieder alltagstauglich machen
 
 Die Erfahrungswerte am Entwicklungsrechner liegen bei rund 20–30 GB je

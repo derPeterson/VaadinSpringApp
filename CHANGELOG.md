@@ -17,8 +17,7 @@ Die neue Seite bündelt die Neuerungen der aktuellen Version und früherer Ausga
 ##### Highlights
 
 - **Aktuelle Ausgabe auf einen Blick** <!-- nav-icon: BULB -->
-  Öffne „Was ist neu?“ in der Seitennavigation, um die Notizen zur installierten
-  Version in deiner Portalsprache zu lesen.
+  Lies die Neuerungen deiner installierten Version direkt in deiner Portalsprache.
 
 ##### Weitere Verbesserungen
 
@@ -34,8 +33,7 @@ The new page brings together changes from the current release and earlier versio
 ##### Highlights
 
 - **Current release at a glance** <!-- nav-icon: BULB -->
-  Open “What's New?” in the sidebar to read the notes for the installed version
-  in your portal language.
+  Read the release notes for your installed version in your portal language.
 
 ##### Further improvements
 
