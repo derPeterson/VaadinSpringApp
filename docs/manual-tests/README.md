@@ -140,13 +140,25 @@ Retry; vor erneutem Start bereits eingegangene Beispiele beachten.
 2. Benutzer bearbeiten und Löschbestätigung öffnen, ohne zu löschen. Tabelle, Filter, Overlays und Dialogkopf/-fuß zusammen beurteilen.
 3. Lesbarkeit, Kontraste, Abstände, Ausrichtung, Iconwirkung und verständliche Hervorhebung aktiver/gefährlicher Aktionen bewerten. Auffälligkeiten konkret benennen.
 
+Bei Änderungen an diesen Ansichten die betroffenen Details ergänzend ansehen.
+
+- In „Was ist neu?“ Überschriften, Fließtext, Metadaten und Aufzählungen auf
+  klare Zuordnung und lesbare Umbrüche prüfen. Icons, Archivpfeil und
+  Downloadbereich mit dem gemeinsamen Design vergleichen.
+- In langen Empfänger- und Ticketlisten Lesbarkeit, Auswahlmarkierung und
+  Scrollleisten prüfen. Bei geöffneten Auswahlmenüs muss die aktuelle Auswahl
+  am Haken erkennbar sein, auch bei einer Seitengrößenauswahl.
+- Bei ungültigen oder abgelaufenen Links, technischen Fehlern und
+  Sicherheitshinweisen prüfen, ob Symbole und Farben den jeweiligen
+  Zustand verständlich vermitteln.
+
 #### Stand der menschlichen Abnahme
 
 Die bisherigen besprochenen Oberflächenänderungen sind vom Benutzer gesichtet
 und abgenommen. Sein „passt“ und der anschließende Wechsel zum nächsten Punkt
 gelten im laufenden Sichtungsablauf als Abnahme; bereits geprüfte Bereiche nicht
-erneut zur Abnahme vorlegen. Automatisierte Browsernachtests bleiben separat
-für die große Testrunde gesammelt.
+erneut zur Abnahme vorlegen. Offene automatisierte Browsernachtests stehen im
+[Testbedarf](../testbedarf.md#browser-tests).
 
 | Bereich | Vorhandene Abnahme / offene Sichtung |
 | --- | --- |
@@ -169,12 +181,12 @@ für die große Testrunde gesammelt.
 | Visuelle Empfängerauswahl | Vom Benutzer gesichtet und abgenommen: Aktivmarkierung, Strg+Klick-Abwahl und kompakter Suchleerzustand mit Benutzer-Fragezeichen auf Content-Hintergrund. Reine Anzeigeauswahl; Versandempfänger bleiben erhalten. Touch-Abwahl später gemäß TODO abstimmen. Automatisierter Browsernachtest bleibt offen. |
 | Gemeinsame Inbox-Pagination und zentrierte Seitenzahlen | Vom Benutzer nach den Vorher-/Nachher-Vergleichen von Benutzerverwaltung, Versandhistorie und Inbox in DE/EN auf Desktop/Smartphone abgenommen |
 | Löschsymbol in der Glockenvorschau nach Aura-Umstellung | Vom Benutzer in der laufenden Anwendung wieder sichtbar bestätigt und abgenommen; automatisierter DE-/EN-Nachtest separat offen |
-| Responsive globale Notifications und Statussymbole | Vom Benutzer abgenommen, einschließlich responsiver Position, Aura-Innenabstand, Warn-/Fehlersymbole, rechtem Desktop-Randabstand und Titel ohne Ausrufezeichen einschließlich Statusseiten. Automatisierte Browsernachtests bleiben separat offen. |
+| Responsive globale Notifications und Statussymbole | Vom Benutzer abgenommen, einschließlich responsiver Position, Aura-Innenabstand, Warn-/Fehlersymbole, rechtem Desktop-Randabstand und Titel ohne Ausrufezeichen einschließlich Statusseiten. |
 | Benutzer anlegen/bearbeiten: Prüfung beim Speichern | Im Rahmen der Nachbearbeitung abgenommen: konkrete Notifications und rote Markierungen ohne Inline-Fehler sowie Rollenfeld links und Switches über beide Spalten. Automatisierter Browsernachtest bleibt offen. |
 | Konfiguration: Prüfung beim Speichern | Im Rahmen der Nachbearbeitung abgenommen: konkrete Notifications, rote Markierungen ohne Inline-Fehler oder automatischen Fokuswechsel und bestehende Leerwertregeln. Automatisierter Browsernachtest bleibt offen. |
 | DatePicker-Overlay | Rahmenlose Akzentaktionen und abgedunkelte Jahresspalte mit Trennlinie und nativer seitlicher Markierung vom Benutzer abgenommen; automatisierter Browsernachtest separat offen |
 | Checkbox-Markierung | Weiße Haken und Teilauswahlstriche in aktiven Checkboxen vom Benutzer abgenommen; automatisierter Browsernachtest separat offen |
-| ComboBox-Overlayabstände | Gemeinsamer Außenabstand von 8 px für Einfach-/Mehrfachauswahl samt Pagination und 2 px zwischen Auswahlflächen vom Benutzer abgenommen; automatisierter Browsernachtest separat offen |
+| ComboBox-Overlayabstände | Gemeinsamer Außenabstand von 8 px für Einfach-/Mehrfachauswahl samt Pagination und 2 px zwischen Auswahlflächen vom Benutzer abgenommen |
 | Registrierungsvalidierung | Vom Benutzer abgenommen: Prüfung erst beim Absenden mit Notification, Feldmarkierung und Rücknahme alter Markierungen beim Bearbeiten. Automatisierter Browsernachtest bleibt offen. |
 | Loginvalidierung | Vom Benutzer abgenommen: Prüfung erst beim Anmelden und Rücknahme alter Feldmarkierungen beim Bearbeiten; falsche Zugangsdaten bleiben allgemein beschrieben. Automatisierter Browsernachtest bleibt offen. |
 | Pflichtfeldindikatoren | Native rote Sternchen statt blauer Punkte einschließlich Konfiguration und Tickets vom Benutzer abgenommen. Automatisierter Browsernachtest bleibt offen. |
