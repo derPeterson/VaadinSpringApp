@@ -85,6 +85,22 @@ Der lokale [Messvergleich](../../browser-tests/runs/optimierung/vergleich.md)
 enthält die Fallzeiten, gespeicherten Anhänge und Änderungen je Klasse. Die
 Laufordnergrößen messen die gespeicherten Ergebnisse inklusive Berichten.
 
+Das Paket Seitenrahmen (`portal-view-layout`) bündelt Kontoansichten,
+Verwaltungsnavigation und externe Anmeldebereiche. Smartphone, Tablet und
+Desktop bleiben für die Navigation vertreten. Kontobestätigung und Passwortwechsel
+über Testmails, Footer-Konfiguration, erreichbare Dialoge samt Tastaturbedienung und der
+Erhalt ungespeicherter Anbieterwerte bleiben geprüft. Exakte Farb-, Schrift-
+und Abstandsvergleiche entfallen.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 26 → 20 | 249,1 → 152,5 s (−38,8 %) | 598,49 → 9,69 MiB (−98,4 %) |
+| EN | 26 → 20 | 245,6 → 147,4 s (−40,0 %) | 565,97 → 9,47 MiB (−98,3 %) |
+
+Für das Paket Seitenrahmen liegen zusätzlich Speicherstichproben im
+Fünf-Sekunden-Takt vor. Der lokale Messvergleich enthält die beobachteten
+Höchstwerte der Laufordner und den Rückgang des freien Platzes auf C:.
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort

@@ -105,6 +105,8 @@ final class BrowserSuites {
               SessionLimitBrowserTest.class,
               MaintenanceBrowserTest.class);
       case "avatar-group" -> List.of(AvatarGroupBrowserTest.class);
+      case "portal-view-layout" ->
+          List.of(CosmosDesignBrowserTest.class, ExternalLoginLayoutBrowserTest.class);
       case "responsive-foundation" ->
           List.of(
               BackgroundVariantsBrowserTest.class,

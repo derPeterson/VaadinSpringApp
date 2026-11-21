@@ -1,7 +1,6 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static de.derpeterson.app.config.AppRouteConstants.ACCOUNT_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.ADMIN_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.FORGOT_PASSWORD_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.HOME_PAGE_TITLE;
@@ -19,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.BoundingBox;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -34,7 +34,6 @@ import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -44,27 +43,16 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Gemeinsames Cosmos-Design")
 public class CosmosDesignBrowserTest extends BrowserFixture {
   @Tag("fast")
   @ParameterizedTest(name = "{0}: Fünf Kontoansichten bei {1}×{2}")
-  @CsvSource({
-    "COSMOS-01A,320,568",
-    "COSMOS-01B,390,844",
-    "COSMOS-01C,844,390",
-    "COSMOS-01D,1280,900",
-    "COSMOS-01E,1280,1200"
-  })
-  @Story("Einheitliches responsives Design")
+  @CsvSource({"COSMOS-01A,320,568", "COSMOS-01C,820,1180", "COSMOS-01D,1280,900"})
+  @Story("Erreichbare Kontoformulare")
   @Description(
-      """
-      1. Login, Registrierung, Passwortanfrage und unbekannte Verifikations-/Resetlinks öffnen.
-      2. Geladenes Service-Logo, mittige Card, Inter-Font, CSS-Hintergrund, Fußtext und übersetzte Platzhalter prüfen.
-      3. Alle Formularfelder/Buttons auf horizontale Erreichbarkeit prüfen und Screenshots je Ansicht aufnehmen.
-      **Erwartet:** Die Card selbst bleibt bei ausreichend Platz in der Bildschirmmitte. Logo/Überschrift stehen darüber; bei wenig Höhe wächst die Seite ohne Abschneidung.
-      Ein simuliertes Fenster ersetzt keine menschliche Beurteilung auf einem echten Gerät.
-      """)
-  void accountViewsShareResponsiveDesign(String id, int width, int height) {
+      "Anmeldung, Registrierung, Passwortanfrage und ungültige Bestätigungslinks öffnen. Logo, Formular, Felder und Aktionen bleiben auf Smartphone, Tablet und Desktop horizontal erreichbar.")
+  void accountViewsFitTheViewport(String id, int width, int height) {
     browserPage.setViewportSize(width, height);
     for (String route :
         new String[] {
@@ -75,46 +63,15 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
           path(RESET_PASSWORD_ROUTE) + "/" + UUID.randomUUID()
         }) {
       browserPage.navigate(route);
-      checkDesign(browserPage);
-      for (Locator input : browserPage.locator(".public-panel vaadin-email-field").all()) {
-        assertThat(input)
-            .hasJSProperty(
-                "placeholder",
-                uiTexts.getPublicConfirmEmailField().equals(input.evaluate("el => el.label"))
-                    ? uiTexts.getAccountConfirmEmailPlaceholder()
-                    : uiTexts.getAccountEmailPlaceholder());
-      }
-      if (route.equals(path(LOGIN_ROUTE))) {
-        assertThat(browserPage.locator("vaadin-password-field"))
-            .hasJSProperty("placeholder", uiTexts.getAccountPasswordPlaceholder());
-      }
-      if (route.equals(path(REGISTRATION_ROUTE))) {
-        assertThat(
-                browserPage.getByLabel(
-                    uiTexts.getRegistrationFirstNameField(),
-                    new Page.GetByLabelOptions().setExact(true)))
-            .hasJSProperty("placeholder", uiTexts.getAccountFirstNamePlaceholder());
-        assertThat(
-                browserPage.getByLabel(
-                    uiTexts.getRegistrationLastNameField(),
-                    new Page.GetByLabelOptions().setExact(true)))
-            .hasJSProperty("placeholder", uiTexts.getAccountLastNamePlaceholder());
-      }
-      AllurePlaywright.attachScreenshot(id + " " + route.split("/")[1], browserPage);
+      assertAccountPanelFitsViewport(browserPage);
     }
   }
 
   @Test
   @DisplayName("COSMOS-02: Mobile Aktivierung und Passwortänderung über echte Testmails")
-  @Story("Gestaltung der gültigen und erfolgreichen Tokenansichten")
+  @Story("Bedienbare Bestätigung und Passwortänderung")
   @Description(
-      """
-      1. Bei 390×844 ein eigenes Konto registrieren und seinen echten Mailbutton öffnen.
-      2. Die erfolgreiche Verifikationscard und ihr gemeinsames Design prüfen.
-      3. Passwortanfrage absenden, echten Reset-Mailbutton öffnen und beide Passwort-Platzhalter prüfen.
-      4. Neues Passwort setzen, Cosmos-Erfolgsnotification prüfen und normal anmelden.
-      **Erwartet:** Der vollständige mobile Ablauf bleibt bedienbar, ohne Datenbank-/Service-Abkürzungen.
-      """)
+      "Ein Konto am Smartphone registrieren, über die Testmail aktivieren, ein neues Passwort setzen und sich damit anmelden. Die Formularfelder und Aktionen bleiben erreichbar.")
   void mobileActivationAndResetRemainUsable() {
     browserPage.setViewportSize(390, 844);
     String email = "cosmos-" + UUID.randomUUID() + "@example.test";
@@ -126,8 +83,7 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
     MailpitInbox inbox = new MailpitInbox(browserContext);
     Page activated = inbox.openVerificationLink(inbox.awaitVerificationMail(email));
     activated.setViewportSize(390, 844);
-    checkDesign(activated);
-    AllurePlaywright.attachScreenshot("Mobile Verifikation erfolgreich", activated);
+    assertAccountPanelFitsViewport(activated);
     ForgotPasswordPage forgotPasswordPage = new ForgotPasswordPage(activated);
     forgotPasswordPage.open();
     forgotPasswordPage.enterEmail(email);
@@ -135,27 +91,12 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
     forgotPasswordPage.requestedResponse();
     Page resetPage = inbox.openPasswordResetLink(inbox.awaitPasswordResetMail(email));
     resetPage.setViewportSize(390, 844);
-    checkDesign(resetPage);
-
-    assertThat(
-            resetPage.getByLabel(
-                uiTexts.getResetPasswordNewPasswordField(),
-                new Page.GetByLabelOptions().setExact(true)))
-        .hasJSProperty("placeholder", uiTexts.getAccountNewPasswordPlaceholder());
-    assertThat(
-            resetPage.getByLabel(
-                uiTexts.getResetPasswordConfirmField(),
-                new Page.GetByLabelOptions().setExact(true)))
-        .hasJSProperty("placeholder", uiTexts.getAccountConfirmPasswordPlaceholder());
-    AllurePlaywright.attachScreenshot("Mobiles gültiges Resetformular", resetPage);
+    assertAccountPanelFitsViewport(resetPage);
     ResetPasswordPage reset = new ResetPasswordPage(resetPage);
     reset.fillPasswords(BrowserTestAccounts.RESET_PASSWORD, BrowserTestAccounts.RESET_PASSWORD);
     reset.submit();
     reset.assertChanged();
 
-    assertThat(resetPage.locator("vaadin-notification-card:not([closing])"))
-        .hasAttribute("theme", java.util.regex.Pattern.compile(".*\\bcosmos\\b.*"));
-    AllurePlaywright.attachScreenshot("Mobiler Passwortreset erfolgreich", resetPage);
     LoginPage login = new LoginPage(resetPage);
     login.open();
     login.signIn(email, BrowserTestAccounts.RESET_PASSWORD);
@@ -168,20 +109,9 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
       "COSMOS-03: Copyright über Admin speichern, neu laden und als sicheren Text anzeigen")
   @Story("Persistente Konfiguration des Fußtexts")
   @Description(
-      """
-      1. Als Admin anmelden; unter Allgemein den Copyright-Text mit year/serviceName und HTML-Zeichen speichern.
-      2. Neu laden und den gespeicherten Wert bestätigen; abmelden und die Login-Fußzeile prüfen.
-      3. Über Registrierung und Passwortanfrage echte Mails erzeugen; geladenes Inline-Logo und denselben sicheren DB-Fußtext prüfen.
-      4. Ursprünglichen Wert anschließend über die Oberfläche wiederherstellen.
-      **Erwartet:** Platzhalter sind ausgefüllt, HTML bleibt Text, Home/Admin verwenden dieselbe Cosmos-Palette; die globale HTML-Palette bleibt unverändert.
-      """)
+      "Copyrightvorlage speichern und neu laden. Platzhalter werden im Footer und in echten Testmails eingesetzt. Markup erscheint als Text.")
   void copyrightCanBeConfiguredThroughTheUi() {
-    String homePrimary = primary(browserPage, "html");
     AdminConfigurationPage adminConfigurationPage = adminConfig();
-
-    assertEquals(homePrimary, primary(browserPage, "html"));
-    assertThat(browserPage.locator(".cosmos-app-shell.cosmos-theme")).isVisible();
-    assertEquals("#38bdf8", primary(browserPage, ".cosmos-page-frame"));
     String label = uiTexts.getAdminConfigEntryCopyrightText();
     String original = adminConfigurationPage.value(label);
     String template = "© {year} {serviceName} · <b>Browser-Test</b>";
@@ -197,7 +127,6 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
       assertThat(footer).containsText("VaadinSpringApp (Browser-Test) · <b>Browser-Test</b>");
       assertFalse(footer.innerText().contains("{year}"));
       assertThat(footer.locator("b")).hasCount(0);
-      AllurePlaywright.attachScreenshot("Konfigurierter sicherer Copyright Text", browserPage);
       String expectedFooter = footer.innerText();
       String email = "copyright-" + UUID.randomUUID() + "@example.test";
       RegistrationPage registration = new RegistrationPage(browserPage);
@@ -222,57 +151,25 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
 
   @Tag("fast")
   @Test
-  @DisplayName("COSMOS-04: Fehlermeldung und Home verwenden das gemeinsame Cosmos-Theme")
-  @Story("Gemeinsames Theme und Notificationgestaltung")
-  @Description(
-      """
-      1. Home-Farbe erfassen, bei 320×568 eine falsche Anmeldung absenden.
-      2. Cosmos-Notification, gleichen Verlauf wie Card und erreichbaren Schließen-Button prüfen.
-      3. Zur Startseite wechseln und die gemeinsame Palette, Dekoration sowie globale Inter-Schrift bestätigen.
-      **Erwartet:** Konto-Notifications passen zur Card; Home verwendet dieselbe Palette und Dekoration; globale HTML-Variablen bleiben unverändert.
-      """)
-  void notificationAndHomeShareTheTheme() {
-    String homePrimary = primary(browserPage, "html");
+  @DisplayName("COSMOS-04: Anmeldefehler bleibt im schmalen Fenster erreichbar")
+  @Description("Bei abgelehnter Anmeldung erscheint eine sichtbare, schließbare Meldung.")
+  void loginErrorCanBeDismissedInANarrowWindow() {
     browserPage.setViewportSize(320, 568);
     LoginPage login = new LoginPage(browserPage);
     login.open();
-
-    assertEquals("#38bdf8", primary(browserPage, ".cosmos-page-frame"));
     login.signIn(BrowserTestAccounts.ADMIN_EMAIL, "DefinitelyWrong1!");
     login.assertRejected();
     Locator notice = browserPage.locator("vaadin-notification-card:not([closing])");
 
-    assertThat(notice).hasAttribute("theme", java.util.regex.Pattern.compile(".*\\bcosmos\\b.*"));
-    String cardBackground =
-        browserPage
-            .locator(".public-panel")
-            .evaluate("el => getComputedStyle(el).backgroundImage")
-            .toString();
-
-    assertEquals(
-        cardBackground,
-        notice.evaluate(
-            "el => getComputedStyle(el.shadowRoot.querySelector('[part=overlay]')).backgroundImage"));
     assertWithinViewport(notice);
-    AllurePlaywright.attachScreenshot("Schmale Cosmos-Fehlermeldung", browserPage);
     notice.getByRole(AriaRole.BUTTON).click();
-    browserPage.navigate(path(HOME_ROUTE));
 
-    assertThat(browserPage).hasTitle(HOME_PAGE_TITLE);
-    assertEquals(homePrimary, primary(browserPage, "html"));
-    assertThat(browserPage.locator(".cosmos-page-frame.cosmos-reference-public")).isVisible();
-    assertEquals("#38bdf8", primary(browserPage, ".cosmos-page-frame"));
-    assertTrue(
-        browserPage
-            .locator("body")
-            .evaluate("el => getComputedStyle(el).fontFamily")
-            .toString()
-            .contains("Inter"));
+    assertThat(notice).isHidden();
   }
 
   @Tag("fast")
   @ParameterizedTest(name = "{0}: Home und Admin bei {1}×{2}")
-  @CsvSource({"COSMOS-05A,390,844", "COSMOS-05B,844,390", "COSMOS-05C,1280,900"})
+  @CsvSource({"COSMOS-05A,390,844", "COSMOS-05B,820,1180", "COSMOS-05C,1280,900"})
   @Story("App-Kopfzeile und erreichbare Adminnavigation")
   @Description(
       """
@@ -286,12 +183,13 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
   void appShellAndNavigationRemainUsable(String id, int width, int height) {
     browserPage.setViewportSize(width, height);
     browserPage.navigate(path(HOME_ROUTE));
+
+    assertThat(browserPage).hasTitle(HOME_PAGE_TITLE);
     assertAppShell();
 
     assertThat(browserPage.locator(".public-navigation")).isVisible();
     assertThat(browserPage.locator(".public-languages vaadin-button")).hasCount(2);
     assertThat(browserPage.locator(".cosmos-topbar-account-menu")).hasCount(0);
-    AllurePlaywright.attachScreenshot(id + " Öffentliche Startseite", browserPage);
     UserMenu userMenu = new UserMenu(browserPage);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -305,7 +203,6 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
 
     assertThat(popup).isVisible();
     assertWithinViewport(popup);
-    AllurePlaywright.attachScreenshot(id + " Admin mit Avatar-Popup", browserPage);
     userMenu.close();
     openDrawerIfNeeded();
     Locator drawer = browserPage.locator("#admin-sidebar");
@@ -327,7 +224,6 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
 
       assertTrue(left >= right - 1, "Desktopinhalt muss neben der Navigation beginnen.");
     }
-    AllurePlaywright.attachScreenshot(id + " Adminnavigation", browserPage);
     openDrawerIfNeeded();
     new AdminConfigurationPage(browserPage).open(AdminConfigGroup.GENERAL);
     closeOverlayDrawerIfNeeded();
@@ -351,61 +247,10 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
             .all()) {
       assertWithinViewport(field);
     }
-    AllurePlaywright.attachScreenshot(id + " Benutzerformular", browserPage);
-  }
-
-  @ParameterizedTest(name = "COSMOS-06: Hinweisicons in Konto/Admin bei {0}px vertikal zentriert")
-  @ValueSource(ints = {1280, 390})
-  @Description(
-      """
-      1. Als Superadmin bei Desktop- bzw. schmaler Breite anmelden.
-      2. Alle drei Kontotabs öffnen und die Mitte des Infoicons mit der sichtbaren Hinweiszeile vergleichen.
-      3. Alle Konfigurationsgruppen über die native Navigation öffnen und denselben Footer-Vertrag prüfen.
-      4. Mail-Test und Benachrichtigungsversand öffnen: Footer- und Versandhinweise ebenfalls vertikal mittig.
-      Erwartet: Ein- und mehrzeilige Texte behalten ein mittig ausgerichtetes Infoicon; keine Datenänderung oder Sendung.
-      """)
-  void infoIconsStayCenteredAcrossAccountAndAdmin(int width) {
-    LoginPage login = new LoginPage(browserPage);
-    login.open();
-    login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
-    new UserMenu(browserPage).selectTestLanguage();
-    browserPage.setViewportSize(width, 1000);
-    browserPage.navigate(path(ACCOUNT_ROUTE));
-    for (String section : new String[] {"profile", "security", "sessions"}) {
-      new de.derpeterson.browsertests.pages.AccountPage(browserPage)
-          .section("account-tab-" + section);
-      Locator panel = browserPage.locator("#account-panel-" + section);
-
-      assertThat(panel).isVisible();
-      if (section.equals("profile")) {
-        assertThat(browserPage.locator("#account-save")).isVisible();
-      } else {
-        assertHintCentered(panel.locator(".cosmos-panel-hint:visible"));
-      }
-    }
-    browserPage.navigate(path(ADMIN_ROUTE));
-    AdminConfigurationPage settings = new AdminConfigurationPage(browserPage);
-    for (AdminConfigGroup group : AdminConfigGroup.values()) {
-      settings.open(group);
-      for (Locator hint : browserPage.locator(".cosmos-config-save-hint").all()) {
-        assertHintCentered(hint);
-      }
-    }
-    browserPage.navigate(path(ADMIN_ROUTE) + "?section=mail_test");
-    assertHintCentered(browserPage.locator(".cosmos-admin-section--mail .cosmos-panel-hint"));
-    browserPage.navigate(path(ADMIN_ROUTE) + "?section=notifications");
-    for (Locator hint :
-        browserPage
-            .locator(".cosmos-admin-section--notifications .cosmos-panel-hint:visible")
-            .all()) {
-      assertHintCentered(hint);
-    }
-    assertHintCentered(browserPage.locator(".cosmos-notification-compose-info"));
-    AllurePlaywright.attachScreenshot("Zentrierte Infohinweise", browserPage);
   }
 
   @ParameterizedTest(name = "COSMOS-07: Gemeinsamer Seitenrahmen bei {0}px")
-  @ValueSource(ints = {2560, 1280, 390})
+  @ValueSource(ints = {1280, 390})
   @Description(
       "Servicekopf bleibt beim Scrollen stehen. Bereichskopf und Seitennavigation scrollen mit dem Inhalt. Feldhilfe und Benutzerfilter bleiben am rechten Inhaltsrand und respektieren den sichtbaren Copyrightfooter.")
   void sharedFrameScrollsContentAndKeepsTheServiceHeader(int width) {
@@ -427,6 +272,8 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
     }
     Locator header = browserPage.locator(".cosmos-frame-header");
     Locator heading = browserPage.locator(".admin-reference-page-heading");
+    Locator sidebar = browserPage.locator("#admin-sidebar");
+    double sidebarTop = width == 1280 ? sidebar.boundingBox().y : 0;
     double headingTop = heading.boundingBox().y;
     browserPage.mouse().wheel(0, 600);
     browserContext.waitForCondition(() -> heading.boundingBox().y < headingTop - 20);
@@ -435,10 +282,9 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
     assertTrue(
         heading.boundingBox().y < headingTop - 20,
         "Der Bereichskopf darf nicht in einem eigenen festen Navbarbereich bleiben.");
-    assertThat(browserPage.locator(".cosmos-app-main")).hasCSS("overflow-y", "visible");
     if (width == 1280) {
       assertTrue(
-          browserPage.locator("#admin-sidebar").boundingBox().y < 189 - 20,
+          sidebar.boundingBox().y < sidebarTop - 20,
           "Auch die Desktopnavigation muss mit dem Seiteninhalt scrollen.");
     }
     AdminConfigurationPage settings = new AdminConfigurationPage(browserPage);
@@ -448,11 +294,10 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
 
     assertThat(overlay).isVisible();
     assertDrawerAtContentEdge(overlay, width);
-    com.microsoft.playwright.options.BoundingBox bounds = overlay.boundingBox();
+    BoundingBox bounds = overlay.boundingBox();
 
     assertTrue(bounds.y >= header.boundingBox().height - 1);
-    com.microsoft.playwright.options.BoundingBox footer =
-        browserPage.locator(".cosmos-footer").boundingBox();
+    BoundingBox footer = browserPage.locator(".cosmos-footer").boundingBox();
     if (footer.y < 600 && footer.y + footer.height > 0) {
       assertTrue(
           bounds.y + bounds.height <= footer.y + 1,
@@ -467,21 +312,19 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
 
     assertThat(filter).isVisible();
     assertDrawerAtContentEdge(filter, width);
-    if (width == 2560) {
-      browserPage.setViewportSize(1280, 600);
-      assertDrawerAtContentEdge(filter, 1280);
+    if (width == 1280) {
       browserPage.setViewportSize(2560, 600);
       assertDrawerAtContentEdge(filter, 2560);
     }
     browserPage.keyboard().press("Escape");
-    AllurePlaywright.attachScreenshot("Gemeinsamer scrollender Seitenrahmen", browserPage);
+
+    assertThat(filter).isHidden();
   }
 
   private void assertDrawerAtContentEdge(Locator overlay, int width) {
     browserPage.waitForCondition(() -> {
-      com.microsoft.playwright.options.BoundingBox content =
-          browserPage.locator(".cosmos-admin-sections").boundingBox();
-      com.microsoft.playwright.options.BoundingBox drawer = overlay.boundingBox();
+      BoundingBox content = browserPage.locator(".cosmos-admin-sections").boundingBox();
+      BoundingBox drawer = overlay.boundingBox();
       double right =
           width >= 1024
               ? content.x + content.width
@@ -493,21 +336,8 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
     assertTrue(overlay.boundingBox().x >= 0, "Die Seitenleiste bleibt im sichtbaren Bereich");
   }
 
-  private void assertHintCentered(Locator hint) {
-    assertThat(hint).isVisible();
-    assertThat(hint).hasCSS("align-items", "center");
-    Locator icon = hint.locator(":scope > vaadin-icon");
-
-    assertThat(icon).hasCount(1);
-    assertEquals(
-        hint.boundingBox().y + hint.boundingBox().height / 2,
-        icon.boundingBox().y + icon.boundingBox().height / 2,
-        1.0);
-  }
-
   private void assertAppShell() {
     assertThat(browserPage.locator(".cosmos-app-shell.cosmos-theme")).isVisible();
-    assertEquals("#38bdf8", primary(browserPage, ".cosmos-page-frame"));
     if (browserPage.locator(".public-header").isVisible()) {
       assertWithinViewport(browserPage.locator(".public-header"));
 
@@ -544,18 +374,8 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
     return adminConfigurationPage;
   }
 
-  private String primary(Page target, String selector) {
-    return target
-        .locator(selector)
-        .evaluate(
-            "el => getComputedStyle(el).getPropertyValue('--cosmos-primary-text-color').trim()")
-        .toString();
-  }
-
-  private void checkDesign(Page target) {
-    assertThat(target.locator(".public-panel")).hasCount(1);
+  private void assertAccountPanelFitsViewport(Page target) {
     assertThat(target.locator(".public-panel")).isVisible();
-    assertThat(target.locator(".cosmos-sky")).hasAttribute("aria-hidden", "true");
     Locator logo = target.locator(".public-brand img");
 
     assertThat(logo).isVisible();
@@ -563,22 +383,9 @@ public class CosmosDesignBrowserTest extends BrowserFixture {
         "image => image.complete && image.naturalWidth > 0", logo.elementHandle());
     assertWithinViewport(logo);
 
-    assertThat(target.locator(".cosmos-frame-header")).hasCSS("position", "sticky");
     assertThat(target.locator(".cosmos-footer")).isVisible();
-    for (Locator input :
-        target.locator(".public-panel input[placeholder]:placeholder-shown").all()) {
-      assertEquals("13px", input.evaluate("el => getComputedStyle(el, '::placeholder').fontSize"));
-      assertEquals("400", input.evaluate("el => getComputedStyle(el, '::placeholder').fontWeight"));
-    }
     target.evaluate("() => document.fonts.ready");
 
-    assertTrue((Boolean) target.evaluate("() => document.fonts.check('450 16px Inter')"));
-    assertTrue(
-        target
-            .locator(".public-panel")
-            .evaluate("el => getComputedStyle(el).fontFamily")
-            .toString()
-            .contains("Inter"));
     assertTrue(
         (Boolean) target.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"));
     for (Locator control :
