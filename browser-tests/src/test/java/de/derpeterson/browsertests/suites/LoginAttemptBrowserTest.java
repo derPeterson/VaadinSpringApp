@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Anmeldeversuche begrenzen")
 public class LoginAttemptBrowserTest extends BrowserFixture {
   private AdminConfigurationPage settings;

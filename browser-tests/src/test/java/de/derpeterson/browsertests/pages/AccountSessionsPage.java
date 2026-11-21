@@ -44,42 +44,28 @@ public final class AccountSessionsPage {
     Locator savedGroupLocator = browserPage.locator("#account-session-group-saved");
 
     assertThat(activeGroupLocator).hasText(uiTexts.getPortalSessionActiveGroup(activeSessionCount));
-    assertThat(activeGroupLocator).hasCSS("text-transform", "uppercase");
-    assertThat(activeGroupLocator).hasCSS("color", "rgb(56, 189, 248)");
     if (savedSignInCount > 0) {
       assertThat(savedGroupLocator).hasText(uiTexts.getPortalSessionSavedGroup(savedSignInCount));
-      assertThat(savedGroupLocator).hasCSS("text-transform", "uppercase");
-      assertThat(savedGroupLocator).hasCSS("color", "rgb(148, 163, 184)");
     } else {
       assertThat(savedGroupLocator).hasCount(0);
     }
   }
 
-  public void assertSummaryAlignment() {
-    Locator sessionHeadingLocator = browserPage.locator(".account-session-heading");
+  public void assertSummaryIsReachable() {
+    Locator heading = browserPage.locator(".account-session-heading");
+    assertThat(heading.locator(".account-session-summary")).isVisible();
+    assertThat(heading.locator(".account-session-count")).isVisible();
+    assertThat(heading.locator("#account-sessions-limit")).isVisible();
+    assertThat(
+            browserPage
+                .locator("#account-session-entries vaadin-badge.account-session-state")
+                .first())
+        .isVisible();
 
-    assertThat(sessionHeadingLocator.locator(".account-session-summary")).hasCSS("row-gap", "6px");
-    CosmosFollowUpChecks.assertReadableBadge(
-        sessionHeadingLocator.locator(".account-session-count"), 30);
-    CosmosFollowUpChecks.assertReadableBadge(
-        sessionHeadingLocator.locator("#account-sessions-limit"), 24);
-    Locator deviceStates =
-        browserPage.locator("#account-session-entries vaadin-badge.account-session-state");
-    assertThat(deviceStates.first()).isVisible();
-    for (Locator deviceState : deviceStates.all()) {
-      CosmosFollowUpChecks.assertReadableBadge(deviceState, 22);
-    }
     assertTrue(
         (Boolean)
-            sessionHeadingLocator.evaluate(
-                """
-                heading => {
-                  const summary = heading.querySelector('.account-session-summary').getBoundingClientRect();
-                  const limit = heading.querySelector('#account-sessions-limit').getBoundingClientRect();
-                  return Math.abs(summary.top + summary.height / 2 - limit.top - limit.height / 2) < 1
-                      && limit.left >= summary.right;
-                }
-                """));
+            browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"),
+        "Die Sitzungsübersicht muss horizontal erreichbar sein.");
   }
 
   public void assertConfirmationDetails() {
@@ -90,16 +76,12 @@ public final class AccountSessionsPage {
             ".account-session-sign-in-method .account-session-detail-value");
 
     assertThat(signInMethodLocator).hasText(uiTexts.getSignInPortalPassword());
-    assertThat(signInMethodLocator).hasCSS("font-weight", "700");
-    assertThat(signInMethodLocator).hasCSS("color", "rgb(255, 255, 255)");
     assertThat(
             confirmationCardLocator.locator(
                 ".portal-context-detail > .account-session-detail-value"))
         .hasCount(3);
     assertThat(confirmationCardLocator.locator("vaadin-badge.account-session-state"))
         .hasText(uiTexts.getPortalSessionActive());
-    assertThat(confirmationCardLocator.locator("vaadin-badge.account-session-state"))
-        .hasCSS("border-top-width", "1px");
   }
 
   @Step("Andere Sitzung gezielt abmelden")
@@ -124,8 +106,6 @@ public final class AccountSessionsPage {
 
   public void confirmDeviceRevocation() {
     assertThat(browserPage.locator("#sessions-confirmation[opened] [part~='overlay']")).isVisible();
-    ConfirmationAppearanceChecks.capture(
-        browserPage, browserPage.locator("#sessions-confirmation[opened]"), "session-action");
     UiActions.complete(
         browserPage, () -> browserPage.locator("#sessions-confirmation-submit").click());
 

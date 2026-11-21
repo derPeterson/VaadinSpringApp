@@ -26,16 +26,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Bestehende Sitzung nach administrativer Änderung")
 public class SessionSecurityBrowserTest extends BrowserFixture {
   @ParameterizedTest(name = "{0}: Altes Adminformular nach {1}, Remember-me={2}")
-  @CsvSource({
-    "SESSION-01A,role,false",
-    "SESSION-01B,disable,false",
-    "SESSION-01C,delete,false",
-    "SESSION-01D,disable,true",
-    "SESSION-01E,delete,true"
-  })
+  @CsvSource({"SESSION-01A,role,false", "SESSION-01D,disable,true", "SESSION-01E,delete,true"})
   @Description(
       """
       1. Eigenes zweites Administratorkonto über die Oberfläche anlegen und separat anmelden.

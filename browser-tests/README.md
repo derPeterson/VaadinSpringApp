@@ -95,7 +95,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `optimization-pilot` | Anmeldung, Konfigurations- und Kontoformulare, Reiter, Benachrichtigungen, Kontoaktionen, lange Kontodaten und segmentierte Auswahl | 35 |
 | `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, bedienbare Überlaufpfeile und Auswahl | 4 |
 | `identity-overflow` | Lange Benutzerangaben in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 2 |
-| `mobile-confirmation-footers` | Formularschutz und gesammelte Abmeldung. Aktionen, Fokus, Abbruch und fortbestehende aktuelle Sitzung prüfen. | 3 |
+| `mobile-confirmation-footers` | Formularschutz und gesammelte Abmeldung. Aktionen, Fokus, Abbruch und fortbestehende aktuelle Sitzung prüfen. | 2 |
 | `account-action-cards` | Konto deaktivieren/löschen bei 1280/390 px: mobile Ausrichtung, erreichbare Aktionen und abbrechbare Identitätsbestätigung | 2 |
 | `configuration-footers` | Erreichbare Konfigurationsaktionen für Admin/Superadmin, beide Anmeldeanbieter, Queue-Assistent und vier 2FA-Rollen bei 1280/390 px mit mobiler Vollbreite | 6 |
 | `profile-notification` | Profil speichern, Erfolgsmeldung schließen und geänderte Daten erneut speichern | 1 |
@@ -104,10 +104,10 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `avatar-group` | Administrative Empfängervorschau bei 1280/390 px mit 1/2/3/5/6/7/9 eigenen Empfängern: Avatarrahmen, Überlauf, sichtbare Zeilenzahl, Maus- und Tastaturbedienung, Suche und Auswahl bei gleichen Namen sowie Rückfokus. Die Vorschau löst keinen Versand aus | 2 |
 | `queue-cleanup-appearance` | Nur Assistentenwarnung und manuelle Bereinigungsbestätigung bei 1280/390 px: Gestaltung und alle vier Abbruchwege, ohne Bereinigung auszuführen | 2 |
 | `infrastructure` | Startseite, Bilder, Loginformular, Mailpit-Erreichbarkeit und HTTPS-/HTTP-Grenze | 4 |
-| `https-night` | Infrastruktur und Remember-me: normale Profile, echter Chromium-/Serverneustart; mit zwei Workern gezielter Nachtlaufnachweis | 8 |
+| `https-night` | Infrastruktur und gespeicherte Anmeldung über echten Chromium- und Anwendungsneustart | 7 |
 | `authentication` | Admin-/Benutzerlogin, Fehler einschließlich Weiterleitungen, Gastzugriff und Logout | 8 |
-| `login-attempts` | Drei Sperr-/Resetfälle plus acht Anmelde- und vier Remember-me-Regressionsfälle | 15 |
-| `session-limits` | Sitzungslimit, eigene Sitzungsverwaltung einschließlich Serverneustart und Login-/Remember-me-/Rechte-/Sitzungsregressionen | 39 |
+| `login-attempts` | Drei Fälle für Anmeldegrenze und Rücksetzen, acht Anmeldefälle und drei Fälle zur gespeicherten Anmeldung | 14 |
+| `session-limits` | Sitzungslimit, eigene Sitzungsverwaltung einschließlich Serverneustart und Login-/Remember-me-/Rechte-/Sitzungsregressionen | 36 |
 | `external-login` | Google/Microsoft mit eigenem OIDC-Anbieter, Admin-Anbietereinrichtung, freiwillige Profilfelder sowie bestehende Registrierungs-/Konto-/Sicherheitsfälle und Formularpanels | 62 |
 | `external-login-flow` | Externe Anmeldungen, Superadmin-Anbietereinrichtung mit 2FA, Verknüpfungen, geschützte Google-Ersteinrichtung und frische Microsoft-Bestätigung, Browserneustart, E-Mail-Änderung, Anmeldewege, optionale Adminprofilfelder, Kontobestätigung per Ersatzcode, vollständig deaktivierte Anbieter sowie Standardmeldungen nach Rücksprüngen | 33 |
 | `external-login-settings` | Bestehende Anbieterfälle gezielt: Superadmin-Einrichtung mit 2FA, verschlüsselte Zugangsdaten nach Speichern/Neustart und Kontozugriff bei deaktivierten Anbietern, jeweils Desktop/Smartphone | 6 |
@@ -134,8 +134,9 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `public-panels` | E-Mail-Änderung und Reaktivierung über mobile Bestätigungsseiten mit echten Testmails | 2 |
 | `public-account-flows` | Gemeinsame Auswahl für Registrierung, Passwortreset, öffentliche Bestätigungen und Sprach-/Tastaturbedienung | 18 |
 | `account-security` | Passwortvalidierung/-wechsel mit SMTP-Mail und verifizierte E-Mail-Änderung mit beiden Sicherheitsmails | 4 |
-| `session-persistence` | Gezielte Neustartabnahme: Sitzungs-/Loginfälle, Wartung und eigene Kontosicherheit | 52 |
-| `session-management` | Eigene Sitzungen, Einzel-/Sammelwiderruf, dauerhafte Anmeldung, UI-Neuaufbau, abgelaufene Sitzung mit gespeichertem Zugang und eingeschränkter Login | 7 |
+| `session-persistence` | Gezielte Neustartabnahme: Sitzungs-/Loginfälle, Wartung und eigene Kontosicherheit | 49 |
+| `session-management` | Eigene Sitzungen, Einzel- und Sammelwiderruf, gespeicherte Anmeldung, Neustart, Ablauf und eingeschränkter Login | 7 |
+| `session-behavior` | Vollständige Klassen für Anmeldegrenzen, Sitzungen, gespeicherte Anmeldung und gesperrte Maillinks | 25 |
 | `sign-in-session-layout` | Anmeldeinformationen im Benutzerformular, Sitzungsgruppen, Anmeldewege und Abmeldebestätigungen im Konto und am Sitzungslimit, Desktop und Smartphone | 4 |
 | `account-settings` | Profil speichern, Sprachwahl, Formularentwürfe, Bildwechsel, Status, Deaktivierung und Löschung mit tatsächlichen Bestätigungen | 13 |
 | `account-lifecycle` | Einzelvalidierungen, kanonisierte Dubletten, unverifizierte Anfrage und altes Resetformular | 5 |
@@ -145,7 +146,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `user-management` | Suche/Pagination, Filterentwürfe/Badges, Anlage, Bearbeitung, sichere Dialogaktionen und Passwortbestätigung und kompakte Zeit | 18 |
 | `metric-cards` | Konten-Karte und Postfach-Kennzahlen auf Desktop/Smartphone: Darstellung, Zähleränderungen, Filter und Sprache | 4 |
 | `confirmation-dialog` | Sammellesebestätigung in Inbox und Glockenvorschau: Vergleichsaufnahmen/Messwerte, Abbrechen, Close, Escape, Außenklick, Tastaturfokus und bestätigte persistente Lesemarkierung auf Desktop/Smartphone | 2 |
-| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 14 |
+| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 12 |
 | `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 9 |
 | `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
 | `native-cards` | Erreichbarkeit der Konto- und Verwaltungskarten auf Desktop und Smartphone, Mailqueue-Assistent und Ticketablauf mit Direktlink | 2 |
@@ -154,10 +155,10 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `user-filters` | Entwürfe/Anwenden/Badges, Kalender/Datumabhängigkeit, Zeitoverlay und kombinierte Filter/Reset und kompakte Zeit mit Sprachwechsel | 5 |
 | `aura-fields` | Kalender und erneut geöffnete Zeitauswahl der Benutzerfilter auf Desktop und Smartphone | 2 |
 | `user-access` | Sperren/Freigeben, Rollenvergabe/-entzug mit und ohne bestehende Sitzung, Superadmin-/Gastzugriff, unverifizierte Konten, zwei offene Formulare und Selbstschutz | 8 |
-| `session-security` | Alte Speichern-Aktion nach Rollenentzug/Sperre/Löschung, Sperre/Löschung auch mit Remember-me | 5 |
+| `session-security` | Alte Aktionen nach Rollenentzug, Sperre und Löschung. Gespeicherte Anmeldung respektiert Sperre und Löschung. | 3 |
 | `blocked-links` | Alte Verifikations-/Resetbuttons nach Adminänderung; neutrale Anfrage gesperrter Adresse | 5 |
-| `security-journeys` | Sitzungs- und Maillinkfälle gemeinsam | 10 |
-| `remember-me` | Echter Chromium- und Anwendungsneustart mit/ohne Remember-me und nach Logout | 4 |
+| `security-journeys` | Rollenentzug, Sperre, Löschung und echte Maillinks mit diesen Kontozuständen | 8 |
+| `remember-me` | Echter Chromium-Neustart mit und ohne Remember-me. Zwei Konten prüfen unabhängig voneinander denselben Anwendungsneustart. | 3 |
 | `user-status` | Manuelle Wahl, Live-Anzeige in zweitem Tab, Abwesenheit/Rückkehr | 2 |
 | `configuration` | String-, Boolean- und Dauerwerte, Sprachwechsel mit Feldfehlern, Offline-Speichern, native SideNav, Klick-Infos und Enter-Bedienung | 15 |
 | `configuration-follow-up` | Feldhilfen, Zeitfelder und Formularschutz einschließlich Anbieter-/2FA-Entwürfen auf Desktop und Smartphone, bestehende und neue Sitzungsfristen sowie SMTP-Wechsel | 12 |
@@ -169,11 +170,11 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `admin-mail` | Formularfehler, Feldinfos/Sprachwechsel, sicherer mehrzeiliger Text und tatsächliche Unicode-SMTP-Mails | 3 |
 | `token-expiry` | Echte Mindestdauer ab E-Mail-Eingang, erneuter Verifikationsversand, abgelaufener Link im offenen Resetformular und korrigierbare Anfragefehler | 3 |
 | `remaining-configuration` | Konfiguration, Adminmail und Tokenablauf gemeinsam | 21 |
-| `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 27 |
+| `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 30 |
 | `login-layout` | Anmeldung bei vier Fenstergrößen, Maus- und Tastaturbedienung, Anmeldefehler, erfolgreiche Wiederholung und Link zur Registrierung | 5 |
 | `responsive-foundation` | Gemeinsame Auswahl der vollständigen Klassen für Hintergrund, responsiven Login und native Karten | 9 |
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
-| `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 22 |
+| `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 21 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
 | `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 35 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |

@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Gleichzeitige Sitzungen begrenzen")
 public class SessionLimitBrowserTest extends BrowserFixture {
   private AdminConfigurationPage settings;

@@ -149,6 +149,17 @@ bleiben mit echten Testmails und über die Oberfläche abgedeckt.
 | DE | 32 → 22 | 1455,0 → 697,9 s (−52,0 %) | 1596,26 → 81,72 MiB (−94,9 %) |
 | EN | 32 → 22 | 1443,7 → 688,8 s (−52,3 %) | 1520,54 → 78,32 MiB (−94,8 %) |
 
+Das Paket „Anmeldung, Sitzungen und gesperrte Links“ (`session-behavior`) prüft
+Anmeldegrenzen, einzelne und gesammelte Abmeldungen, gesperrte Konten
+sowie echte Aktivierungs- und Resetlinks. Zwei getrennte Sitzungen prüfen
+beide Varianten der Anmeldung im selben Anwendungsneustart. Die echten
+Chromium-Neustarts bleiben eigene Fälle.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 30 → 25 | 637,9 → 470,6 s (−26,2 %) | 1866,87 → 548,13 MiB (−70,6 %) |
+| EN | 30 → 25 | 621,6 → 460,9 s (−25,9 %) | 1755,09 → 515,38 MiB (−70,6 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -156,13 +167,6 @@ bleiben mit echten Testmails und über die Oberfläche abgedeckt.
 
 ### Noch offene Klassenpakete
 
-- [ ] Anmeldung, Sitzungen und gesperrte Links
-  `LoginAttemptBrowserTest`,
-  `SessionManagementBrowserTest`,
-  `SessionSecurityBrowserTest`,
-  `SessionLimitBrowserTest`,
-  `RememberMeBrowserTest`,
-  `BlockedLinksBrowserTest`
 - [ ] Benutzerverwaltung
   `UserAccessBrowserTest`,
   `UserFiltersBrowserTest`,

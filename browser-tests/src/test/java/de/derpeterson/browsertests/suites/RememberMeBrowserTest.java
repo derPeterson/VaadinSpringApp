@@ -24,10 +24,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Remember-me mit echtem Browserneustart")
 public class RememberMeBrowserTest extends BrowserFixture {
   @TempDir Path profile;
@@ -98,44 +97,59 @@ public class RememberMeBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @CsvSource({"false, AUTH-07C", "true, AUTH-07D"})
-  @DisplayName("AUTH-07C/D: Anmeldung nach echtem Anwendungsneustart")
+  @Test
+  @DisplayName("AUTH-07C/D: Beide Anmeldearten überleben den Anwendungsneustart bis zur Abmeldung")
   @Description(
-      """
-      1. Eigenes Konto über die Benutzerverwaltung erstellen und mit/ohne Remember-me anmelden.
-      2. Zweiten angemeldeten Tab im selben Kontext öffnen und nur die eigene Testanwendung neu starten.
-      3. Beide Tabs neu laden: dieselbe Identität bleibt mit und ohne Remember-me erhalten.
-      4. Abmelden, Anwendung erneut starten und beide Tabs laden: keine Anmeldung mehr.
-      **Erwartet:** Serverneustart erhält den bestehenden Sitzungsplatz, Logout beendet ihn dauerhaft.
-      Browserprozess-Neustarts ohne Remember-me bleiben gesondert anonym.
-      """)
-  void serverRestartRestoresBothLoginKinds(boolean remember, String caseId) throws Exception {
-    String email = createUser();
-    try (BrowserActor actor = new BrowserActor(testBrowser)) {
-      actor.login(email, BrowserTestAccounts.USER_PASSWORD, remember);
-      new UserMenu(actor.browserPage).assertUserSignedInWithoutAdminAction(email);
-      Page second = actor.browserContext.newPage();
-      second.navigate(path(HOME_ROUTE));
-      new UserMenu(second).assertUserSignedInWithoutAdminAction(email);
+      "Zwei Konten mit und ohne Remember-me in getrennten Kontexten anmelden. Nach einem gemeinsamen Serverneustart bleiben beide Tabs je Kontext angemeldet. Ein weiterer Neustart erhält die Abmeldung.")
+  void serverRestartRestoresBothLoginKinds() throws Exception {
+    String ordinaryEmail = createUser();
+    String savedEmail = createUserInAdmin();
+    try (BrowserActor ordinary = new BrowserActor(testBrowser);
+        BrowserActor remembered = new BrowserActor(testBrowser)) {
+      Page ordinaryTab = signInInTwoTabs(ordinary, ordinaryEmail, false);
+      Page rememberedTab = signInInTwoTabs(remembered, savedEmail, true);
       BrowserTestRunner.restartTestApplication();
-      actor.browserPage.reload();
-      second.reload();
-      new UserMenu(actor.browserPage).assertUserSignedInWithoutAdminAction(email);
-      new UserMenu(second).assertUserSignedInWithoutAdminAction(email);
-      if (remember) {
-        assertTrue(
-            actor.browserContext.cookies().stream()
-                .anyMatch(cookie -> cookie.name.equals("remember-me")));
-      }
-      new UserMenu(actor.browserPage).requestSignOut();
+      assertRestored(ordinary.browserPage, ordinaryEmail);
+      assertRestored(ordinaryTab, ordinaryEmail);
+      assertRestored(remembered.browserPage, savedEmail);
+      assertRestored(rememberedTab, savedEmail);
+
+      assertTrue(
+          remembered.browserContext.cookies().stream()
+              .anyMatch(cookie -> cookie.name.equals("remember-me")));
+      signOutBeforeRestart(ordinary.browserPage, ordinaryEmail);
+      signOutBeforeRestart(remembered.browserPage, savedEmail);
       BrowserTestRunner.restartTestApplication();
-      actor.browserPage.navigate(path(HOME_ROUTE));
-      second.navigate(path(HOME_ROUTE));
-      new UserMenu(actor.browserPage).selectTestLanguage();
-      assertAnonymous(actor.browserPage, email);
-      assertAnonymous(second, email);
+      openAnonymousHome(ordinary.browserPage, ordinaryEmail);
+      openAnonymousHome(ordinaryTab, ordinaryEmail);
+      openAnonymousHome(remembered.browserPage, savedEmail);
+      openAnonymousHome(rememberedTab, savedEmail);
     }
+  }
+
+  private Page signInInTwoTabs(BrowserActor actor, String email, boolean remember) {
+    actor.login(email, BrowserTestAccounts.USER_PASSWORD, remember);
+    new UserMenu(actor.browserPage).assertUserSignedInWithoutAdminAction(email);
+    Page second = actor.browserContext.newPage();
+    second.navigate(path(HOME_ROUTE));
+    new UserMenu(second).assertUserSignedInWithoutAdminAction(email);
+    return second;
+  }
+
+  private void assertRestored(Page page, String email) {
+    page.reload();
+    new UserMenu(page).assertUserSignedInWithoutAdminAction(email);
+  }
+
+  private void signOutBeforeRestart(Page page, String email) {
+    new UserMenu(page).requestSignOut();
+    openAnonymousHome(page, email);
+  }
+
+  private void openAnonymousHome(Page page, String email) {
+    page.navigate(path(HOME_ROUTE));
+    new UserMenu(page).selectTestLanguage();
+    assertAnonymous(page, email);
   }
 
   private void signIn(PersistentBrowserActor actor, String email, boolean remember) {
@@ -181,6 +195,10 @@ public class RememberMeBrowserTest extends BrowserFixture {
     login.open();
     login.signIn(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
+    return createUserInAdmin();
+  }
+
+  private String createUserInAdmin() {
     String email = "remember-" + UUID.randomUUID() + "@example.test";
     new AdminUsersPage(browserPage).createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
     return email;

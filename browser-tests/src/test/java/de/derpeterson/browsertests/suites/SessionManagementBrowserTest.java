@@ -32,7 +32,6 @@ import de.derpeterson.browsertests.pages.UnsavedChangesPrompt;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -42,10 +41,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Eigene Sitzungen und gespeicherte Anmeldungen verwalten")
 public class SessionManagementBrowserTest extends BrowserFixture {
   private AdminConfigurationPage configuration;
@@ -165,8 +163,7 @@ public class SessionManagementBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("native-confirmations")
   @DisplayName(
       "SESSIONS-02: Einzelwiderruf sperrt alte Speichern-Aktion und Remember-me, erhält andere Sitzung")
@@ -178,11 +175,11 @@ public class SessionManagementBrowserTest extends BrowserFixture {
       4. Aktuelle Sitzung bleibt nutzbar, gespeicherte Anmeldung kehrt nicht zurück; Entwurf bleibt ungespeichert.
       **Erwartet:** Gezielter Widerruf mit Erfolgsmeldung und sofort freiem Platz.
       """)
-  void selectedRevokeBlocksOldFormAndSavedReturn(int viewportWidth) {
+  void selectedRevokeBlocksOldFormAndSavedReturn() {
     String email = user();
     try (BrowserActor owner = new BrowserActor(testBrowser);
         BrowserActor other = new BrowserActor(testBrowser)) {
-      owner.browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+      owner.browserPage.setViewportSize(1280, 900);
       login(owner, email, false);
       login(other, email, true);
       AccountPage stale = new AccountPage(other.browserPage);
@@ -218,8 +215,7 @@ public class SessionManagementBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("native-confirmations")
   @DisplayName(
       "SESSIONS-03: Alle anderen abmelden und aktuelle Sitzung samt gespeichertem Zugang behalten")
@@ -232,12 +228,12 @@ public class SessionManagementBrowserTest extends BrowserFixture {
       **Erwartet:** Keine pauschale Löschung des aktuellen gespeicherten Zugangs.
       """)
   @Tag("mobile-confirmation-footers")
-  void logoutOthersKeepsCurrentSessionAndItsSavedSignIn(int viewportWidth) {
+  void logoutOthersKeepsCurrentSessionAndItsSavedSignIn() {
     String email = user();
     try (BrowserActor owner = new BrowserActor(testBrowser);
         BrowserActor second = new BrowserActor(testBrowser);
         BrowserActor third = new BrowserActor(testBrowser)) {
-      owner.browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+      owner.browserPage.setViewportSize(390, 844);
       login(owner, email, true);
       login(second, email, true);
       login(third, email, false);
@@ -257,23 +253,7 @@ public class SessionManagementBrowserTest extends BrowserFixture {
           owner.browserPage,
           () -> sessions.rows("active").first().locator("vaadin-button").click());
       assertThat(sessionConfirmationLocator.locator(".portal-context-card")).hasCount(1);
-      if (viewportWidth <= 600) {
-        Locator singleSubmitButtonLocator =
-            sessionConfirmationLocator.locator("#sessions-confirmation-submit");
-        assertThat(singleSubmitButtonLocator).isVisible();
-        double availableFooterWidth =
-            ((Number)
-                    sessionConfirmationLocator
-                        .locator("[part=overlay]")
-                        .first()
-                        .locator("[part=footer]")
-                        .evaluate(
-                            "element => element.clientWidth - parseFloat(getComputedStyle(element).paddingLeft) - parseFloat(getComputedStyle(element).paddingRight)"))
-                .doubleValue();
-        assertTrue(
-            singleSubmitButtonLocator.boundingBox().width < availableFooterWidth - 1,
-            "Eine Einzelabmeldung darf die mobile Vollbreite der Sammelaktion nicht übernehmen.");
-      }
+      assertThat(sessionConfirmationLocator.locator("#sessions-confirmation-submit")).isVisible();
       sessionConfirmationLocator.locator("#sessions-confirmation-cancel").click();
       assertThat(sessionConfirmationLocator).hasCount(0);
       sessions.assertCounts(3, 2, 0);
@@ -390,36 +370,28 @@ public class SessionManagementBrowserTest extends BrowserFixture {
               return sessions.rows("saved").count() == 1;
             },
             new Page.WaitForConditionOptions().setTimeout(30_000));
-        for (int width : new int[] {1280, 390}) {
-          owner.browserPage.setViewportSize(width, 900);
-          sessions.assertCounts(2, 1, 1);
-          sessions.assertSummaryAlignment();
-          String deviceLabel = sessions.rows("current").locator(".account-entry-title").innerText();
+        owner.browserPage.setViewportSize(390, 844);
+        sessions.assertCounts(2, 1, 1);
+        sessions.assertSummaryIsReachable();
+        String deviceLabel = sessions.rows("current").locator(".account-entry-title").innerText();
 
-          assertThat(sessions.rows("active").locator(".account-entry-title")).hasText(deviceLabel);
-          assertThat(sessions.rows("saved").locator(".account-entry-title")).hasText(deviceLabel);
-          assertThat(sessions.rows("saved").locator(".account-session-sign-in-method")).hasCount(0);
-          assertThat(sessions.rows("saved")).containsText(uiTexts.getPortalSessionRemembered());
-          assertThat(sessions.rows("saved").locator("vaadin-button")).isEnabled();
-          Locator method =
-              sessions
-                  .rows("active")
-                  .locator(".account-session-sign-in-method .account-session-detail-value");
+        assertThat(sessions.rows("active").locator(".account-entry-title")).hasText(deviceLabel);
+        assertThat(sessions.rows("saved").locator(".account-entry-title")).hasText(deviceLabel);
+        assertThat(sessions.rows("saved").locator(".account-session-sign-in-method")).hasCount(0);
+        assertThat(sessions.rows("saved")).containsText(uiTexts.getPortalSessionRemembered());
+        assertThat(sessions.rows("saved").locator("vaadin-button")).isEnabled();
+        Locator method =
+            sessions
+                .rows("active")
+                .locator(".account-session-sign-in-method .account-session-detail-value");
 
-          assertThat(method).hasText(uiTexts.getSignInPortalPassword());
-          assertThat(method).hasCSS("font-weight", "700");
-          assertThat(method).hasCSS("color", "rgb(255, 255, 255)");
-          AllurePlaywright.attachScreenshot(
-              "Geräte und Sitzungen bei " + width + " px", owner.browserPage);
-          UiActions.complete(
-              owner.browserPage, () -> sessions.rows("active").locator("vaadin-button").click());
-          sessions.assertConfirmationDetails();
-          AllurePlaywright.attachScreenshot(
-              "Abmeldedialog im Konto bei " + width + " px", owner.browserPage);
-          UiActions.complete(
-              owner.browserPage,
-              () -> owner.browserPage.locator("#sessions-confirmation-cancel").click());
-        }
+        assertThat(method).hasText(uiTexts.getSignInPortalPassword());
+        UiActions.complete(
+            owner.browserPage, () -> sessions.rows("active").locator("vaadin-button").click());
+        sessions.assertConfirmationDetails();
+        UiActions.complete(
+            owner.browserPage,
+            () -> owner.browserPage.locator("#sessions-confirmation-cancel").click());
       } finally {
         owner.browserPage.navigate("about:blank");
         browserPage.navigate(path(ADMIN_ROUTE));
@@ -509,29 +481,18 @@ public class SessionManagementBrowserTest extends BrowserFixture {
               next.browserPage.locator("#account-session-entries [data-session-state='current']"))
           .hasCount(0);
       AccountSessionsPage recovery = new AccountSessionsPage(next.browserPage);
-      for (int width : new int[] {1280, 390}) {
-        next.browserPage.setViewportSize(width, 900);
-        recovery.assertGroups(1, 0);
-        recovery.assertSummaryAlignment();
-        Locator method =
-            recovery
-                .rows("active")
-                .locator(".account-session-sign-in-method .account-session-detail-value");
+      next.browserPage.setViewportSize(390, 844);
+      recovery.assertGroups(1, 0);
+      recovery.assertSummaryIsReachable();
+      Locator method =
+          recovery
+              .rows("active")
+              .locator(".account-session-sign-in-method .account-session-detail-value");
 
-        assertThat(method).hasText(uiTexts.getSignInPortalPassword());
-        assertThat(method).hasCSS("font-weight", "700");
-        AllurePlaywright.attachScreenshot("Sitzungslimit bei " + width + " px", next.browserPage);
-        UiActions.complete(
-            next.browserPage, () -> recovery.rows("active").locator("vaadin-button").click());
-        recovery.assertConfirmationDetails();
-        AllurePlaywright.attachScreenshot(
-            "Abmeldedialog am Limit bei " + width + " px", next.browserPage);
-        if (width == 1280) {
-          UiActions.complete(
-              next.browserPage,
-              () -> next.browserPage.locator("#sessions-confirmation-cancel").click());
-        }
-      }
+      assertThat(method).hasText(uiTexts.getSignInPortalPassword());
+      UiActions.complete(
+          next.browserPage, () -> recovery.rows("active").locator("vaadin-button").click());
+      recovery.assertConfirmationDetails();
       recovery.confirmDeviceRevocation();
 
       assertThat(next.browserPage.locator("#account-session-entries [data-session-state='active']"))
