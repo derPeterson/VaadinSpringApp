@@ -164,7 +164,8 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `configuration` | String-, Boolean- und Dauerwerte, Sprachwechsel mit Feldfehlern, Offline-Speichern, native SideNav, Klick-Infos und Enter-Bedienung | 15 |
 | `configuration-follow-up` | Feldhilfen, Zeitfelder und Formularschutz einschließlich Anbieter-/2FA-Entwürfen auf Desktop und Smartphone, bestehende und neue Sitzungsfristen sowie SMTP-Wechsel | 12 |
 | `configuration-field-help` | Wirksamkeit in den allgemeinen Feldhilfen, bei beiden Anmeldeanbietern und in den 2FA-Regeln auf Desktop und Smartphone | 8 |
-| `operations` | Persistenz ohne Bootstrap, zwei eigene SMTP-Ziele und echte begrenzte Transportausfälle mit Wiederanlauf | 3 |
+| `operations` | Persistenz ohne Bootstrap, zwei eigene SMTP-Ziele und echte begrenzte Transportfehler mit einem kurzen Testintervall | 3 |
+| `operations-and-maintenance` | Infrastruktur, Neustart und SMTP sowie Wartungsmodus mit allen Rollen | 16 |
 | `mail-queue-resolution` | Echte SMTP-Ablehnung und Verbindungsabbruch nach DATA; vollständiger Lauf über 101 alte Aufträge, wartende Übernahme ohne zweiten Klick, Rechteentzug, Statusanzeigen, Reiter, Entwürfe und Feldhilfen in beiden Breiten | 9 |
 | `queue-full-run` | Vollständiger Lauf über 101 alte Aufträge mit echtem wartendem SMTP, automatischer Übernahme und Gesamtergebnis in beiden Breiten | 1 |
 | `background-variants` | Gemeinsamer Hintergrund in Besucherbereich, Portal und Administration auf Desktop und Smartphone. Parallaxe und reduzierte Bewegung bei der Anmeldung sowie der echte Link zur Registrierung | 3 |

@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Infrastruktur")
 public class InfrastructureBrowserTest extends BrowserFixture {
   @Test
@@ -133,11 +134,15 @@ public class InfrastructureBrowserTest extends BrowserFixture {
             .request()
             .get(System.getProperty("browser.tests.mailpitUrl") + "/api/v1/messages");
 
-    assertTrue(response.ok());
-    JsonNode inbox = new ObjectMapper().readTree(response.body());
+    try {
+      assertTrue(response.ok());
+      JsonNode inbox = new ObjectMapper().readTree(response.body());
 
-    assertTrue(inbox.path("messages").isArray());
-    assertTrue(inbox.path("total").asInt(-1) >= inbox.path("messages").size());
+      assertTrue(inbox.path("messages").isArray());
+      assertTrue(inbox.path("total").asInt(-1) >= inbox.path("messages").size());
+    } finally {
+      response.dispose();
+    }
   }
 
   private void assertImageLoaded(Locator image) {

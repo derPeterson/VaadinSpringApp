@@ -20,6 +20,8 @@ import de.derpeterson.browsertests.pages.RegistrationPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -35,9 +37,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Isolierter Wiederanlauf und SMTP-Betrieb")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class RestartAndSmtpBrowserTest extends BrowserFixture {
+  private static final Duration RETRY_DELAY = Duration.ofSeconds(20);
+  private static final Duration RETRY_OBSERVATION = RETRY_DELAY.plusSeconds(6);
+
   @Order(1)
   @Test
   @Tag("configuration-follow-up")
@@ -104,7 +110,7 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
   @DisplayName("OPS-02/03: Echter SMTP-Verbindungsfehler mit Wiederanlauf oder terminalem Ende")
   @Description(
       """
-      1. Im eigenen Worker Retrylimit eins setzen und ausschließlich dessen Mailpit stoppen.
+      1. Im eigenen Worker genau eine Wiederholung mit 20 Sekunden Abstand einstellen und Mailpit stoppen.
       2. Konto über Registrierung anlegen; Verbindungsfehler und Queue-ID im eigenen Log nachweisen.
       3. Wiederanlaufvariante: Mailpit starten, Versand abwarten und Aktivierungslink benutzen.
       4. Ausfallvariante: zweiten Versuch und terminalen Status nachweisen, dann App/Mailpit starten.
@@ -114,9 +120,12 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
   void realConnectionFailureRecoversOnceOrRemainsTerminal(boolean recover) throws Exception {
     AdminConfigurationPage settings = admin();
     settings.open(AdminConfigGroup.QUEUE);
-    String label = uiTexts.getAdminConfigEntryEmailQueueMaxRetry();
-    String original = settings.value(label);
-    settings.enter(label, "1");
+    String retryLimitLabel = uiTexts.getAdminConfigEntryEmailQueueMaxRetry();
+    String retryDelayLabel = uiTexts.getAdminConfigEntryEmailQueueRetryDelay();
+    String originalRetryLimit = settings.value(retryLimitLabel);
+    BigDecimal originalRetryDelay = settings.seconds(retryDelayLabel);
+    settings.enter(retryLimitLabel, "1");
+    settings.enterSeconds(retryDelayLabel, BigDecimal.valueOf(RETRY_DELAY.toSeconds()));
     settings.save();
     String email = "smtp-outage-" + UUID.randomUUID() + "@example.test";
     // Gruppe 1 enthält ausschließlich die numerische Queue-ID der festen Retry-Logzeile.
@@ -165,10 +174,12 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
       } else {
         BrowserTestRunner.restartTestApplication();
       }
-      Instant retryPeriodEnds = Instant.now().plusSeconds(66);
+      // Ein eingestelltes Wiederholungsintervall plus ein vollständiger Queue-Takt.
+      Instant retryPeriodEnds = Instant.now().plus(RETRY_OBSERVATION);
       browserContext.waitForCondition(
           () -> Instant.now().isAfter(retryPeriodEnds),
-          new BrowserContext.WaitForConditionOptions().setTimeout(75_000));
+          new BrowserContext.WaitForConditionOptions()
+              .setTimeout(RETRY_OBSERVATION.plusSeconds(9).toMillis()));
 
       assertEquals(recover ? 1 : 0, countMessages(email, false));
     } finally {
@@ -176,7 +187,8 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
       browserPage.navigate(de.derpeterson.browsertests.BrowserRoutes.path(""));
       settings = admin();
       settings.open(AdminConfigGroup.QUEUE);
-      settings.enter(label, original);
+      settings.enter(retryLimitLabel, originalRetryLimit);
+      settings.enterSeconds(retryDelayLabel, originalRetryDelay);
       settings.save();
     }
   }

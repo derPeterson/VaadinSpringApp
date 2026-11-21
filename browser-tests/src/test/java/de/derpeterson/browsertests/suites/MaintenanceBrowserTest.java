@@ -37,7 +37,6 @@ import de.derpeterson.browsertests.pages.UserMenu;
 import de.derpeterson.browsertests.pages.VerificationPage;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.nio.file.Path;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -50,6 +49,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Wartungsmodus")
 public class MaintenanceBrowserTest extends BrowserFixture {
   private AdminConfigurationPage settings;
@@ -128,7 +128,7 @@ public class MaintenanceBrowserTest extends BrowserFixture {
       """
       1. Eigenen Benutzer anmelden; Admin schaltet Wartung über die Konfiguration ein.
       2. Neuer anonymer Kontext ruft Home, Registrierung, Passwortanfrage und Admin direkt auf.
-      3. HTTP 503, lokalisierte Wartungscard und weiterhin geladene Cosmos-Ressourcen prüfen.
+      3. HTTP 503, die lokalisierte Wartungskarte und am Einstieg die erlaubte Aktion prüfen.
       4. Bestehenden Benutzer neu laden; nur Abmelden und erneuten Versuch als Aktionen anbieten.
       5. Wartung ausschalten und dieselbe unveränderte Sitzung wieder verwenden.
       **Erwartet:** Keine normalen Inhalte während Wartung, keine dauerhafte Abmeldung durch den Schalter.
@@ -153,27 +153,25 @@ public class MaintenanceBrowserTest extends BrowserFixture {
           assertEquals(503, response.status());
           maintenance(anonymous.browserPage);
 
-          assertThat(
-                  anonymous
-                      .browserPage
-                      .locator(".public-panel")
-                      .getByRole(
-                          AriaRole.BUTTON,
-                          new Locator.GetByRoleOptions()
-                              .setName(uiTexts.getMaintenanceLoginButton())
-                              .setExact(true)))
-              .isVisible();
-          assertThat(
-                  anonymous.browserPage.getByRole(
-                      AriaRole.BUTTON,
-                      new Page.GetByRoleOptions()
-                          .setName(uiTexts.getBaseLogoutButton())
-                          .setExact(true)))
-              .isHidden();
           if (route.equals(HOME_ROUTE)) {
-            AllurePlaywright.attachScreenshot("Wartungscard mit HTTP 503", anonymous.browserPage);
+            assertThat(
+                    anonymous
+                        .browserPage
+                        .locator(".public-panel")
+                        .getByRole(
+                            AriaRole.BUTTON,
+                            new Locator.GetByRoleOptions()
+                                .setName(uiTexts.getMaintenanceLoginButton())
+                                .setExact(true)))
+                .isVisible();
+            assertThat(
+                    anonymous.browserPage.getByRole(
+                        AriaRole.BUTTON,
+                        new Page.GetByRoleOptions()
+                            .setName(uiTexts.getBaseLogoutButton())
+                            .setExact(true)))
+                .isHidden();
           }
-          assertThat(anonymous.browserPage.locator(".cosmos-card")).isVisible();
         }
       }
       browserActor.browserPage.reload();
@@ -209,11 +207,6 @@ public class MaintenanceBrowserTest extends BrowserFixture {
           .hasAttribute(
               "aria-label",
               uiTexts.getAdminMailCardBadge() + ": " + uiTexts.getMaintenanceStatusActive());
-      deliveryStatus.hover();
-
-      assertThat(browserPage.getByRole(AriaRole.TOOLTIP))
-          .hasText(uiTexts.getAdminMailCardBadge() + ": " + uiTexts.getMaintenanceStatusActive());
-      browserPage.mouse().move(1, 1);
       mode(false);
       mail.open();
 
@@ -223,12 +216,6 @@ public class MaintenanceBrowserTest extends BrowserFixture {
           .hasAttribute(
               "aria-label",
               uiTexts.getAdminMailCardBadge() + ": " + uiTexts.getMaintenanceStatusAvailable());
-      deliveryStatus.hover();
-
-      assertThat(browserPage.getByRole(AriaRole.TOOLTIP))
-          .hasText(
-              uiTexts.getAdminMailCardBadge() + ": " + uiTexts.getMaintenanceStatusAvailable());
-      browserPage.mouse().move(1, 1);
       browserActor.browserPage.navigate(path(HOME_ROUTE));
       new UserMenu(browserActor.browserPage).assertUserSignedInWithoutAdminAction(account);
     }

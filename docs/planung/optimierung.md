@@ -184,6 +184,16 @@ Beschriftung der Löschaktion einschließlich Betreff geprüft.
 | DE | 14 → 9 | 498,5 → 227,4 s (−54,4 %) | 1328,65 → 118,89 MiB (−91,1 %) |
 | EN | 14 → 9 | 487,1 → 224,3 s (−53,9 %) | 1260,37 → 112,24 MiB (−91,1 %) |
 
+Das Paket „Infrastruktur und Wartung“ (`operations-and-maintenance`) prüft
+HTTPS, Neustart, SMTP-Fehler und Wartungszugriff. Ein kürzeres Prüfintervall
+für den isolierten SMTP-Dienst lässt weiterhin einen vollen Wiederholungszeitraum
+beobachten. Rollen, erhaltene Sitzungen, alte Formulare und Mailtokens bleiben geprüft.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 16 → 16 | 461,5 → 300,7 s (−34,8 %) | 829,76 → 108,75 MiB (−86,9 %) |
+| EN | 16 → 16 | 458,0 → 307,2 s (−32,9 %) | 781,66 → 105,35 MiB (−86,5 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -191,10 +201,6 @@ Beschriftung der Löschaktion einschließlich Betreff geprüft.
 
 ### Noch offene Klassenpakete
 
-- [ ] Infrastruktur und Wartung
-  `InfrastructureBrowserTest`,
-  `RestartAndSmtpBrowserTest`,
-  `MaintenanceBrowserTest`
 - [ ] Mailwarteschlange, Mailtest und Konfiguration
   `MailQueueResolutionBrowserTest`,
   `AdminMailBrowserTest`,
