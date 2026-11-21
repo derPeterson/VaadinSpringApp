@@ -1,5 +1,9 @@
 # Offene Aufgaben
 
+## Laufende Planung
+
+- [ ] [Allgemeine Optimierungspunkte](docs/planung/optimierung.md) sammeln und bewerten.
+
 ## Zurückgestellte Planungen
 
 - [ ] [Passkey-Planung](docs/planung/passkeys.md) bei einer späteren Freigabe
