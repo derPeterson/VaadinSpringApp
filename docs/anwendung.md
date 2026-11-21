@@ -230,9 +230,15 @@ einen geschlossenen oder wieder geöffneten Dialog nicht verändern.
 ## Was ist neu?
 
 Angemeldete Benutzer finden die Release-Notizen zwischen **Startseite** und
-**Benachrichtigungen**. Der neueste veröffentlichte Stand steht oben, mit Karten
-für Highlights und einer Liste weiterer Verbesserungen. Frühere Ausgaben lassen
-sich einzeln aufklappen. Die Notizen folgen der gewählten Portalsprache.
+**Benachrichtigungen**. Oben steht die neueste sichtbare Ausgabe. Enthalten die
+Notizen Highlights und weitere Verbesserungen, erscheinen sie als Karten und
+nummerierte Liste. Frühere Ausgaben lassen sich einzeln aufklappen.
+
+**Herunterladen** liefert die jeweilige Ausgabe in der gewählten Portalsprache
+als Markdown-Datei. Der Button steht bei der neuesten Ausgabe im Kopf und bei
+früheren Ausgaben unter den aufgeklappten Notizen. Ein Release zeigt seine eigene
+datierte Ausgabe. Das Quellformat und die Sichtbarkeit in Snapshots sind im
+[Release-Ablauf](releases.md#notizen-und-artefakt) beschrieben.
 
 ## Benachrichtigungen
 

@@ -34,7 +34,8 @@ sofern das Szenario keine andere Breite vorgibt. Manuelle Abnahmen gelten weiter
   über die Kartenbreite, der Button hat denselben seitlichen Innenabstand wie
   der Text. Nach Sprachwechsel Dateiname, Version und UTF-8-Inhalt prüfen.
   Ohne Anmeldung liefert die Download-Adresse keine Datei.
-  Optionales Bild mit Beispieldaten prüfen. Die datierten Notizen der eigenen
+  Aufklappen per Tastatur, Links in den Notizen und ein optionales Bild mit
+  Beispieldaten prüfen. Die datierten Notizen der eigenen
   Version erscheinen im Release-Build und bleiben im gleichnamigen Snapshot
   ausgeblendet. `Unreleased` und höhere Versionen bleiben in beiden verborgen.
 

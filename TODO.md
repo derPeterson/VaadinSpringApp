@@ -1,9 +1,5 @@
 # Offene Aufgaben
 
-## Laufende Planung
-
-- [ ] [Was ist neu?](docs/planung/neuigkeiten.md) im Portal gemeinsam abnehmen.
-
 ## Zurückgestellte Planungen
 
 - [ ] [Passkey-Planung](docs/planung/passkeys.md) bei einer späteren Freigabe
