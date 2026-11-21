@@ -103,26 +103,30 @@ Setter, Builder und die bisherige Gleichheitssemantik sind erhalten.
 
 ## JUnit – Aussagekraft und Lesbarkeit
 
-Nach dem Browser-Pilot eine vergleichbare Stichprobe von rund zehn Prozent
-der JUnit-Fälle aus unterschiedlichen Klassen untersuchen. Vorrang haben
-Verständlichkeit, sinnvoller Prüfgegenstand und Wartbarkeit. Die Laufzeit
-ist bei diesem Punkt nachrangig.
+Die Stichprobe umfasst 16 Klassen mit 328 von 3.288 in den lokalen
+Surefire-Berichten erfassten Fällen. Parametrisierte Ausführungen sind
+mitgezählt. Für die Analyse wurden die Berichte als Inventar und die
+Testquellen für die Beurteilung verwendet.
 
-- [ ] Repräsentative Fachregel-, Service-/Datenbank- und UI-nahe Tests auswählen.
-  Pro Klasse klären, welches Verhalten oder welcher Fehler damit abgesichert
-  wird, ob mehrere Fälle denselben Vertrag prüfen und ob die Aussage von
-  Aufbau, Hilfsmethoden oder Mock-Details verdeckt wird.
-- [ ] Prüfen, ob Ausgangslage, Aktion und erwartetes Ergebnis direkt im Test
-  erkennbar sind. Aussagekräftige Namen und kleine Testdaten verwenden.
-  Hilfsmethoden sollen technische Vorbereitung verkürzen und die fachlichen
-  Voraussetzungen sichtbar lassen. Parametrisieren, wenn Fälle denselben
-  Vertrag prüfen und die Tabelle die Beispiele leichter verständlich macht.
-- [ ] Konkrete Fundstellen mit Empfehlung sammeln. Doppelte Abdeckung nur
-  zusammenlegen, wenn Rechte, Fehlerfälle, Grenzwerte, Transaktionen und
-  andere eigenständige Verhaltensverträge weiter geprüft werden.
-- [ ] Die Analyse gemeinsam durchgehen. An ausgewählten Klassen anschließend
-  einen Vorher-Nachher-Vergleich für Lesbarkeit und erhaltene Abdeckung
-  erstellen. Die überarbeiteten Klassen gezielt mit JUnit prüfen.
+| Klasse und Fälle | Befund für die gemeinsame Sichtung |
+| --- | --- |
+| `PortalReleaseNotesComponentTest` (7), `ConfirmEmailChangeViewTest` (5) | Die Prüfung des exakten SVG-Pfads und der CSS-Klasse macht die Fälle von Designentscheidungen abhängig. Sichtbare Release-Auswahl, lokalisierte Downloads, ausdrücklicher Bestätigungsklick und verständliche Fehler bleiben klare Verträge. Abschnittsstruktur und Zuordnung der Release-Icons lassen sich mit kleineren, gezielt gewählten Testdaten prüfen. |
+| `AccountSettingsComponentTest` (30) | `failedAndConflictingSavesKeepDraftsAndShowTranslatedErrors` wechselt mitten im Test den simulierten Fehler. Konflikt und technischer Fehler als benannte Eingaben mit erwarteter Meldung prüfen. Bei `successUsesReturnedDataAndNewVersionForTheNextSave` die zwei Speichervorgänge behalten und den Versionswechsel sichtbar machen. Den vorhandenen `ComponentTestTree` für gemeinsame Navigation nutzen und Tab-/Dialog-Besonderheiten lokal kapseln. |
+| `CosmosSegmentedTabsTest` (3) | Gutes Beispiel für eine kompakte Prüfung. Die Auswahl eines Reiters löst genau eine fachliche Änderung aus. Aktualisierte Beschriftungen erhalten Auswahl und Fokusziel. |
+| `ConfigurationCatalogTest` (6) | `startupOnlySecretsNeverBecomeGeneralDatabaseEntriesAndMappingsResolve` prüft für jeden der zwei Schlüssel erneut alle Umgebungszuordnungen. Die vollständige Zuordnung einmal prüfen und die beiden Speichergrenzen separat benannt lassen. |
+| `EmailQueueServiceTest` (89) | `developmentAccountsNeverQueueAccountMailFromStaleSnapshots` ruft dieselbe adressierte Mitteilung für jeden Mailtyp erneut auf. Den typunabhängigen Weg einmal prüfen. Die Fallgruppen für Queueaufnahme, SMTP/Retry und Bereinigung getrennt lesbar machen. Vorbedingungen wie aktueller Kontostand und Reihenfolge von Sperre und Eintrag direkt im jeweiligen Fall sichtbar halten. |
+| `VerificationServiceTest` (50) | `prepareResend` und `resend` verteilen den gewählten Einstieg über zwei Hilfsmethoden mit String-Verzweigungen. Benannte Varianten für Token, Adresse und Konto verwenden. Doppelsende-Schutz und Ablaufgrenzen bleiben erhalten. Die echte Vorlage und das Escaping sind eigene fachliche Nachweise. |
+| `SmtpRejectionExceptionTest` (7), `LogSafetyTest` (5), `EntityLogSummaryTest` (3) | Die Eingaben und die beobachtbare Erwartung sind weitgehend direkt lesbar. Explizite SMTP-Ablehnung, unklarer Ausgang, bereinigte Fehler und sichere Entitätsdarstellung decken unterschiedliche Grenzen ab. |
+| `AdminRolePolicyPrincipalSnapshotTest` (7), `CsrfAdmissionTest` (5) | Sicherheitsgrenzen behalten. Benannte Szenarien können die String-Verzweigungen für fehlende Anmeldungen und die drei Login-Einstiege ersetzen. Rotation der Sitzungs-ID und Erhalt des CSRF-Tokens nach der Anmeldung im Test als getrennte Schritte sichtbar machen. |
+| `DurableSessionPersistenceTest` (40) | Bei `simultaneousAdmissionsReserveOnlyOneSlot` verdecken Thread-, Request- und Ergebnisaufbau den Vertrag. Die technische Koordination bündeln, beide Anmeldeversuche und das eine vergebene Sitzungsrecht im Haupttest sichtbar lassen. Neustart, Widerruf und parallele Anfragen prüfen eigenständige Fehlerbilder. |
+| `AdminAccountVerificationPersistenceTest` (20) | Für `addressChangeQueuesProofUnlessTheStoredAccountIsExempt` erwarteten Status, Mailanzahl und Freigabe in der Falltabelle angeben. Das erneute Senden bei offenem Auftrag bereits gezielt in `duplicateResendKeepsOneMailAndOneActiveLink` nachvollziehen und vor einer Zusammenlegung den Adresswechsel abgleichen. |
+| `EmailQueueCleanupPersistenceTest` (32) | `roleRevocationBeforeTheFirstBatchFailsTheQueuedRunWithoutChangingClaims` und `revokedPendingActorFailsInsteadOfUsingTheWorkersMissingPrincipal` prüfen beide widerrufene Rechte vor der Verarbeitung. Der verzögerte Fall kann auch den einzelnen gespeicherten Lauf absichern. Die realen Datenbankprüfungen zu Kontozuständen und Rollback behalten. |
+| `AccountLifecycleServicePersistenceTest` (19) | Die beiden Löschtests wiederholen Teile des Aufbaus für Mail, Benachrichtigung und Sitzungen. Der breite Test für eigene, administrative und abgelaufene Löschung kann die noch eigenständigen Erwartungen zum abgelaufenen Sitzungsdatensatz und zur Queueaufnahme übernehmen. SQL-Fixtures nach Fachzweck benennen und Rollback separat prüfen. |
+
+- [ ] Die Fundstellen gemeinsam sichten. Für den Vorher-Nachher-Vergleich
+  zuerst zwei UI-Klassen und eine Serviceklasse auswählen. Danach die
+  überarbeiteten Klassen gezielt ausführen und die fachlichen Prüfungen vor
+  und nach dem Umbau gegenüberstellen.
 
 ## Erste Prüfpunkte
 
