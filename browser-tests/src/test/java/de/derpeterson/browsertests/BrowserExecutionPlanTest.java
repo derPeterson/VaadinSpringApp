@@ -380,7 +380,7 @@ class BrowserExecutionPlanTest {
       }
     }
     assertEquals(
-        34, testCaseCount, "Update the documented selection deliberately when changing fast tags.");
+        33, testCaseCount, "Update the documented selection deliberately when changing fast tags.");
   }
 
   @Test

@@ -114,6 +114,17 @@ Sprachen grün.
 | DE | 18 → 11 | 593,9 → 168,7 s (−71,6 %) | 978,03 → 5,28 MiB (−99,5 %) |
 | EN | 18 → 11 | 589,6 → 166,0 s (−71,8 %) | 923,78 → 5,18 MiB (−99,4 %) |
 
+Das Paket „Öffentliche Kontoseiten“ (`public-account-flows`) prüft die
+Registrierung bis zum ausstehenden Nachweis, den Passwortwechsel über echte
+Testmails, mobile Bestätigungsseiten und Tastatur- sowie Sprachbedienung.
+E-Mail-Änderung und Reaktivierung werden auf den mobilen Bestätigungsseiten
+geprüft. Die weiteren Abläufe decken die jeweiligen Fachsuiten ab.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 33 → 18 | 220,0 → 141,7 s (−35,6 %) | 529,03 → 27,58 MiB (−94,8 %) |
+| EN | 33 → 18 | 216,7 → 138,6 s (−36,0 %) | 501,92 → 27,47 MiB (−94,5 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -121,11 +132,6 @@ Sprachen grün.
 
 ### Noch offene Klassenpakete
 
-- [ ] Öffentliche Kontoseiten
-  `RegistrationBrowserTest`,
-  `PasswordResetBrowserTest`,
-  `PublicPanelsBrowserTest`,
-  `PresentationBrowserTest`
 - [ ] Verifikation, Mailvorlagen und Token
   `VerificationBrowserTest`,
   `TokenConfigurationBrowserTest`,

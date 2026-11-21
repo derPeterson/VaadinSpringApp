@@ -105,6 +105,12 @@ final class BrowserSuites {
               SessionLimitBrowserTest.class,
               MaintenanceBrowserTest.class);
       case "avatar-group" -> List.of(AvatarGroupBrowserTest.class);
+      case "public-account-flows" ->
+          List.of(
+              RegistrationBrowserTest.class,
+              PasswordResetBrowserTest.class,
+              PublicPanelsBrowserTest.class,
+              PresentationBrowserTest.class);
       case "component-interaction" ->
           List.of(CosmosComponentsBrowserTest.class, DurationCustomFieldBrowserTest.class);
       case "portal-view-layout" ->

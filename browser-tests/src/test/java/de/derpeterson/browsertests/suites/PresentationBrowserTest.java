@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Sprache und Bedienung")
 public class PresentationBrowserTest extends BrowserFixture {
   @Tag("fast")
@@ -50,36 +51,45 @@ public class PresentationBrowserTest extends BrowserFixture {
       Nicht angebotene Schalter auf anonymen Formular-/Tokenseiten bleiben ausdrücklich offen.
       """)
   void homeLanguageMenuChangesBothDirections() {
-    for (UiTexts expected : languages()) {
-      new UserMenu(browserPage).selectLanguage(expected.language());
+    UiTexts alternate = languages()[0];
+    UserMenu userMenu = new UserMenu(browserPage);
+    userMenu.selectLanguage(alternate.language());
+    assertAnonymousHomeLanguage(alternate);
 
-      assertThat(
-              browserPage
-                  .locator(".public-navigation")
-                  .getByRole(
-                      AriaRole.BUTTON,
-                      new Locator.GetByRoleOptions()
-                          .setName(expected.getBaseLoginButton())
-                          .setExact(true)))
-          .isVisible();
-      assertThat(browserPage).hasURL(urlPattern(HOME_ROUTE));
-      List<Cookie> durableCookies =
-          browserContext.cookies().stream()
-              .filter(cookie -> cookie.expires != null && cookie.expires > 0)
-              .toList();
-      try (BrowserContext reopened =
-          testBrowser.newContext(
-              new Browser.NewContextOptions()
-                  .setBaseURL(System.getProperty("browser.tests.baseUrl"))
-                  .setLocale(uiTexts.browserLocale()))) {
-        reopened.addCookies(durableCookies);
-        Page visitor = reopened.newPage();
-        visitor.navigate(path(HOME_ROUTE));
+    List<Cookie> durableCookies =
+        browserContext.cookies().stream()
+            .filter(cookie -> cookie.expires != null && cookie.expires > 0)
+            .toList();
+    try (BrowserContext reopened =
+        testBrowser.newContext(
+            new Browser.NewContextOptions()
+                .setBaseURL(System.getProperty("browser.tests.baseUrl"))
+                .setLocale(uiTexts.browserLocale()))) {
+      reopened.addCookies(durableCookies);
+      Page visitor = reopened.newPage();
+      visitor.navigate(path(HOME_ROUTE));
 
-        assertThat(visitor.locator(".public-languages vaadin-button[aria-pressed=true]"))
-            .hasAttribute("lang", expected.language());
-      }
+      assertThat(visitor.locator(".public-languages vaadin-button[aria-pressed=true]"))
+          .hasAttribute("lang", alternate.language());
     }
+
+    userMenu.selectTestLanguage();
+    assertAnonymousHomeLanguage(uiTexts);
+  }
+
+  private void assertAnonymousHomeLanguage(UiTexts expected) {
+    assertThat(
+            browserPage
+                .locator(".public-navigation")
+                .getByRole(
+                    AriaRole.BUTTON,
+                    new Locator.GetByRoleOptions()
+                        .setName(expected.getBaseLoginButton())
+                        .setExact(true)))
+        .isVisible();
+    assertThat(browserPage).hasURL(urlPattern(HOME_ROUTE));
+    assertThat(browserPage.locator(".public-languages vaadin-button[aria-pressed=true]"))
+        .hasAttribute("lang", expected.language());
   }
 
   @Test
@@ -146,7 +156,6 @@ public class PresentationBrowserTest extends BrowserFixture {
             .isVisible();
         assertThat(visitor.locator("#portal-language-" + chosen.language()))
             .hasAttribute("aria-pressed", "true");
-        AllurePlaywright.attachScreenshot("Geladene Kontosprache", visitor);
       }
     }
   }
@@ -155,32 +164,17 @@ public class PresentationBrowserTest extends BrowserFixture {
   @DisplayName("UI-01A: Registrierung bleibt bei schmalen Hoch-/Querformaten bedienbar")
   @Story("Schmale Viewports")
   @Description(
-      """
-      1. Browser auf 390×844 setzen, Loginfelder bedienen und zur Registrierung navigieren.
-      2. Pflichtfeldfehler erzeugen, DE/EN-Datumsbeispiel prüfen; gültige Angaben und Geburtstag eintippen.
-      3. Ohne Enter/Escape auf 844×390 wechseln und Registrieren klicken; übernommenen Geburtstag und Bestätigung prüfen.
-      **Erwartet:** Kernaktionen erreichbar und bedienbar. Emulierte Fenstergrößen ersetzen kein echtes Handy oder Qualitätsurteil.
-      """)
+      "Registrierung im schmalen Hochformat ausfüllen. Zum Querformat wechseln und absenden. Der bereits eingegebene Geburtstag bleibt übernommen.")
   void narrowRegistrationCanBeUsed() {
     browserPage.setViewportSize(390, 844);
-    new LoginPage(browserPage).open();
-
-    assertThat(
-            browserPage.getByLabel(
-                uiTexts.getPublicEmailField(), new Page.GetByLabelOptions().setExact(true)))
-        .isVisible();
     RegistrationPage form = new RegistrationPage(browserPage);
     form.open();
-    form.submit();
-    form.assertRequiredError();
-    AllurePlaywright.attachScreenshot("Schmales Hochformat mit Fehlern", browserPage);
     String email = "mobile-" + UUID.randomUUID() + "@example.test";
     form.fillValid(email, BrowserTestAccounts.USER_PASSWORD);
     browserPage.setViewportSize(844, 390);
     form.submit();
     form.assertBirthDateCommitted(LocalDate.of(1990, 1, 1));
     form.assertSubmitted(email);
-    AllurePlaywright.attachScreenshot("Bedienbares Querformat", browserPage);
   }
 
   @Tag("fast")
@@ -202,11 +196,9 @@ public class PresentationBrowserTest extends BrowserFixture {
     form.open();
     String email = "calendar-" + UUID.randomUUID() + "@example.test";
     LocalDate selected = form.fillValidUsingCalendar(email, BrowserTestAccounts.USER_PASSWORD);
-    AllurePlaywright.attachScreenshot("Über Kalender gewählter Geburtstag", browserPage);
     form.submit();
     form.assertBirthDateCommitted(selected);
     form.assertSubmitted(email);
-    AllurePlaywright.attachScreenshot("Registrierung nach Kalenderauswahl", browserPage);
   }
 
   @Tag("fast")

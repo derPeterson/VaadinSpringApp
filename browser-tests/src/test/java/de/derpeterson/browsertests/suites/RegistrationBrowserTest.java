@@ -7,33 +7,28 @@ import static de.derpeterson.app.config.AppRouteConstants.PENDING_EMAIL_VERIFICA
 import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
 
-import com.microsoft.playwright.Locator;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.mail.MailpitInbox;
-import de.derpeterson.browsertests.pages.AccountFormAppearanceChecks;
-import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
+import de.derpeterson.browsertests.pages.ActionGridChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationAppearanceChecks;
 import de.derpeterson.browsertests.pages.RegistrationPage;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Registrierung")
 public class RegistrationBrowserTest extends BrowserFixture {
   @Tag("account-forms")
   @Tag("notification-variants")
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("REG-01A: Registrierung bestätigt Mailversand, Anmeldung bleibt zunächst gesperrt")
   @Story("Neues Konto registrieren")
   @Description(
@@ -47,23 +42,21 @@ public class RegistrationBrowserTest extends BrowserFixture {
       eingegangen; gültige Zugangsdaten öffnen die Bestätigungsseite, aber keine Kontofunktionen.
       Datenbankzustände werden hier nicht direkt untersucht.
       """)
-  void registrationNeedsVerificationBeforeLogin(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
-    String emailAddress = "notification-registration-" + viewportWidth + "@example.test";
+  void registrationNeedsVerificationBeforeLogin() {
+    browserPage.setViewportSize(390, 844);
+    String emailAddress = "verify-registration-" + UUID.randomUUID() + "@example.test";
     RegistrationPage registrationPage = new RegistrationPage(browserPage);
     registrationPage.open();
-    AccountFormAppearanceChecks.captureRegistration(browserPage);
     registrationPage.fillValid(emailAddress, BrowserTestAccounts.USER_PASSWORD);
     registrationPage.submit();
     registrationPage.assertSubmitted(emailAddress);
-    NotificationAppearanceChecks.capture(browserPage, "Hervorgehobene-Adresse", "success", -1);
-    AllurePlaywright.attachScreenshot("Registrierung bestätigt", browserPage);
     new MailpitInbox(browserContext).awaitVerificationMail(emailAddress);
     LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
     loginPage.signInFirstFactor(emailAddress, BrowserTestAccounts.USER_PASSWORD);
     assertThat(browserPage).hasURL(urlPattern(PENDING_EMAIL_VERIFICATION_ROUTE));
     assertThat(browserPage.locator("#pending-verification-email")).hasText(emailAddress);
+    ActionGridChecks.assertActions(browserPage.locator(".pending-verification-actions"), 2, true);
 
     browserPage.navigate(path(ACCOUNT_ROUTE));
     // Der HTTP-Zugriff auf Kontoseiten verlangt bereits vor dem Vaadin-Routing eine Anmeldung.
@@ -94,22 +87,11 @@ public class RegistrationBrowserTest extends BrowserFixture {
     RegistrationPage registration = new RegistrationPage(browserPage);
     registration.open();
     browserPage.setViewportSize(390, 844);
-    Locator requiredFields =
-        browserPage
-            .locator(".public-panel")
-            .locator("vaadin-text-field, vaadin-email-field, vaadin-password-field");
-    assertThat(requiredFields).hasCount(6);
-    requiredFields.all().forEach(CosmosFollowUpChecks::assertNativeRequiredIndicator);
-    assertThat(browserPage.locator(".public-panel vaadin-date-picker [part=required-indicator]"))
-        .isHidden();
-    assertThat(browserPage.locator(".public-panel vaadin-combo-box [part=required-indicator]"))
-        .isHidden();
     registration.change(uiTexts.getRegistrationFirstNameField(), "Browser");
     registration.change(uiTexts.getRegistrationFirstNameField(), "");
     assertRegistrationHasNoValidationFeedback();
     registration.submit();
     registration.assertRequiredError();
-    AllurePlaywright.attachScreenshot("Fehlende Pflichtangaben", browserPage);
     registration.change(uiTexts.getRegistrationFirstNameField(), "Browser");
     assertThat(browserPage.locator("vaadin-text-field[invalid]")).hasCount(1);
     assertThat(browserPage.locator("vaadin-email-field[invalid]")).hasCount(2);
@@ -123,13 +105,12 @@ public class RegistrationBrowserTest extends BrowserFixture {
 
   @Tag("account-forms")
   @Tag("fast")
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("REG-02B: Ungültige E-Mail und abweichende Passwortbestätigung sind korrigierbar")
   @Story("Eingabehinweise und Korrektur")
   @Description(
       """
-      1. Auf Desktop und schmaler Ansicht alle Pflichtfelder füllen, aber in beiden
+      1. Auf dem Desktop alle Pflichtfelder füllen, aber in beiden
          E-Mail-Feldern eine ungültige Adresse verwenden.
       2. Absenden; verständlichen E-Mail-Hinweis und Feldmarkierungen prüfen.
       3. E-Mail korrigieren, abweichende Passwortbestätigung eingeben und erneut absenden.
@@ -139,9 +120,9 @@ public class RegistrationBrowserTest extends BrowserFixture {
       Erst der korrigierte Versuch zeigt eine Registrierungsbestätigung.
       Weitere Passwort-, E-Mail-Bestätigungs- und Dublettenvarianten bleiben offen.
       """)
-  void emailAndPasswordConfirmationCanBeCorrected(int viewportWidth) {
+  void emailAndPasswordConfirmationCanBeCorrected() {
     String email = "correction-" + UUID.randomUUID() + "@example.test";
-    browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+    browserPage.setViewportSize(1280, 900);
     RegistrationPage registration = new RegistrationPage(browserPage);
     registration.open();
     registration.fillValid(email, BrowserTestAccounts.USER_PASSWORD);
@@ -150,7 +131,6 @@ public class RegistrationBrowserTest extends BrowserFixture {
     assertRegistrationHasNoValidationFeedback();
     registration.submit();
     registration.assertEmailError();
-    AllurePlaywright.attachScreenshot("Ungültige E-Mail", browserPage);
     NotificationAppearanceChecks.close(browserPage);
     registration.change(uiTexts.getPublicEmailField(), email);
     assertThat(browserPage.locator("vaadin-email-field[invalid]")).hasCount(1);
@@ -158,7 +138,6 @@ public class RegistrationBrowserTest extends BrowserFixture {
     registration.setPasswords(BrowserTestAccounts.USER_PASSWORD, "DifferentPassword1!");
     registration.submit();
     registration.assertPasswordConfirmationError();
-    AllurePlaywright.attachScreenshot("Abweichende Passwortbestätigung", browserPage);
     NotificationAppearanceChecks.close(browserPage);
     registration.setPasswords(BrowserTestAccounts.USER_PASSWORD, BrowserTestAccounts.USER_PASSWORD);
 

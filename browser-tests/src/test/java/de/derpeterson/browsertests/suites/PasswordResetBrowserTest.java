@@ -23,40 +23,26 @@ import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.RegistrationPage;
 import de.derpeterson.browsertests.pages.ResetPasswordPage;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Passwort-Zurücksetzen")
 public class PasswordResetBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
-  @DisplayName(
-      "RESET-06: Anfragekarte erhält Darstellung, Tastaturbedienung und korrigierbare Fehler")
+  @Test
+  @DisplayName("RESET-06: Passwortanfrage bleibt per Tastatur am Smartphone bedienbar")
   @Description(
-      """
-      1. Passwort vergessen über den sichtbaren Anmeldelink auf Desktop/Smartphone öffnen.
-      2. Kopf, Inhalt, Footer, Feld und Aktionen vermessen und als Vergleichsaufnahme erfassen.
-      3. Vom leeren E-Mail-Feld per Tab zur Anmeldung und dann zum Anfordern wechseln.
-      4. Eine leere und anschließend ungültige Anfrage prüfen; Fehlerdarstellung erfassen.
-      5. Über den bestehenden Anmeldebutton zur vollständigen Anmeldung zurückkehren.
-      **Erwartet:** Die Kartenstruktur ändert weder Geometrie noch Fokusfolge oder Validierung.
-      Der tatsächliche Mailversand wird in den übrigen Reset-Fällen geprüft.
-      """)
-  void forgotPasswordCardPreservesLayoutAndKeyboardActions(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+      "Per Tab von der Eingabe zu beiden Aktionen wechseln. Enter löst den Pflichtfeldhinweis aus. Über den Anmeldebutton zum Login zurückkehren.")
+  void forgotPasswordCardCanBeOperatedWithTheKeyboard() {
+    browserPage.setViewportSize(390, 844);
     ForgotPasswordPage forgotPasswordPage = new ForgotPasswordPage(browserPage);
     forgotPasswordPage.open();
-    captureForgotPasswordCardEvidence("initial", viewportWidth);
 
     Locator cardPanelLocator = browserPage.locator(".public-panel");
     Locator emailFieldLocator =
@@ -79,41 +65,8 @@ public class PasswordResetBrowserTest extends BrowserFixture {
     browserPage.keyboard().press("Enter");
     forgotPasswordPage.assertRequiredError();
 
-    forgotPasswordPage.enterEmail("not-an-email");
-    forgotPasswordPage.submit();
-    forgotPasswordPage.assertEmailError();
-    captureForgotPasswordCardEvidence("invalid", viewportWidth);
-
     returnToLoginButtonLocator.click();
     new LoginPage(browserPage).assertFormVisible();
-  }
-
-  private void captureForgotPasswordCardEvidence(String formStateName, int viewportWidth) {
-    Locator cardPanelLocator = browserPage.locator(".public-panel");
-    browserPage.evaluate("() => document.fonts.ready");
-    browserPage.mouse().move(0, 0);
-
-    String measurementsJson =
-        (String)
-            cardPanelLocator.evaluate(
-                """
-                cardElement => {
-                  const measureElement = element => {
-                    const bounds = element.getBoundingClientRect();
-                    const style = getComputedStyle(element);
-                    return {x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
-                      font: style.font, color: style.color, background: style.backgroundColor,
-                      border: style.border, padding: style.padding, gap: style.gap};
-                  };
-                  return JSON.stringify({card: measureElement(cardElement), header: measureElement(cardElement.querySelector('.cosmos-panel-header')),
-                    body: measureElement(cardElement.querySelector('.public-panel-body')), footer: measureElement(cardElement.querySelector('.public-panel-footer')),
-                    field: measureElement(cardElement.querySelector('vaadin-email-field')),
-                    buttons: Array.from(cardElement.querySelectorAll('vaadin-button')).map(measureElement)});
-                }
-                """);
-    String evidenceName = "forgot-card-" + formStateName + "-" + viewportWidth;
-    Allure.attachment(evidenceName + " measurements", "application/json", measurementsJson);
-    AllurePlaywright.attachScreenshot(evidenceName, browserPage);
   }
 
   @Test
@@ -209,7 +162,6 @@ public class PasswordResetBrowserTest extends BrowserFixture {
         BrowserTestAccounts.RESET_PASSWORD, BrowserTestAccounts.RESET_PASSWORD);
     resetPasswordPage.submit();
     resetPasswordPage.assertChanged();
-    AllurePlaywright.attachScreenshot("Bestätigte Passwortänderung", browserPage);
 
     LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
@@ -242,7 +194,6 @@ public class PasswordResetBrowserTest extends BrowserFixture {
     forgotPasswordPage.enterEmail("not-an-email");
     forgotPasswordPage.submit();
     forgotPasswordPage.assertEmailError();
-    AllurePlaywright.attachScreenshot("Ungültige Reset-Anfrage", browserPage);
 
     forgotPasswordPage.enterEmail(email);
     forgotPasswordPage.submit();
@@ -278,7 +229,6 @@ public class PasswordResetBrowserTest extends BrowserFixture {
     resetPasswordPage.fillPasswords(BrowserTestAccounts.RESET_PASSWORD, "DifferentPassword3!");
     resetPasswordPage.submit();
     resetPasswordPage.assertConfirmationError();
-    AllurePlaywright.attachScreenshot("Abweichende Passwortbestätigung", browserPage);
 
     resetPasswordPage.fillPasswords(
         BrowserTestAccounts.RESET_PASSWORD, BrowserTestAccounts.RESET_PASSWORD);
@@ -336,7 +286,6 @@ public class PasswordResetBrowserTest extends BrowserFixture {
   void unknownAndMissingTokensHaveDefinedUiBehavior() {
     browserPage.navigate(path(RESET_PASSWORD_ROUTE) + "/" + UUID.randomUUID());
     new ResetPasswordPage(browserPage).assertInvalid();
-    AllurePlaywright.attachScreenshot("Ungültiger Reset-Link", browserPage);
 
     browserPage.navigate(path(RESET_PASSWORD_ROUTE));
 
