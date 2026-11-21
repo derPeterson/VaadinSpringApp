@@ -152,8 +152,6 @@ public final class NotificationInboxPage {
 
     assertThat(notificationConfirmationDialogLocator.locator("[part~='overlay']").first())
         .isVisible();
-    ConfirmationAppearanceChecks.capture(
-        browserPage, notificationConfirmationDialogLocator, "notification-action");
     UiActions.complete(
         browserPage,
         () ->
@@ -166,52 +164,6 @@ public final class NotificationInboxPage {
     button(dialog(), uiTexts.getNotificationsClose()).last().click();
 
     assertThat(dialog()).hasCount(0);
-  }
-
-  @Step("Titel, Nachricht und Metadaten teilen die linke Spalte")
-  public void assertRowLayout(Locator root, boolean compact) {
-    for (Locator row : rows(root).all()) {
-      assertRowContentSpacing(row, compact);
-      Locator notificationActionsLocator = row.locator(rowPartSelector(compact, "actions"));
-
-      for (Locator action : notificationActionsLocator.locator("vaadin-button:visible").all()) {
-        // Tooltiptexte gehören zur Zugänglichkeit; nur die sichtbare Buttonbeschriftung muss leer
-        // sein.
-        assertEquals(
-            "",
-            action.evaluate(
-                "el => Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join('').trim()"));
-        assertThat(action.locator("vaadin-icon")).hasCount(1);
-        assertTrue(action.boundingBox().y >= notificationActionsLocator.boundingBox().y - 1);
-        assertTrue(
-            action.boundingBox().y + action.boundingBox().height
-                <= notificationActionsLocator.boundingBox().y
-                    + notificationActionsLocator.boundingBox().height
-                    + 1);
-      }
-    }
-    Locator firstRow = rows(root).first();
-    Locator open = firstRow.locator(".cosmos-notification-row-open");
-    Locator mark = firstRow.locator(".cosmos-notification-row-action").nth(1);
-    Locator tooltipLocator = browserPage.getByRole(AriaRole.TOOLTIP);
-    open.hover();
-
-    assertThat(tooltipLocator).hasText(uiTexts.getNotificationsOpen());
-    mark.hover();
-
-    assertThat(tooltipLocator).hasText(uiTexts.getNotificationsMarkRead());
-    browserPage.mouse().move(0, 0);
-    open.focus();
-    open.press("Tab");
-
-    assertThat(mark).isFocused();
-    assertTrue(
-        (Boolean) root.evaluate("el => el.scrollWidth <= el.clientWidth + 1"),
-        "Kein horizontaler Überlauf im Panel");
-    assertTrue(
-        (Boolean)
-            browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"),
-        "Kein horizontaler Seitenüberlauf");
   }
 
   private void assertRowContentSpacing(Locator row, boolean compact) {

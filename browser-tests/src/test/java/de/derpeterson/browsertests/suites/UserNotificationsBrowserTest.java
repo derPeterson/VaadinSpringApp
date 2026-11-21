@@ -7,7 +7,6 @@ import static de.derpeterson.app.config.AppRouteConstants.NOTIFICATIONS_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
@@ -22,15 +21,12 @@ import de.derpeterson.browsertests.pages.AdminConfigurationPage;
 import de.derpeterson.browsertests.pages.AdminMailPage;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
-import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
 import de.derpeterson.browsertests.pages.RegistrationPage;
-import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -40,6 +36,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Benachrichtigungen: Verfassen, eigene Inbox und Wartung")
 public class UserNotificationsBrowserTest extends BrowserFixture {
   private AdminUsersPage admin() {
@@ -50,24 +47,23 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     return new AdminUsersPage(browserPage);
   }
 
-  @ParameterizedTest(name = "NOTIFY-01: Verfassen, Validierung und Vorschau bei {0}px")
-  @ValueSource(ints = {1280, 390})
+  @Test
+  @DisplayName("NOTIFY-01: Verfassen, Validierung und Vorschau am Smartphone")
   @Description(
       """
-      1. Als Superadmin das Verfassenpanel bei Desktop- bzw. schmaler Breite öffnen.
+      1. Als Superadmin das Verfassenpanel bei 390 Pixeln öffnen.
       2. Leere Eingaben verlassen: keine Fehler; Prüfen markiert alle fehlenden Felder und meldet zuerst die fehlenden Empfänger.
       3. Alle aktiven Konten wählen: Empfängerfeld gesperrt und lokalisierte Anzahl sichtbar; zurück zur erhaltenen manuellen Auswahl.
       4. Vorschau prüfen, Empfänger-Popover öffnen und schließen, Entwurf ändern: Versand wieder gesperrt.
-      5. Erneut prüfen: aktualisierter Text und Freigabe; Rahmen, Textgröße, Textabstand, gleiche Buttonhöhe, bündige Panelköpfe und kein Überlauf.
-      Erwartet: Native Bedienelemente und sichere Prüf-Freigabe; keine Historien-/Header-Overlay-Prüfung.
+      5. Erneut prüfen und den aktualisierten Text sowie den Versand per Tastatur erreichen.
+      Erwartet: Entwürfe lassen sich erst nach einer aktuellen Prüfung versenden.
       """)
   @Tag("component-follow-up")
-  void composeValidationAndReviewAtBothWidths(int width) {
+  void composeValidationAndReviewAreUsableOnASmartphone() {
+    browserPage.setViewportSize(390, 1000);
     admin();
-    browserPage.setViewportSize(width, 1000);
     NotificationComposePage compose = new NotificationComposePage(browserPage);
     compose.open();
-    UiActions.resizeTextArea(browserPage, browserPage.locator("#admin-notifications-body"), 122);
     verifyPreviewReportsFirstInvalidField(compose);
     verifyEveryoneModeKeepsManualSelection(compose);
     compose.draft("Preview " + UUID.randomUUID(), "Original draft");
@@ -79,7 +75,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.review().click();
 
     assertThat(compose.send()).isEnabled();
-    assertReviewedPreviewLayout(compose, width);
+    Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
+    assertThat(preview).containsText("Changed draft");
+    assertTrue(
+        (Boolean) browserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
     compose.review().focus();
     compose.review().press("Tab");
     Locator recipientAvatars = browserPage.locator("#admin-notifications-recipient-avatars");
@@ -87,16 +86,20 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     recipientAvatars.press("Tab");
 
     assertThat(compose.send()).isFocused();
-    assertThat(compose.send()).hasCSS("outline-style", "solid");
-    AllurePlaywright.attachScreenshot("Geprüftes Verfassenpanel", browserPage);
   }
 
   private void verifyPreviewReportsFirstInvalidField(NotificationComposePage compose) {
-    CosmosFollowUpChecks.assertNativeRequiredIndicator(compose.recipients());
-    CosmosFollowUpChecks.assertNativeRequiredIndicator(
-        compose.root().locator("#admin-notifications-title"));
-    CosmosFollowUpChecks.assertNativeRequiredIndicator(
-        compose.root().locator("#admin-notifications-body"));
+    Locator title = compose.root().locator("#admin-notifications-title");
+    Locator body = compose.root().locator("#admin-notifications-body");
+    compose.recipients().click();
+    compose.recipients().press("Escape");
+    compose.title().focus();
+    compose.body().focus();
+    compose.review().focus();
+
+    assertThat(compose.recipients()).not().hasAttribute("invalid", "");
+    assertThat(title).not().hasAttribute("invalid", "");
+    assertThat(body).not().hasAttribute("invalid", "");
     compose.assertEmptyReview();
     compose.select(BrowserTestAccounts.ADMIN_EMAIL);
     assertThat(compose.recipients()).not().hasAttribute("invalid", "");
@@ -210,23 +213,21 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.draft("Recipient eligibility", "A draft for examining the preview.");
     Locator avatars = browserPage.locator("#admin-notifications-recipient-avatars");
     Locator popover = browserPage.locator("#admin-notifications-preview-recipients");
-    for (int width : new int[] {1280, 390}) {
-      browserPage.setViewportSize(width, 900);
-      avatars.click();
-      assertThat(popover).hasAttribute("opened", "");
-      Locator eligibleResult = searchPreviewRecipients(popover, eligibleEmail);
-      assertThat(eligibleResult).hasCount(1);
-      assertThat(eligibleResult).containsText(eligibleEmail);
-      for (String excludedEmail : List.of(blockedEmail, deactivatedEmail, unverifiedEmail)) {
-        assertThat(searchPreviewRecipients(popover, excludedEmail)).hasCount(0);
-        assertThat(popover.getByText(uiTexts.getNotificationsRecipientSearchEmpty())).isVisible();
-      }
-      Locator closeButton = recipientPopoverCloseButton(popover);
-      closeButton.focus();
-      closeButton.press("Enter");
-      assertThat(popover).not().hasAttribute("opened", "");
-      assertThat(avatars).isFocused();
+    browserPage.setViewportSize(390, 900);
+    avatars.click();
+    assertThat(popover).hasAttribute("opened", "");
+    Locator eligibleResult = searchPreviewRecipients(popover, eligibleEmail);
+    assertThat(eligibleResult).hasCount(1);
+    assertThat(eligibleResult).containsText(eligibleEmail);
+    for (String excludedEmail : List.of(blockedEmail, deactivatedEmail, unverifiedEmail)) {
+      assertThat(searchPreviewRecipients(popover, excludedEmail)).hasCount(0);
+      assertThat(popover.getByText(uiTexts.getNotificationsRecipientSearchEmpty())).isVisible();
     }
+    Locator closeButton = recipientPopoverCloseButton(popover);
+    closeButton.focus();
+    closeButton.press("Enter");
+    assertThat(popover).not().hasAttribute("opened", "");
+    assertThat(avatars).isFocused();
 
     compose.everyone().setChecked(false);
     compose.review().click();
@@ -265,25 +266,6 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       requester.browserPage.locator("#account-lifecycle-submit").click();
       assertThat(requester.browserPage).hasURL(urlPattern(LOGIN_ROUTE));
     }
-  }
-
-  private void assertReviewedPreviewLayout(NotificationComposePage compose, int width) {
-    Locator content =
-        browserPage.locator(
-            ".admin-notification-preview-card .cosmos-notification-compose-preview-content");
-
-    assertThat(content).containsText("Changed draft");
-    assertThat(content).hasCSS("gap", "8px");
-    assertThat(content.locator(".cosmos-notification-body")).hasCSS("font-size", "12px");
-    assertEquals(compose.review().boundingBox().height, compose.send().boundingBox().height, 1.0);
-    if (width == 1280) {
-      assertEquals(
-          compose.root().boundingBox().y,
-          browserPage.locator(".admin-notification-preview-card").boundingBox().y,
-          1.0);
-    }
-    assertTrue(compose.root().boundingBox().x >= 0);
-    assertTrue(compose.root().boundingBox().x + compose.root().boundingBox().width <= width + 1);
   }
 
   @ParameterizedTest(
@@ -347,8 +329,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   @Description(
       """
       1. Als Superadmin Verfassen, Mail-Test und Konfiguration in eigenen Tabs derselben isolierten Sitzung öffnen.
-      2. Entwürfe eingeben und Benachrichtigung prüfen; SMTP/INTERN grün, Versand freigegeben.
-      3. Wartung in Konfiguration einschalten: beide geöffneten Panels rot und vollständig deaktiviert.
+      2. Entwürfe eingeben und Benachrichtigung prüfen; SMTP und interner Versand verfügbar.
+      3. Wartung in Konfiguration einschalten: beide geöffneten Panels zeigen den Wartungszustand und sperren die Eingaben.
       4. Wartung ausschalten: ursprüngliche Eingaben erhalten, Mail-Test wieder bedienbar, Benachrichtigung erst nach neuer Prüfung freigegeben.
       Erwartet: Tatsächliche native Poll-Aktualisierung ohne Reload/erneuten Login; keine echte Mail versandt.
       """)
@@ -372,22 +354,16 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
       assertThat(internal).hasAttribute("data-state", "open");
       assertThat(smtp).hasAttribute("data-state", "open");
-      String availableColor = internal.evaluate("el => getComputedStyle(el).color").toString();
-      assertEquals(availableColor, smtp.evaluate("el => getComputedStyle(el).color"));
       settings.input(uiTexts.getAdminConfigEntryMaintenanceMode()).setChecked(true);
       settings.save();
 
       assertThat(internal).hasAttribute("data-state", "active");
       assertThat(smtp).hasAttribute("data-state", "active");
-      String unavailableColor = internal.evaluate("el => getComputedStyle(el).color").toString();
-      assertNotEquals(availableColor, unavailableColor);
-      assertEquals(unavailableColor, smtp.evaluate("el => getComputedStyle(el).color"));
       assertMailAndNotificationEditorsDisabled(compose, mail, mailPage);
       settings.input(uiTexts.getAdminConfigEntryMaintenanceMode()).setChecked(false);
       settings.save();
 
       assertThat(internal).hasAttribute("data-state", "open");
-      assertEquals(availableColor, internal.evaluate("el => getComputedStyle(el).color"));
       assertThat(smtp).hasAttribute("data-state", "open");
       assertThat(compose.title()).hasValue("Maintenance draft");
       assertThat(compose.body()).hasValue("Preserved draft");

@@ -112,7 +112,7 @@ class BrowserExecutionPlanTest {
           case "tab-overflow" -> Set.of("tabBarsRemainReachableAtDifferentWidths");
           case "native-confirmations" ->
               Set.of(
-                  "previewInboxFiltersAndDismissalAtBothWidths",
+                  "previewInboxFiltersAndDismissalPreserveUnreadItems",
                   "profileDraftSurvivesCancelledNavigationAndIsClearedOnDiscard",
                   "avatarPersistsAcrossAllModes",
                   "selectedRevokeBlocksOldFormAndSavedReturn",
@@ -120,12 +120,11 @@ class BrowserExecutionPlanTest {
                   "cancelAndConfirmDeletionHaveDifferentVisibleOutcomes",
                   "recoverySupportRemainsContactInsteadOfFactorReset",
                   "manualCleanupConfirmationKeepsItsLayoutAndCanBeCancelled");
-          case "confirmation-dialog" ->
-              Set.of("markAllConfirmationPreservesLayoutAndExplicitActions");
+          case "confirmation-dialog" -> Set.of("markAllRequiresExplicitConfirmation");
           case "metric-cards" ->
               Set.of(
                   "accountTotalTracksMutationsButNotFiltersAndFollowsLanguage",
-                  "previewInboxFiltersAndDismissalAtBothWidths");
+                  "previewInboxFiltersAndDismissalPreserveUnreadItems");
           case "avatars" ->
               Set.of(
                   "avatarPersistsAcrossAllModes",
@@ -202,10 +201,10 @@ class BrowserExecutionPlanTest {
                   "accountDeletionRejectsWrongPasswordAndSendsConfirmation",
                   "enrolledAccountCanBeDeletedWithARecoveryCode",
                   "securityCardsAndLifecycleProofRemainConsistent",
-                  "composeValidationAndReviewAtBothWidths",
+                  "composeValidationAndReviewAreUsableOnASmartphone",
                   "confirmationRecoveryAndHelpUseNativeControls",
                   "recoverySupportRemainsContactInsteadOfFactorReset",
-                  "previewInboxFiltersAndDismissalAtBothWidths",
+                  "previewInboxFiltersAndDismissalPreserveUnreadItems",
                   "paginationPreviewLimitAndSentArchive",
                   "everyActionTemplateKeepsItsFullCopyableUrlInsideTheCosmosFrame",
                   "informationalTemplatesDoNotContainAnEmptyActionFrame",
@@ -302,7 +301,7 @@ class BrowserExecutionPlanTest {
       testCaseCount +=
           valueSource == null ? 1 : valueSource.ints().length + valueSource.booleans().length;
     }
-    assertEquals(6, testCaseCount);
+    assertEquals(5, testCaseCount);
     assertTrue(BrowserSuites.select("all").contains(NotificationInboxBrowserTest.class));
     assertEquals(2, BrowserSuites.select("notifications").size());
     assertFalse(BrowserExecutionPlan.classes("fast").contains(NotificationInboxBrowserTest.class));

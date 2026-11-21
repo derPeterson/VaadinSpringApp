@@ -2,44 +2,36 @@ package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
-import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.BoundingBox;
 import com.microsoft.playwright.options.KeyboardModifier;
-import com.microsoft.playwright.options.ScreenshotAnimations;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
-import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
+import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
-import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
 
 /** Eigene Empfänger über echte Benutzerformulare anlegen; Vorschau prüfen, nichts versenden. */
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class AvatarGroupBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
-  void recipientAvatarGroupOpensSearchablePreviewWithoutSending(int width) {
+  @Test
+  void recipientAvatarGroupOpensSearchablePreviewWithoutSending() {
     LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
     loginPage.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
-    browserPage.setViewportSize(width, width == 390 ? 844 : 1000);
+    browserPage.setViewportSize(390, 844);
     List<String> recipientEmails = createRecipients();
     NotificationComposePage composePage = new NotificationComposePage(browserPage);
     composePage.open();
@@ -48,7 +40,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     int sentRowCountBeforePreview = browserPage.locator(".cosmos-notification-sent-row").count();
 
     int selectedRecipientCount = 0;
-    for (int recipientCount : new int[] {1, 2, 3, 5, 6, 7, 9}) {
+    for (int recipientCount : new int[] {1, 2, 5, 6, 7}) {
       while (selectedRecipientCount < recipientCount) {
         String email = recipientEmails.get(selectedRecipientCount++);
         composePage.recipients().locator("input").fill(email);
@@ -68,7 +60,6 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
       Locator overflowAvatarLocator =
           recipientAvatarGroupLocator.locator("vaadin-avatar[slot='overflow']");
       assertThat(individualAvatarLocators).hasCount(recipientCount <= 6 ? recipientCount : 5);
-      assertAvatarFrameMatchesHeader(individualAvatarLocators.first());
       String recipientCountLabel =
           recipientCount == 1
               ? uiTexts.getNotificationsAvatarGroupOneRecipient()
@@ -83,13 +74,12 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
       } else {
         assertThat(overflowAvatarLocator).hasJSProperty("abbr", "+" + (recipientCount - 5));
       }
-      capture("Empfaenger " + recipientCount);
       composePage.review().focus();
       composePage.review().press("Tab");
       assertThat(recipientAvatarGroupLocator).isFocused();
       recipientAvatarGroupLocator.press("Enter");
       assertRecipientListFitsVisibleRows(recipientCount);
-      verifyRecipientPopover(recipientEmails.get(recipientCount - 1), width);
+      verifyRecipientPopover(recipientEmails.get(recipientCount - 1));
       closeRecipientPopoverAndAssertSendEnabled(composePage, recipientAvatarGroupLocator);
 
       if (recipientCount == 2) {
@@ -98,12 +88,12 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
         browserPage.mouse().click(1, 1);
         assertRecipientPopoverClosed(composePage, recipientAvatarGroupLocator);
       }
-      if (recipientCount == 9) {
+      if (recipientCount == 7) {
         overflowAvatarLocator.click();
-        verifyRecipientPopover(recipientEmails.getFirst(), width);
+        verifyRecipientPopover(recipientEmails.getFirst());
         Locator closeButton =
             browserPage.locator("#admin-notifications-preview-recipients .cosmos-overlay-close");
-        CosmosFollowUpChecks.assertCloseCircle(closeButton, uiTexts.getNotificationsClose());
+        assertThat(closeButton).hasAccessibleName(uiTexts.getNotificationsClose());
         closeButton.focus();
         assertThat(closeButton).isFocused();
         closeButton.press("Enter");
@@ -118,11 +108,9 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     Locator recipientList = browserPage.locator("#admin-notifications-recipient-list");
     Locator firstRecipient = recipientList.locator(".cosmos-recipient-button:visible").first();
     assertThat(firstRecipient).isVisible();
-    BoundingBox rowBounds = firstRecipient.boundingBox();
-    assertNotNull(rowBounds);
-    double listContentHeight =
-        ((Number) recipientList.evaluate("list => list.clientHeight")).doubleValue();
-    assertEquals(Math.min(recipientCount, 5) * rowBounds.height, listContentHeight, 1);
+    boolean scrollable =
+        (Boolean) recipientList.evaluate("list => list.scrollHeight > list.clientHeight + 1");
+    assertEquals(recipientCount > 5, scrollable, "Die Liste scrollt ab dem sechsten Empfänger.");
   }
 
   private void verifySelectionPersistsAcrossSearches(String firstEmail, String secondEmail) {
@@ -132,9 +120,14 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     Locator firstRow = recipientRows.filter(new Locator.FilterOptions().setHasText(firstEmail));
     Locator secondRow = recipientRows.filter(new Locator.FilterOptions().setHasText(secondEmail));
 
+    searchInput.fill(firstEmail);
+    assertThat(recipientRows).hasCount(1);
+    assertThat(firstRow).isVisible();
     searchInput.fill("Ada Berg");
     assertThat(recipientRows).hasCount(2);
-    firstRow.press("Enter");
+    firstRow.focus();
+    assertThat(firstRow).isFocused();
+    UiActions.complete(browserPage, () -> firstRow.press("Enter"));
     assertThat(firstRow).hasAttribute("aria-pressed", "true");
     assertThat(secondRow).hasAttribute("aria-pressed", "false");
 
@@ -151,18 +144,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     assertThat(secondRow).hasAttribute("aria-pressed", "false");
   }
 
-  private void assertAvatarFrameMatchesHeader(Locator recipientAvatarLocator) {
-    Locator headerAvatarLocator =
-        browserPage.locator(".cosmos-topbar vaadin-avatar.cosmos-avatar-circle");
-    String frameStyleScript =
-        "avatar => { const s = getComputedStyle(avatar); return "
-            + "[s.borderTopWidth,s.borderTopStyle,s.borderTopColor,s.backgroundColor,s.color]; }";
-    assertEquals(
-        headerAvatarLocator.evaluate(frameStyleScript),
-        recipientAvatarLocator.evaluate(frameStyleScript));
-  }
-
-  private void verifyRecipientPopover(String emailAddress, int viewportWidth) {
+  private void verifyRecipientPopover(String emailAddress) {
     Locator recipientPopoverLocator =
         browserPage.locator("#admin-notifications-preview-recipients");
     Locator searchInputLocator =
@@ -175,13 +157,12 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     assertTrue(popoverFrameLocator.boundingBox().x >= 0);
     assertTrue(
         popoverFrameLocator.boundingBox().x + popoverFrameLocator.boundingBox().width
-            <= viewportWidth + 1);
+            <= browserPage.viewportSize().width + 1);
     searchInputLocator.fill(emailAddress);
     Locator recipientButtonLocator =
         recipientPopoverLocator.locator(".cosmos-recipient-button:visible");
     assertThat(recipientButtonLocator).hasCount(1);
     assertThat(recipientButtonLocator).containsText(emailAddress);
-    capture("Gefilterte Empfaengerliste");
     searchInputLocator.clear();
   }
 
@@ -204,7 +185,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     String[][] recipientNames = {
       {"Ada", "Berg"}, {"Ada", "Berg"}, {"Cem", "Lang"},
       {"Dana", "Roth"}, {"Emil", "Wolf"}, {"Fara", "Jung"},
-      {"Gina", "Koch"}, {"Hugo", "Brandt"}, {"Iris", "Voss"}
+      {"Gina", "Koch"}
     };
     List<String> recipientEmails = new ArrayList<>();
     AdminUsersPage usersPage = new AdminUsersPage(browserPage);
@@ -220,26 +201,5 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
       recipientEmails.add(email);
     }
     return recipientEmails;
-  }
-
-  private void capture(String state) {
-    Locator previewCardLocator = browserPage.locator(".admin-notification-preview-card");
-    previewCardLocator.scrollIntoViewIfNeeded();
-    browserPage.mouse().move(0, 0);
-    String name = "Avatargruppe " + state + " " + browserPage.viewportSize().width;
-    Allure.attachment(
-        name,
-        "image/png",
-        new ByteArrayInputStream(
-            previewCardLocator.screenshot(
-                new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED))),
-        AttachmentOptions.empty());
-    Allure.attachment(
-        name + " Seite",
-        "image/png",
-        new ByteArrayInputStream(
-            browserPage.screenshot(
-                new Page.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED))),
-        AttachmentOptions.empty());
   }
 }

@@ -105,6 +105,11 @@ final class BrowserSuites {
               SessionLimitBrowserTest.class,
               MaintenanceBrowserTest.class);
       case "avatar-group" -> List.of(AvatarGroupBrowserTest.class);
+      case "notification-interaction" ->
+          List.of(
+              NotificationInboxBrowserTest.class,
+              UserNotificationsBrowserTest.class,
+              AvatarGroupBrowserTest.class);
       case "user-administration" ->
           List.of(
               UserAccessBrowserTest.class,

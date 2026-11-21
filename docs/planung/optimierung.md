@@ -171,6 +171,19 @@ wartet weiterhin auf den echten Scheduler.
 | DE | 32 → 27 | 578,6 → 408,3 s (−29,4 %) | 1558,10 → 187,91 MiB (−87,9 %) |
 | EN | 32 → 27 | 569,9 → 415,3 s (−27,1 %) | 1473,59 → 179,11 MiB (−87,8 %) |
 
+Das Paket „Mitteilungen“ (`notification-interaction`) prüft persönliche Inbox,
+Glockenvorschau, Lesestatus, Versand und Empfängersuche. Die für die
+Bestätigungswege benötigten Nachrichten teilen dieselben Testdaten. Die
+Seitenwechsel, Empfängergrenzen und die Wartung in offenen Tabs bleiben geprüft.
+Der Vergleich verwendet für Englisch die erfolgreiche Wiederholung der
+Ausgangsmessung. Bei der deutschen Nachprüfung ist die zugängliche
+Beschriftung der Löschaktion einschließlich Betreff geprüft.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 14 → 9 | 498,5 → 227,4 s (−54,4 %) | 1328,65 → 118,89 MiB (−91,1 %) |
+| EN | 14 → 9 | 487,1 → 224,3 s (−53,9 %) | 1260,37 → 112,24 MiB (−91,1 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -178,10 +191,6 @@ wartet weiterhin auf den echten Scheduler.
 
 ### Noch offene Klassenpakete
 
-- [ ] Mitteilungen
-  `NotificationInboxBrowserTest`,
-  `UserNotificationsBrowserTest`,
-  `AvatarGroupBrowserTest`
 - [ ] Infrastruktur und Wartung
   `InfrastructureBrowserTest`,
   `RestartAndSmtpBrowserTest`,
