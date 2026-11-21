@@ -23,8 +23,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.mail.MailAuthenticationException;
@@ -40,9 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
+@Slf4j
 public class EmailQueueService {
 
-  private static final Logger logger = LoggerFactory.getLogger(EmailQueueService.class);
   private static final List<EmailStatus> OPEN_STATUSES =
       List.of(EmailStatus.PENDING, EmailStatus.IN_PROGRESS);
 
@@ -162,7 +161,7 @@ public class EmailQueueService {
       return;
     }
     if (hasOpenEmailForUserAndType(userEntity, emailType)) {
-      logger.debug(
+      log.debug(
           "Duplicate queue request skipped: userId={}, type={}", userEntity.getId(), emailType);
       return;
     }
@@ -179,7 +178,7 @@ public class EmailQueueService {
     email.setCreatedAt(LocalDateTime.now(emailQueueClock));
     emailQueueRepository.save(email);
     AfterCommitLog.debug(
-        logger,
+        log,
         "Email queued: queueId={}, userId={}, type={}",
         email.getId(),
         email.getUserEntity().getId(),
@@ -212,7 +211,7 @@ public class EmailQueueService {
     email.setCreatedAt(LocalDateTime.now(emailQueueClock));
     emailQueueRepository.save(email);
     AfterCommitLog.debug(
-        logger,
+        log,
         "Email queued: queueId={}, userId={}, type={}",
         email.getId(),
         email.getUserEntity().getId(),
@@ -311,7 +310,7 @@ public class EmailQueueService {
         dispatchClaimed(dispatchTransactionTemplate, claimedEmailEntity, maxRetry);
       }
     } catch (RuntimeException dispatchFailure) {
-      logger.error(
+      log.error(
           "Queue entry {} could not be completed; no automatic release of IN_PROGRESS.",
           queueEntryId,
           safeFailure(dispatchFailure));
@@ -344,7 +343,7 @@ public class EmailQueueService {
           || e instanceof MailPreparationException
           || e instanceof MailParseException
           || e instanceof SmtpRejectionException)) {
-        logger.error(
+        log.error(
             "❌ Transport outcome for queue entry {} is unknown; IN_PROGRESS retained.",
             claimedEmailEntity.getId(),
             safeFailure(e));
@@ -357,20 +356,20 @@ public class EmailQueueService {
         dispatchTransactionTemplate.execute(
             status -> completeClaimed(claimedEmailEntity, failure, maxRetry));
     if (failure == null) {
-      logger.info(
+      log.info(
           "Email accepted by transport: queueId={}, type={}, attempt={}",
           completed.getId(),
           completed.getEmailType(),
           sendAttemptNumber);
     } else if (completed.getStatus() == EmailStatus.PENDING) {
-      logger.warn(
+      log.warn(
           "Email retry scheduled: queueId={}, attempt={} of {}, failureType={}",
           completed.getId(),
           sendAttemptNumber,
           (long) maxRetry + 1,
           failure.getClass().getName());
     } else {
-      logger.error(
+      log.error(
           "Email permanently failed: queueId={}, attempts={}",
           completed.getId(),
           sendAttemptNumber,
@@ -430,7 +429,7 @@ public class EmailQueueService {
     String formattedLiveDateTime = liveDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     if (deleted > 0) {
       AfterCommitLog.info(
-          logger, "Sent emails deleted: count={}, cutoff={}", deleted, formattedLiveDateTime);
+          log, "Sent emails deleted: count={}, cutoff={}", deleted, formattedLiveDateTime);
     }
   }
 
@@ -442,7 +441,7 @@ public class EmailQueueService {
         emailQueueRepository.deleteByStatusAndCreatedAtBefore(EmailStatus.UNKNOWN, retentionCutoff);
     if (deletedEmailCount > 0) {
       AfterCommitLog.info(
-          logger,
+          log,
           "Administratively resolved mail entries deleted: count={}, cutoff={}",
           deletedEmailCount,
           retentionCutoff.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
@@ -457,7 +456,7 @@ public class EmailQueueService {
         emailQueueRepository.deleteByStatusAndLastRetryAtBefore(EmailStatus.FAILED, cutoff);
     if (deleted > 0) {
       AfterCommitLog.info(
-          logger,
+          log,
           "Failed emails deleted: count={}, cutoff={}",
           deleted,
           cutoff.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
@@ -491,7 +490,7 @@ public class EmailQueueService {
       dispatchStarted = true;
       emailService.sendAdminEmail(adminEmail, subject, body);
       outcome = AdminNotificationStatus.SENT;
-      logger.info(
+      log.info(
           "Admin failure alert accepted by transport: queueId={}, attemptId={}",
           failedEmail.getId(),
           auditId);
@@ -502,7 +501,7 @@ public class EmailQueueService {
               || ex instanceof MailParseException)) {
         outcome = AdminNotificationStatus.UNKNOWN;
       }
-      logger.error(
+      log.error(
           "❌ Admin notification attempt {} for queue entry {} ended with {}.",
           auditId,
           failedEmail.getId(),

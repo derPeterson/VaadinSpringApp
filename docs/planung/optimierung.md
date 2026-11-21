@@ -81,25 +81,22 @@ Laufordner um 95,5 %. Die Klassenmessungen wurden separat vorgelegt.
 
 ## Lombok – Bestandsanalyse und Umsetzung
 
-Status: geplant. Nach dem Startsignal zuerst den Bestand analysieren und daraus
-Arbeitspakete ableiten. Die klar begründeten Pakete anschließend umsetzen.
-Maßstab sind die bestehenden Projektkonventionen.
+Die Bestandsanalyse erfasste alle 613 versionierten Java-Dateien in App, Shared
+und Browsermodul. Lombok ist in der App eingerichtet. Die expliziten
+Konstruktoren und Zugriffsmethoden der übrigen Module behalten ihren
+bestehenden Build-Vertrag.
 
-- [ ] Die versionierten Java-Produktiv- und Testquellen aller Module sichten.
-  Vergleichbare Klassen auf uneinheitlichen Lombok-Einsatz prüfen und
-  ausgeschriebenen Standardcode mit konkretem Vereinfachungspotenzial erfassen.
-  Die Lombok-Einrichtung der jeweiligen Module berücksichtigen.
-- [ ] Bei bestehendem Lombok prüfen, welche Annotationen weiterhin passen
-  und welche enger gefasst oder durch expliziten Code ersetzt werden sollten.
-  Insbesondere bei JPA-Entitäten und sensiblen Feldern die Auswirkungen auf
-  `equals`, `hashCode`, `toString`, Konstruktoren und Setter berücksichtigen.
-- [ ] Die Befunde in fachlich zusammenhängende Arbeitspakete bündeln. Pro
-  Paket Fundstellen, geplante Änderung, konkreten Nutzen, Risiken und
-  passende gezielte Prüfungen festhalten. Kleine, verhaltensneutrale Pakete
-  zuerst bearbeiten.
-- [ ] Die Pakete einzeln umsetzen und prüfen. Bestehende Verträge, Sichtbarkeit
-  und fachliche Logik erhalten. Befunde mit offenen Fachentscheidungen samt
-  Entscheidungsbedarf im Plan lassen und unabhängige Pakete weiterbearbeiten.
+19 App-Klassen verwenden jetzt das bestehende `@Slf4j`-Muster.
+Loginhalt, Loggernamen und IDE-HTTPS-Startprotokoll wurden erhalten.
+- [ ] Neun reine Feldzuweisungskonstruktoren in Security und Sitzungsverwaltung
+  durch `@RequiredArgsConstructor` ersetzen. An elf simplen Gettern prüfen,
+  ob ein gezieltes `@Getter` die Lesbarkeit verbessert. Feldreihenfolge,
+  Sichtbarkeit, erweiterte Verträge und die Aufrufer erhalten.
+- [ ] Acht JPA-Entitäten von `@Data` auf konkrete Getter, Setter und ausdrücklich
+  erhaltene Gleichheitssemantik umstellen. Die Textdarstellung auf interne IDs
+  begrenzen, damit sie keine Zugangsdaten, Token, Inhalte oder Beziehungen
+  auswertet. Konstruktoren, fachliche Setter, Persistenz und sichere
+  Textdarstellung gezielt prüfen.
 
 ## JUnit – Aussagekraft und Lesbarkeit
 

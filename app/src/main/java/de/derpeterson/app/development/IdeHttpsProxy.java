@@ -20,12 +20,11 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 /** Eigene Prozessaufsicht überlebt auch einen harten IDE-Abbruch des Anwendungsprozesses. */
+@Slf4j
 public final class IdeHttpsProxy implements AutoCloseable {
-  private static final Logger log = LoggerFactory.getLogger(IdeHttpsProxy.class);
   private final Process supervisorProcess;
   private final long proxyPid;
   private final AtomicBoolean proxyClosing = new AtomicBoolean();

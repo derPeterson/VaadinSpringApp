@@ -18,9 +18,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
@@ -33,6 +32,7 @@ import org.springframework.session.Session;
 import org.springframework.web.util.WebUtils;
 
 /** Dauerhafter Sicherheitszustand; der Vaadin-Objektgraph bleibt genau einer Instanz zugeordnet. */
+@Slf4j
 public final class DurableSessionRepository<S extends Session>
     implements FindByIndexNameSessionRepository<DurableSessionRepository<S>.LiveSession> {
   public static final String ACTIVE = DurableSessionRepository.class.getName() + ".active";
@@ -52,7 +52,6 @@ public final class DurableSessionRepository<S extends Session>
           TwoFactorFlow.INTRO_ACCEPTED,
           PRINCIPAL_NAME_INDEX_NAME,
           DeviceRememberMeServices.SERIES);
-  private static final Logger logger = LoggerFactory.getLogger(DurableSessionRepository.class);
   private final FindByIndexNameSessionRepository<S> backingSessionRepository;
   private final UserDetailsService userDetailsService;
   private final Supplier<String> rememberKey;
@@ -122,7 +121,7 @@ public final class DurableSessionRepository<S extends Session>
       }
       return wrap(storedSession);
     } catch (AuthenticationException | IllegalArgumentException | ConversionException failure) {
-      logger.warn("Persisted session rejected; fresh sign-in required", safeFailure(failure));
+      log.warn("Persisted session rejected; fresh sign-in required", safeFailure(failure));
       // Widerrufsnachweis bis zur HTTP-Invalidierung erhalten: alte RPCs brauchen eine
       // ausdrückliche 401 und dürfen nicht als neue anonyme Vaadin-Sitzung weiterlaufen.
       storedSession.removeAttribute(CONTEXT);

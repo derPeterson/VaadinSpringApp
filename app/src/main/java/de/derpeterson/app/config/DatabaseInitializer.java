@@ -20,8 +20,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -35,9 +34,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Configuration
 @EnableConfigurationProperties(BootstrapAccountsProperties.class)
 @RequiredArgsConstructor
+@Slf4j
 public class DatabaseInitializer {
-
-  private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
 
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
@@ -72,7 +70,7 @@ public class DatabaseInitializer {
           EnumMap<RoleType, RoleEntity> roleEntitiesByType = createMissingRoleEntities();
 
           if (!bootstrapAccountsProperties.isEnabled()) {
-            logger.info("Bootstrap account creation is disabled.");
+            log.info("Bootstrap account creation is disabled.");
             return;
           }
           createMissingBootstrapAccounts(validatedBootstrapEntries, roleEntitiesByType);
@@ -132,7 +130,7 @@ public class DatabaseInitializer {
               "Bootstrap verification mail could not be prepared", failure);
         }
       }
-      AfterCommitLog.info(logger, "Bootstrap account created with role {}", bootstrapEntry.role());
+      AfterCommitLog.info(log, "Bootstrap account created with role {}", bootstrapEntry.role());
     }
 
     userRepository.flush();
@@ -147,7 +145,7 @@ public class DatabaseInitializer {
       }
     }
 
-    logger.info(
+    log.info(
         "Configuration initialized: entries={}, created={}",
         ConfigEntry.values().length,
         createdSettingCount);

@@ -13,15 +13,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 
 /**
  * IDE-Einstieg ohne Testklassenpfad; das Entwicklungspaket wird vom Anwendungs-JAR ausgeschlossen.
  */
+@Slf4j
 public final class HttpsDevelopmentApplication {
-  private static final Logger log = LoggerFactory.getLogger(HttpsDevelopmentApplication.class);
   private static final String CADDY_VERSION = "v2.11.9";
 
   private HttpsDevelopmentApplication() {}

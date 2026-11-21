@@ -69,21 +69,19 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.convert.DurationStyle;
 
 @StyleSheet("custom-theme/cosmos-provider-settings.css")
 @StyleSheet("custom-theme/cosmos-mailqueue-assistant.css")
+@Slf4j
 public class AdminConfigurationSection extends VerticalLayout {
 
   public enum QueueTab {
     GENERAL,
     ASSISTANTS
   }
-
-  private static final Logger logger = LoggerFactory.getLogger(AdminConfigurationSection.class);
 
   private static final int SERVICE_NAME_MAX_LENGTH = 30;
   private static final int SECRET_KEY_MIN_LENGTH = 8;
@@ -437,7 +435,7 @@ public class AdminConfigurationSection extends VerticalLayout {
               messageProperties::getAdminConfigReloadSuccess,
               NotificationHelper.NotificationType.SUCCESS);
     } catch (RuntimeException reloadFailure) {
-      logger.error("Configuration reload failed", safeFailure(reloadFailure));
+      log.error("Configuration reload failed", safeFailure(reloadFailure));
       NotificationHelper.getInstance()
           .showTextNotification(
               messageProperties::getBaseFailedTitle,
@@ -954,7 +952,7 @@ public class AdminConfigurationSection extends VerticalLayout {
       List<ConfigEntry> changedEntries = persistVisibleConfigValues();
       loadConfigValues();
       if (!changedEntries.isEmpty()) {
-        logger.info(
+        log.info(
             "Configuration group stored: group={}, changedEntries={}",
             selectedGroup,
             changedEntries.size());
@@ -969,7 +967,7 @@ public class AdminConfigurationSection extends VerticalLayout {
       notifyConfigurationSaved(
           changedEntries.stream().filter(ConfigurationCatalog::requiresRestart).toList());
     } catch (Exception saveException) {
-      logger.error(
+      log.error(
           "Configuration group update interrupted: group={}, individual entries may already be committed",
           selectedGroup,
           safeFailure(saveException));
@@ -1038,8 +1036,7 @@ public class AdminConfigurationSection extends VerticalLayout {
     }
 
     if (firstInvalidConfigEntry != null) {
-      logger.debug(
-          "Configuration validation rejected field: key={}", firstInvalidConfigEntry.name());
+      log.debug("Configuration validation rejected field: key={}", firstInvalidConfigEntry.name());
       ConfigEntry invalidConfigEntry = firstInvalidConfigEntry;
       String invalidSubmittedValue = firstInvalidSubmittedValue;
       NotificationHelper.getInstance()

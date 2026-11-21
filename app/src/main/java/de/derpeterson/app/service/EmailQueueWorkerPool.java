@@ -22,8 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.IntSupplier;
 import java.util.function.LongConsumer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.event.ContextClosedEvent;
@@ -32,8 +31,8 @@ import org.springframework.stereotype.Component;
 
 /** Ein Batch je Instanz, höchstens N angenommene Aufgaben; kein Entity-/Session-Transfer. */
 @Component
+@Slf4j
 public class EmailQueueWorkerPool {
-  private static final Logger logger = LoggerFactory.getLogger(EmailQueueWorkerPool.class);
   private static final Duration SHUTDOWN_GRACE = Duration.ofSeconds(30);
   private ThreadPoolExecutor workerExecutor;
   private final IntSupplier configuredSize;
@@ -164,7 +163,7 @@ public class EmailQueueWorkerPool {
       } catch (RejectedExecutionException dispatchRejected) {
         inFlight.remove(dispatchTask);
         acceptMoreDispatchTasks = false;
-        logger.warn(
+        log.warn(
             "Queue worker rejected entry {}; remaining entries stay pending.",
             queueEntryId,
             safeFailure(dispatchRejected));
@@ -182,11 +181,11 @@ public class EmailQueueWorkerPool {
         batchInterrupted = true;
         acceptMoreDispatchTasks = false;
       } catch (ExecutionException failure) {
-        logger.error(
+        log.error(
             "Queue worker failed; no automatic release of committed claims.",
             safeFailure(failure.getCause()));
       } catch (CancellationException _) {
-        logger.warn("Queue worker cancelled during shutdown; committed claims remain unchanged.");
+        log.warn("Queue worker cancelled during shutdown; committed claims remain unchanged.");
       }
     }
   }
@@ -214,7 +213,7 @@ public class EmailQueueWorkerPool {
     // Auch nie gestartete FutureTasks abschließen, damit der Koordinator nicht endlos wartet.
     closing.shutdownNow();
     inFlight.forEach(task -> task.cancel(true));
-    logger.warn(
+    log.warn(
         "Queue shutdown grace expired or interrupted; unresolved claims require investigation.");
   }
 }

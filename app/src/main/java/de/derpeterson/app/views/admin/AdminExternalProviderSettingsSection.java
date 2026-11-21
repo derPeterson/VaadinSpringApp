@@ -66,16 +66,14 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.OptimisticLockingFailureException;
 
 /** Geführte Einrichtung auf den vorhandenen Konfigurations-/Panelbausteinen. */
 @StyleSheet("custom-theme/cosmos-provider-settings.css")
+@Slf4j
 public class AdminExternalProviderSettingsSection extends VerticalLayout {
   private static final String PROVIDER_PREFIX = "provider-";
-  private static final Logger logger =
-      LoggerFactory.getLogger(AdminExternalProviderSettingsSection.class);
   private final transient MessageProperties messageProperties;
   private final BrowserUnsavedChangesGuard browserChangesGuard =
       new BrowserUnsavedChangesGuard(this, this::hasUnsavedChanges);
@@ -545,7 +543,7 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
             .showTextNotification(
                 messageProperties::getProviderSettingsConflict, null, NotificationType.ERROR);
       } catch (RuntimeException failure) {
-        logger.warn("Sign-in provider settings could not be saved", LogSafety.safeFailure(failure));
+        log.warn("Sign-in provider settings could not be saved", LogSafety.safeFailure(failure));
         NotificationHelper.getInstance()
             .showTextNotification(
                 messageProperties::getProviderSettingsFailed, null, NotificationType.ERROR);

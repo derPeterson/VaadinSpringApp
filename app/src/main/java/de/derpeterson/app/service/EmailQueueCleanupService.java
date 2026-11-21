@@ -24,9 +24,8 @@ import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.PageRequest;
@@ -40,8 +39,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** Dauerhafte Gesamtläufe mit kurzen Pakettransaktionen, ohne Neuversand oder Zustellbehauptung. */
 @Service
+@Slf4j
 public class EmailQueueCleanupService {
-  private static final Logger logger = LoggerFactory.getLogger(EmailQueueCleanupService.class);
   private static final int BATCH_SIZE = 100;
   private static final List<ConfigEntry> CLEANUP_CONFIG_ENTRIES =
       List.of(
@@ -177,8 +176,7 @@ public class EmailQueueCleanupService {
         } catch (RuntimeException cleanupFailure) {
           // Der persistente Auftrag bleibt bei nicht speicherbarem Ausgang wiederaufnehmbar.
           nextSchedulerAttempt = cleanupClock.instant().plusSeconds(60);
-          logger.error(
-              "Mail queue cleanup could not progress", LogSafety.safeFailure(cleanupFailure));
+          log.error("Mail queue cleanup could not progress", LogSafety.safeFailure(cleanupFailure));
         } finally {
           cleanupTaskSubmitted.set(false);
         }
@@ -186,7 +184,7 @@ public class EmailQueueCleanupService {
     } catch (RejectedExecutionException _) {
       cleanupTaskSubmitted.set(false);
       // Etwa beim Herunterfahren: die dauerhafte Vormerkung übernimmt der nächste Scheduler.
-      logger.debug("Mail queue cleanup retained for scheduled execution");
+      log.debug("Mail queue cleanup retained for scheduled execution");
     }
   }
 
@@ -210,7 +208,7 @@ public class EmailQueueCleanupService {
       submitAutomaticRunWhenIdle(cleanupSettings);
     } catch (RuntimeException cleanupFailure) {
       nextSchedulerAttempt = cleanupClock.instant().plusSeconds(60);
-      logger.error(
+      log.error(
           "Scheduled mail queue cleanup could not progress", LogSafety.safeFailure(cleanupFailure));
     }
   }
@@ -275,9 +273,9 @@ public class EmailQueueCleanupService {
         throw stateFailure;
       }
       if (cleanupFailure instanceof AccessDeniedException) {
-        logger.info("Mail queue cleanup stopped because authorization changed");
+        log.info("Mail queue cleanup stopped because authorization changed");
       } else {
-        logger.error(
+        log.error(
             "Mail queue cleanup could not be completed", LogSafety.safeFailure(cleanupFailure));
       }
     }
@@ -307,7 +305,7 @@ public class EmailQueueCleanupService {
     if (candidateIds.isEmpty()) {
       finishRun(cleanupState, cleanupRun, EmailQueueCleanupStatus.COMPLETED);
       AfterCommitLog.info(
-          logger,
+          log,
           "Mail queue cleanup completed without resending: count={}, automatic={}",
           cleanupRun.getResolvedCount(),
           cleanupRun.isAutomatic());
@@ -432,7 +430,7 @@ public class EmailQueueCleanupService {
         cleanupRunRepository.deleteFinishedBefore(
             LocalDateTime.now(cleanupClock).minusDays(retentionDays));
     if (deletedRunCount > 0) {
-      AfterCommitLog.info(logger, "Mail cleanup history expired: count={}", deletedRunCount);
+      AfterCommitLog.info(log, "Mail cleanup history expired: count={}", deletedRunCount);
     }
   }
 

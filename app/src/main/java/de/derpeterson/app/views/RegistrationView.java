@@ -62,17 +62,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Route(AppRouteConstants.REGISTRATION_ROUTE)
 @PageTitle(AppRouteConstants.REGISTRATION_PAGE_TITLE)
 @AnonymousAllowed
+@Slf4j
 public class RegistrationView extends IsNotAuthenticatedBaseView<HorizontalLayout> {
-  private static final Logger logger = LoggerFactory.getLogger(RegistrationView.class);
-
   private final transient MessageProperties messageProperties;
   private final transient UserService userService;
   private final transient RoleService roleService;
@@ -330,7 +328,7 @@ public class RegistrationView extends IsNotAuthenticatedBaseView<HorizontalLayou
   private void registerAccountAndRequestVerificationEmail() {
     Optional<RoleEntity> portalUserRole = roleService.findByName(RoleType.ROLE_USER);
     if (portalUserRole.isEmpty()) {
-      logger.error(
+      log.error(
           "Registration aborted: required role ROLE_USER is missing from the role repository.");
       NotificationHelper.getInstance()
           .showTextNotification(
@@ -378,7 +376,7 @@ public class RegistrationView extends IsNotAuthenticatedBaseView<HorizontalLayou
               NotificationHelper.NotificationType.ERROR);
       return;
     } catch (IOException failure) {
-      logger.error("Registration mail could not be prepared", safeFailure(failure));
+      log.error("Registration mail could not be prepared", safeFailure(failure));
       NotificationHelper.getInstance()
           .showTextNotification(
               messageProperties::getBaseFailedTitle,

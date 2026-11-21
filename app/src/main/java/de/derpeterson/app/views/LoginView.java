@@ -67,8 +67,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -80,6 +79,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 @PageTitle(AppRouteConstants.LOGIN_PAGE_TITLE)
 @AnonymousAllowed
 @StyleSheet("custom-theme/cosmos-account.css")
+@Slf4j
 public class LoginView extends IsNotAuthenticatedBaseView<HorizontalLayout>
     implements AfterNavigationObserver {
   private static final String LOGIN_ERROR_UNAVAILABLE = "unavailable";
@@ -89,8 +89,6 @@ public class LoginView extends IsNotAuthenticatedBaseView<HorizontalLayout>
   private static final String LOGIN_ERROR_THROTTLED = "throttled";
   private static final String COSMOS_FORM_TEXT_CLASS = "cosmos-form-text";
   private static final String REMEMBER_CHOICE_COOKIE = "login-remember-choice";
-
-  private static final Logger logger = LoggerFactory.getLogger(LoginView.class);
 
   private final transient MessageProperties messageProperties;
   private final transient SessionManagementService sessionManagementService;
@@ -310,7 +308,7 @@ public class LoginView extends IsNotAuthenticatedBaseView<HorizontalLayout>
               -1,
               NotificationHelper.NotificationType.ERROR);
     } catch (RuntimeException sessionRecoveryFailure) {
-      logger.warn("Restricted login completion failed", safeFailure(sessionRecoveryFailure));
+      log.warn("Restricted login completion failed", safeFailure(sessionRecoveryFailure));
       showLoginFailureNotification(LOGIN_ERROR_UNAVAILABLE);
     }
   }
@@ -391,7 +389,7 @@ public class LoginView extends IsNotAuthenticatedBaseView<HorizontalLayout>
             rememberMeSwitch.getValue());
 
       } else {
-        logger.warn(
+        log.warn(
             "⚠️ Principal is not an instance of UserDetails, save and handle of login could not be performed.");
       }
 
@@ -474,7 +472,7 @@ public class LoginView extends IsNotAuthenticatedBaseView<HorizontalLayout>
     } catch (AuthenticationException rejectedAuthentication) {
       showLoginFailureNotification(restrictedLoginFailureCode(rejectedAuthentication));
     } catch (RuntimeException sessionRecoveryFailure) {
-      logger.warn("Restricted session management unavailable", safeFailure(sessionRecoveryFailure));
+      log.warn("Restricted session management unavailable", safeFailure(sessionRecoveryFailure));
       showLoginFailureNotification(LOGIN_ERROR_UNAVAILABLE);
     }
   }

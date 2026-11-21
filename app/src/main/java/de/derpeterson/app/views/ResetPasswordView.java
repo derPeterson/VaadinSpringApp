@@ -44,17 +44,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 @Route(AppRouteConstants.RESET_PASSWORD_ROUTE)
 @PageTitle(AppRouteConstants.RESET_PAGE_TITLE)
 @AnonymousAllowed
+@Slf4j
 public class ResetPasswordView extends IsNotAuthenticatedBaseView<HorizontalLayout>
     implements HasUrlParameter<String> {
   private static final String COSMOS_HEADLINE_CLASS = "cosmos-headline";
-
-  private static final Logger logger = LoggerFactory.getLogger(ResetPasswordView.class);
 
   private final transient MessageProperties messageProperties;
   private final transient PasswordResetService passwordResetService;
@@ -170,8 +168,7 @@ public class ResetPasswordView extends IsNotAuthenticatedBaseView<HorizontalLayo
           showResetLinkProblemPanel();
         }
       } catch (RuntimeException passwordResetFailure) {
-        logger.error(
-            "Password reset link could not be validated", safeFailure(passwordResetFailure));
+        log.error("Password reset link could not be validated", safeFailure(passwordResetFailure));
         hasResetLinkInspectionFailure = true;
         showResetLinkProblemPanel();
       }
@@ -269,7 +266,7 @@ public class ResetPasswordView extends IsNotAuthenticatedBaseView<HorizontalLayo
                 NotificationHelper.NotificationType.ERROR);
       }
     } catch (RuntimeException passwordResetFailure) {
-      logger.error("Password could not be reset", safeFailure(passwordResetFailure));
+      log.error("Password could not be reset", safeFailure(passwordResetFailure));
       NotificationHelper.getInstance()
           .showTextNotification(
               messageProperties::getBaseFailedTitle,

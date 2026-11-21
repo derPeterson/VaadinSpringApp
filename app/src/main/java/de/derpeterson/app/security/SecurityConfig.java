@@ -19,8 +19,7 @@ import java.io.IOException;
 import java.util.List;
 import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,10 +59,9 @@ import org.springframework.web.util.HttpSessionMutexListener;
 
 @Configuration
 @RequiredArgsConstructor
+@Slf4j
 public class SecurityConfig {
   private static final String LOGIN_ERROR_QUERY = "?error=";
-
-  private static final Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
 
   private final VaadinSecurityFilter vaadinSecurityFilter;
 
@@ -204,7 +202,7 @@ public class SecurityConfig {
       ObjectProvider<ExternalLoginHttp> externalLoginHttpProvider,
       SecurityService securityService,
       TwoFactorAuthorization twoFactorAuthorization) {
-    logger.debug("🔥 SecurityConfig is loading!");
+    log.debug("🔥 SecurityConfig is loading!");
 
     H2ConsoleOriginFilter h2ConsoleOriginFilter =
         new H2ConsoleOriginFilter(exposeH2Console, h2Console::getIfAvailable);
@@ -301,7 +299,7 @@ public class SecurityConfig {
                       }
                     }));
 
-    logger.debug("🔧 SecurityConfig loaded!");
+    log.debug("🔧 SecurityConfig loaded!");
 
     ExternalLoginHttp externalLoginHttp = externalLoginHttpProvider.getIfAvailable();
     if (externalLoginHttp != null) {
@@ -448,7 +446,7 @@ public class SecurityConfig {
         } catch (AuthenticationException rejected) {
           failure = rejected;
         } catch (RuntimeException unavailable) {
-          logger.warn("Restricted session management unavailable", safeFailure(unavailable));
+          log.warn("Restricted session management unavailable", safeFailure(unavailable));
           failure = new AuthenticationServiceException("Sign-in temporarily unavailable");
         }
       }

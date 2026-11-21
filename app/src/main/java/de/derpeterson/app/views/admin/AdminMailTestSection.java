@@ -49,16 +49,14 @@ import de.derpeterson.app.validation.UserInputRules;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.MailException;
 import org.springframework.security.core.userdetails.UserDetails;
 
+@Slf4j
 public class AdminMailTestSection extends VerticalLayout {
   private static final String ARIA_HIDDEN = "aria-hidden";
   private static final String ARIA_LABEL = "aria-label";
-
-  private static final Logger logger = LoggerFactory.getLogger(AdminMailTestSection.class);
 
   private record FieldHelp(
       Supplier<String> title, Supplier<String> description, Supplier<String> rule) {}
@@ -402,14 +400,14 @@ public class AdminMailTestSection extends VerticalLayout {
 
     try {
       emailService.sendAdminEmail(recipientEmailAddress, mailSubjectText, mailBodyText);
-      logger.info("Test email accepted by transport");
+      log.info("Test email accepted by transport");
       NotificationHelper.getInstance()
           .showTextNotification(
               messageProperties::getBaseSuccessTitle,
               messageProperties::getAdminMailSuccess,
               NotificationHelper.NotificationType.SUCCESS);
     } catch (MailException mailDispatchFailure) {
-      logger.error("Test email dispatch failed", safeFailure(mailDispatchFailure));
+      log.error("Test email dispatch failed", safeFailure(mailDispatchFailure));
       NotificationHelper.getInstance()
           .showTextNotification(
               messageProperties::getBaseFailedTitle,

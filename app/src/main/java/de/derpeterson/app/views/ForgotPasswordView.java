@@ -37,16 +37,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 @Route(AppRouteConstants.FORGOT_PASSWORD_ROUTE)
 @PageTitle(AppRouteConstants.FORGOT_PASSWORD_PAGE_TITLE)
 @AnonymousAllowed
+@Slf4j
 public class ForgotPasswordView extends IsNotAuthenticatedBaseView<HorizontalLayout> {
-
-  private static final Logger passwordResetLogger =
-      LoggerFactory.getLogger(ForgotPasswordView.class);
 
   private final transient MessageProperties messageProperties;
   private final transient PasswordResetService passwordResetService;
@@ -175,7 +172,7 @@ public class ForgotPasswordView extends IsNotAuthenticatedBaseView<HorizontalLay
     try {
       passwordResetService.sendPasswordResetEmail(passwordResetEmailField.getValue());
     } catch (IOException | RuntimeException passwordResetRequestException) {
-      passwordResetLogger.error(
+      log.error(
           "Password reset request could not be processed",
           safeFailure(passwordResetRequestException));
     }

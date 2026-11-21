@@ -28,9 +28,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Strings;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -42,9 +41,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class VerificationService {
-
-  private static final Logger logger = LoggerFactory.getLogger(VerificationService.class);
 
   private final MessageProperties messageProperties;
   private final VerificationTokenRepository tokenRepository;
@@ -183,7 +181,7 @@ public class VerificationService {
       userRepository.save(user);
       tokenEntity.get().setStatus(TokenStatus.USED);
       tokenRepository.save(tokenEntity.get());
-      AfterCommitLog.info(logger, "Account verification completed: userId={}", user.getId());
+      AfterCommitLog.info(log, "Account verification completed: userId={}", user.getId());
       return true;
     }
 
@@ -236,7 +234,7 @@ public class VerificationService {
     UserEntity user = userRepository.lockVerificationUser(id).orElse(null);
     if (user != null && canVerify(user)) {
       if (emailQueueService.hasOpenEmailForUserAndType(user, EmailType.VERIFICATION)) {
-        logger.debug("Duplicate verification request skipped: userId={}", user.getId());
+        log.debug("Duplicate verification request skipped: userId={}", user.getId());
         return false;
       }
 
@@ -262,8 +260,7 @@ public class VerificationService {
         messageProperties.getEmailVerificationSubject(),
         loadEmailTemplate(user, token),
         EmailType.VERIFICATION);
-    AfterCommitLog.info(
-        logger, "Verification email added to the mail queue: userId={}", user.getId());
+    AfterCommitLog.info(log, "Verification email added to the mail queue: userId={}", user.getId());
   }
 
   private String loadEmailTemplate(UserEntity user, String token) throws IOException {
@@ -314,7 +311,7 @@ public class VerificationService {
     String formattedLiveDateTime = liveDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     if (deleted > 0) {
       AfterCommitLog.info(
-          logger,
+          log,
           "Expired verification tokens deleted: count={}, cutoff={}",
           deleted,
           formattedLiveDateTime);

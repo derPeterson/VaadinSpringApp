@@ -44,19 +44,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 @Route(AppRouteConstants.VERIFICATION_ROUTE)
 @PageTitle(AppRouteConstants.VERIFICATION_PAGE_TITLE)
 @AnonymousAllowed
+@Slf4j
 public class VerificationView extends IsNotAuthenticatedBaseView<HorizontalLayout>
     implements HasUrlParameter<String> {
   private static final String HEADLINE_CSS_CLASS = "cosmos-headline";
   private static final String FORM_TEXT_CSS_CLASS = "cosmos-form-text";
   private static final String INTRO_CSS_CLASS = "cosmos-intro";
-  private static final Logger verificationLogger = LoggerFactory.getLogger(VerificationView.class);
-
   private final transient MessageProperties messageProperties;
   private final transient VerificationService verificationService;
   private final VerticalLayout verificationCardsVerticalLayout;
@@ -225,8 +223,7 @@ public class VerificationView extends IsNotAuthenticatedBaseView<HorizontalLayou
       showVerificationRequestResult(
           verificationRequestAccepted, messageProperties::getVerificationExpiredSuccessMessage);
     } catch (IOException verificationRequestIOException) {
-      verificationLogger.error(
-          "❌ Exception occurred:", safeFailure(verificationRequestIOException));
+      log.error("❌ Exception occurred:", safeFailure(verificationRequestIOException));
       showVerificationRequestFailure();
     }
   }
@@ -290,8 +287,7 @@ public class VerificationView extends IsNotAuthenticatedBaseView<HorizontalLayou
       showVerificationRequestResult(
           verificationRequestAccepted, messageProperties::getVerificationNotFoundSuccessMessage);
     } catch (IOException verificationRequestIOException) {
-      verificationLogger.error(
-          "❌ Exception occurred:", safeFailure(verificationRequestIOException));
+      log.error("❌ Exception occurred:", safeFailure(verificationRequestIOException));
       showVerificationRequestFailure();
     }
   }

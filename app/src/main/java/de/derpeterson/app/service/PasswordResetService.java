@@ -29,9 +29,8 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Strings;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -45,9 +44,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PasswordResetService {
-
-  private static final Logger logger = LoggerFactory.getLogger(PasswordResetService.class);
 
   private final MessageProperties messageProperties;
   private final PasswordResetTokenRepository tokenRepository;
@@ -249,7 +247,7 @@ public class PasswordResetService {
     String formattedLiveDateTime = liveDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     if (deleted > 0) {
       AfterCommitLog.info(
-          logger,
+          log,
           "Expired password reset tokens deleted: count={}, cutoff={}",
           deleted,
           formattedLiveDateTime);
@@ -269,7 +267,7 @@ public class PasswordResetService {
       UserEntity user = userOptional.get();
       if (user.isEnabled() && !user.isDevelopmentAccount()) {
         if (emailQueueService.hasOpenEmailForUserAndType(user, EmailType.PASSWORD_RESET)) {
-          logger.debug("Duplicate password reset request skipped: userId={}", user.getId());
+          log.debug("Duplicate password reset request skipped: userId={}", user.getId());
           return true;
         }
 
@@ -281,7 +279,7 @@ public class PasswordResetService {
             loadEmailTemplate(token),
             EmailType.PASSWORD_RESET);
         AfterCommitLog.info(
-            logger, "Password reset email added to the mail queue: userId={}", user.getId());
+            log, "Password reset email added to the mail queue: userId={}", user.getId());
         return true;
       }
     }

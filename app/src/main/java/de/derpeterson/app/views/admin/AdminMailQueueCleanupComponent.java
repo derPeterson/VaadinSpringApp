@@ -25,13 +25,11 @@ import de.derpeterson.app.ui.components.CosmosCssClasses;
 import de.derpeterson.app.ui.components.PortalConfirmationDialog;
 import java.text.MessageFormat;
 import java.time.format.DateTimeFormatter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 /** Sofortige Verwaltungsaktion, unabhängig vom Speichern des Konfigurationsentwurfs. */
+@Slf4j
 public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
-  private static final Logger logger =
-      LoggerFactory.getLogger(AdminMailQueueCleanupComponent.class);
   private final MessageProperties messageProperties;
   private final transient EmailQueueCleanupService emailQueueCleanupService;
 
@@ -406,7 +404,7 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
   }
 
   private void showCleanupFailure(RuntimeException cleanupFailure) {
-    logger.error("Mail queue administration failed", LogSafety.safeFailure(cleanupFailure));
+    log.error("Mail queue administration failed", LogSafety.safeFailure(cleanupFailure));
     NotificationHelper.getInstance()
         .showTextNotification(
             messageProperties::getBaseFailedTitle,
