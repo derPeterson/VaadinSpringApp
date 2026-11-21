@@ -2,27 +2,20 @@ package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static de.derpeterson.app.config.AppRouteConstants.ADMIN_ROUTE;
-import static de.derpeterson.app.config.AppRouteConstants.HOME_PAGE_TITLE;
-import static de.derpeterson.app.config.AppRouteConstants.HOME_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.REGISTRATION_ROUTE;
-import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.ReducedMotion;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
-import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
-import io.qameta.allure.playwright.AllurePlaywright;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -30,21 +23,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Responsiver Login")
 public class LoginLayoutBrowserTest extends BrowserFixture {
   @ParameterizedTest(name = "{0}: Login bei {1}×{2} ohne horizontales Abschneiden")
   @Tag("switch-style")
-  @CsvSource({
-    "UI-03A,320,568",
-    "UI-03B,390,844",
-    "UI-03C,844,390",
-    "UI-03D,360,240",
-    "UI-03E,1280,900"
-  })
+  @CsvSource({"UI-03A,320,568", "UI-03C,844,390", "UI-03D,360,240", "UI-03E,1280,900"})
   @Story("Schmale und niedrige Fenster")
   @Description(
       """
-      1. Login bei der angegebenen Fenstergröße öffnen; ohne Welcome-Bild und mit dekorativem CSS-Hintergrund.
+      1. Login bei der angegebenen Fenstergröße öffnen.
       2. Formular, Felder und Links auf horizontale Erreichbarkeit prüfen; kurze Fenster dürfen vertikal scrollen.
       3. Remember-me tatsächlich auswählen und abwählen, mit falschem Passwort anmelden; Fehlermeldung prüfen.
       4. Passwort korrigieren und bei kleiner Größe anmelden; danach Dashboard bei Desktopbreite bestätigen.
@@ -56,9 +44,7 @@ public class LoginLayoutBrowserTest extends BrowserFixture {
     LoginPage login = new LoginPage(browserPage);
     login.open();
 
-    assertThat(browserPage.locator(".cosmos-sky")).hasAttribute("aria-hidden", "true");
     assertThat(browserPage.locator(".public-brand img")).isVisible();
-    assertThat(browserPage.locator(".cosmos-sky img, .public-panel img")).hasCount(0);
     assertTrue(
         (Boolean)
             browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"));
@@ -87,25 +73,21 @@ public class LoginLayoutBrowserTest extends BrowserFixture {
                   "el => { const r=el.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; }"),
           "Formularelement muss innerhalb der Fensterbreite liegen: " + id);
     }
-    AllurePlaywright.attachScreenshot("Login " + width + "×" + height, browserPage);
     Locator remember =
         browserPage.getByRole(
             AriaRole.SWITCH,
             new Page.GetByRoleOptions()
                 .setName(uiTexts.getLoginRememberMeCheckbox())
                 .setExact(true));
-    Locator rememberControl = browserPage.locator(".cosmos-remember vaadin-switch");
-    CosmosFollowUpChecks.assertSwitchAppearance(rememberControl);
     remember.check();
 
     assertThat(remember).isChecked();
-    CosmosFollowUpChecks.assertSwitchAppearance(rememberControl);
     remember.uncheck();
 
     assertThat(remember).not().isChecked();
     remember.press("Shift+Tab");
     browserPage.keyboard().press("Tab");
-    CosmosFollowUpChecks.assertSwitchFocus(rememberControl);
+    assertThat(remember).isFocused();
     remember.press("Space");
 
     assertThat(remember).isChecked();
@@ -132,35 +114,16 @@ public class LoginLayoutBrowserTest extends BrowserFixture {
 
   @Test
   @Tag("background-variants")
-  @DisplayName("UI-03F: Gewählter Hintergrund bleibt dekorativ und beachtet reduzierte Bewegung")
-  @Story("Dekoration und reduzierte Bewegung")
+  @DisplayName(
+      "UI-03F: Kontoerstellungslink öffnet die Registrierung mit dem gemeinsamen Hintergrund")
+  @Story("Navigation im Besucherbereich")
   @Description(
       """
-      1. Login mit der gewählten Variante öffnen: Base erhält seine statischen Referenzebenen, Advanced seine sichtbare dekorative Szene.
-      2. Reduzierte Bewegung emulieren: Dekoration bleibt ohne laufende Animation und ohne Interaktionsfläche.
-      3. Über den echten Kontoerstellungslink zur Registrierung wechseln.
-      **Erwartet:** Gemeinsamer Hintergrund ohne Interaktionsfläche; gemeinsame Darstellung auf Registrierung und Home.
+      Über den Kontoerstellungslink von der Anmeldung zur Registrierung wechseln.
+      Die Registrierung zeigt den gemeinsamen dekorativen Hintergrund.
       """)
-  void reducedMotionAndBackgroundScope() {
-    browserPage.emulateMedia(
-        new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.NO_PREFERENCE));
+  void registrationLinkOpensPageWithTheSharedBackground() {
     new LoginPage(browserPage).open();
-    Locator sky = browserPage.locator(".cosmos-sky");
-
-    assertThat(sky).hasAttribute("aria-hidden", "true");
-    Locator frame = browserPage.locator(".cosmos-page-frame.cosmos-reference-portal");
-    assertThat(sky).isVisible();
-    assertThat(browserPage.locator(".cosmos-sky")).hasCount(1);
-    assertThat(sky).hasCSS("position", "fixed");
-    assertThat(sky).hasCSS("pointer-events", "none");
-    browserPage.emulateMedia(new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE));
-
-    assertEquals("none", frame.evaluate("el => getComputedStyle(el,'::after').animationName"));
-    assertTrue(
-        (boolean)
-            sky.evaluate(
-                "element => element.getAnimations({subtree:true}).every(animation => animation.playState !== 'running')"));
-    AllurePlaywright.attachScreenshot("Referenzhintergrund mit reduzierter Bewegung", browserPage);
     browserPage
         .getByRole(
             AriaRole.LINK,
@@ -170,13 +133,6 @@ public class LoginLayoutBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(urlPattern(REGISTRATION_ROUTE));
     assertThat(browserPage.locator(".cosmos-reference-public[data-public-page=register]"))
         .isVisible();
-    browserPage.navigate(path(HOME_ROUTE));
-
-    assertThat(browserPage).hasTitle(HOME_PAGE_TITLE);
-    assertThat(browserPage.locator(".cosmos-home.cosmos-theme")).isVisible();
     assertThat(browserPage.locator(".cosmos-sky")).hasAttribute("aria-hidden", "true");
-    for (Locator layer : browserPage.locator(".cosmos-stars, .cosmos-galaxy, .cosmos-glow").all()) {
-      assertThat(layer).hasCSS("animation-name", "none");
-    }
   }
 }

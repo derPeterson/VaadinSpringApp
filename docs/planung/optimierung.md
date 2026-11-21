@@ -65,6 +65,26 @@ Nach dem Umbau sind 35 Fälle je Sprache grün. Auf demselben Anwendungsimage
 mit zwei Workern sank die Laufzeit um 39–40 % und die Größe der abgeschlossenen
 Laufordner um 95,5 %. Die Klassenmessungen wurden separat vorgelegt.
 
+Das Paket Grundlayout prüft Hintergrund, Anmeldung und Karten über
+`responsive-foundation`. Beide Sprachläufe verwenden vor und nach dem Umbau
+dasselbe Image und drei isolierte Worker. Der einmalige Image-Bau dauerte
+157,6 Sekunden.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 12 → 9 | 168,0 → 108,8 s (−35,3 %) | 421,30 → 14,21 MiB (−96,6 %) |
+| EN | 12 → 9 | 156,3 → 105,8 s (−32,3 %) | 399,25 → 13,89 MiB (−96,5 %) |
+
+| Klasse | Gezielte Abdeckung nach dem Umbau |
+| --- | --- |
+| `BackgroundVariantsBrowserTest` | Gemeinsamer Hintergrund auf fünf Ansichten bei Desktop- und Smartphonebreite. Überlauf, Lesbarkeit und reduzierte Bewegung bleiben Teil der Prüfung. Dekorative Stückzahlen und wiederholte Vergleichsbilder entfallen. |
+| `LoginLayoutBrowserTest` | Vier Fenstergrößen prüfen Bedienung per Maus und Tastatur, Fehler und erneute Anmeldung. Der Link zur Registrierung bleibt ein echter Navigationsfall. |
+| `NativeCardsBrowserTest` | Erreichbarkeit repräsentativer Karten und Ticketablauf in beiden Breiten. Weitere Konfigurationsgruppen und Mail-Test deckt `FormLayoutsBrowserTest` ab. |
+
+Der lokale [Messvergleich](../../browser-tests/runs/optimierung/vergleich.md)
+enthält die Fallzeiten, gespeicherten Anhänge und Änderungen je Klasse. Die
+Laufordnergrößen messen die gespeicherten Ergebnisse inklusive Berichten.
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort

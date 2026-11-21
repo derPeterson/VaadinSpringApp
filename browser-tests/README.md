@@ -145,7 +145,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `native-confirmations` | Bestehende Benachrichtigungs-, Sitzungs-, Profilbild-, Formularschutz-, Benutzerlösch-, Bereinigungs- und Anleitungsabläufe mit Dialogaufnahmen und Messwerten auf Desktop/Smartphone | 16 |
 | `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 11 |
 | `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
-| `native-cards` | Konto, Sicherheitsreiter, Sitzungen, Inbox und administrative Karten einschließlich Mailqueue-Assistent: Vergleichsaufnahmen und Layoutmesswerte auf Desktop/Smartphone | 2 |
+| `native-cards` | Erreichbarkeit der Konto- und Verwaltungskarten auf Desktop und Smartphone, Mailqueue-Assistent und Ticketablauf mit Direktlink | 2 |
 | `account-forms` | Registrierung sowie Benutzer anlegen/bearbeiten: Vorher-/Nachher-Aufnahmen, Feldmaße, Speichern und Validierung | 8 |
 | `profile-form` | Persönliche Daten: Anordnung und Spaltengrenzen auf Desktop/Smartphone, Speichern, Validierung, Formularschutz und Sprachwechsel | 7 |
 | `user-filters` | Entwürfe/Anwenden/Badges, Kalender/Datumabhängigkeit, Zeitoverlay und kombinierte Filter/Reset und kompakte Zeit mit Sprachwechsel | 5 |
@@ -162,14 +162,15 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `operations` | Persistenz ohne Bootstrap, zwei eigene SMTP-Ziele und echte begrenzte Transportausfälle mit Wiederanlauf | 3 |
 | `mail-queue-resolution` | Echte SMTP-Ablehnung und Verbindungsabbruch nach DATA; vollständiger Lauf über 101 alte Aufträge, wartende Übernahme ohne zweiten Klick, Rechteentzug, Statusanzeigen, Reiter, Entwürfe und Feldhilfen in beiden Breiten | 9 |
 | `queue-full-run` | Vollständiger Lauf über 101 alte Aufträge mit echtem wartendem SMTP, automatischer Übernahme und Gesamtergebnis in beiden Breiten | 1 |
-| `background-variants` | Gemeinsamer Hintergrund in Besucherbereich, Portal und Administration, Parallaxe, reduzierte Bewegung und horizontale Erreichbarkeit in beiden Breiten; Login-Navigation mit dem Hintergrundvertrag | 3 |
+| `background-variants` | Gemeinsamer Hintergrund in Besucherbereich, Portal und Administration auf Desktop und Smartphone. Parallaxe und reduzierte Bewegung bei der Anmeldung sowie der echte Link zur Registrierung | 3 |
 | `admin-mail` | Formularfehler, Feldinfos/Sprachwechsel, sicherer mehrzeiliger Text und tatsächliche Unicode-SMTP-Mails | 3 |
 | `token-expiry` | Echte Mindestdauer abwarten, erneuter Verifikationsversand, offenes Resetformular, Anfragefehler | 3 |
 | `remaining-configuration` | Konfiguration, Adminmail und Tokenablauf gemeinsam | 21 |
 | `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 27 |
-| `login-layout` | Login bei fünf Fenstergrößen, reale Fehler-/Erfolgsanmeldung und reduzierte Bewegung | 6 |
-| `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 14 |
-| `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 23 |
+| `login-layout` | Anmeldung bei vier Fenstergrößen, Maus- und Tastaturbedienung, Anmeldefehler, erfolgreiche Wiederholung und Link zur Registrierung | 5 |
+| `responsive-foundation` | Gemeinsame Auswahl der vollständigen Klassen für Hintergrund, responsiven Login und native Karten | 9 |
+| `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
+| `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 22 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
 | `component-follow-up` | Gezielte Nachtests für Zeitfelder, Details-Schalter, Kontoaktionen/-typ, Sperre/Selbstdeaktivierung, Verifikations-/Reaktivierungsdarstellung und E-Mail-Linkrahmen; kanonische Mailvorlagen werden ergänzend separat von tatsächlichen Mailpit-Journeys dargestellt | 4 |
 | `cosmos-design` | Kontoansichten, mobiler Mailablauf, Copyright, Theme, Navigation, Infoicon-Ausrichtung und gemeinsamer Seitenrahmen mit Feldhilfe/Benutzerfilter bei breitem Desktop, Desktop und Smartphone | 16 |

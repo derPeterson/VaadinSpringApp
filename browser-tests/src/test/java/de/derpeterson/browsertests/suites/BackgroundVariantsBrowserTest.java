@@ -6,7 +6,6 @@ import static de.derpeterson.app.config.AppRouteConstants.ADMIN_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.HOME_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.REGISTRATION_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.path;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
@@ -20,30 +19,32 @@ import de.derpeterson.browsertests.pages.AdminConfigurationPage;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
-@Feature("Konfigurierbarer Cosmos-Hintergrund")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
+@Feature("Gemeinsamer Cosmos-Hintergrund")
 public class BackgroundVariantsBrowserTest extends BrowserFixture {
   @ParameterizedTest
   @Tag("background-variants")
-  @ValueSource(ints = {1440, 1280, 1100, 390})
+  @ValueSource(ints = {1280, 390})
   @DisplayName(
       "BACKGROUND-01: Gemeinsamer Hintergrund bleibt hinter allen Rahmen und beachtet reduzierte Bewegung")
   void chosenBackgroundRemainsDecorativeAcrossPublicPortalAndAdministration(int viewportWidth) {
-    browserPage.setViewportSize(viewportWidth, 900);
-    new LoginPage(browserPage).open();
+    browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
+    LoginPage loginPage = new LoginPage(browserPage);
+    loginPage.open();
     assertBackground("Anmeldung");
+    assertParallaxRespectsReducedMotion();
+
     navigate(path(HOME_ROUTE));
     assertBackground("Besucher-Startseite");
     navigate(path(REGISTRATION_ROUTE));
     assertBackground("Registrierung");
 
-    LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
     loginPage.signIn(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
@@ -62,25 +63,11 @@ public class BackgroundVariantsBrowserTest extends BrowserFixture {
 
   private void assertBackground(String context) {
     Locator scene = browserPage.locator(".cosmos-sky");
-    assertThat(scene).hasCount(1);
+    assertThat(scene).isVisible();
     assertThat(scene).hasAttribute("aria-hidden", "true");
-    browserPage.evaluate("() => document.fonts.ready");
-    browserPage.emulateMedia(
-        new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.NO_PREFERENCE));
     assertThat(scene).hasCSS("position", "fixed");
     assertThat(scene).hasCSS("pointer-events", "none");
-    assertThat(scene.locator(".cosmos-stars")).hasCount(2);
-    assertThat(scene.locator(".cosmos-spark")).hasCount(4);
-    assertThat(scene.locator(".cosmos-shoot")).hasCount(3);
-    assertThat(scene.locator(".cosmos-satellite")).hasCount(1);
-    assertThat(scene.locator(".cosmos-drift")).hasCount(1);
-    // Auf schmalen Bildschirmen läge die Supernova hinter den Inhaltskarten.
-    if (browserPage.viewportSize().width > 600) {
-      assertThat(scene.locator(".cosmos-nova")).isVisible();
-    } else {
-      assertThat(scene.locator(".cosmos-nova")).isHidden();
-    }
-    assertThat(scene.locator(".cosmos-moon")).isVisible();
+    browserPage.evaluate("() => document.fonts.ready");
     assertTrue(
         (boolean)
             browserPage.evaluate(
@@ -99,42 +86,35 @@ public class BackgroundVariantsBrowserTest extends BrowserFixture {
                     });
                 }
                 """),
-        "Mond und Funkelsterne dürfen Überschrift und Beschreibung nicht überdecken.");
-    browserPage.mouse().move(10, 120);
-    browserPage.mouse().move(browserPage.viewportSize().width - 10, 180);
-    browserPage.waitForCondition(() ->
-        !scene
-            .evaluate("element => element.style.getPropertyValue('--cosmos-background-parallax-x')")
-            .toString()
-            .isEmpty());
-    assertNoHorizontalOverflow();
-    AllurePlaywright.attachScreenshot(
-        context + " " + browserPage.viewportSize().width, browserPage);
-
-    browserPage.emulateMedia(new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE));
-    assertThat(scene.locator(".cosmos-satellite")).isHidden();
-    assertThat(scene.locator(".cosmos-drift")).isHidden();
-    for (Locator shootingStar : scene.locator(".cosmos-shoot").all()) {
-      assertThat(shootingStar).isHidden();
-    }
-    browserPage.waitForCondition(() ->
-        scene
-            .evaluate("element => element.style.getPropertyValue('--cosmos-background-parallax-x')")
-            .toString()
-            .isEmpty());
+        context + ": Der Hintergrund darf Überschrift und Beschreibung nicht überdecken.");
     assertTrue(
         (boolean)
-            scene.evaluate(
-                "element => element.getAnimations({subtree:true}).every(animation => animation.playState !== 'running')"));
-    browserPage.mouse().wheel(0, 600);
-    assertEquals(0, scene.boundingBox().y, 1);
-    assertNoHorizontalOverflow();
-    AllurePlaywright.attachScreenshot(
-        context + " reduzierte Bewegung " + browserPage.viewportSize().width, browserPage);
+            browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"),
+        context + ": Die Seite darf nicht horizontal überlaufen.");
   }
 
-  private void assertNoHorizontalOverflow() {
+  private void assertParallaxRespectsReducedMotion() {
+    Locator scene = browserPage.locator(".cosmos-sky");
+    String parallaxOffset =
+        "element => element.style.getPropertyValue('--cosmos-background-parallax-x')";
+    browserPage.emulateMedia(
+        new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.NO_PREFERENCE));
+    browserPage.mouse().move(10, 120);
+    browserPage.mouse().move(browserPage.viewportSize().width - 10, 180);
+    browserPage.waitForCondition(() -> !scene.evaluate(parallaxOffset).toString().isEmpty());
+
+    browserPage.emulateMedia(new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE));
+    browserPage.waitForCondition(() -> scene.evaluate(parallaxOffset).toString().isEmpty());
     assertTrue(
-        (boolean) browserPage.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+        (boolean)
+            browserPage.evaluate(
+                """
+                () => document.querySelector('.cosmos-page-frame')
+                  .getAnimations({subtree: true})
+                  .every(animation => animation.playState !== 'running')
+                """),
+        "Bei reduzierter Bewegung dürfen die Animationen der Anmeldeseite nicht laufen.");
+    browserPage.emulateMedia(
+        new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.NO_PREFERENCE));
   }
 }

@@ -105,6 +105,11 @@ final class BrowserSuites {
               SessionLimitBrowserTest.class,
               MaintenanceBrowserTest.class);
       case "avatar-group" -> List.of(AvatarGroupBrowserTest.class);
+      case "responsive-foundation" ->
+          List.of(
+              BackgroundVariantsBrowserTest.class,
+              LoginLayoutBrowserTest.class,
+              NativeCardsBrowserTest.class);
       case "optimization-pilot" ->
           List.of(
               AuthenticationBrowserTest.class,
