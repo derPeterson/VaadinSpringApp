@@ -170,6 +170,11 @@
 - Der ausdrückliche Auftrag „große Testrunde“ umfasst Browser DE/EN und die nötigen
   Testergänzungen gemäß dem Skill; dafür nicht erneut fragen. Automatische Skillwahl,
   Skill-Erstellung oder Trockenprüfung allein erlaubt keinen Browserlauf.
+- Vor jedem Browserlauf `runs.directory` aus `browser-tests/local.properties`
+  prüfen. Ein eingetragener Pfad ist verbindlich, auch bei gezielten Läufen und
+  Nachtests. Abweichende Startparameter, System- oder Umgebungsvariablen dürfen den
+  Pfad nicht übersteuern. Fehlt der Eintrag oder ist das Ziel unbrauchbar, vor dem
+  Start den Ablageort klären. Details zur [lokalen Ablage](browser-tests/README.md#ablageort-lokal-konfigurieren).
 - Nur eigene isolierte Testdatenbanken und Testdienste verwenden; keine bestehenden
   Anwendungsdaten oder fremden Prozesse als Testfixture benutzen.
 - Browser DE und EN am selben unveränderten aktuellen Image prüfen. Die bestehende

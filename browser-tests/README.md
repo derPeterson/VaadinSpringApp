@@ -57,6 +57,8 @@ behalten. Fehlerbelege für die Diagnose erhalten.
 
 ## Starten
 
+Vor jedem Browserlauf den [lokalen Ablageort](#ablageort-lokal-konfigurieren) prüfen.
+
 ```powershell
 # Einmalig den passenden Chromium bereitstellen:
 .\browser-tests\run.ps1 -InstallBrowsers
@@ -81,7 +83,7 @@ behalten. Fehlerbelege für die Diagnose erhalten.
 | `-Coverage` | Optional serverseitigen Java-Code messen; für reine Funktionsabnahme nicht erforderlich |
 | `-Report` | Letzten Allure-Bericht lokal öffnen, keine Tests starten |
 | `-ReportPath PFAD` | Bestimmten vorhandenen HTML-Bericht öffnen |
-| `-RunsDirectory PFAD` | Stamm für diesen Lauf beziehungsweise `-Report` überschreiben; auch außerhalb des Projekts |
+| `-RunsDirectory PFAD` | Ablagestamm überschreiben, etwa beim Öffnen eines älteren Berichts mit `-Report`. Für neue Läufe gilt der [konfigurierte Ablageort](#ablageort-lokal-konfigurieren). |
 | `-Trace PFAD` | Gespeicherte Playwright-Trace-ZIP öffnen |
 | `-FailureProbe` | Absichtlich falscher Titelvergleich mit kompaktem Fehlernachweis. Exitcode 1 erwartet. |
 | `-SetupHttps` / `-RemoveHttps` | Bewusste einmalige Test-CA-Einrichtung bzw. ausdrücklicher Rückbau, keine Browserfälle |
@@ -424,9 +426,9 @@ derselben Implementierungen aus `all`. Bei neuen Fast-Tags die Fallliste oben pf
 
 ### Ablageort lokal konfigurieren
 
-Ohne Konfiguration bleibt `browser-tests/runs/` der Standard. Für die Entlastung
-der Systemplatte `browser-tests/local.properties.example` nach
-`browser-tests/local.properties` kopieren und den gewünschten Stamm eintragen:
+`browser-tests/local.properties.example` nach `browser-tests/local.properties`
+kopieren und unter `runs.directory` den gewünschten Ablageort eintragen. Das
+gewählte Laufwerk ergibt sich aus diesem Wert. Beispiel:
 
 ```properties
 runs.directory=D:/VaadinSpringApp/browser-runs
@@ -434,11 +436,22 @@ runs.directory=D:/VaadinSpringApp/browser-runs
 
 Die lokale Datei ist ignoriert. UTF-8 verwenden, Windows-Pfade mit `/` schreiben;
 Leerzeichen benötigen in dieser Datei keine Anführungszeichen. Relative Pfade
-werden gegen `browser-tests/` aufgelöst. Priorität: `-RunsDirectory` beziehungsweise
-Java-Property `browser.tests.runsDirectory`, dann Umgebungsvariable
-`BROWSER_TEST_RUNS_DIRECTORY`, dann lokale Datei, zuletzt Standard. Eine vorhandene
-Datei ohne `runs.directory`, ein leerer Wert oder ein nicht beschreibbarer Pfad
-führt zum Fehler. Kein stiller Ersatzpfad auf C: und keine automatische Löschung.
+werden gegen `browser-tests/` aufgelöst.
+
+**Ein gesetztes `runs.directory` ist für den Lauf verbindlich.** Das gilt für
+Vollrunden, gezielte Suiten und Nachtests. Vor dem Start den Eintrag lesen und
+prüfen, dass der Runner diesen Pfad tatsächlich verwendet. Abweichende Overrides
+über `-RunsDirectory`, die Java-Systemeigenschaft `browser.tests.runsDirectory`
+oder die Umgebungsvariable `BROWSER_TEST_RUNS_DIRECTORY` vor dem Lauf ausschließen.
+Bei fehlendem, leerem oder nicht nutzbarem Eintrag den Ablageort vor dem Start
+klären. Soll ein anderes Laufwerk verwendet werden, den Pfad bewusst in der
+lokalen Properties-Datei anpassen.
+
+Technisch wertet der Runner zuerst `-RunsDirectory` beziehungsweise die
+Java-Systemeigenschaft aus, danach die Umgebungsvariable und dann die lokale Datei.
+Ohne Konfiguration ist `browser-tests/runs/` der technische Standard. Eine
+vorhandene Datei ohne `runs.directory`, ein leerer Wert oder ein nicht
+beschreibbarer Pfad führt bei der Auswertung zum Fehler.
 
 Der Zielstamm muss erreichbar sein und für Docker Desktop als Bind-Mount nutzbar
 sein. Der Runner prüft die Schreibbarkeit vor dem Dockerstart; Docker meldet
@@ -462,7 +475,6 @@ alten Ort werden weder verschoben noch gelöscht und bleiben explizit aufrufbar:
 ```powershell
 .\browser-tests\run.ps1 -ReportPath 'C:\alter Projektpfad\browser-tests\runs\LAUF\html'
 .\browser-tests\run.ps1 -Trace 'D:\VaadinSpringApp\browser-runs\LAUF\allure-results\TRACE.zip'
-.\browser-tests\run.ps1 -RunsDirectory 'D:\Browser Belege' -Suite infrastructure -Language de
 ```
 
 Neue `html/open-report.bat` verwenden den absoluten Projektstarter und den eigenen

@@ -41,6 +41,12 @@ JUnit-Prüfungen übernehmen.
 - [ ] Nach der vollständigen Prüfung den bisherigen Release-Ablauf mit
   verpflichtender Gesamt-QA, Coverage und grünem Sonar-Gate wiederherstellen
   und die Übergangsausnahme entfernen.
+- [ ] Zum Abschluss der Browser-Optimierung die bisherigen Laufordner unter
+  `browser-tests/runs/` aufräumen. Die Vergleichsläufe bis zur Auswertung der
+  Vollrunde behalten. Zuerst Laufzeit und Speicherverbrauch je Sprache samt
+  Messbedingungen im [Prüfstand](../status.md) festhalten. Danach die nicht mehr
+  benötigten Optimierungsläufe zur Löschung auswählen und Verweise auf gelöschte
+  Laufordner aus diesem Plan entfernen. Belege für offene Fehlerdiagnosen behalten.
 
 ### Ergebnisse der Browser-Arbeit
 
