@@ -15,8 +15,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 
 /** Schützt auch alte Ansichten und Remember-me-Sitzungen vor dem Servlet-/RPC-Aufruf. */
+@RequiredArgsConstructor
 public final class TwoFactorHttpFilter implements Filter {
   // Flow registriert Downloads mit UI-Nummer, Ressourcen-UUID und genau diesem Namen.
   private static final Pattern RECOVERY_DOWNLOAD =
@@ -26,12 +28,6 @@ public final class TwoFactorHttpFilter implements Filter {
 
   private final SecurityService securityService;
   private final TwoFactorAuthorization twoFactorAuthorization;
-
-  public TwoFactorHttpFilter(
-      SecurityService securityService, TwoFactorAuthorization twoFactorAuthorization) {
-    this.securityService = securityService;
-    this.twoFactorAuthorization = twoFactorAuthorization;
-  }
 
   @Override
   public void doFilter(

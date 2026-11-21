@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.convert.ConversionException;
@@ -33,6 +34,7 @@ import org.springframework.web.util.WebUtils;
 
 /** Dauerhafter Sicherheitszustand; der Vaadin-Objektgraph bleibt genau einer Instanz zugeordnet. */
 @Slf4j
+@RequiredArgsConstructor
 public final class DurableSessionRepository<S extends Session>
     implements FindByIndexNameSessionRepository<DurableSessionRepository<S>.LiveSession> {
   public static final String ACTIVE = DurableSessionRepository.class.getName() + ".active";
@@ -73,17 +75,6 @@ public final class DurableSessionRepository<S extends Session>
       this.id = id;
       attributes.put(WebUtils.SESSION_MUTEX_ATTRIBUTE, new Object());
     }
-  }
-
-  public DurableSessionRepository(
-      FindByIndexNameSessionRepository<S> backingSessionRepository,
-      UserDetailsService userDetailsService,
-      Supplier<String> rememberKey,
-      Supplier<Duration> sessionTimeoutSupplier) {
-    this.backingSessionRepository = backingSessionRepository;
-    this.userDetailsService = userDetailsService;
-    this.rememberKey = rememberKey;
-    this.sessionTimeoutSupplier = sessionTimeoutSupplier;
   }
 
   @Override

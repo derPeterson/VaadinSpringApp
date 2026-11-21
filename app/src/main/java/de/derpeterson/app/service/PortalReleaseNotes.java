@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -47,14 +48,10 @@ public class PortalReleaseNotes {
   private static final Pattern HIGHLIGHT_ICON_COMMENT =
       Pattern.compile("(?m)^(-\\h+\\*\\*[^\\r\\n]+?\\*\\*)\\h+" + NAV_ICON_COMMENT + "\\h*$");
 
-  private final Optional<List<Release>> releases;
+  @Getter private final Optional<List<Release>> releases;
 
   public PortalReleaseNotes(@Value("${app.portal-news.build-version:}") String buildVersion) {
     releases = readBundledReleases(buildVersion);
-  }
-
-  public Optional<List<Release>> getReleases() {
-    return releases;
   }
 
   private static Optional<List<Release>> readBundledReleases(String buildVersion) {

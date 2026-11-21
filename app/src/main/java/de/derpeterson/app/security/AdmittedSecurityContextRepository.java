@@ -2,18 +2,16 @@ package de.derpeterson.app.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 /** Last persistence gate, shared by HTTP, Vaadin and Remember-me. */
+@RequiredArgsConstructor
 public class AdmittedSecurityContextRepository extends HttpSessionSecurityContextRepository {
   private final SessionAdmissionService sessionAdmissionService;
-
-  public AdmittedSecurityContextRepository(SessionAdmissionService sessionAdmissionService) {
-    this.sessionAdmissionService = sessionAdmissionService;
-  }
 
   @Override
   public void saveContext(

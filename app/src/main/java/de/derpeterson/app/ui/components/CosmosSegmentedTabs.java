@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.Getter;
 
 /** Typisierte Segmentauswahl aus nativen Tabs; Beschriftungsupdates verändern den Wert nicht. */
 public class CosmosSegmentedTabs<T extends Serializable> extends CustomField<T> {
@@ -22,7 +23,7 @@ public class CosmosSegmentedTabs<T extends Serializable> extends CustomField<T> 
   private final Tabs selectionTabs = new Tabs();
   private final Map<T, Tab> tabsByValue = new LinkedHashMap<>();
   private List<T> itemValues = List.of();
-  private ItemLabelGenerator<T> itemLabelGenerator = Objects::toString;
+  @Getter private ItemLabelGenerator<T> itemLabelGenerator = Objects::toString;
   private ComponentRenderer<? extends Component, T> itemRenderer;
   private boolean refreshingItems;
 
@@ -60,10 +61,6 @@ public class CosmosSegmentedTabs<T extends Serializable> extends CustomField<T> 
   public void setItemLabelGenerator(ItemLabelGenerator<T> itemLabelGenerator) {
     this.itemLabelGenerator = Objects.requireNonNull(itemLabelGenerator);
     refreshItems();
-  }
-
-  public ItemLabelGenerator<T> getItemLabelGenerator() {
-    return itemLabelGenerator;
   }
 
   public void setRenderer(ComponentRenderer<? extends Component, T> itemRenderer) {

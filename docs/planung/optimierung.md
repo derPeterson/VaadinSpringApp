@@ -87,11 +87,12 @@ Konstruktoren und Zugriffsmethoden der übrigen Module behalten ihren
 bestehenden Build-Vertrag.
 
 19 App-Klassen verwenden jetzt das bestehende `@Slf4j`-Muster.
-Loginhalt, Loggernamen und IDE-HTTPS-Startprotokoll wurden erhalten.
-- [ ] Neun reine Feldzuweisungskonstruktoren in Security und Sitzungsverwaltung
-  durch `@RequiredArgsConstructor` ersetzen. An elf simplen Gettern prüfen,
-  ob ein gezieltes `@Getter` die Lesbarkeit verbessert. Feldreihenfolge,
-  Sichtbarkeit, erweiterte Verträge und die Aufrufer erhalten.
+Inhalt der Logmeldungen, Loggernamen und IDE-HTTPS-Startprotokoll sind erhalten.
+Neun reine Feldzuweisungskonstruktoren und zehn einfache Getter sind auf
+`@RequiredArgsConstructor` beziehungsweise gezieltes `@Getter` umgestellt.
+Der dokumentierte Getter für die Seitengrößenauswahl in `CosmosPagination`
+bleibt als explizite Komponenten-API lesbar.
+
 - [ ] Acht JPA-Entitäten von `@Data` auf konkrete Getter, Setter und ausdrücklich
   erhaltene Gleichheitssemantik umstellen. Die Textdarstellung auf interne IDs
   begrenzen, damit sie keine Zugangsdaten, Token, Inhalte oder Beziehungen

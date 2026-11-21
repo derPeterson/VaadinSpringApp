@@ -16,24 +16,17 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 /** Nach einem Neustart nur ein neues Dokument anfordern; niemals veraltete RPCs ausführen. */
+@RequiredArgsConstructor
 public final class FlowUiRecoveryFilter implements Filter {
   private final String vaadinServletMapping;
   private final SessionAdmissionService sessionAdmissionService;
   private final MaintenanceService maintenanceService;
-
-  public FlowUiRecoveryFilter(
-      String vaadinServletMapping,
-      SessionAdmissionService sessionAdmissionService,
-      MaintenanceService maintenanceService) {
-    this.vaadinServletMapping = vaadinServletMapping;
-    this.sessionAdmissionService = sessionAdmissionService;
-    this.maintenanceService = maintenanceService;
-  }
 
   @Override
   public void doFilter(

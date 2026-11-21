@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collection;
 import java.util.HexFormat;
+import lombok.Getter;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -13,19 +14,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 /** Lokale Kontorechte und Zugangsversion unabhängig von einem vorhandenen Portalpasswort. */
 public final class PortalUserDetails extends User {
   private final String credentialVersion;
-  private Long pendingVerificationUserId;
-  private Long pendingReactivationUserId;
-
-  public Long getPendingReactivationUserId() {
-    return pendingReactivationUserId;
-  }
+  @Getter private Long pendingVerificationUserId;
+  @Getter private Long pendingReactivationUserId;
 
   public void requireAccountReactivation(Long userId) {
     pendingReactivationUserId = java.util.Objects.requireNonNull(userId);
-  }
-
-  public Long getPendingVerificationUserId() {
-    return pendingVerificationUserId;
   }
 
   public void requireEmailVerification(Long userId) {

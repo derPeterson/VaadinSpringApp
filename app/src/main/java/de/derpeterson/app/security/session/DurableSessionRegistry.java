@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
@@ -15,12 +16,9 @@ import org.springframework.session.Session;
 /**
  * Auch Reservierungen ohne veröffentlichten SecurityContext zählen sofort zum bestehenden Limit.
  */
+@RequiredArgsConstructor
 public final class DurableSessionRegistry<S extends Session> implements SessionRegistry {
   private final FindByIndexNameSessionRepository<S> sessionRepository;
-
-  public DurableSessionRegistry(FindByIndexNameSessionRepository<S> sessionRepository) {
-    this.sessionRepository = sessionRepository;
-  }
 
   @Override
   public List<Object> getAllPrincipals() {

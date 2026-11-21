@@ -67,6 +67,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.OptimisticLockingFailureException;
 
@@ -105,7 +106,7 @@ public class AccountSettingsComponent extends PageContentLayout {
   private final Map<AccountSection, SideNavItem> navigationItemsBySection = new LinkedHashMap<>();
   private final List<SerializableConsumer<AccountSection>> sectionChangeListeners =
       new ArrayList<>();
-  private AccountSection selectedSection = AccountSection.PROFILE;
+  @Getter private AccountSection selectedSection = AccountSection.PROFILE;
 
   // Persönliche Daten
   private final TextField firstNameField = new TextField();
@@ -353,10 +354,6 @@ public class AccountSettingsComponent extends PageContentLayout {
     }
     sectionChangeListeners.forEach(
         sectionChangeListener -> sectionChangeListener.accept(accountSection));
-  }
-
-  public AccountSection getSelectedSection() {
-    return selectedSection;
   }
 
   public void addSectionChangeListener(SerializableConsumer<AccountSection> sectionChangeListener) {

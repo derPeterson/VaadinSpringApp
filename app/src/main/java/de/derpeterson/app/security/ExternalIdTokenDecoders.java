@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenDecoderFactory;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -15,15 +16,12 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 /** Microsofts gemeinsamer Einstieg wird auf einen konkret geprüften Mandanten aufgelöst. */
+@RequiredArgsConstructor
 public final class ExternalIdTokenDecoders implements JwtDecoderFactory<ClientRegistration> {
   private OidcIdTokenDecoderFactory defaultIdTokenDecoderFactory = new OidcIdTokenDecoderFactory();
   private String googleClientId;
   private final ExternalLoginProperties externalLoginProperties;
   private final Map<String, JwtDecoder> tenantTokenDecoders = new LinkedHashMap<>();
-
-  public ExternalIdTokenDecoders(ExternalLoginProperties externalLoginProperties) {
-    this.externalLoginProperties = externalLoginProperties;
-  }
 
   @Override
   public synchronized JwtDecoder createDecoder(ClientRegistration registration) {

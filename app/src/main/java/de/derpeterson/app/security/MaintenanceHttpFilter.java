@@ -11,16 +11,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 
 /** Runs after privilege revalidation and before authorization/servlet dispatch. */
+@RequiredArgsConstructor
 public final class MaintenanceHttpFilter implements Filter {
   public static final String FORWARDED_DOCUMENT =
       MaintenanceHttpFilter.class.getName() + ".forward";
   private final MaintenanceService maintenanceService;
-
-  public MaintenanceHttpFilter(MaintenanceService maintenanceService) {
-    this.maintenanceService = maintenanceService;
-  }
 
   @Override
   public void doFilter(

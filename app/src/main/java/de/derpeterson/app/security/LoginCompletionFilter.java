@@ -8,21 +8,16 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Covers errors after reservation, including context storage, cookie issuance and success handlers.
  */
+@RequiredArgsConstructor
 public class LoginCompletionFilter implements Filter {
   private final SessionAdmissionService sessionAdmissionService;
   private final org.springframework.security.web.authentication.RememberMeServices
       rememberMeServices;
-
-  public LoginCompletionFilter(
-      SessionAdmissionService sessionAdmissionService,
-      org.springframework.security.web.authentication.RememberMeServices rememberMeServices) {
-    this.sessionAdmissionService = sessionAdmissionService;
-    this.rememberMeServices = rememberMeServices;
-  }
 
   @Override
   public void doFilter(
