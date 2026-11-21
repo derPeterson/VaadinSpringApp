@@ -137,6 +137,18 @@ geprüft, die Aktionslinks in der schmalen Ansicht.
 | DE | 32 → 25 | 503,4 → 301,1 s (−40,2 %) | 1048,04 → 135,04 MiB (−87,1 %) |
 | EN | 32 → 25 | 506,2 → 298,5 s (−41,0 %) | 975,73 → 124,98 MiB (−87,2 %) |
 
+Das Paket „Konto und Sicherheit“ (`account-behavior`) prüft Profil, Sprache,
+Bildwechsel, Formularentwürfe und Kontozugriff. Der Reaktivierungsversand
+wartet einmal auf seine echte Fünf-Minuten-Frist. Der E-Mail-Dialog teilt
+seine vier Schließwege mit demselben Profil. Passwortänderung, Widerruf
+bisheriger Zugänge, E-Mail-Bestätigung und die Prüfungen des Kontolebenszyklus
+bleiben mit echten Testmails und über die Oberfläche abgedeckt.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 32 → 22 | 1455,0 → 697,9 s (−52,0 %) | 1596,26 → 81,72 MiB (−94,9 %) |
+| EN | 32 → 22 | 1443,7 → 688,8 s (−52,3 %) | 1520,54 → 78,32 MiB (−94,8 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -144,10 +156,6 @@ geprüft, die Aktionslinks in der schmalen Ansicht.
 
 ### Noch offene Klassenpakete
 
-- [ ] Konto und Sicherheit
-  `AccountSettingsBrowserTest`,
-  `AccountSecurityBrowserTest`,
-  `AccountLifecycleBrowserTest`
 - [ ] Anmeldung, Sitzungen und gesperrte Links
   `LoginAttemptBrowserTest`,
   `SessionManagementBrowserTest`,

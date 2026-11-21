@@ -95,11 +95,11 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `optimization-pilot` | Anmeldung, Konfigurations- und Kontoformulare, Reiter, Benachrichtigungen, Kontoaktionen, lange Kontodaten und segmentierte Auswahl | 35 |
 | `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, bedienbare Überlaufpfeile und Auswahl | 4 |
 | `identity-overflow` | Lange Benutzerangaben in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 2 |
-| `mobile-confirmation-footers` | Nur Formularschutz und „Alle anderen abmelden“ bei 1280/390 px: Aktionsbreiten, Reihenfolge, Fokus, Abbruch und unveränderte Einzelabmeldung | 4 |
+| `mobile-confirmation-footers` | Formularschutz und gesammelte Abmeldung. Aktionen, Fokus, Abbruch und fortbestehende aktuelle Sitzung prüfen. | 3 |
 | `account-action-cards` | Konto deaktivieren/löschen bei 1280/390 px: mobile Ausrichtung, erreichbare Aktionen und abbrechbare Identitätsbestätigung | 2 |
 | `configuration-footers` | Erreichbare Konfigurationsaktionen für Admin/Superadmin, beide Anmeldeanbieter, Queue-Assistent und vier 2FA-Rollen bei 1280/390 px mit mobiler Vollbreite | 6 |
-| `profile-notification` | Bestehender Profil-Speicherfall bei 1280/390 px: Erfolgsmeldung, Originalaufnahmen und Messwerte, automatische/manuelle Schließung und erneut gespeicherte Daten | 2 |
-| `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 8 |
+| `profile-notification` | Profil speichern, Erfolgsmeldung schließen und geänderte Daten erneut speichern | 1 |
+| `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 7 |
 | `duration-custom-field` | 2FA-Inaktivitätsdauer am Smartphone mit Einheitenauswahl, Speichern mit 2FA, Eingabefehler und geschütztem Entwurf beim Neuladen | 1 |
 | `avatar-group` | Administrative Empfängervorschau bei 1280/390 px mit 1/2/3/5/6/7/9 eigenen Empfängern: Avatarrahmen, Überlauf, sichtbare Zeilenzahl, Maus- und Tastaturbedienung, Suche und Auswahl bei gleichen Namen sowie Rückfokus. Die Vorschau löst keinen Versand aus | 2 |
 | `queue-cleanup-appearance` | Nur Assistentenwarnung und manuelle Bereinigungsbestätigung bei 1280/390 px: Gestaltung und alle vier Abbruchwege, ohne Bereinigung auszuführen | 2 |
@@ -108,7 +108,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `authentication` | Admin-/Benutzerlogin, Fehler einschließlich Weiterleitungen, Gastzugriff und Logout | 8 |
 | `login-attempts` | Drei Sperr-/Resetfälle plus acht Anmelde- und vier Remember-me-Regressionsfälle | 15 |
 | `session-limits` | Sitzungslimit, eigene Sitzungsverwaltung einschließlich Serverneustart und Login-/Remember-me-/Rechte-/Sitzungsregressionen | 39 |
-| `external-login` | Google/Microsoft mit eigenem OIDC-Anbieter, Admin-Anbietereinrichtung, freiwillige Profilfelder sowie bestehende Registrierungs-/Konto-/Sicherheitsfälle und Formularpanels | 72 |
+| `external-login` | Google/Microsoft mit eigenem OIDC-Anbieter, Admin-Anbietereinrichtung, freiwillige Profilfelder sowie bestehende Registrierungs-/Konto-/Sicherheitsfälle und Formularpanels | 62 |
 | `external-login-flow` | Externe Anmeldungen, Superadmin-Anbietereinrichtung mit 2FA, Verknüpfungen, geschützte Google-Ersteinrichtung und frische Microsoft-Bestätigung, Browserneustart, E-Mail-Änderung, Anmeldewege, optionale Adminprofilfelder, Kontobestätigung per Ersatzcode, vollständig deaktivierte Anbieter sowie Standardmeldungen nach Rücksprüngen | 33 |
 | `external-login-settings` | Bestehende Anbieterfälle gezielt: Superadmin-Einrichtung mit 2FA, verschlüsselte Zugangsdaten nach Speichern/Neustart und Kontozugriff bei deaktivierten Anbietern, jeweils Desktop/Smartphone | 6 |
 | `follow-up-regressions` | Anmeldewege, aktive und gespeicherte Sitzungen, 2FA-Hilfe und Ersatzcodes, Ticketliste und Live-Updates, Benachrichtigungsziele und Anwesenheitsauswahl | 20 |
@@ -137,19 +137,20 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `session-persistence` | Gezielte Neustartabnahme: Sitzungs-/Loginfälle, Wartung und eigene Kontosicherheit | 52 |
 | `session-management` | Eigene Sitzungen, Einzel-/Sammelwiderruf, dauerhafte Anmeldung, UI-Neuaufbau, abgelaufene Sitzung mit gespeichertem Zugang und eingeschränkter Login | 7 |
 | `sign-in-session-layout` | Anmeldeinformationen im Benutzerformular, Sitzungsgruppen, Anmeldewege und Abmeldebestätigungen im Konto und am Sitzungslimit, Desktop und Smartphone | 4 |
-| `account-settings` | Profil/Sprachen/E-Mail-Dialog, persistente Profilbilder, kompakte Geburtstage, Status am Kontobild, Formularschutz und eigene Kontodeaktivierung/Reaktivierung/Löschung auf Desktop und Smartphone | 23 |
+| `account-settings` | Profil speichern, Sprachwahl, Formularentwürfe, Bildwechsel, Status, Deaktivierung und Löschung mit tatsächlichen Bestätigungen | 13 |
 | `account-lifecycle` | Einzelvalidierungen, kanonisierte Dubletten, unverifizierte Anfrage und altes Resetformular | 5 |
+| `account-behavior` | Vollständige Kontoklassen für Profil, Sicherheit, Verifikation der E-Mail-Änderung und Kontolebenszyklus | 22 |
 | `presentation` | Sprachwechsel, gespeicherte Sprache, schmale Registrierung mit Datumeingabe/Kalenderauswahl und Tastaturlogin | 5 |
 | `token-configuration` | Je Tokenfeld einen ungültigen Wert ablehnen, die Mindestdauer speichern und beide Zustände nach Neuladen prüfen | 4 |
 | `user-management` | Suche/Pagination, Filterentwürfe/Badges, Anlage, Bearbeitung, sichere Dialogaktionen und Passwortbestätigung und kompakte Zeit | 18 |
 | `metric-cards` | Konten-Karte und Postfach-Kennzahlen auf Desktop/Smartphone: Darstellung, Zähleränderungen, Filter und Sprache | 4 |
 | `confirmation-dialog` | Sammellesebestätigung in Inbox und Glockenvorschau: Vergleichsaufnahmen/Messwerte, Abbrechen, Close, Escape, Außenklick, Tastaturfokus und bestätigte persistente Lesemarkierung auf Desktop/Smartphone | 2 |
-| `native-confirmations` | Bestehende Benachrichtigungs-, Sitzungs-, Profilbild-, Formularschutz-, Benutzerlösch-, Bereinigungs- und Anleitungsabläufe mit Dialogaufnahmen und Messwerten auf Desktop/Smartphone | 16 |
-| `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 11 |
+| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 14 |
+| `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 9 |
 | `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
 | `native-cards` | Erreichbarkeit der Konto- und Verwaltungskarten auf Desktop und Smartphone, Mailqueue-Assistent und Ticketablauf mit Direktlink | 2 |
 | `account-forms` | Registrierung und Benutzeranlage/-bearbeitung, Speichern und Korrektur von Eingabefehlern | 7 |
-| `profile-form` | Persönliche Daten: Anordnung und Spaltengrenzen auf Desktop/Smartphone, Speichern, Validierung, Formularschutz und Sprachwechsel | 7 |
+| `profile-form` | Persönliche Daten speichern und korrigieren, erreichbare Felder bei breiter und schmaler Ansicht, Formularschutz und Sprachwahl | 4 |
 | `user-filters` | Entwürfe/Anwenden/Badges, Kalender/Datumabhängigkeit, Zeitoverlay und kombinierte Filter/Reset und kompakte Zeit mit Sprachwechsel | 5 |
 | `aura-fields` | Kalender und erneut geöffnete Zeitauswahl der Benutzerfilter auf Desktop und Smartphone | 2 |
 | `user-access` | Sperren/Freigeben, Rollenvergabe/-entzug mit und ohne bestehende Sitzung, Superadmin-/Gastzugriff, unverifizierte Konten, zwei offene Formulare und Selbstschutz | 8 |
@@ -174,13 +175,13 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 22 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
-| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 37 |
+| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 35 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 33 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliche Inbox/Header-Vorschau, Sammellesebestätigung, Löschaktionen und Versandarchiv | 11 |
-| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 11 |
+| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 10 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
 | `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |
 | `breadcrumbs` | Native Elternpfade, Sprachwechsel, Überlauf und Profilentwurfsschutz. Bestätigungs- und Sicherheitswege bleiben ohne klickbare Elternlinks. | 2 |

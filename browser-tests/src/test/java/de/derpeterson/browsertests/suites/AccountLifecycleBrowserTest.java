@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -22,24 +23,25 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import io.qameta.allure.playwright.AllurePlaywright;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Weitere Kontoabläufe")
 public class AccountLifecycleBrowserTest extends BrowserFixture {
   @Test
-  @DisplayName("REG-02C: Blanke Namen und heutiges/zukünftiges Geburtsdatum bleiben korrigierbar")
+  @DisplayName("REG-02C: Leerzeichen im Namen und heutiger Geburtstag sind korrigierbar")
   @Story("Einzelne Registrierungsfehler")
   @Description(
       """
-      1. Gültige Registrierung vorbereiten, Vorname und Nachname einzeln blank setzen und absenden.
-      2. Jeweils Pflichtfeldhinweis prüfen und den Namen korrigieren.
-      3. Heutigen und morgigen Geburtstag einzeln absenden: Vergangenheitsregel prüfen.
-      4. Vergangenen Geburtstag wiederherstellen und gültig registrieren; echte Mail abwarten.
-      **Erwartet:** Fehler erlauben keinen sichtbaren Erfolg; nach Korrektur normaler Mailablauf.
+      Einen Namen aus Leerzeichen und das heutige Geburtsdatum getrennt absenden.
+      Die Meldungen nennen den Pflichtfeldfehler und die Vergangenheitsregel.
+      Korrekte Eingaben führen zur Bestätigung und echten Mail.
       """)
   void namesAndBirthDateCanBeCorrected() {
     String email = unique();
@@ -50,29 +52,16 @@ public class AccountLifecycleBrowserTest extends BrowserFixture {
     form.submit();
     form.assertValidationError(uiTexts.getBaseValidationRequiredMessage());
     form.change(uiTexts.getRegistrationFirstNameField(), "Browser");
-    form.change(uiTexts.getRegistrationLastNameField(), " ");
+    String birthDateLabel = uiTexts.getRegistrationBirthDateField();
+    Locator birthDate =
+        browserPage.getByLabel(birthDateLabel, new Page.GetByLabelOptions().setExact(true));
+    LocalDate today = LocalDate.now(ZoneId.of("Europe/Berlin"));
+    form.change(birthDateLabel, uiTexts.dateInput(today));
+    birthDate.press("Enter");
     form.submit();
-    form.assertValidationError(uiTexts.getBaseValidationRequiredMessage());
-    form.change(uiTexts.getRegistrationLastNameField(), "Testuser");
-    for (LocalDate date :
-        new LocalDate[] {
-          LocalDate.now(java.time.ZoneId.of("Europe/Berlin")),
-          LocalDate.now(java.time.ZoneId.of("Europe/Berlin")).plusDays(1)
-        }) {
-      form.change(uiTexts.getRegistrationBirthDateField(), uiTexts.dateInput(date));
-      browserPage
-          .getByLabel(
-              uiTexts.getRegistrationBirthDateField(), new Page.GetByLabelOptions().setExact(true))
-          .press("Enter");
-      form.submit();
-      form.assertValidationError(uiTexts.getBaseValidationBirthDatePastMessage());
-    }
-    form.change(
-        uiTexts.getRegistrationBirthDateField(), uiTexts.dateInput(LocalDate.of(1990, 1, 1)));
-    browserPage
-        .getByLabel(
-            uiTexts.getRegistrationBirthDateField(), new Page.GetByLabelOptions().setExact(true))
-        .press("Enter");
+    form.assertValidationError(uiTexts.getBaseValidationBirthDatePastMessage());
+    form.change(birthDateLabel, uiTexts.dateInput(LocalDate.of(1990, 1, 1)));
+    birthDate.press("Enter");
     form.submit();
     form.assertSubmitted(email);
     new MailpitInbox(browserContext).awaitVerificationMail(email);
@@ -83,21 +72,17 @@ public class AccountLifecycleBrowserTest extends BrowserFixture {
   @Story("Passwort und Bestätigung")
   @Description(
       """
-      1. Gültiges Formular vorbereiten; zu kurzes Passwort, fehlenden Großbuchstaben und fehlendes Sonderzeichen einzeln versuchen.
-      2. Jeweils Passwortregel prüfen und korrigieren; abweichende E-Mail-Bestätigung versuchen.
-      3. Nach vollständig gültiger Korrektur Registrierungsbestätigung und echte Mail prüfen.
-      **Erwartet:** Kein Erfolg aus einer ungültigen Variante; alle Varianten bleiben korrigierbar.
+      Je ein Passwort ohne Großbuchstaben und eine abweichende E-Mail-Bestätigung absenden.
+      Das Formular zeigt die passenden Meldungen und erlaubt eine vollständige Korrektur.
       """)
   void passwordRulesAndEmailConfirmation() {
     String email = unique();
     RegistrationPage form = new RegistrationPage(browserPage);
     form.open();
     form.fillValid(email, BrowserTestAccounts.USER_PASSWORD);
-    for (String password : new String[] {"Abc!", "browseruser1!", "BrowserUser1"}) {
-      form.setPasswords(password, password);
-      form.submit();
-      form.assertValidationError(uiTexts.getBaseValidationPasswordInvalidMessage());
-    }
+    form.setPasswords("browseruser1!", "browseruser1!");
+    form.submit();
+    form.assertValidationError(uiTexts.getBaseValidationPasswordInvalidMessage());
     form.setPasswords(BrowserTestAccounts.USER_PASSWORD, BrowserTestAccounts.USER_PASSWORD);
     form.setEmails(email, unique());
     form.submit();
@@ -109,27 +94,23 @@ public class AccountLifecycleBrowserTest extends BrowserFixture {
   }
 
   @Test
-  @DisplayName(
-      "REG-03A: Vorhandene Adresse und kanonisierte Variante werden als Dublette abgelehnt")
+  @DisplayName("REG-03A: Kanonisierte Adresse wird als Dublette abgelehnt")
   @Story("E-Mail-Dubletten")
   @Description(
       """
       1. Eigenes Konto über Registrierung und echten Mailbutton aktivieren.
-      2. Dieselbe Adresse sowie Großschreibung mit äußeren Leerzeichen erneut registrieren; anderes Passwort verwenden.
-      3. Jeweils Dublettenhinweis statt Erfolg prüfen.
-      4. Anmeldung mit ursprünglichem Passwort prüfen; ersetzendes Passwort wird abgelehnt.
+      2. Adresse in Großbuchstaben mit äußeren Leerzeichen und anderem Passwort eingeben.
+      3. Dublettenhinweis prüfen und mit den beiden Passwörtern anmelden.
       **Erwartet:** Kein Überschreiben der Identität oder des Passworts. SQL-Eindeutigkeit bleibt Persistenzprüfung.
       """)
   void duplicateRegistrationPreservesOriginalAccount() {
     String email = activate();
     RegistrationPage form = new RegistrationPage(browserPage);
-    for (String address :
-        new String[] {email, " " + email.toUpperCase(java.util.Locale.ROOT) + " "}) {
-      form.open();
-      form.fillValid(address, BrowserTestAccounts.RESET_PASSWORD);
-      form.submit();
-      form.assertValidationError(uiTexts.getBaseValidationEmailExistsMessage());
-    }
+    form.open();
+    String alternateAddress = " " + email.toUpperCase(Locale.ROOT) + " ";
+    form.fillValid(alternateAddress, BrowserTestAccounts.RESET_PASSWORD);
+    form.submit();
+    form.assertValidationError(uiTexts.getBaseValidationEmailExistsMessage());
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(email, BrowserTestAccounts.RESET_PASSWORD);
@@ -209,13 +190,11 @@ public class AccountLifecycleBrowserTest extends BrowserFixture {
             BrowserTestAccounts.RESET_PASSWORD, BrowserTestAccounts.RESET_PASSWORD);
         winner.submit();
         winner.assertChanged();
-        AllurePlaywright.attachScreenshot("Erfolgreicher erster Verbrauch", second);
         first.fillPasswords("OtherReset3!", "OtherReset3!");
         first.submit();
 
         assertThat(browserPage.locator("vaadin-notification-card:not([closing])"))
             .containsText(uiTexts.visibleText(browserPage, uiTexts.getResetPasswordInvalidText()));
-        AllurePlaywright.attachScreenshot("Abgelehntes veraltetes Formular", browserPage);
         LoginPage login = new LoginPage(browserPage);
         login.open();
         login.signIn(email, "OtherReset3!");

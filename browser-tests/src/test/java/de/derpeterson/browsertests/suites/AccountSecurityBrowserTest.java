@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Eigene Passwort- und verifizierte E-Mail-Änderung")
 public class AccountSecurityBrowserTest extends BrowserFixture {
   private String account(boolean remember) {
@@ -165,26 +166,20 @@ public class AccountSecurityBrowserTest extends BrowserFixture {
   }
 
   private void verifyAccountNotificationDestination() {
+    browserPage.setViewportSize(390, 844);
     NotificationInboxPage inbox = new NotificationInboxPage(browserPage);
-    for (int width : new int[] {1280, 390}) {
-      browserPage.setViewportSize(width, 900);
-      inbox.open();
-      inbox
-          .row(inbox.inbox(), uiTexts.getNotificationsPasswordChangedTitle())
-          .locator(".cosmos-notification-row-open")
-          .click();
-      Locator destination = inbox.dialog().locator(".cosmos-notification-detail-account");
+    inbox.open();
+    inbox
+        .row(inbox.inbox(), uiTexts.getNotificationsPasswordChangedTitle())
+        .locator(".cosmos-notification-row-open")
+        .click();
+    Locator destination = inbox.dialog().locator(".cosmos-notification-detail-account");
 
-      assertThat(destination).hasAccessibleName(uiTexts.getNotificationsOpenAccount());
-      assertThat(inbox.dialog().locator(".cosmos-notification-detail-ticket")).hasCount(0);
-      if (width == 390) {
-        assertThat(destination).hasCSS("grid-column-start", "1");
-        assertThat(destination).hasCSS("grid-column-end", "-1");
-      }
-      destination.click();
+    assertThat(destination).hasAccessibleName(uiTexts.getNotificationsOpenAccount());
+    assertThat(inbox.dialog().locator(".cosmos-notification-detail-ticket")).hasCount(0);
+    destination.click();
 
-      assertThat(browserPage.locator("#account-security-tab-portal")).isVisible();
-    }
+    assertThat(browserPage.locator("#account-security-tab-portal")).isVisible();
   }
 
   @Test

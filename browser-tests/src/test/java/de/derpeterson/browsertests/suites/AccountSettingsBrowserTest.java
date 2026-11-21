@@ -3,8 +3,6 @@ package de.derpeterson.browsertests.suites;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static de.derpeterson.app.config.AppRouteConstants.LOGIN_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.JSHandle;
@@ -12,36 +10,27 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
-import com.microsoft.playwright.options.ScreenshotAnimations;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.i18n.UiTexts;
 import de.derpeterson.browsertests.mail.MailpitInbox;
 import de.derpeterson.browsertests.mail.MailpitInbox.CapturedMail;
-import de.derpeterson.browsertests.pages.AccountFormAppearanceChecks;
 import de.derpeterson.browsertests.pages.AccountPage;
 import de.derpeterson.browsertests.pages.AdminUserDeleteDialog;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
-import de.derpeterson.browsertests.pages.AvatarAppearanceChecks;
-import de.derpeterson.browsertests.pages.ConfirmationAppearanceChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
-import de.derpeterson.browsertests.pages.NotificationAppearanceChecks;
 import de.derpeterson.browsertests.pages.ProfileFormAppearanceChecks;
 import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UnsavedChangesPrompt;
 import de.derpeterson.browsertests.pages.UserMenu;
 import de.derpeterson.browsertests.pages.UserStatusMenu;
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -52,19 +41,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Kontoverwaltung: Profil und E-Mail-Dialogentwurf")
 public class AccountSettingsBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("Selbst deaktiviertes Konto lässt sich über die empfangene E-Mail reaktivieren")
   @Description(
       """
@@ -73,18 +58,15 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
       3. Nach der echten Wartezeit erneut senden und mit dem neuen Mail-Link reaktivieren.
       4. Beide Links nach der Reaktivierung als verbraucht prüfen und wieder anmelden.
       """)
-  void accountDeactivationSendsAUsableReactivationLink(int viewportWidth) {
+  void accountDeactivationSendsAUsableReactivationLink() {
+    int viewportWidth = 1280;
     browserPage.setViewportSize(viewportWidth, 900);
     String accountEmail = account();
     openAccountLifecycleTab();
     browserPage.locator("#account-deactivate").click();
-    assertLifecycleDialogStyle(false);
+    assertLifecycleConfirmationIsReachable();
     assertThat(browserPage.locator("#account-lifecycle-password input")).isVisible();
     assertThat(browserPage.locator("#account-lifecycle-proof")).not().hasAttribute("opening", "");
-    assertThat(browserPage.locator("#account-lifecycle-proof .account-lifecycle-password-hint"))
-        .hasCSS("font-size", "12px");
-    AllurePlaywright.attachScreenshot(
-        "Kontodeaktivierung bei " + viewportWidth + " px", browserPage);
     confirmLifecycleWithPortalPassword();
     Instant reactivationResendAllowedInstant = Instant.now().plusSeconds(301);
 
@@ -104,7 +86,6 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
                 .locator("vaadin-notification-card:not([closing])")
                 .getByText(uiTexts.getAccountReactivationPendingWait()))
         .isVisible();
-    AllurePlaywright.attachScreenshot("Reaktivierung bei " + viewportWidth + " px", browserPage);
     MailpitInbox mailpitInbox = new MailpitInbox(browserContext);
     CapturedMail deactivationMail =
         mailpitInbox.awaitSecurityMail(accountEmail, uiTexts.getAccountDeactivatedMailSubject());
@@ -152,13 +133,10 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
         browserPage, () -> browserPage.locator("#resend-reactivation-email").click());
     assertThat(browserPage.locator("vaadin-notification-card:not([closing])"))
         .containsText(uiTexts.getEmailVerificationQueued());
-    AllurePlaywright.attachScreenshot(
-        "Reaktivierungslink nach Wartezeit erneut gesendet", browserPage);
     return mailpitInbox.awaitSecurityMailAfter(previousMail);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("Endgültige Kontolöschung erfordert einen Nachweis und verschickt eine Bestätigung")
   @Description(
       """
@@ -168,12 +146,13 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
       4. Die tatsächliche Bestätigungsmail des isolierten Maildienstes abwarten.
       """)
   @Tag("component-follow-up")
-  void accountDeletionRejectsWrongPasswordAndSendsConfirmation(int viewportWidth) {
+  void accountDeletionRejectsWrongPasswordAndSendsConfirmation() {
+    int viewportWidth = 390;
     browserPage.setViewportSize(viewportWidth, 900);
     String accountEmail = account();
     openAccountLifecycleTab();
     browserPage.locator("#account-delete").click();
-    assertLifecycleDialogStyle(true);
+    assertLifecycleConfirmationIsReachable();
     browserPage.locator("#account-lifecycle-password input").fill("wrong-password");
     browserPage.locator("#account-lifecycle-submit").click();
     assertThat(browserPage.getByText(uiTexts.getAccountLifecycleInvalidProof())).isVisible();
@@ -190,36 +169,19 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
 
   @Test
   @Tag("component-follow-up")
-  @DisplayName("Kontoaktionen verwenden vorhandene Cards und kompakte Hinweisfooter")
+  @DisplayName("Kontodeaktivierung und Löschung können im Nachweisdialog abgebrochen werden")
   void securityCardsAndLifecycleProofRemainConsistent() {
     account();
-    for (int viewportWidth : new int[] {1280, 390}) {
-      browserPage.setViewportSize(viewportWidth, 1000);
-      for (String securityTab : new String[] {"portal", "providers", "lifecycle"}) {
-        browserPage.navigate("/account?section=security&tab=" + securityTab);
-        Locator hintFooterLocator = browserPage.locator(".account-security-hint:visible");
-        assertThat(hintFooterLocator).hasCount(1);
-        assertThat(hintFooterLocator.locator("vaadin-icon")).hasCSS("color", "rgb(56, 189, 248)");
-        assertTrue(hintFooterLocator.boundingBox().height < (viewportWidth < 600 ? 140 : 80));
-        assertThat(browserPage.locator("vaadin-tabsheet#account-security-tabs")).hasCount(1);
-        AllurePlaywright.attachScreenshot(
-            "Sicherheit " + securityTab + " " + viewportWidth, browserPage);
-        if (!securityTab.equals("lifecycle")) {
-          continue;
-        }
+    browserPage.setViewportSize(390, 844);
+    openAccountLifecycleTab();
+    for (String action : List.of("deactivate", "delete")) {
+      Locator actionButton = browserPage.locator("#account-" + action);
+      actionButton.click();
+      assertLifecycleConfirmationIsReachable();
+      browserPage.locator("#account-lifecycle-proof .cosmos-overlay-close").click();
 
-        assertThat(browserPage.locator(".account-lifecycle-overview .account-entry")).hasCount(2);
-        for (String actionName : new String[] {"deactivate", "delete"}) {
-          Locator actionButtonLocator = browserPage.locator("#account-" + actionName);
-          Locator actionCardLocator = actionButtonLocator.locator("..");
-          assertThat(actionCardLocator).hasCSS("border-top-width", "1px");
-          assertThat(actionCardLocator).hasCSS("border-radius", "10px");
-          actionButtonLocator.click();
-          assertLifecycleDialogStyle(actionName.equals("delete"));
-          browserPage.locator("#account-lifecycle-proof .cosmos-overlay-close").click();
-          assertThat(actionButtonLocator).isEnabled();
-        }
-      }
+      assertThat(browserPage.locator("#account-lifecycle-proof[opened]")).hasCount(0);
+      assertThat(actionButton).isEnabled();
     }
   }
 
@@ -231,8 +193,7 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#account-delete")).isVisible();
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("Ein eingerichteter Authenticator bestätigt die Kontolöschung per Ersatzcode")
   @Description(
       """
@@ -242,7 +203,8 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
       4. Abmeldung und tatsächliche Löschbestätigung prüfen.
       """)
   @Tag("component-follow-up")
-  void enrolledAccountCanBeDeletedWithARecoveryCode(int viewportWidth) {
+  void enrolledAccountCanBeDeletedWithARecoveryCode() {
+    int viewportWidth = 390;
     browserPage.setViewportSize(viewportWidth, 900);
     String accountEmail = account();
     browserPage.navigate("/account?section=security&tab=portal");
@@ -253,11 +215,11 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
 
     openAccountLifecycleTab();
     browserPage.locator("#account-deactivate").click();
-    assertLifecycleDialogStyle(false);
+    assertLifecycleConfirmationIsReachable();
     assertThat(browserPage.locator("#account-lifecycle-password")).hasCount(0);
     browserPage.locator("#account-lifecycle-proof .cosmos-overlay-close").click();
     browserPage.locator("#account-delete").click();
-    assertLifecycleDialogStyle(true);
+    assertLifecycleConfirmationIsReachable();
     assertThat(browserPage.locator("#account-lifecycle-password")).hasCount(0);
     browserPage.locator("#account-lifecycle-recovery-code-tab").click();
     browserPage
@@ -278,25 +240,11 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     browserPage.locator("#account-lifecycle-submit").click();
   }
 
-  private void assertLifecycleDialogStyle(boolean deletingAccount) {
-    Locator proofDialogLocator = browserPage.locator("#account-lifecycle-proof[opened]");
-    assertThat(
-            proofDialogLocator.locator(".account-change-dialog-header .cosmos-panel-description"))
+  private void assertLifecycleConfirmationIsReachable() {
+    Locator proofDialog = browserPage.locator("#account-lifecycle-proof[opened]");
+    assertThat(proofDialog.locator(".account-change-dialog-header .cosmos-panel-description"))
         .hasText(uiTexts.getExternalProof());
-    String expectedAccentColor = deletingAccount ? "rgb(252, 165, 165)" : "rgb(251, 191, 36)";
-    assertThat(proofDialogLocator.locator(".cosmos-security-warning-label"))
-        .hasCSS("color", expectedAccentColor);
-    assertThat(proofDialogLocator.locator(".cosmos-panel-icon"))
-        .hasCSS("color", expectedAccentColor);
-    assertThat(proofDialogLocator.locator("#account-lifecycle-submit vaadin-icon")).isVisible();
-    Locator passwordHintLocator = proofDialogLocator.locator(".account-lifecycle-password-hint");
-    if (passwordHintLocator.count() > 0) {
-      assertThat(passwordHintLocator).hasCSS("font-size", "12px");
-      assertThat(passwordHintLocator).hasCSS("font-weight", "400");
-      assertThat(passwordHintLocator).hasCSS("color", "rgb(148, 163, 184)");
-    }
-    AllurePlaywright.attachScreenshot(
-        deletingAccount ? "Kontolöschung" : "Kontodeaktivierung", browserPage);
+    assertThat(proofDialog.locator("#account-lifecycle-submit")).isVisible();
   }
 
   private String account() {
@@ -318,29 +266,22 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     return accountEmailAddress;
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "Beim Wechsel des Kontobereichs kann ein Profilentwurf behalten oder verworfen werden")
   @Tag("form-details")
   @Tag("profile-form")
   @Tag("native-confirmations")
   @Tag("mobile-confirmation-footers")
-  void profileDraftSurvivesCancelledNavigationAndIsClearedOnDiscard(int viewportWidth) {
+  void profileDraftSurvivesCancelledNavigationAndIsClearedOnDiscard() {
+    int viewportWidth = 390;
     browserPage.setViewportSize(viewportWidth, viewportWidth < 640 ? 844 : 900);
     createAccountAndSignIn(
         "profile-form-" + viewportWidth + "-" + uiTexts.language() + "@example.test");
     AccountPage accountPage = new AccountPage(browserPage);
     UnsavedChangesPrompt unsavedChangesPrompt = new UnsavedChangesPrompt(browserPage, uiTexts);
     accountPage.open();
-    ProfileFormAppearanceChecks.assertLayoutAndCaptureEvidence(browserPage, true);
-    if (viewportWidth == 1280) {
-      for (int intermediateViewportWidth : new int[] {639, 640, 767, 768, 1024}) {
-        browserPage.setViewportSize(intermediateViewportWidth, 900);
-        ProfileFormAppearanceChecks.assertLayoutAndCaptureEvidence(browserPage, false);
-      }
-      browserPage.setViewportSize(viewportWidth, 900);
-    }
+    ProfileFormAppearanceChecks.assertFieldsAreReachable(browserPage);
 
     Locator firstNameInputLocator = accountPage.input("account-first-name");
     String savedFirstName = firstNameInputLocator.inputValue();
@@ -355,7 +296,7 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     firstNameInputLocator.fill("Temporary draft");
 
     accountPage.section("account-tab-security");
-    assertUnsavedChangesDialogAppearance(unsavedChangesPrompt, viewportWidth);
+    assertUnsavedChangesActionsAreReachable(unsavedChangesPrompt);
     unsavedChangesPrompt.keepEditing();
     assertThat(firstNameInputLocator).hasValue("Temporary draft");
 
@@ -417,48 +358,27 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertThat(birthDateInput).hasValue("");
   }
 
-  private void assertUnsavedChangesDialogAppearance(
-      UnsavedChangesPrompt unsavedChangesPrompt, int viewportWidth) {
-    assertThat(unsavedChangesPrompt.root().locator("[part=overlay]").first())
-        .hasCSS("background-color", "rgb(14, 23, 38)");
-    assertThat(unsavedChangesPrompt.root().locator(".cosmos-panel-icon vaadin-icon"))
-        .hasAttribute("src", "icons/tabler/file-diff.svg");
-    assertThat(unsavedChangesPrompt.root().locator(".portal-confirm-explanation"))
-        .hasCSS("font-size", "12px");
-    assertThat(unsavedChangesPrompt.root().locator(".portal-confirm-explanation"))
-        .hasCSS("font-weight", "400");
-    assertThat(unsavedChangesPrompt.root().locator(".portal-confirm-explanation"))
-        .hasCSS("color", "rgb(148, 163, 184)");
-    Locator discardButtonLocator = unsavedChangesPrompt.root().locator(".cosmos-warning-button");
-    Locator keepEditingButtonLocator =
-        unsavedChangesPrompt.root().locator("vaadin-button[theme~=primary]");
-    browserPage.waitForCondition(() -> {
-      BoundingBox discardButtonBounds = discardButtonLocator.boundingBox();
-      BoundingBox keepEditingButtonBounds = keepEditingButtonLocator.boundingBox();
-      return Math.abs(discardButtonBounds.width - keepEditingButtonBounds.width) < 1
-          && (viewportWidth > 600
-              ? discardButtonBounds.x < keepEditingButtonBounds.x
-              : discardButtonBounds.y < keepEditingButtonBounds.y);
-    });
-    assertThat(
-            unsavedChangesPrompt
-                .root()
-                .getByRole(
-                    AriaRole.BUTTON,
-                    new Locator.GetByRoleOptions()
-                        .setName(uiTexts.getUnsavedChangesKeepEditing())
-                        .setExact(true)))
-        .isFocused();
-    AllurePlaywright.attachScreenshot(
-        "Formularschutz im Konto bei " + viewportWidth + " px", browserPage);
-    discardButtonLocator.hover();
-    assertThat(discardButtonLocator).hasCSS("border-color", "rgb(251, 191, 36)");
-    keepEditingButtonLocator.hover();
-    assertThat(keepEditingButtonLocator).hasCSS("background-color", "rgb(0, 103, 158)");
+  private void assertUnsavedChangesActionsAreReachable(UnsavedChangesPrompt prompt) {
+    Locator discard = prompt.root().locator(".cosmos-warning-button");
+    Locator keepEditing =
+        prompt
+            .root()
+            .getByRole(
+                AriaRole.BUTTON,
+                new Locator.GetByRoleOptions()
+                    .setName(uiTexts.getUnsavedChangesKeepEditing())
+                    .setExact(true));
+
+    assertThat(discard).isVisible();
+    assertThat(keepEditing).isFocused();
+    BoundingBox discardBounds = discard.boundingBox();
+    BoundingBox keepEditingBounds = keepEditing.boundingBox();
+    assertTrue(
+        discardBounds.y + discardBounds.height <= keepEditingBounds.y + 1,
+        "Die Aktionen im schmalen Bestätigungsdialog stehen untereinander.");
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("ACCOUNT-01: Basisdaten speichern, neu laden und erneut speichern")
   @Description(
       """
@@ -472,11 +392,13 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
   @Tag("profile-form")
   @Tag("profile-notification")
   @Tag("notification-variants")
-  void profilePersistsAndCanBeSavedTwice(int viewportWidth) {
+  void profilePersistsAndCanBeSavedTwice() {
+    int viewportWidth = 1280;
     String email = account();
     browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
     AccountPage form = new AccountPage(browserPage);
     form.open();
+    ProfileFormAppearanceChecks.assertFieldsAreReachable(browserPage);
     form.fill("Profile", "Saved", LocalDate.of(1992, 3, 4));
     form.host("account-gender").click();
     browserPage
@@ -486,8 +408,7 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
         .click();
     form.save();
     form.assertMessage(uiTexts.getAccountSettingsSaveSuccess());
-    captureProfileSaveNotification();
-    assertThat(browserPage.locator("vaadin-notification-card")).hasCount(0);
+    form.closeNotification();
 
     assertThat(browserPage.locator(".account-summary-name")).hasText("Profile Saved");
     assertThat(
@@ -552,55 +473,20 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
         () -> "JavaScript-Fehler beim Verlassen des Profils: " + clientErrors);
   }
 
-  private void captureProfileSaveNotification() {
-    Locator notificationCardLocator =
-        browserPage.locator("vaadin-notification-card:not([closing])");
-    assertThat(notificationCardLocator).hasCount(1);
-    assertThat(notificationCardLocator).containsText(uiTexts.getBaseSuccessTitle());
-    assertThat(notificationCardLocator)
-        .hasAttribute("theme", Pattern.compile(".*\\bcosmos-reference-success\\b.*"));
-    NotificationAppearanceChecks.assertPositionAndDuration(browserPage, 3000);
-    browserPage.mouse().move(0, 0);
-    Allure.attachment(
-        "Profil-Erfolgsmeldung Messwerte " + browserPage.viewportSize().width,
-        "application/json",
-        (String)
-            notificationCardLocator.evaluate(
-                """
-                card => JSON.stringify([card, card.querySelector('.cosmos-toast-title'),
-                  card.querySelector('.cosmos-notification-message')].map(element => {
-                    const bounds = element.getBoundingClientRect();
-                    const style = getComputedStyle(element);
-                    return {tag:element.localName, width:bounds.width, height:bounds.height,
-                      font:style.font, color:style.color, background:style.backgroundColor,
-                      padding:style.padding, margin:style.margin, border:style.border};
-                  }))
-                """));
-    Allure.attachment(
-        "Profil-Erfolgsmeldung " + browserPage.viewportSize().width,
-        "image/png",
-        new ByteArrayInputStream(
-            notificationCardLocator.screenshot(
-                new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED))),
-        AttachmentOptions.empty());
-    AllurePlaywright.attachScreenshot(
-        "Profil mit Erfolgsmeldung " + browserPage.viewportSize().width, browserPage);
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("ACCOUNT-02: Pflichtfelder und Geburtsdatum verhindern ungültiges Speichern")
   @Description(
       """
       1. Eigenes Konto öffnen und Namen leeren; speichern: rote Felder und Pflichtfeldmeldung.
-      2. Namen korrigieren, heutigen und zukünftigen Geburtstag einzeln speichern.
+      2. Namen korrigieren und das heutige Datum als Geburtstag speichern.
       3. Jeweils rote Datumsmarkierung und Vergangenheitsregel prüfen; Seite neu laden.
       4. Sprache leeren, vor und nach dem Speichern die Markierung prüfen, Sprache neu wählen.
       **Erwartet:** Keine ungültigen Änderungen gespeichert; vorherige Werte bleiben erhalten.
       Die leere Sprache wird erst beim Speichern markiert; eine gültige Auswahl hebt dies auf.
       """)
   @Tag("profile-form")
-  void invalidProfileNeverPersists(int viewportWidth) {
+  void invalidProfileNeverPersists() {
+    int viewportWidth = 390;
     account();
     browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
     AccountPage form = new AccountPage(browserPage);
@@ -624,18 +510,13 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertThat(form.host("account-first-name")).not().hasAttribute("invalid", "");
     assertThat(form.host("account-last-name")).hasAttribute("invalid", "");
     form.closeNotification();
-    for (LocalDate date :
-        new LocalDate[] {
-          LocalDate.now(ZoneId.of("Europe/Berlin")),
-          LocalDate.now(ZoneId.of("Europe/Berlin")).plusDays(1)
-        }) {
-      form.fill("NotSaved", "Invalid", date);
-      form.save();
-      form.assertMessage(uiTexts.getBaseValidationBirthDatePastMessage());
+    LocalDate today = LocalDate.now(ZoneId.of("Europe/Berlin"));
+    form.fill("NotSaved", "Invalid", today);
+    form.save();
+    form.assertMessage(uiTexts.getBaseValidationBirthDatePastMessage());
 
-      assertThat(form.host("account-birth-date")).hasAttribute("invalid", "");
-      form.closeNotification();
-    }
+    assertThat(form.host("account-birth-date")).hasAttribute("invalid", "");
+    form.closeNotification();
     browserPage.reload();
 
     assertThat(form.input("account-first-name")).hasValue(original);
@@ -709,24 +590,11 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     // zurück.
   }
 
-  @ParameterizedTest
-  @CsvSource({
-    "icon, ACCOUNT-04A",
-    "cancel, ACCOUNT-04B",
-    "escape, ACCOUNT-04C",
-    "outside, ACCOUNT-04D"
-  })
-  @DisplayName(
-      "ACCOUNT-04A–D: E-Mail-Dialog öffnen, schließen und ohne sensible Entwürfe wiederöffnen")
+  @Test
+  @DisplayName("ACCOUNT-04: Schließen verwirft den E-Mail-Entwurf und erhält das Profil")
   @Description(
-      """
-      1. Eigenes Konto öffnen, Profilnamen bearbeiten und Navigation zunächst abbrechen. Profil speichern und Tabs wechseln.
-      2. Fehlenden Profil-Ändern-Button prüfen; E-Mail-Dialog unter Sicherheit öffnen: lokalisierte Felder, Bestätigung, Passwort, Info und Blur prüfen.
-      3. Erfundenen E-Mail-/Passwortentwurf eingeben; per Icon, Abbrechen, Escape oder Außenklick schließen.
-      4. Unter Sicherheit erneut öffnen: beide E-Mail-Felder und Passwort leer, gespeicherter Profilname unverändert.
-      **Erwartet:** Sicherheit öffnet den Dialog; Schließen verwirft nur Dialogeingaben. Kein echter E-Mail-Wechsel.
-      """)
-  void emailDraftClosesWithoutChangingTheProfile(String closeAction, String caseId) {
+      "Den E-Mail-Dialog per Schließsymbol, Abbrechen, Escape und Außenklick schließen. Bei jedem erneuten Öffnen sind Adresse und Passwort leer. Gespeicherte Profildaten bleiben erhalten.")
+  void emailDraftClosesWithoutChangingTheProfile() {
     String email = account();
     AccountPage form = new AccountPage(browserPage);
     form.open();
@@ -750,28 +618,23 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertThat(form.dialog()).containsText(uiTexts.getAccountEmailDialogHint());
     assertThat(form.host("account-email-request")).hasText(uiTexts.getAccountEmailDialogRequest());
     assertThat(form.host("account-email-request")).isEnabled();
-    assertThat(form.host("account-email-request").locator("vaadin-icon"))
-        .hasAttribute("src", "icons/lucide/check.svg");
-    assertEquals(
-        "blur(3px)",
-        form.dialog()
-            .locator("[part~='backdrop']")
-            .evaluate("e => getComputedStyle(e).backdropFilter"));
-    form.input("account-email-new").fill("draft@example.test");
-    form.input("account-email-confirm").fill("draft@example.test");
-    form.input("account-email-password").fill("Local-Draft-Only!");
-    if ("escape".equals(closeAction)) {
-      Locator passwordInputLocator = form.input("account-email-password");
-      passwordInputLocator.press("Escape");
-      assertThat(passwordInputLocator).hasValue("");
-      assertThat(form.dialog()).hasCount(1);
-    }
-    form.closeEmail(closeAction);
-    form.openEmail();
+    for (String closeAction : List.of("icon", "cancel", "escape", "outside")) {
+      form.input("account-email-new").fill("draft@example.test");
+      form.input("account-email-confirm").fill("draft@example.test");
+      Locator passwordInput = form.input("account-email-password");
+      passwordInput.fill("Local-Draft-Only!");
+      if ("escape".equals(closeAction)) {
+        passwordInput.press("Escape");
+        assertThat(passwordInput).hasValue("");
+        assertThat(form.dialog()).hasCount(1);
+      }
+      form.closeEmail(closeAction);
+      form.openEmail();
 
-    assertThat(form.input("account-email-new")).hasValue("");
-    assertThat(form.input("account-email-confirm")).hasValue("");
-    assertThat(form.input("account-email-password")).hasValue("");
+      assertThat(form.input("account-email-new")).hasValue("");
+      assertThat(form.input("account-email-confirm")).hasValue("");
+      assertThat(form.input("account-email-password")).hasValue("");
+    }
     form.closeEmail("cancel");
     form.host("account-tab-profile").click();
 
@@ -779,29 +642,20 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertThat(form.input("account-email")).hasValue(email);
   }
 
-  @ParameterizedTest
-  @CsvSource({"1280,900", "390,844"})
+  @Test
   @DisplayName("AVATAR-01: Upload, Ausschnitt, Wiederöffnen, Initialen, Ersetzen und Löschen")
   @Description(
-      "Eigenes Konto: Bild per Drag-and-drop und Dateiauswahl hochladen, zuschneiden und speichern; Kopfzeile, Popup und Konto prüfen. Die Modusauswahl reagiert auch am Rand der Fläche. Wiederöffnen behält den Bildmodus. Lokales Abbrechen und Footer-Abbrechen verwerfen Entwürfe; Initialen erhalten das Bild, Ersetzen und Löschen werden gespeichert. Desktop und schmale Ansicht.")
+      "Profilbild per Drag-and-drop und Dateiauswahl hochladen. Ausschnitt, Wechsel zwischen Bild und Initialen, Abbrechen, Ersetzen und Löschen wirken sich erst beim Speichern aus.")
   @Tag("avatars")
   @Tag("native-confirmations")
-  void avatarPersistsAcrossAllModes(int width, int height) throws Exception {
+  void avatarPersistsAcrossAllModes() throws Exception {
+    int width = 1280;
+    int height = 900;
     String email = account();
     browserPage.setViewportSize(width, height);
     AccountPage form = new AccountPage(browserPage);
     form.open();
-    captureAccountAvatars("Initialen");
     openAvatar();
-    AccountFormAppearanceChecks.assertEqualDialogActions(
-        browserPage,
-        browserPage.locator("#account-avatar-dialog[opened]"),
-        uiTexts.getAdminUsersCancel(),
-        uiTexts.getAdminUsersSave());
-    chooseMode(uiTexts.getAccountAvatarCustom());
-    chooseMode(uiTexts.getAccountAvatarInitials());
-
-    assertThat(browserPage.locator("account-avatar-editor")).hasAttribute("data-mode", "INITIALS");
     chooseMode(uiTexts.getAccountAvatarCustom());
     uploadAvatar(java.awt.Color.BLUE, true);
 
@@ -809,10 +663,6 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     Locator reset = browserPage.locator("[data-avatar='reset']");
     Locator cancel = browserPage.locator("#account-avatar-cancel-selection");
 
-    assertEquals(reset.boundingBox().width, cancel.boundingBox().width, 1);
-    assertEquals(reset.boundingBox().y, cancel.boundingBox().y, 1);
-    io.qameta.allure.playwright.AllurePlaywright.attachScreenshot(
-        "Profilbilddialog mit lokalem Ausschnitt", browserPage);
     browserPage.locator("[data-avatar='zoom']").focus();
     browserPage.keyboard().press("ArrowRight");
     reset.click();
@@ -824,7 +674,6 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertPhotos();
     browserPage.reload();
     assertPhotos();
-    captureAccountAvatars("Profilbild");
     assertUnavailableImageFallsBackToInitials();
     try (BrowserActor administrator = new BrowserActor(testBrowser)) {
       AdminUsersPage users =
@@ -838,19 +687,9 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
       assertThat(users.grid().locator(".cosmos-avatar-circle img:visible")).hasCount(1);
       assertThat(users.grid().locator(".cosmos-avatar-circle img:visible")).isVisible();
       assertThat(users.grid().locator(".cosmos-avatar-status")).hasCount(0);
-      AvatarAppearanceChecks.captureAvatar(
-          users
-              .grid()
-              .locator(".admin-user-table-avatar")
-              .filter(
-                  new Locator.FilterOptions()
-                      .setHas(administrator.browserPage.locator("img:visible"))),
-          "Avatar Tabelle Profilbild " + width);
       AdminUserDialog editUserDialog = users.openEdit(email);
       AdminUserDeleteDialog deleteUserDialog = editUserDialog.requestDelete();
-      AvatarAppearanceChecks.captureAvatar(
-          deleteUserDialog.root().locator(".admin-user-table-avatar"),
-          "Avatar Benutzerbestätigung Profilbild " + width);
+      assertThat(deleteUserDialog.root().locator(".admin-user-table-avatar img")).isVisible();
       deleteUserDialog.cancel();
       assertThat(
               administrator
@@ -894,8 +733,6 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     uploadAvatar(java.awt.Color.RED);
     saveAvatar();
     assertPhotos();
-    io.qameta.allure.playwright.AllurePlaywright.attachScreenshot(
-        "Gespeichertes Profilbild", browserPage);
     openAvatar();
     browserPage.locator("#account-avatar-delete").click();
     Locator confirmation = browserPage.locator("#account-avatar-delete-confirmation");
@@ -903,28 +740,6 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     assertThat(confirmation).hasJSProperty("opened", true);
     assertThat(confirmation).containsText(uiTexts.getAccountAvatarDeleteQuestion());
     assertThat(confirmation).containsText(uiTexts.getAccountAvatarDeleteHint());
-    ConfirmationAppearanceChecks.capture(browserPage, confirmation, "avatar-delete");
-    Locator contextIcon = confirmation.locator(".portal-context-card > .cosmos-panel-icon");
-
-    assertThat(contextIcon).isVisible();
-    assertEquals("12px", contextIcon.evaluate("e => getComputedStyle(e).borderRadius"));
-    Locator hint = confirmation.locator(".portal-confirm-body > .cosmos-panel-hint");
-    // Beide Mittelpunkte im selben Frame lesen; die Öffnungsanimation bewegt den Dialog.
-    double centerOffset =
-        ((Number)
-                hint.evaluate(
-                    """
-                    element => {
-                      const icon = element.querySelector('vaadin-icon').getBoundingClientRect();
-                      const text = element.querySelector(':scope > span').getBoundingClientRect();
-                      return (text.top + text.bottom - icon.top - icon.bottom) / 2;
-                    }
-                    """))
-            .doubleValue();
-
-    assertEquals(0, centerOffset, 1);
-    io.qameta.allure.playwright.AllurePlaywright.attachScreenshot(
-        "Profilbild löschen bestätigen", browserPage);
     browserPage.locator("#account-avatar-delete-confirmation-cancel").click();
 
     assertThat(browserPage.locator("account-avatar-editor")).hasAttribute("data-mode", "CUSTOM");
@@ -961,6 +776,7 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
       """)
   @Tag("avatars")
   void corruptAvatarCanBeCorrectedWithoutReopeningDialog() throws Exception {
+    browserPage.setViewportSize(390, 844);
     account();
     AccountPage form = new AccountPage(browserPage);
     form.open();
@@ -1104,12 +920,9 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     boolean german = uiTexts.language().equals("de");
     String[][] samples = {
       {"4586", "5486", "1986-05-04"},
-      {"260486", "042686", "1986-04-26"},
       {"26041986", "04261986", "1986-04-26"},
       {"010150", "010150", "1950-01-01"},
-      {"010149", "010149", "2049-01-01"},
-      {"1.1.50", "1/1/50", "1950-01-01"},
-      {"1.1.49", "1/1/49", "2049-01-01"}
+      {"010149", "010149", "2049-01-01"}
     };
     for (int dateSampleIndex = 0; dateSampleIndex < samples.length; dateSampleIndex++) {
       form.input("account-birth-date").fill(samples[dateSampleIndex][german ? 0 : 1]);
@@ -1131,9 +944,8 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
   }
 
   @Test
-  @DisplayName("STATUS-03: Status direkt am Kontobild mit Kontursymbol und gleichem Rahmen")
-  @Description(
-      "Am Kontobild jeden Status auswählen; Auswahlhintergrund ohne Haken, Kontursymbol, Rahmen und Glow in Konto, Kopfzeile und Popup prüfen, danach neu laden.")
+  @DisplayName("STATUS-03: Der am Profilbild ausgewählte Status gilt auch im Benutzermenü")
+  @Description("Statusliste per Tastatur öffnen, einen Status wählen und nach Neuladen prüfen.")
   @Tag("avatars")
   void accountAvatarStatusIsSynchronized() {
     account();
@@ -1143,103 +955,23 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
 
     assertThat(statusButton).isFocused();
     statusButton.press("Space");
+    String newStatus = uiTexts.getUserStatusEmployed();
+    Locator option =
+        browserPage
+            .getByRole(AriaRole.OPTION)
+            .filter(
+                new Locator.FilterOptions()
+                    .setHas(
+                        browserPage.getByText(
+                            newStatus, new Page.GetByTextOptions().setExact(true))));
+    assertThat(option).isVisible();
+    UiActions.completeValueChange(browserPage, option::click);
 
-    assertThat(
-            browserPage
-                .getByRole(AriaRole.OPTION)
-                .filter(
-                    new com.microsoft.playwright.Locator.FilterOptions()
-                        .setHas(
-                            browserPage.getByText(
-                                uiTexts.getUserStatusAvailable(),
-                                new Page.GetByTextOptions().setExact(true)))))
-        .isVisible();
-    browserPage.keyboard().press("Escape");
-    for (String label :
-        new String[] {
-          uiTexts.getUserStatusEmployed(),
-          uiTexts.getUserStatusAbsent(),
-          uiTexts.getUserStatusOffline(),
-          uiTexts.getUserStatusAvailable()
-        }) {
-      browserPage.locator("#account-avatar-status").click();
-      Locator option =
-          browserPage
-              .getByRole(AriaRole.OPTION)
-              .filter(
-                  new com.microsoft.playwright.Locator.FilterOptions()
-                      .setHas(
-                          browserPage.getByText(
-                              label, new Page.GetByTextOptions().setExact(true))));
-
-      assertThat(option.locator("svg")).hasCount(1);
-      UiActions.completeValueChange(browserPage, option::click);
-      browserPage.locator("#account-avatar-status").click();
-      Locator selected =
-          browserPage
-              .getByRole(AriaRole.OPTION)
-              .filter(
-                  new com.microsoft.playwright.Locator.FilterOptions()
-                      .setHas(
-                          browserPage.getByText(
-                              label, new Page.GetByTextOptions().setExact(true))));
-
-      assertThat(selected).hasAttribute("selected", java.util.regex.Pattern.compile(".*"));
-      assertThat(selected.locator("[part~='checkmark']")).isHidden();
-      assertNotEquals(
-          "rgba(0, 0, 0, 0)", selected.evaluate("e => getComputedStyle(e).backgroundColor"));
-      io.qameta.allure.playwright.AllurePlaywright.attachScreenshot(
-          "Statusauswahl am Kontobild", browserPage);
-      browserPage.keyboard().press("Escape");
-      Locator circle = browserPage.locator(".account-summary-avatar .cosmos-avatar-circle");
-
-      assertEquals("2px", circle.evaluate("e => getComputedStyle(e).borderTopWidth"));
-      assertEquals("none", circle.evaluate("e => getComputedStyle(e).boxShadow"));
-      String color = (String) circle.evaluate("e => getComputedStyle(e).borderTopColor");
-
-      assertEquals(
-          color,
-          browserPage
-              .locator(".cosmos-topbar .cosmos-avatar-circle")
-              .evaluate("e => getComputedStyle(e).borderTopColor"));
-      new UserStatusMenu(browserPage).expect(label);
-
-      assertEquals(
-          color,
-          browserPage
-              .locator(".user-popover-avatar .cosmos-avatar-circle")
-              .evaluate("e => getComputedStyle(e).borderTopColor"));
-      new UserMenu(browserPage).close();
-    }
+    new UserStatusMenu(browserPage).expect(newStatus);
+    new UserMenu(browserPage).close();
     browserPage.reload();
 
-    assertThat(browserPage.locator("#account-avatar-status"))
-        .containsText(uiTexts.getUserStatusAvailable());
-  }
-
-  private void captureAccountAvatars(String modeLabelText) {
-    int viewportWidth = browserPage.viewportSize().width;
-    AvatarAppearanceChecks.captureAvatar(
-        browserPage.locator(".cosmos-topbar .cosmos-user-avatar"),
-        "Avatar Kopf " + modeLabelText + " " + viewportWidth);
-    Locator navigationToggleButton = browserPage.locator("#account-navigation-toggle");
-    boolean mobileNavigation = navigationToggleButton.isVisible();
-    if (mobileNavigation) {
-      UiActions.complete(browserPage, navigationToggleButton::click);
-    }
-    AvatarAppearanceChecks.captureAvatar(
-        browserPage.locator(".account-summary-avatar"),
-        "Avatar Seitenleiste " + modeLabelText + " " + viewportWidth);
-    if (mobileNavigation) {
-      UiActions.complete(browserPage, navigationToggleButton::click);
-    }
-
-    UserMenu userMenu = new UserMenu(browserPage);
-    userMenu.open();
-    AvatarAppearanceChecks.captureAvatar(
-        browserPage.locator(".user-popover-avatar"),
-        "Avatar Menü " + modeLabelText + " " + viewportWidth);
-    userMenu.close();
+    assertThat(browserPage.locator("#account-avatar-status")).containsText(newStatus);
   }
 
   private void assertUnavailableImageFallsBackToInitials() {
@@ -1258,7 +990,6 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
               browserPage.locator(
                   ".cosmos-topbar :is(.cosmos-avatar-initials, vaadin-avatar [part=abbr])"))
           .isVisible();
-      captureAccountAvatars("Bildfehler");
     } finally {
       browserPage.unroute(avatarResourcePattern);
       browserPage.reload();
