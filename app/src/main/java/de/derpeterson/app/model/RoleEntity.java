@@ -13,12 +13,18 @@ import jakarta.persistence.Table;
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "roles")
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode
+@ToString(onlyExplicitlyIncluded = true, doNotUseGetters = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -26,6 +32,7 @@ public class RoleEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @ToString.Include
   private Long id;
 
   @Enumerated(EnumType.STRING)

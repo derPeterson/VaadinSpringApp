@@ -14,7 +14,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -23,10 +27,15 @@ import org.hibernate.annotations.OnDeleteAction;
 @Table(
     name = "email_change_token",
     indexes = @Index(name = "idx_email_change_expiry", columnList = "expiryDate"))
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode
+@ToString(onlyExplicitlyIncluded = true, doNotUseGetters = true)
+@NoArgsConstructor
 public class EmailChangeTokenEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @ToString.Include
   private Long id;
 
   @Column(nullable = false, unique = true, length = 64)

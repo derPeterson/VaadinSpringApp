@@ -36,9 +36,11 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.OptimisticLock;
@@ -55,7 +57,10 @@ import org.hibernate.type.SqlTypes;
             constraint =
                 "email = lower(trim(email)) and length(email) > 0 and ascii(left(email, 1)) > 32 and ascii(right(email, 1)) > 32"),
     indexes = {@Index(name = "idx_user_lastactivity_status", columnList = "lastActivity, status")})
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode
+@ToString(onlyExplicitlyIncluded = true, doNotUseGetters = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -63,6 +68,7 @@ public class UserEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @ToString.Include
   private Long id;
 
   @Version

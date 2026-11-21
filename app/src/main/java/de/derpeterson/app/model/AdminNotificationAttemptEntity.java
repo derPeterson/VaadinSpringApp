@@ -11,8 +11,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDateTime;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 /** Minimal audit record; intentionally survives deletion of the original queue entry. */
 @Entity
@@ -20,11 +23,15 @@ import lombok.NoArgsConstructor;
     name = "admin_notification_attempt",
     uniqueConstraints =
         @UniqueConstraint(name = "uk_admin_attempt_queue", columnNames = "queue_id"))
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode
+@ToString(onlyExplicitlyIncluded = true, doNotUseGetters = true)
 @NoArgsConstructor
 public class AdminNotificationAttemptEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @ToString.Include
   private Long id;
 
   @Column(name = "queue_id", nullable = false)

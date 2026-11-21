@@ -14,20 +14,27 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 @Table(name = "verification_token")
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode
+@ToString(onlyExplicitlyIncluded = true, doNotUseGetters = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public class VerificationTokenEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @ToString.Include
   private Long id;
 
   @Column(nullable = false, unique = true)

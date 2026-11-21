@@ -93,11 +93,13 @@ Neun reine Feldzuweisungskonstruktoren und zehn einfache Getter sind auf
 Der dokumentierte Getter für die Seitengrößenauswahl in `CosmosPagination`
 bleibt als explizite Komponenten-API lesbar.
 
-- [ ] Acht JPA-Entitäten von `@Data` auf konkrete Getter, Setter und ausdrücklich
-  erhaltene Gleichheitssemantik umstellen. Die Textdarstellung auf interne IDs
-  begrenzen, damit sie keine Zugangsdaten, Token, Inhalte oder Beziehungen
-  auswertet. Konstruktoren, fachliche Setter, Persistenz und sichere
-  Textdarstellung gezielt prüfen.
+Acht JPA-Entitäten verwenden gezielte Annotationen anstelle von `@Data`.
+Ihre Textdarstellung enthält nur die interne ID. Konstruktoren, fachliche
+Setter, Builder und die bisherige Gleichheitssemantik sind erhalten.
+
+- [ ] Bei der Sichtung entscheiden, ob die Identitätssemantik der JPA-Entitäten
+  eine eigene Untersuchung braucht. Änderungen an Gleichheit und Hashwerten
+  erfordern eine Prüfung der Verwendungen in Persistenz und Sammlungen.
 
 ## JUnit – Aussagekraft und Lesbarkeit
 
