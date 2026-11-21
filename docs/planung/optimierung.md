@@ -9,17 +9,12 @@ Sichtung gemeinsam festgelegt.
 
 ## „Was ist neu?“ – Abstände im Release-Archiv
 
-Status: geplant. Umsetzung und Screenshots folgen erst nach Freigabe.
+Die Vorschau verwendet `Space M` (12 px) zwischen Pfeil und Titel.
+Der geöffnete Inhalt und die nummerierten Einträge verwenden `Space XL`
+(20 px). Der Abstand zwischen den Inhaltsbereichen war bereits `Space XL`.
+Der Download-Button bleibt am seitlichen Innenabstand des Textes ausgerichtet.
 
-- [ ] Zwischen Aufklapppfeil und Titel einer früheren Version testweise
-  `Space M` (12 px) einsetzen.
-- [ ] Im geöffneten Archiveintrag Innenabstand und Abstand zwischen den
-  Inhaltsbereichen von 16 px auf `Space XL` (20 px) erhöhen.
-- [ ] Den vertikalen Abstand zwischen den nummerierten Listeneinträgen im
-  geöffneten Archiv testweise auf `Space XL` (20 px) setzen.
-- [ ] Für die Sichtabnahme einen Vorher-Screenshot vor der Änderung aufnehmen
-  und danach denselben geöffneten Eintrag bei gleicher Fensterbreite, Sprache
-  und Zoomstufe erneut aufnehmen. Beide Screenshots zusammen vorlegen.
+- [ ] Die Vorher-Nachher-Screenshots des geöffneten Eintrags 0.2.0 gemeinsam sichten.
 
 ## Lombok – Bestandsanalyse und Umsetzung
 
