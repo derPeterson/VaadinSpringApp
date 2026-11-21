@@ -1,4 +1,4 @@
-"""Lokale Releases vorbereiten und nach belegter Gesamt-QA unveränderlich markieren."""
+"""Lokale Releases vorbereiten und nach belegten Prüfungen unveränderlich markieren."""
 
 import argparse
 import hashlib
@@ -25,14 +25,8 @@ NAMESPACE = {"m": "http://maven.apache.org/POM/4.0.0"}
 VERSION_PATTERN = re.compile(
     r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-SNAPSHOT)?"
 )
-REQUIRED_CHECKS = (
-    "junit",
-    "frontend",
-    "offline",
-    "coverage",
-    "browser_de",
-    "browser_en",
-)
+REQUIRED_CHECKS = ("junit", "frontend", "offline", "coverage")
+BROWSER_CHECKS = ("browser_de", "browser_en")
 
 
 class ReleaseError(RuntimeError):
@@ -294,20 +288,27 @@ def verify_artifact(root, artifact):
     return {"version": version, "commit": revision, "sha256": digest}
 
 
-def require_qa(root, artifact_metadata):
+def require_qa(root, artifact_metadata, without_browser):
     state = json.loads((root / ".codex/qa/state.json").read_text(encoding="utf-8"))
     if not isinstance(state, dict):
         raise ReleaseError("Ungültiger QA-Zustand.")
-    success = state.get("last_success")
-    if not isinstance(success, dict) or not isinstance(
-        success.get("release_qualification"), dict
-    ):
-        raise ReleaseError("Vollständige Releasequalifikation fehlt.")
-    qualification = success["release_qualification"]
-    if state.get("current") is not None or success.get("phase") != "complete":
-        raise ReleaseError("Eine vollständige abgeschlossene Gesamt-QA fehlt.")
-    if success.get("commit") != artifact_metadata["commit"]:
-        raise ReleaseError("Die erfolgreiche QA gehört zu einer anderen Quellrevision.")
+    if without_browser:
+        qualification = state.get("release_without_browser")
+    else:
+        success = state.get("last_success")
+        if (
+            state.get("current") is not None
+            or not isinstance(success, dict)
+            or success.get("phase") != "complete"
+        ):
+            raise ReleaseError("Eine vollständige abgeschlossene Gesamt-QA fehlt.")
+        if success.get("commit") != artifact_metadata["commit"]:
+            raise ReleaseError(
+                "Die erfolgreiche QA gehört zu einer anderen Quellrevision."
+            )
+        qualification = success.get("release_qualification")
+    if not isinstance(qualification, dict):
+        raise ReleaseError("Releasequalifikation für den gewählten Prüfumfang fehlt.")
     for key in ("version", "commit", "sha256"):
         if qualification.get(key) != artifact_metadata[key]:
             raise ReleaseError(
@@ -325,6 +326,21 @@ def require_qa(root, artifact_metadata):
         or qualification.get("sonar_revision") != artifact_metadata["commit"]
     ):
         raise ReleaseError("Kein grünes Sonar Quality Gate für den Kandidaten belegt.")
+    if without_browser:
+        reason = qualification.get("browser_deferral_reason")
+        if (
+            not isinstance(reason, str)
+            or not reason.strip()
+            or any(checks.get(check) != "deferred" for check in BROWSER_CHECKS)
+            or "browser_image_de" in qualification
+            or "browser_image_en" in qualification
+        ):
+            raise ReleaseError(
+                "Die Aussetzung beider Browserläufe muss begründet sein."
+            )
+        return qualification
+    if any(checks.get(check) != "passed" for check in BROWSER_CHECKS):
+        raise ReleaseError("Erfolgreiche Browserläufe auf DE und EN fehlen.")
     image = qualification.get("browser_image_de")
     # Vollständige Docker-SHA-256-ID: Präfix plus exakt 64 kleine Hexzeichen, keine Teilkennung.
     if (
@@ -336,9 +352,9 @@ def require_qa(root, artifact_metadata):
     return qualification
 
 
-def tag_release(root, artifact):
+def tag_release(root, artifact, without_browser=False):
     metadata = verify_artifact(root, artifact)
-    qualification = require_qa(root, metadata)
+    qualification = require_qa(root, metadata, without_browser)
     version = metadata["version"]
     if version in release_tags(root):
         raise ReleaseError(
@@ -417,11 +433,17 @@ def main(arguments=None):
             command,
             help="Artefakt prüfen"
             if command == "verify"
-            else "Nach vollständiger QA lokal archivieren und taggen",
+            else "Nach belegten Prüfungen lokal archivieren und taggen",
         )
         subparser.add_argument(
             "--artifact", type=Path, default=ROOT / "app/target/app.jar"
         )
+        if command == "tag":
+            subparser.add_argument(
+                "--without-browser",
+                action="store_true",
+                help="Mit dokumentierter Aussetzung beider Browserläufe taggen",
+            )
     commands.add_parser(
         "next", help="Nach dem Release den nächsten Patch-Snapshot setzen"
     )
@@ -434,7 +456,9 @@ def main(arguments=None):
         elif options.command == "verify":
             result = verify_artifact(ROOT, options.artifact.resolve())
         elif options.command == "tag":
-            result = tag_release(ROOT, options.artifact.resolve())
+            result = tag_release(
+                ROOT, options.artifact.resolve(), options.without_browser
+            )
         else:
             result = next_snapshot(ROOT)
         print(json.dumps(result, ensure_ascii=False, indent=2))

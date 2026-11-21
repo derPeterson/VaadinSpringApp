@@ -94,7 +94,7 @@ Python aus der Projektumgebung verwenden. Die Befehle laufen im Root:
 und verschiebt dessen zweisprachige Notizen in einen datierten Kandidatenabschnitt;
 es erzeugt noch keinen Tag und keinen Commit. `verify` liest das JAR und vergleicht
 Version und Revision mit dem sauberen Kandidaten. `tag` erfordert zusätzlich die
-belegte Gesamt-QA und erzeugt einen annotierten `vX.Y.Z`-Tag. Bestehende Tags,
+belegte QA und erzeugt einen annotierten `vX.Y.Z`-Tag. Bestehende Tags,
 abweichende archivierte Artefakte und Manifeste werden nicht überschrieben.
 Nach Fehlern den tatsächlichen Zustand prüfen: Ein vorbereitetes Artefakt allein
 ist noch kein erfolgreicher Release.
@@ -124,6 +124,26 @@ Der Helfer bewertet keine fachliche Testabdeckung und ersetzt keinen Testlauf.
 Er verhindert, dass versehentlich die QA eines anderen Artefakts zum Taggen genügt.
 Die zugrunde liegenden Reports und Zahlen prüft der Release-Ablauf; eine erfundene
 JSON-Freigabe wäre kein gültiger Nachweis.
+
+### Vorübergehend ohne Browser-Vollrunde
+
+Die Browser-Vollrunde kann bis zur Optimierung von Laufzeit und Speicherbedarf
+für einen lokalen Release ausdrücklich ausgesetzt werden. JUnit einschließlich
+Browser-Helfertests, Frontend- und Offlineprüfungen, die gemeinsame Coverage und
+das grüne Sonar-Gate für die exakte Kandidatenrevision bleiben erforderlich.
+
+Nach diesen Prüfungen in `.codex/qa/state.json` einen separaten Eintrag
+`release_without_browser` mit denselben Feldern für Artefakt, Prüfungen und
+Sonar anlegen. In `checks` stehen `browser_de` und `browser_en` auf `deferred`.
+Die beiden Image-Felder entfallen. `browser_deferral_reason` enthält den
+konkreten Grund. `last_success` und `current` der Gesamt-QA bleiben erhalten.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/release/release.py tag --without-browser
+```
+
+Das lokale Release-Manifest hält die Aussetzung beider Sprachläufe fest.
+Offene Browsernachweise bleiben im [Testbedarf](testbedarf.md).
 
 Wartende Bugs oder notwendige Tests nicht für einen grünen Abschluss aus den Listen
 löschen. Ein Git-Rollback setzt keine Datenbank zurück. Bis zum Livebetrieb gelten
