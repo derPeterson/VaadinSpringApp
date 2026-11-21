@@ -115,6 +115,11 @@ final class BrowserSuites {
               MailQueueResolutionBrowserTest.class,
               AdminMailBrowserTest.class,
               ConfigurationBrowserTest.class);
+      case "two-factor-and-tickets" ->
+          List.of(
+              TwoFactorBrowserTest.class,
+              TwoFactorLifecycleBrowserTest.class,
+              TwoFactorPushBrowserTest.class);
       case "notification-interaction" ->
           List.of(
               NotificationInboxBrowserTest.class,

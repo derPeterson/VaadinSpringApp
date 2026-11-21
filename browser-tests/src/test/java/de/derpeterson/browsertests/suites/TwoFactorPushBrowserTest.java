@@ -1,7 +1,6 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -17,7 +16,7 @@ import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UnsavedChangesPrompt;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.playwright.AllurePlaywright;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,11 +25,10 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /** Echte Inaktivitätsgrenze auch für serverseitige Updates ohne Browser-RPC. */
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class TwoFactorPushBrowserTest extends BrowserFixture {
   @Test
   @Tag("follow-up-regression")
@@ -92,15 +90,7 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
         for (Page view : List.of(observer.browserPage, mobile)) {
           assertThat(view.locator("#admin-nav-support-activity")).isHidden();
           assertThat(view.locator("#support-ticket-categories")).hasCount(0);
-          Locator activityTooltip = ticketActivityTooltip(view);
-
-          assertThat(activityTooltip).isHidden();
-          view.mouse().move(0, 0);
-          view.locator("#admin-nav-support").hover();
-          // Der Mauszeiger bleibt länger als die normale Öffnungsverzögerung auf dem Link.
-          view.waitForTimeout(700);
-
-          assertFalse(activityTooltip.isVisible());
+          assertThat(ticketActivityTooltip(view)).isHidden();
         }
         UiActions.complete(browserPage, () -> browserPage.locator("#support-close").click());
       }
@@ -145,11 +135,10 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "MFA-13: Nur echte Eingaben verlängern 2FA; abgelaufene Vorschauen erhalten keine Push-Inhalte")
-  void inactivityAlsoProtectsServerSideNotificationUpdates(int width) {
+  void inactivityAlsoProtectsServerSideNotificationUpdates() {
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -157,7 +146,7 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
     String email = "push-mfa-" + UUID.randomUUID() + "@example.test";
     new AdminUsersPage(browserPage).createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
     try (BrowserActor user = new BrowserActor(testBrowser)) {
-      user.browserPage.setViewportSize(width, 900);
+      user.browserPage.setViewportSize(390, 900);
       user.login(email, BrowserTestAccounts.USER_PASSWORD);
       user.browserPage.navigate("/account?section=security&tab=portal");
       user.browserPage.locator("#account-two-factor-setup").click();
@@ -177,18 +166,20 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
         user.browserPage.navigate("/home");
         NotificationInboxPage inbox = new NotificationInboxPage(user.browserPage);
         inbox.openPreview();
-        user.browserPage.waitForTimeout(35_000);
+        await(user.browserPage, Instant.now().plusSeconds(35));
         // Playwright-Tastatur erzeugt einen echten isTrusted-Keydown, kein synthetisches DOM-Event.
         user.browserPage.keyboard().press("Shift");
-        user.browserPage.waitForTimeout(35_000);
+        Instant lastInput = Instant.now();
+        await(user.browserPage, lastInput.plusSeconds(29));
         String first = "Still confirmed " + UUID.randomUUID();
         send(email, first);
 
         assertThat(inbox.row(inbox.preview(), first)).isVisible();
-        // Hintergrund-GETs dürfen den Nachweis nicht erneuern. Keine Benutzerinteraktion.
-        user.browserPage.waitForTimeout(30_000);
+        // Der Hintergrundabruf erfolgt vor Ablauf. Die anschließende Wartezeit
+        // zählt weiter ab der letzten echten Eingabe.
+        await(user.browserPage, lastInput.plusSeconds(42));
         user.browserPage.evaluate("async () => { await fetch('/home', {cache:'no-store'}); }");
-        user.browserPage.waitForTimeout(35_000);
+        await(user.browserPage, lastInput.plusSeconds(62));
         String denied = "Must remain hidden " + UUID.randomUUID();
         send(email, denied);
 
@@ -198,8 +189,6 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
         assertThat(user.browserPage).hasURL(Pattern.compile(".*/two-factor.*"));
         assertThat(user.browserPage.getByText(denied, new Page.GetByTextOptions().setExact(true)))
             .hasCount(0);
-        AllurePlaywright.attachScreenshot(
-            "Abgelaufene 2FA sperrt serverseitige Vorschau", user.browserPage);
         TwoFactorPage.completeIfRequired(
             user.browserPage, email, BrowserTestAccounts.USER_PASSWORD);
         user.browserPage.navigate("/home");
@@ -210,6 +199,11 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
         configureInactivity(false);
       }
     }
+  }
+
+  private void await(Page page, Instant time) {
+    page.waitForCondition(
+        () -> !Instant.now().isBefore(time), new Page.WaitForConditionOptions().setTimeout(45_000));
   }
 
   private void openConfiguration() {

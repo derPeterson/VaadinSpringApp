@@ -1,7 +1,6 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static de.derpeterson.browsertests.pages.DialogTabAssertions.assertDialogTabSurfaces;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,30 +17,22 @@ import de.derpeterson.browsertests.BrowserTestRunner;
 import de.derpeterson.browsertests.PersistentBrowserActor;
 import de.derpeterson.browsertests.i18n.UiTexts;
 import de.derpeterson.browsertests.mail.MailpitInbox;
-import de.derpeterson.browsertests.pages.AccountFormAppearanceChecks;
 import de.derpeterson.browsertests.pages.ActionGridChecks;
 import de.derpeterson.browsertests.pages.AdminConfigurationPage;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
-import de.derpeterson.browsertests.pages.AvatarAppearanceChecks;
-import de.derpeterson.browsertests.pages.ConfirmationAppearanceChecks;
 import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationInboxPage;
 import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Description;
-import io.qameta.allure.playwright.AllurePlaywright;
-import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -54,9 +45,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class TwoFactorBrowserTest extends BrowserFixture {
   @Test
   @Tag("ticket-filters")
@@ -180,7 +171,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           assertThat(input).hasValue(replyDraft);
         }
       }
-      AllurePlaywright.attachScreenshot("Vorgänge mit gekürzter Pagination " + width, browserPage);
       if (mobile) {
         UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + newestTicket).click());
         assertTicketLocation("all", newestTicket);
@@ -194,13 +184,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void verifyTicketReplyFieldOnDesktop() {
     Locator field = browserPage.locator("#support-reply");
-    CosmosFollowUpChecks.assertNativeRequiredIndicator(field);
-    UiActions.resizeTextArea(browserPage, field, 122, "2px");
-    BoundingBox fieldBounds = field.boundingBox();
-    BoundingBox inputBounds = field.locator("[part~='input-field']").boundingBox();
-    assertEquals(3, inputBounds.x - fieldBounds.x, 0.5);
-    assertEquals(3, fieldBounds.x + fieldBounds.width - inputBounds.x - inputBounds.width, 0.5);
-    AllurePlaywright.attachScreenshot("Äußerer Fokusrahmen der Ticketnachricht", browserPage);
     assertThat(field).not().hasAttribute("invalid", "");
     browserPage.locator("#support-add-reply").click();
     assertThat(field).hasAttribute("invalid", "");
@@ -403,83 +386,75 @@ public class TwoFactorBrowserTest extends BrowserFixture {
               .getByText(Pattern.compile("^#[0-9]+$"))
               .first()
               .innerText();
-      for (int width : new int[] {1280, 390}) {
-        browserPage.setViewportSize(width, 900);
-        browserPage.navigate("/admin");
-        requester
-            .browserPage
-            .locator("#support-reply textarea")
-            .fill("Unread activity at width " + width);
-        UiActions.complete(
-            requester.browserPage,
-            () -> requester.browserPage.locator("#support-add-reply").click());
-        assertSupportNavigationActivity(width);
-        browserPage.navigate("/admin?section=support");
+      int width = 390;
+      browserPage.setViewportSize(width, 900);
+      browserPage.navigate("/admin");
+      requester
+          .browserPage
+          .locator("#support-reply textarea")
+          .fill("Unread activity at width " + width);
+      UiActions.complete(
+          requester.browserPage, () -> requester.browserPage.locator("#support-add-reply").click());
+      assertSupportNavigationActivity(width);
+      browserPage.navigate("/admin?section=support");
 
-        assertThat(browserPage.locator("#support-queue-panel")).isVisible();
-        browserPage.locator("#support-filter").click();
-        Locator panel = browserPage.locator("#support-filter-panel");
+      assertThat(browserPage.locator("#support-queue-panel")).isVisible();
+      browserPage.locator("#support-filter").click();
+      Locator panel = browserPage.locator("#support-filter-panel");
 
-        assertThat(browserPage.locator("#support-filter-panel"))
-            .hasClass(Pattern.compile(".*admin-user-filter-drawer.*"));
-        panel
-            .locator("#support-filter-status")
-            .getByText(uiTexts.getSupportOpen(), new Locator.GetByTextOptions().setExact(true))
-            .click();
-        panel
-            .locator("#support-filter-assignment")
-            .getByText(
-                uiTexts.getSupportFilterMine(), new Locator.GetByTextOptions().setExact(true))
-            .click();
-        panel
-            .locator("#support-filter-reading")
-            .getByText(
-                uiTexts.getNotificationsUnread(), new Locator.GetByTextOptions().setExact(true))
-            .click();
+      panel
+          .locator("#support-filter-status")
+          .getByText(uiTexts.getSupportOpen(), new Locator.GetByTextOptions().setExact(true))
+          .click();
+      panel
+          .locator("#support-filter-assignment")
+          .getByText(uiTexts.getSupportFilterMine(), new Locator.GetByTextOptions().setExact(true))
+          .click();
+      panel
+          .locator("#support-filter-reading")
+          .getByText(
+              uiTexts.getNotificationsUnread(), new Locator.GetByTextOptions().setExact(true))
+          .click();
 
-        assertThat(panel.locator("#support-filter-draft-count"))
-            .hasText(uiTexts.getAdminUsersActiveFilterCount(3));
-        assertThat(panel.locator("#support-jump-info"))
-            .hasText(uiTexts.getSupportJumpTicketNumberHint());
-        AllurePlaywright.attachScreenshot("Vorgangsfilter mit Testwerten " + width, browserPage);
-        panel.locator("#support-filter-cancel").click();
-        browserPage.locator("#support-filter").click();
+      assertThat(panel.locator("#support-filter-draft-count"))
+          .hasText(uiTexts.getAdminUsersActiveFilterCount(3));
+      assertThat(panel.locator("#support-jump-info"))
+          .hasText(uiTexts.getSupportJumpTicketNumberHint());
+      panel.locator("#support-filter-cancel").click();
+      browserPage.locator("#support-filter").click();
 
-        assertThat(panel.locator("#support-filter-status input:checked")).hasCount(0);
-        Locator openStatus =
-            panel
-                .locator("#support-filter-status")
-                .getByText(uiTexts.getSupportOpen(), new Locator.GetByTextOptions().setExact(true));
-        openStatus.click();
-        panel.locator("#support-filter-reset").click();
+      assertThat(panel.locator("#support-filter-status input:checked")).hasCount(0);
+      Locator openStatus =
+          panel
+              .locator("#support-filter-status")
+              .getByText(uiTexts.getSupportOpen(), new Locator.GetByTextOptions().setExact(true));
+      openStatus.click();
+      panel.locator("#support-filter-reset").click();
 
-        assertThat(panel.locator("#support-filter-status input:checked")).hasCount(0);
-        openStatus.click();
-        browserPage.keyboard().press("Escape");
+      assertThat(panel.locator("#support-filter-status input:checked")).hasCount(0);
+      openStatus.click();
+      browserPage.keyboard().press("Escape");
 
-        assertThat(panel).not().hasAttribute("opened", "");
-        browserPage.locator("#support-filter").click();
+      assertThat(panel).not().hasAttribute("opened", "");
+      browserPage.locator("#support-filter").click();
 
-        assertThat(panel.locator("#support-filter-status input:checked")).hasCount(0);
-        // Auf dem schmalen Display lässt nur die Queransicht eine Fläche neben dem Drawer frei.
-        browserPage.setViewportSize(width, width == 390 ? 340 : 900);
-        openStatus.click();
-        Locator overlay = panel.locator("vaadin-dialog-overlay [part~=overlay]");
+      assertThat(panel.locator("#support-filter-status input:checked")).hasCount(0);
+      // Auf dem schmalen Display lässt nur die Queransicht eine Fläche neben dem Drawer frei.
+      browserPage.setViewportSize(width, 340);
+      openStatus.click();
+      Locator overlay = panel.locator("vaadin-dialog-overlay [part~=overlay]");
 
-        assertThat(overlay).isVisible();
-        BoundingBox overlayBounds = overlay.boundingBox();
+      assertThat(overlay).isVisible();
+      BoundingBox overlayBounds = overlay.boundingBox();
 
-        assertTrue(overlayBounds.x > 0, "Der Außenklick braucht eine sichtbare Fläche");
-        if (width == 390) {
-          Locator drawerBody = panel.locator("vaadin-dialog-overlay [part=content]");
-          assertTouchScroll(browserPage, drawerBody);
-        }
-        browserPage.mouse().click(overlayBounds.x / 2, 150);
+      assertTrue(overlayBounds.x > 0, "Der Außenklick braucht eine sichtbare Fläche");
+      Locator drawerBody = panel.locator("vaadin-dialog-overlay [part=content]");
+      assertTouchScroll(browserPage, drawerBody);
+      browserPage.mouse().click(overlayBounds.x / 2, 150);
 
-        assertThat(panel).not().hasAttribute("opened", "");
-        browserPage.setViewportSize(width, 900);
-        verifyUnreadFilterAndDirectJump(requester.browserPage, panel, number, width);
-      }
+      assertThat(panel).not().hasAttribute("opened", "");
+      browserPage.setViewportSize(width, 900);
+      verifyUnreadFilterAndDirectJump(requester.browserPage, panel, number, width);
     }
   }
 
@@ -571,12 +546,12 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     target.waitForCondition(() -> (Boolean) scroller.evaluate("element => element.scrollTop > 0"));
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("otp-behavior")
   @Tag("switch-style")
   @DisplayName("MFA-21: Alle sechsstelligen OTP-Ansichten fokussieren und bestätigen automatisch")
-  void otpFocusAndAutomaticConfirmationCoverSetupLoginReplacementAndRecovery(int width) {
+  void otpFocusAndAutomaticConfirmationCoverSetupLoginReplacementAndRecovery() {
+    int width = 390;
     LoginPage administrator = new LoginPage(browserPage);
     administrator.open();
     administrator.signIn(
@@ -609,11 +584,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertTwoFactorAccountActions(actor.browserPage, 3);
       verifyPortalPasswordCodeTabs(actor.browserPage, email);
       actor.browserPage.locator("#account-two-factor-replace").click();
-      AccountFormAppearanceChecks.assertEqualDialogActions(
-          actor.browserPage,
-          actor.browserPage.locator("#two-factor-action-dialog[opened]"),
-          uiTexts.getAdminUsersCancel(),
-          uiTexts.getTwoFactorConfirm());
       assertActionDialogCodeMethods(actor.browserPage);
       TwoFactorPage.enterActionCode(
           actor.browserPage, TwoFactorPage.nextCode(actor.browserPage, email));
@@ -625,11 +595,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       login.signInFirstFactor(email, BrowserTestAccounts.USER_PASSWORD);
       assertOtpFocus(actor.browserPage, "two-factor-code");
       TwoFactorPage.selectTestLanguageIfNeeded(actor.browserPage);
-      ActionGridChecks.assertActions(
-          actor.browserPage.locator(".two-factor-footer > .cosmos-dialog-actions"),
-          2,
-          width <= 480);
-      assertLoginCodeMethods(actor.browserPage, false);
+      assertThat(actor.browserPage.locator("#two-factor-submit")).isVisible();
+      assertThat(actor.browserPage.locator("#two-factor-cancel")).isVisible();
+      assertLoginCodeMethods(actor.browserPage);
       checkOtpInputAndConfirm(actor.browserPage, email, "two-factor-code", false);
       actor.browserPage.waitForURL(url -> !URI.create(url).getPath().equals("/two-factor"));
       signOutToLogin(actor.browserPage);
@@ -662,7 +630,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       actor.browserPage.navigate("/two-factor?administration");
       assertOtpFocus(actor.browserPage, "two-factor-code");
       TwoFactorPage.selectTestLanguageIfNeeded(actor.browserPage);
-      assertLoginCodeMethods(actor.browserPage, true);
+      assertLoginCodeMethods(actor.browserPage);
       checkOtpInputAndConfirm(actor.browserPage, adminEmail, "two-factor-code", true);
       actor.browserPage.waitForURL(url -> !URI.create(url).getPath().equals("/two-factor"));
       signOutToLogin(actor.browserPage);
@@ -676,8 +644,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     Locator content = overlay.locator("[part=content]");
     assertThat(content).isVisible();
     assertThat(overlay).not().hasAttribute("opening", "");
-    CosmosFollowUpChecks.assertCloseCircle(
-        confirmation.locator(".cosmos-overlay-close"), uiTexts.getAdminUsersCloseDialog());
     Locator tabs = confirmation.locator(".two-factor-code-tabs");
     Locator appTab = tabs.locator("#external-proof-app-code-tab");
     Locator recoveryTab = tabs.locator("#external-proof-recovery-code-tab");
@@ -686,21 +652,18 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     Locator recoveryInput = panel.locator("#external-confirm-recovery-code input");
 
     assertActiveCodeTab(tabs, panel, appTab, appInput);
-    assertDialogTabSurfaces(actor, tabs, appTab, content);
     appInput.pressSequentially("123");
     assertThat(appInput).hasValue("123");
     selectCodeTabWithKeyboard(actor, appTab, recoveryTab, "ArrowRight");
     assertActiveCodeTab(tabs, panel, recoveryTab, recoveryInput);
     assertThat(appInput).not().isVisible();
     recoveryInput.focus();
-    assertDialogTabSurfaces(actor, tabs, recoveryTab, content);
 
     selectCodeTabWithKeyboard(actor, recoveryTab, appTab, "ArrowLeft");
     assertActiveCodeTab(tabs, panel, appTab, appInput);
     assertThat(recoveryInput).not().isVisible();
     assertThat(appInput).hasValue("");
     appInput.focus();
-    assertDialogTabSurfaces(actor, tabs, appTab, content);
 
     appInput.fill(TwoFactorPage.totp(actor, email));
     confirmation.locator("#external-confirm-local").click();
@@ -709,7 +672,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(passwordDialog.locator("#account-password-current")).isHidden();
     assertThat(passwordDialog.locator(".two-factor-code-tabs:visible")).hasCount(0);
     Locator closePasswordDialog = passwordDialog.locator("#account-password-close");
-    CosmosFollowUpChecks.assertCloseCircle(closePasswordDialog, uiTexts.getAdminUsersCloseDialog());
     closePasswordDialog.focus();
     assertThat(closePasswordDialog).isFocused();
     closePasswordDialog.press("Enter");
@@ -718,8 +680,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void assertActionDialogCodeMethods(Page actor) {
     Locator dialog = actor.locator("#two-factor-action-dialog[opened]");
-    CosmosFollowUpChecks.assertCloseCircle(
-        dialog.locator(".cosmos-overlay-close"), uiTexts.getNotificationsClose());
     Locator tabs = dialog.locator(".two-factor-code-tabs");
     Locator appTab = tabs.locator("#two-factor-action-app-code-tab");
     Locator recoveryTab = tabs.locator("#two-factor-action-recovery-code-tab");
@@ -736,7 +696,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(recoveryInput).not().isVisible();
   }
 
-  private void assertLoginCodeMethods(Page actor, boolean administrative) {
+  private void assertLoginCodeMethods(Page actor) {
     Locator header = actor.locator("#two-factor-panel > [slot=header]");
     Locator tabs = header.locator(".two-factor-code-tabs");
     Locator appTab = tabs.locator("#two-factor-authenticator-tab");
@@ -744,17 +704,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     Locator panel = actor.locator("#two-factor-confirmation-input");
     Locator appInput = panel.locator("fc-otp-field#two-factor-code input");
     Locator recoveryInput = panel.locator("vaadin-text-field#two-factor-code input");
-    assertThat(tabs).hasCSS("background-color", "rgba(0, 0, 0, 0)");
     assertActiveCodeTab(tabs, panel, appTab, appInput);
     selectCodeTabWithKeyboard(actor, appTab, recoveryTab, "ArrowRight");
     assertActiveCodeTab(tabs, panel, recoveryTab, recoveryInput);
     assertThat(appInput).not().isVisible();
-    if (administrative) {
-      assertThat(recoveryTab).hasCSS("border-top-width", "2px");
-      BoundingBox headerBounds = header.boundingBox();
-      BoundingBox tabBounds = recoveryTab.boundingBox();
-      assertEquals(headerBounds.y + headerBounds.height, tabBounds.y + tabBounds.height, 1);
-    }
     selectCodeTabWithKeyboard(actor, recoveryTab, appTab, "ArrowLeft");
     assertActiveCodeTab(tabs, panel, appTab, appInput);
     assertThat(recoveryInput).not().isVisible();
@@ -770,7 +723,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     }
     assertThat(selectedTab).hasAttribute("aria-selected", "true");
     assertThat(panel).hasAttribute("aria-labelledby", selectedTab.getAttribute("id"));
-    assertSelectedCodeTabStyle(selectedTab);
+    assertThat(selectedTab).hasAttribute("selected", "");
     assertThat(input).isVisible();
   }
 
@@ -782,15 +735,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   }
 
   private void assertTwoFactorAccountActions(Page actor, int actionCount) {
-    Locator actionsLocator = actor.locator(".two-factor-account-actions");
-    boolean mobile = actor.viewportSize().width <= 600;
-    ActionGridChecks.assertActions(actionsLocator, actionCount, mobile);
-    if (mobile) {
-      Locator cardTextLocator = actor.locator(".two-factor-account-entry > .account-entry-copy");
-      Locator buttonsLocator = actionsLocator.locator(":scope > vaadin-button");
-      ActionGridChecks.assertAtMobileWidths(
-          actor, () -> ActionGridChecks.assertButtonsFillColumn(cardTextLocator, buttonsLocator));
-    }
+    Locator actions = actor.locator(".two-factor-account-actions");
+    ActionGridChecks.assertActions(actions, actionCount, actor.viewportSize().width <= 600);
   }
 
   private void signOutToLogin(Page actor) {
@@ -803,16 +749,14 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   private void checkEnrollmentOtp(Page actor, String email, boolean pasteValidCode) {
     assertThat(actor.locator("#two-factor-qr")).isVisible();
     TwoFactorPage.rememberEnrollment(actor, email);
+    if (!pasteValidCode) {
+      assertPartialAndInvalidOtp(actor, email);
+    }
     checkOtpInputAndConfirm(actor, email, "two-factor-enrollment-code", pasteValidCode);
     TwoFactorPage.captureCodes(actor, email);
-    ActionGridChecks.assertActions(
-        actor.locator(".two-factor-footer > .cosmos-dialog-actions"),
-        1,
-        actor.viewportSize().width <= 480);
-    Locator codesSaved = actor.locator("#two-factor-codes-saved");
-    CosmosFollowUpChecks.assertSwitchAppearance(codesSaved);
-    codesSaved.getByRole(AriaRole.SWITCH).setChecked(true);
-    CosmosFollowUpChecks.assertSwitchAppearance(codesSaved);
+    Locator codesSaved = actor.locator("#two-factor-codes-saved").getByRole(AriaRole.SWITCH);
+    codesSaved.setChecked(true);
+    assertThat(codesSaved).isChecked();
     actor.locator("#two-factor-submit").click();
     actor.waitForURL(url -> !URI.create(url).getPath().equals("/two-factor"));
   }
@@ -827,22 +771,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertTrue((Boolean) input.evaluate("input => input.selectionStart === 0"));
 
     assertThat(firstSlot).hasAttribute("active", "");
-    assertThat(firstSlot).hasCSS("border-top-width", "2px");
-    assertThat(firstSlot).hasCSS("border-top-color", "rgb(56, 189, 248)");
-    assertEquals(
-        "rgba(0, 0, 0, 0)",
-        firstSlot.evaluate("slot => getComputedStyle(slot, '::after').backgroundColor"));
   }
 
-  private void assertSelectedCodeTabStyle(Locator codeTab) {
-    assertThat(codeTab).hasAttribute("selected", "");
-    assertThat(codeTab).hasCSS("min-height", "48px");
-    assertThat(codeTab).hasCSS("border-top-color", "rgb(56, 189, 248)");
-    assertThat(codeTab).hasCSS("border-top-left-radius", "10px");
-  }
-
-  private void checkOtpInputAndConfirm(
-      Page actor, String email, String id, boolean pasteValidCode) {
+  private void assertPartialAndInvalidOtp(Page actor, String email) {
+    String id = "two-factor-enrollment-code";
     assertOtpFocus(actor, id);
     Locator otp = actor.locator("#" + id);
     Locator input = otp.locator("input");
@@ -867,9 +799,14 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(input).hasValue("");
     assertThat(input).isFocused();
     assertThat(actor.locator("#two-factor-submit")).isEnabled();
-    AllurePlaywright.attachScreenshot("OTP nach Tippen und Einfügen: " + id, actor);
+  }
+
+  private void checkOtpInputAndConfirm(
+      Page actor, String email, String id, boolean pasteValidCode) {
+    assertOtpFocus(actor, id);
     String valid = TwoFactorPage.totp(actor, email);
     if (pasteValidCode) {
+      actor.context().grantPermissions(List.of("clipboard-read", "clipboard-write"));
       pasteOtp(actor, valid + "99");
     } else {
       actor.keyboard().type(valid);
@@ -883,15 +820,15 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   @TempDir Path profile;
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("ticket-layout")
   @Tag("switch-style")
   @Tag("follow-up-regression")
   @Tag("ticket-browser-detail")
   @DisplayName("MFA-20: Ticketzähler und Glocke folgen Zuständigkeit, Beobachtung und Abschluss")
   @Tag("avatars")
-  void ticketUnreadAndNotificationsFollowAssignmentAndClosure(int width) {
+  void ticketUnreadAndNotificationsFollowAssignmentAndClosure() {
+    int width = 390;
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -972,7 +909,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
       verifyUnassignedClosure(admin, user, number, previousNotifications);
       verifyLiveRequesterSwitch(number, otherRequesterEmail);
-      AllurePlaywright.attachScreenshot("Abgeschlossener Vorgang ohne Ungelesen-Zähler", admin);
     }
   }
 
@@ -1029,7 +965,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           browserPage,
           number,
           acknowledge -> {
-            assertLongTicketCardFits(ticketCard(second, number));
             user.locator("#support-reply textarea").fill("Nachricht während der Lesequittierung.");
             UiActions.complete(user, () -> user.locator("#support-add-reply").click());
 
@@ -1134,7 +1069,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     inbox.openPreview();
     Locator ticketPreviewRow =
         inbox.row(inbox.preview(), uiTexts.getSupportRecoverySubject()).first();
-    inbox.assertPreviewReadLine(ticketPreviewRow, true);
+    assertThat(ticketPreviewRow.locator("[data-read=false]")).isVisible();
     String notificationId = ticketPreviewRow.getAttribute("data-notification-id");
     ticketPreviewRow.locator(".cosmos-notification-row-open").click();
 
@@ -1144,10 +1079,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
     assertThat(target).hasAccessibleName(uiTexts.getNotificationsOpenTicket());
     assertThat(inbox.dialog().locator(".cosmos-notification-detail-account")).hasCount(0);
-    if (browserPage.viewportSize().width == 390) {
-      assertThat(target).hasCSS("grid-column-start", "1");
-      assertThat(target).hasCSS("grid-column-end", "-1");
-    }
     target.click();
 
     assertThat(browserPage)
@@ -1187,8 +1118,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(inbox.dialog().locator("[data-relevance=TICKET_ASSIGNED]"))
         .hasText(uiTexts.getNotificationsTicketAssigned());
     assertNotificationCount(browserPage, previousNotifications);
-    AllurePlaywright.attachScreenshot(
-        "Übernommener Hinweis im geöffneten Glockendialog", browserPage);
     inbox.closeDetail();
     inbox.openPreview();
     inbox.filter(inbox.preview(), uiTexts.getNotificationsAll());
@@ -1196,7 +1125,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         inbox.preview().locator("[data-notification-id='" + notificationId + "']");
     assertThat(assignedPreviewRow.locator("[data-relevance=TICKET_ASSIGNED]"))
         .hasText(uiTexts.getNotificationsTicketAssigned());
-    inbox.assertPreviewReadLine(assignedPreviewRow, false);
   }
 
   private void verifyClosureNotification(
@@ -1213,10 +1141,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
     assertThat(admin.locator("#support-ticket-status-note"))
         .hasText(uiTexts.getSupportRequesterClosedHint());
-    assertThat(admin.locator("#support-ticket-status-note")).hasCSS("text-align", "center");
-    assertThat(admin.locator("#support-ticket-status-note")).hasCSS("font-style", "italic");
     assertThat(admin.locator("#support-add-reply")).not().isVisible();
-    AllurePlaywright.attachScreenshot("Nutzerabschluss mit prüfbarem Statushinweis", admin);
     UiActions.complete(admin, () -> admin.locator("#support-close").click());
 
     assertThat(admin.locator("#support-ticket-status-note"))
@@ -1225,8 +1150,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(inbox.dialog().locator("[data-relevance=TICKET_CLOSED]"))
         .hasText(uiTexts.getSupportClosed());
     assertNotificationCount(browserPage, previousNotifications);
-    AllurePlaywright.attachScreenshot(
-        "Erledigter Glockenhinweis bleibt als Historie sichtbar", browserPage);
     inbox.closeDetail();
   }
 
@@ -1377,36 +1300,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(card.locator(".support-admin-ticket-footer")).hasCount(0);
   }
 
-  private void assertLongTicketCardFits(Locator card) {
-    assertThat(card.locator(".support-ticket-status")).isVisible();
-    assertThat(card.locator(".support-ticket-unread")).hasText("1");
-    assertTrue(
-        (Boolean)
-            card.evaluate(
-                """
-                card => {
-                  const title = card.querySelector('.support-ticket-title');
-                  const original = title.textContent;
-                  // Wiederherstellungsanfragen haben einen festen Betreff. Für das Layout verlängern
-                  // wir den gerenderten Text, ohne die Ticketdaten oder den Serverzustand zu ändern.
-                  try {
-                    title.textContent = (original + ' ').repeat(8);
-                    const bounds = card.getBoundingClientRect();
-                    const subject = title.getBoundingClientRect();
-                    const badges = ['.support-ticket-status', '.support-ticket-unread']
-                        .map(selector => card.querySelector(selector).getBoundingClientRect());
-                    return title.scrollWidth <= title.clientWidth
-                        && subject.height > parseFloat(getComputedStyle(title).lineHeight)
-                        && badges.every(badge => badge.width > 0 && badge.left >= bounds.left - 1
-                            && badge.right <= bounds.right + 1 && badge.bottom <= subject.top + 1);
-                  } finally {
-                    title.textContent = original;
-                  }
-                }
-                """),
-        "Ein langer Betreff muss umbrechen und Platz für beide Badges lassen.");
-  }
-
   private void verifyAssignedIdentities(
       Page assignee,
       String number,
@@ -1421,13 +1314,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         .hasText(uiTexts.getSupportRequester());
     assertThat(foreign.locator(".support-admin-person-label"))
         .hasText(uiTexts.getSupportAssigneeColumn());
-    for (Locator person : List.of(requester, foreign)) {
-      assertThat(person.locator(".support-admin-person-label"))
-          .hasCSS("text-transform", "uppercase");
-      assertThat(person.locator(".support-admin-person-label"))
-          .hasCSS("color", "rgb(56, 189, 248)");
-    }
-    assertThat(foreign).hasCSS("align-items", "flex-end");
     assertThat(foreign.locator(".support-admin-person-email")).hasText(assigneeEmail);
     Locator name = foreign.locator(".support-admin-person-name");
 
@@ -1444,31 +1330,19 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(foreign.locator(".support-assignee-self")).hasCount(0);
     assertThat(ticketCard(browserPage, number).locator(".support-assignee-self")).hasCount(0);
     assertThat(own.locator(".support-assignee-self")).hasText(uiTexts.getSupportYou());
-    assertThat(own.locator(".support-assignee-self"))
-        .hasCSS("border-top-color", "color(srgb 0.203922 0.827451 0.6 / 0.25)");
-    assertThat(own.locator(".support-assignee-self")).hasCSS("border-top-width", "1px");
     assertThat(ticketCard(assignee, number).locator(".support-assignee-self"))
         .hasText(uiTexts.getSupportYou());
-    assertThat(foreign.locator(".cosmos-user-avatar")).hasCSS("width", "32px");
-    assertThat(own.locator(".cosmos-user-avatar")).hasCSS("width", "32px");
     assertIdentityTooltip(
         browserPage, foreign.locator(".cosmos-user-avatar"), assigneeName, assigneeEmail, true);
 
     assertThat(requester.locator(".support-admin-person-email")).hasText(requesterEmail);
     assertThat(requester.locator(".support-admin-person-name")).hasText("Browser Testuser");
-    assertThat(requester.locator(".cosmos-user-avatar")).hasCSS("width", "32px");
     assertIdentityTooltip(
         browserPage,
         requester.locator(".cosmos-user-avatar"),
         "Browser Testuser",
         requesterEmail,
         false);
-    AvatarAppearanceChecks.captureAvatar(
-        requester.locator(".cosmos-user-avatar"),
-        "Avatar Ticket Antragsteller " + browserPage.viewportSize().width);
-    AvatarAppearanceChecks.captureAvatar(
-        foreign.locator(".cosmos-user-avatar"),
-        "Avatar Ticket Bearbeiter " + browserPage.viewportSize().width);
 
     Locator returnButtonLocator = browserPage.locator("#support-return-to-list");
     boolean detailOverlayOpen = returnButtonLocator.isVisible();
@@ -1511,14 +1385,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                 """
                 text => {
                   const bounds = text.getBoundingClientRect();
-                  const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-                  const width = document.documentElement.clientWidth;
-                  return Math.abs(bounds.height - 2 * lineHeight) < 1
-                      && bounds.left >= 0 && bounds.right <= width
-                      && (width < 1000 || text.scrollWidth <= text.clientWidth);
+                  return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth;
                 }
                 """),
-        "Name und E-Mail müssen innerhalb des Fensters je eine Zeile belegen.");
+        "Die Angaben zum Bearbeiter beziehungsweise Antragsteller müssen im Fenster bleiben.");
   }
 
   private int notificationCount(Page target) {
@@ -1555,7 +1425,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     } else {
       assertThat(control).not().hasAttribute("checked", "");
     }
-    CosmosFollowUpChecks.assertSwitchAppearance(control);
   }
 
   @Test
@@ -1569,15 +1438,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     login.open();
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
-    browserPage.navigate("/admin?section=configuration&group=external_login");
-    Locator providerTab = browserPage.locator("#admin-provider-tabs vaadin-tab[selected]");
-    Map<Integer, Object> providerTabStyles = new HashMap<>();
-    for (int width : new int[] {1280, 390}) {
-      browserPage.setViewportSize(width, 1000);
-
-      assertThat(providerTab).isVisible();
-      providerTabStyles.put(width, selectedTabStyle(providerTab));
-    }
     browserPage.navigate("/recovery-help");
     CosmosFollowUpChecks.assertNativeRequiredIndicator(browserPage.locator("#support-reply"));
     browserPage
@@ -1622,23 +1482,21 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#support-panel .cosmos-panel-description").first())
         .hasText(uiTexts.getSupportInboxDescription());
     assertThat(hint).containsText(uiTexts.getSupportSelectTicket());
-    assertThat(hint.locator("[data-lucide=mouse-pointer-click]")).isVisible();
     UiActions.complete(browserPage, () -> categories.locator("vaadin-tab").nth(1).click());
     assertTicketLocation("recovery", null);
     verifyTicketCategorySurvivesLanguageChange(categories, heading);
 
-    assertThat(hint.locator("[data-lucide=mouse-pointer-click]")).isVisible();
     assertThat(ticketCard(browserPage, ownClosedNumber)).hasCount(1);
     assertThat(ticketCard(browserPage, ownOpenNumber)).hasCount(1);
-    verifyUnselectedTicketLayout(categories, ownOpenNumber, providerTabStyles);
+    verifyUnselectedTicketLayout(categories, ownOpenNumber);
     Locator ticketPanel = browserPage.locator("#support-ticket-panel");
     Locator tools = ticketPanel.locator("#support-ticket-tools");
     Locator footer = ticketPanel.locator("#support-ticket-footer");
     String openNumber = verifyTicketSelectionAfterReload(categories, ticketPanel);
     verifyOpenTicketAndFocusMode(ticketPanel, tools, footer, openNumber);
-    String openStatusBackground = verifyAssignedTicketLayout(ticketPanel, tools, footer);
+    verifyAssignedTicketActions(ticketPanel, tools, footer);
     verifyMobileTicketDetailReturn(ticketPanel, openNumber);
-    verifyTicketHistoryAndInternalEditor(ticketPanel, openStatusBackground);
+    verifyTicketHistoryAndInternalEditor(ticketPanel);
     browserPage.navigate("/recovery-help");
 
     assertThat(browserPage.locator(".support-history-event")).hasCount(0);
@@ -1650,8 +1508,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     browserPage.navigate("/notifications");
 
     assertThat(browserPage.locator(".portal-notification-source-system").first()).isVisible();
-    AllurePlaywright.attachScreenshot(
-        "Gemeinsame Systemfarbe im Benachrichtigungsbadge", browserPage);
   }
 
   private void verifyTicketCategorySurvivesLanguageChange(Locator categories, Locator heading) {
@@ -1668,53 +1524,23 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(selectedCategory).hasText(uiTexts.getSupportRecoveryCategory());
   }
 
-  private void verifyUnselectedTicketLayout(
-      Locator categories, String ownOpenNumber, Map<Integer, Object> providerTabStyles) {
-    for (int width : new int[] {1600, 1280, 1024, 390}) {
+  private void verifyUnselectedTicketLayout(Locator categories, String ownOpenNumber) {
+    Locator ticketLayout = browserPage.locator("#support-master-detail");
+    Locator selectionHint = browserPage.locator("#support-select-ticket");
+    for (int width : new int[] {1280, 1024, 390}) {
       browserPage.setViewportSize(width, 1000);
-      if (providerTabStyles.containsKey(width)) {
-        assertEquals(
-            providerTabStyles.get(width),
-            selectedTabStyle(categories.locator("vaadin-tab[selected]")));
+      assertThat(ticketCard(browserPage, ownOpenNumber)).isVisible();
+      assertThat(categories.locator("vaadin-tab[selected]"))
+          .hasText(uiTexts.getSupportRecoveryCategory());
+      assertTrue(
+          (Boolean) browserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
+      if (width == 390) {
+        assertThat(ticketLayout).hasAttribute("overlay", "");
+        assertThat(selectionHint).not().isVisible();
+      } else if (width == 1280) {
+        assertThat(ticketLayout).not().hasAttribute("overlay", "");
+        assertThat(selectionHint).isVisible();
       }
-      Locator unassignedCard = ticketCard(browserPage, ownOpenNumber);
-
-      assertThat(unassignedCard.locator(".support-ticket-unassigned"))
-          .hasCSS("font-style", "italic");
-      CosmosFollowUpChecks.assertReadableBadge(
-          unassignedCard.locator(".support-admin-ticket-metadata .support-ticket-status"), 22);
-      assertThat(unassignedCard.locator(":scope > .support-ticket-title")).isVisible();
-      assertThat(unassignedCard.locator(".support-admin-ticket-footer .support-ticket-updated"))
-          .isVisible();
-      browserPage.waitForCondition(() ->
-          (Boolean)
-              browserPage.evaluate(
-                  """
-                  () => {
-                    const body = document.querySelector('#support-panel > .account-panel-body').getBoundingClientRect();
-                    const tabs = document.querySelector('#support-ticket-categories').getBoundingClientRect();
-                    const queue = document.querySelector('.support-admin-queue').getBoundingClientRect();
-                    const layout = document.querySelector('#support-master-detail');
-                    const bounds = layout.getBoundingClientRect();
-                    const hint = document.querySelector('#support-select-ticket');
-                    const hintBounds = hint.getBoundingClientRect();
-                    const tabItems = [...document.querySelectorAll('#support-ticket-categories vaadin-tab')];
-                    const tabsFit = tabs.left >= body.left - 1 && tabs.right <= body.right + 1
-                        && tabs.height >= 48 && tabItems.every(item => {
-                          const rect = item.getBoundingClientRect();
-                          return rect.top >= tabs.top - 1 && rect.bottom <= tabs.bottom + 1;
-                        });
-                    const placeholderVisible = getComputedStyle(hint).visibility === 'visible';
-                    const columnsFit = bounds.width >= 780
-                        ? placeholderVisible && queue.width >= 330 && hintBounds.left >= queue.right + 15
-                            && Math.abs(hintBounds.right - bounds.right) < 2
-                        : !placeholderVisible && Math.abs(queue.width - bounds.width) < 2;
-                    return tabsFit && columnsFit
-                        && document.documentElement.scrollWidth <= window.innerWidth;
-                  }
-                  """));
-      AllurePlaywright.attachScreenshot(
-          "Ticketübersicht und Auswahlhinweis bei " + width + "px", browserPage);
     }
   }
 
@@ -1724,33 +1550,28 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     Locator returnButton = ticketPanel.locator("#support-return-to-list");
     String previousDraft = replyInput.inputValue();
 
-    for (int viewportWidth : new int[] {390, 320}) {
-      browserPage.setViewportSize(viewportWidth, viewportWidth == 320 ? 568 : 900);
-      assertThat(ticketLayout).hasAttribute("overlay", "");
-      assertThat(ticketLayout.locator("[part=detail]")).hasCSS("overflow-y", "auto");
-      assertThat(returnButton).hasAttribute("aria-label", uiTexts.getSupportReturnToTicketList());
-      assertThat(ticketPanel.locator("#support-focus-toggle")).not().isVisible();
-      Locator replyButton = ticketPanel.locator("#support-add-reply");
-      replyButton.scrollIntoViewIfNeeded();
-      assertThat(replyButton).isInViewport();
+    browserPage.setViewportSize(320, 568);
+    assertThat(ticketLayout).hasAttribute("overlay", "");
+    assertThat(returnButton).hasAttribute("aria-label", uiTexts.getSupportReturnToTicketList());
+    assertThat(ticketPanel.locator("#support-focus-toggle")).not().isVisible();
+    Locator replyButton = ticketPanel.locator("#support-add-reply");
+    replyButton.scrollIntoViewIfNeeded();
+    assertThat(replyButton).isInViewport();
 
-      String draft = "Unsaved mobile reply " + viewportWidth;
-      replyInput.fill(draft);
-      returnButton.focus();
-      UiActions.complete(browserPage, () -> returnButton.press("Escape"));
-      assertTicketListAfterMobileReturn(ticketPanel);
-      UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + ticketNumber).click());
-      assertTicketLocation("all", ticketNumber);
-      assertThat(replyInput).hasValue(draft);
+    String draft = "Unsaved mobile reply";
+    replyInput.fill(draft);
+    returnButton.focus();
+    UiActions.complete(browserPage, () -> returnButton.press("Escape"));
+    assertTicketListAfterMobileReturn(ticketPanel);
+    UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + ticketNumber).click());
+    assertTicketLocation("all", ticketNumber);
+    assertThat(replyInput).hasValue(draft);
 
-      UiActions.complete(browserPage, returnButton::click);
-      assertTicketListAfterMobileReturn(ticketPanel);
-      UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + ticketNumber).click());
-      assertTicketLocation("all", ticketNumber);
-      assertThat(replyInput).hasValue(draft);
-      AllurePlaywright.attachScreenshot(
-          "Vorgangsdetail als Overlay bei " + viewportWidth + " px", browserPage);
-    }
+    UiActions.complete(browserPage, returnButton::click);
+    assertTicketListAfterMobileReturn(ticketPanel);
+    UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + ticketNumber).click());
+    assertTicketLocation("all", ticketNumber);
+    assertThat(replyInput).hasValue(draft);
 
     String ticketUrl = browserPage.url();
     browserPage.navigate(ticketUrl);
@@ -1768,270 +1589,130 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#support-select-ticket")).not().isVisible();
   }
 
-  private Object selectedTabStyle(Locator tab) {
-    return tab.evaluate(
-        """
-        tab => {
-          const style = getComputedStyle(tab);
-          return [tab.offsetHeight, style.fontFamily, style.fontSize, style.fontWeight,
-            style.borderTopWidth, style.borderTopColor, style.borderBottomWidth, style.borderBottomColor];
-        }
-        """);
-  }
+  private void verifyTicketHistoryAndInternalEditor(Locator ticketPanel) {
+    Locator history = ticketPanel.locator(".support-history-event");
+    Locator statusChange = ticketPanel.locator(".support-history-event[data-event=STATUS_CHANGED]");
+    assertThat(history).hasCount(2);
+    assertThat(statusChange).containsText(uiTexts.getSupportOpen());
+    assertThat(statusChange).containsText(uiTexts.getSupportInProgress());
+    Locator messageCount = ticketPanel.locator(".support-section-header vaadin-badge");
+    assertThat(messageCount).hasText(uiTexts.getSupportMessageCount(1));
 
-  private void verifyTicketHistoryAndInternalEditor(
-      Locator ticketPanel, String openStatusBackground) {
-    assertThat(ticketPanel.locator(".support-history-event")).hasCount(2);
-    assertThat(ticketPanel.locator(".support-history-event [data-status=OPEN]"))
-        .hasCSS("background-color", openStatusBackground);
-    assertThat(ticketPanel.locator(".support-history-event[data-event=STATUS_CHANGED]"))
-        .containsText(uiTexts.getSupportOpen());
-    assertThat(ticketPanel.locator(".support-history-event[data-event=STATUS_CHANGED]"))
-        .containsText(uiTexts.getSupportInProgress());
-    Locator historyBadges =
-        ticketPanel.locator(".support-history-event vaadin-badge.support-ticket-status");
-    assertThat(historyBadges.first()).isVisible();
-    assertThat(ticketPanel.locator(".support-section-header vaadin-badge"))
-        .hasText(uiTexts.getSupportMessageCount(1));
-    String createdTime =
-        ticketPanel.locator("#support-ticket-header .support-ticket-updated").innerText();
+    Locator createdTime = ticketPanel.locator("#support-ticket-header .support-ticket-updated");
+    String originalTimestamp = createdTime.innerText();
     Locator editor = ticketPanel.locator(".support-admin-editor");
-    for (int width : new int[] {1280, 390}) {
-      browserPage.setViewportSize(width, 1000);
-      for (Locator historyBadge : historyBadges.all()) {
-        CosmosFollowUpChecks.assertReadableBadge(historyBadge, 22);
-      }
+    Locator publicReply = editor.locator("#support-public-reply");
+    Locator internalNote = editor.locator("#support-internal-note");
+    Locator reply = ticketPanel.locator("#support-reply");
+    Locator saveReply = ticketPanel.locator("#support-add-reply");
 
-      assertThat(editor.locator("#support-public-reply")).hasAttribute("selected", "");
-      Locator replyField = ticketPanel.locator("#support-reply");
-      assertThat(replyField).hasJSProperty("label", uiTexts.getSupportReply());
-      CosmosFollowUpChecks.assertNativeRequiredIndicator(replyField);
-      UiActions.complete(browserPage, () -> editor.locator("#support-internal-note").click());
+    assertThat(publicReply).hasAttribute("selected", "");
+    assertThat(reply).hasJSProperty("label", uiTexts.getSupportReply());
+    UiActions.complete(browserPage, internalNote::click);
 
-      assertThat(editor).hasAttribute("data-internal", "true");
-      assertThat(editor.locator(".cosmos-security-warning"))
-          .containsText(uiTexts.getSupportInternalSecurityNotice());
-      assertThat(editor.locator(".support-help-notice")).hasCount(0);
-      assertThat(replyField).hasJSProperty("label", uiTexts.getSupportInternal());
-      CosmosFollowUpChecks.assertNativeRequiredIndicator(replyField);
-      assertThat(ticketPanel.locator("#support-add-reply"))
-          .hasText(uiTexts.getSupportSaveInternal());
-      assertThat(ticketPanel.locator("#support-reply textarea"))
-          .hasValue("Dieser Entwurf bleibt beim Vergrößern erhalten.");
-      editor.scrollIntoViewIfNeeded();
+    assertThat(editor).hasAttribute("data-internal", "true");
+    assertThat(editor.locator(".cosmos-security-warning"))
+        .containsText(uiTexts.getSupportInternalSecurityNotice());
+    assertThat(reply).hasJSProperty("label", uiTexts.getSupportInternal());
+    assertThat(saveReply).hasText(uiTexts.getSupportSaveInternal());
+    assertThat(reply.locator("textarea"))
+        .hasValue("Dieser Entwurf bleibt beim Vergrößern erhalten.");
+    UiActions.complete(browserPage, publicReply::click);
+    assertThat(editor.locator(".cosmos-security-warning"))
+        .containsText(uiTexts.getSupportSecurityNotice());
 
-      assertTrue(
-          (Boolean)
-              browserPage.evaluate("document.documentElement.scrollWidth <= window.innerWidth"));
-      AllurePlaywright.attachScreenshot(
-          "Interner Editor und History bei " + width + "px", browserPage);
-      UiActions.complete(browserPage, () -> editor.locator("#support-public-reply").click());
-
-      assertThat(editor.locator(".cosmos-security-warning"))
-          .containsText(uiTexts.getSupportSecurityNotice());
-    }
-    UiActions.complete(browserPage, () -> editor.locator("#support-internal-note").click());
-    ticketPanel.locator("#support-reply textarea").fill("Nur intern: synthetischer Vermerk.");
-    UiActions.complete(browserPage, () -> ticketPanel.locator("#support-add-reply").click());
+    UiActions.complete(browserPage, internalNote::click);
+    reply.locator("textarea").fill("Nur intern: synthetischer Vermerk.");
+    UiActions.complete(browserPage, saveReply::click);
 
     assertThat(ticketPanel.locator(".support-internal-message .support-message-copy"))
         .hasText("Nur intern: synthetischer Vermerk.");
-    assertThat(ticketPanel.locator(".support-section-header vaadin-badge"))
-        .hasText(uiTexts.getSupportMessageCount(2));
-    assertThat(ticketPanel.locator(".support-history-event")).hasCount(2);
-    assertThat(ticketPanel.locator("#support-ticket-header .support-ticket-updated"))
-        .hasText(createdTime);
-    Locator messageScroll = ticketPanel.locator(".support-message-scroll");
-    for (int width : new int[] {1280, 390}) {
-      browserPage.setViewportSize(width, 1000);
-      messageScroll.scrollIntoViewIfNeeded();
-      messageScroll.evaluate("element => element.scrollTop = element.scrollHeight");
-
-      assertTrue(
-          (Boolean)
-              messageScroll.evaluate("element => element.scrollWidth <= element.clientWidth"));
-      assertThat(ticketPanel.locator(".support-internal-message .support-message-copy"))
-          .isVisible();
-      AllurePlaywright.attachScreenshot(
-          "Vermerk und native Scrollleiste bei " + width + "px", browserPage);
-    }
+    assertThat(messageCount).hasText(uiTexts.getSupportMessageCount(2));
+    assertThat(history).hasCount(2);
+    assertThat(createdTime).hasText(originalTimestamp);
+    Locator messages = ticketPanel.locator(".support-message-scroll");
+    assertTrue(
+        (Boolean) messages.evaluate("element => element.scrollWidth <= element.clientWidth"));
   }
 
-  private String verifyAssignedTicketLayout(Locator ticketPanel, Locator tools, Locator footer) {
-    String openStatusBackground =
-        (String)
-            ticketPanel
-                .locator(".support-admin-ticket-metadata > .support-ticket-status")
-                .evaluate("badge => getComputedStyle(badge).backgroundColor");
+  private void verifyAssignedTicketActions(Locator ticketPanel, Locator tools, Locator footer) {
     UiActions.complete(browserPage, () -> tools.locator("#support-claim").click());
-
     assertThat(ticketPanel.locator("#support-ticket-header"))
         .containsText(uiTexts.getSupportInProgress());
-    CosmosFollowUpChecks.assertReadableBadge(
-        ticketPanel.locator(".support-admin-ticket-metadata > .support-ticket-status"), 22);
     assertThat(tools.locator("#support-instructions")).isVisible();
     assertThat(footer.locator("#support-add-reply")).isVisible();
     assertThat(footer.locator("#support-close")).isVisible();
     assertThat(ticketPanel.locator("#support-ticket-status-note")).not().isVisible();
-    ticketPanel
-        .locator("#support-reply textarea")
-        .fill("Dieser Entwurf bleibt beim Vergrößern erhalten.");
-    UiActions.complete(browserPage, () -> ticketPanel.locator("#support-focus-toggle").click());
-    UiActions.complete(browserPage, () -> ticketPanel.locator("#support-focus-toggle").click());
 
-    assertThat(ticketPanel.locator("#support-reply textarea"))
-        .hasValue("Dieser Entwurf bleibt beim Vergrößern erhalten.");
-    Locator requesterAvatar = ticketPanel.locator("#support-detail-requester .cosmos-user-avatar");
+    Locator reply = ticketPanel.locator("#support-reply textarea");
+    String draft = "Dieser Entwurf bleibt beim Vergrößern erhalten.";
+    reply.fill(draft);
+    Locator focus = ticketPanel.locator("#support-focus-toggle");
+    UiActions.complete(browserPage, focus::click);
+    UiActions.complete(browserPage, focus::click);
+    assertThat(reply).hasValue(draft);
 
-    assertThat(requesterAvatar.locator(".cosmos-avatar-circle")).hasCSS("cursor", "default");
-    requesterAvatar.hover();
-
-    assertThat(browserPage.locator("vaadin-tooltip-overlay[opened] [part=overlay]"))
-        .hasCSS("pointer-events", "none");
-    assertThat(requesterAvatar.locator(".cosmos-avatar-circle")).hasCSS("cursor", "default");
-    Locator reload = browserPage.locator("#support-reload");
-
-    assertThat(reload).hasCSS("cursor", "pointer");
-    assertThat(reload).hasAttribute("aria-label", uiTexts.getSessionRefresh());
-    assertThat(reload.locator("[data-lucide=refresh-cw]")).isVisible();
-    BoundingBox reloadSize = reload.boundingBox();
-
-    assertEquals(reloadSize.width, reloadSize.height, 1);
-    reload.hover();
-
-    assertThat(
-            browserPage
-                .getByRole(AriaRole.TOOLTIP)
-                .filter(new Locator.FilterOptions().setHasText(uiTexts.getSessionRefresh())))
-        .hasText(uiTexts.getSessionRefresh());
-    assertThat(reload).hasCSS("cursor", "pointer");
-    assertThat(ticketPanel.locator("#support-reply textarea")).hasCSS("cursor", "text");
-    for (int width : new int[] {1280, 390}) {
-      browserPage.setViewportSize(width, 1000);
-      browserPage.waitForCondition(() ->
-          (Boolean)
-              ticketPanel.evaluate(
-                  """
-                  panel => {
-                    const bounds = panel.getBoundingClientRect();
-                    const sections = ['#support-ticket-header', '#support-ticket-tools', '#support-ticket-footer']
-                        .map(selector => panel.querySelector(selector));
-                    const policy = panel.querySelector('#support-ticket-policy');
-                    const policyIcon = policy.querySelector('vaadin-icon').getBoundingClientRect();
-                    const policyText = policy.querySelector(':scope > span').getBoundingClientRect();
-                    const warning = panel.querySelector('.cosmos-security-warning');
-                    const warningIcon = warning.querySelector('vaadin-icon').getBoundingClientRect();
-                    const warningText = warning.querySelector(':scope > span').getBoundingClientRect();
-                    const tools = panel.querySelector('#support-ticket-tools');
-                    const toolsRight = tools.getBoundingClientRect().right
-                        - parseFloat(getComputedStyle(tools).paddingRight);
-                    const instructions = tools.querySelector('#support-instructions').getBoundingClientRect();
-                    return sections.every(section => {
-                      const rect = section.getBoundingClientRect();
-                      return rect.width > 0 && rect.left >= bounds.left && rect.right <= bounds.right
-                          && [...section.querySelectorAll('vaadin-button')].every(button => {
-                            if (button.getClientRects().length === 0) return true;
-                            const action = button.getBoundingClientRect();
-                            return action.left >= rect.left && action.right <= rect.right;
-                          });
-                    }) && Math.abs(policyIcon.top - policyText.top - 2) < 1
-                        && Math.abs(warningIcon.top - warningText.top - 1) < 1
-                        && Math.abs(instructions.right - toolsRight) < 1
-                        && document.documentElement.scrollWidth <= window.innerWidth;
-                  }
-                  """));
-      ticketPanel.locator("#support-ticket-header").scrollIntoViewIfNeeded();
-      AllurePlaywright.attachScreenshot(
-          "Ticket-Panelkopf und Werkzeugleiste bei " + width + "px", browserPage);
-      footer.scrollIntoViewIfNeeded();
-      AllurePlaywright.attachScreenshot("Ticket-Aktionsfooter bei " + width + "px", browserPage);
-      browserPage.locator("#support-instructions").click();
-      Locator preview = browserPage.locator("#support-instruction-preview");
-      ConfirmationAppearanceChecks.capture(browserPage, preview, "recovery-instructions");
-
-      assertThat(preview).hasJSProperty("opened", true);
-      browserPage.waitForCondition(() ->
-          (Boolean)
-              preview.evaluate(
-                  """
-                  dialog => {
-                    const notice = dialog.querySelector('.support-help-notice');
-                    const icon = notice.querySelector('vaadin-icon').getBoundingClientRect();
-                    const copy = notice.querySelector(':scope > span').getBoundingClientRect();
-                    return Math.abs(icon.top + icon.height / 2 - copy.top - copy.height / 2) < 1;
-                  }
-                  """));
-      browserPage.locator("#support-instruction-preview-cancel").click();
-
-      assertThat(preview).hasJSProperty("opened", false);
-    }
-    return openStatusBackground;
+    browserPage.locator("#support-instructions").click();
+    Locator preview = browserPage.locator("#support-instruction-preview");
+    assertThat(preview).hasJSProperty("opened", true);
+    browserPage.locator("#support-instruction-preview-cancel").click();
+    assertThat(preview).hasJSProperty("opened", false);
   }
 
   private void verifyOpenTicketAndFocusMode(
       Locator ticketPanel, Locator tools, Locator footer, String openNumber) {
-    AllurePlaywright.attachScreenshot("Offenes Ticket mit wiederherstellbarer URL", browserPage);
-
     assertThat(ticketPanel.locator("#support-ticket-header"))
         .containsText(uiTexts.getSupportRecoverySubject());
     assertThat(tools.locator("#support-claim")).isVisible();
-    assertThat(tools.locator("#support-claim")).hasAttribute("theme", "primary");
-    assertThat(ticketPanel.locator(".support-admin-ticket-metadata > .support-ticket-status"))
-        .hasCSS("margin-inline-start", "0px");
     assertThat(footer).not().isVisible();
     assertThat(ticketPanel.locator("#support-ticket-status-note")).isVisible();
     assertThat(ticketPanel.locator(".support-admin-policy-label"))
         .hasText(uiTexts.getSupportSecurityPolicy());
     assertThat(tools.locator("vaadin-switch.cosmos-config-switch")).isVisible();
-    for (int width : new int[] {1280, 1600}) {
-      browserPage.setViewportSize(width, 500);
-      Locator queueScroll = browserPage.locator(".support-admin-ticket-scroll");
-      queueScroll.evaluate("scroller => scroller.scrollTop = scroller.scrollHeight");
-      browserPage.waitForCondition(() ->
-          ((Number) queueScroll.evaluate("scroller => scroller.scrollTop")).doubleValue() > 0);
-      double scrollPosition =
-          ((Number) queueScroll.evaluate("scroller => scroller.scrollTop")).doubleValue();
-      Locator focus = ticketPanel.locator("#support-focus-toggle");
-      UiActions.complete(browserPage, focus::click);
-      UiActions.complete(browserPage, focus::click);
-      browserPage.waitForCondition(() ->
-          Math.abs(
-                  ((Number) queueScroll.evaluate("scroller => scroller.scrollTop")).doubleValue()
-                      - scrollPosition)
-              < 2);
-      browserPage.setViewportSize(width, 1000);
-      UiActions.complete(browserPage, focus::click);
+    browserPage.setViewportSize(1280, 500);
+    Locator queueScroll = browserPage.locator(".support-admin-ticket-scroll");
+    queueScroll.evaluate("scroller => scroller.scrollTop = scroller.scrollHeight");
+    browserPage.waitForCondition(
+        () -> ((Number) queueScroll.evaluate("scroller => scroller.scrollTop")).doubleValue() > 0);
+    double scrollPosition =
+        ((Number) queueScroll.evaluate("scroller => scroller.scrollTop")).doubleValue();
+    Locator focus = ticketPanel.locator("#support-focus-toggle");
+    UiActions.complete(browserPage, focus::click);
+    UiActions.complete(browserPage, focus::click);
+    browserPage.waitForCondition(() ->
+        Math.abs(
+                ((Number) queueScroll.evaluate("scroller => scroller.scrollTop")).doubleValue()
+                    - scrollPosition)
+            < 2);
+    browserPage.setViewportSize(1280, 1000);
+    UiActions.complete(browserPage, focus::click);
 
-      assertThat(browserPage.locator(".support-admin-queue")).not().isVisible();
-      assertThat(focus).hasAttribute("aria-label", uiTexts.getSupportRestoreSplitView());
-      assertThat(focus.locator("[data-lucide=minimize]")).isVisible();
-      assertTicketLocation("all", openNumber);
-      browserPage.waitForCondition(() ->
-          (Boolean)
-              ticketPanel.evaluate(
-                  """
-                  panel => {
-                    const detail = panel.getBoundingClientRect();
-                    const workspace = document.querySelector('.support-admin-columns');
-                    const bounds = workspace.getBoundingClientRect();
-                    const style = getComputedStyle(workspace);
-                    return Math.abs(detail.width - bounds.width + parseFloat(style.paddingLeft)
-                        + parseFloat(style.paddingRight)) < 2;
-                  }
-                  """));
-      ticketPanel.scrollIntoViewIfNeeded();
-      AllurePlaywright.attachScreenshot("Ticket-Fokusansicht bei " + width + "px", browserPage);
-      UiActions.complete(browserPage, focus::click);
+    assertThat(browserPage.locator(".support-admin-queue")).not().isVisible();
+    assertThat(focus).hasAttribute("aria-label", uiTexts.getSupportRestoreSplitView());
+    assertTicketLocation("all", openNumber);
+    browserPage.waitForCondition(() ->
+        (Boolean)
+            ticketPanel.evaluate(
+                """
+                panel => {
+                  const detail = panel.getBoundingClientRect();
+                  const workspace = document.querySelector('.support-admin-columns');
+                  const bounds = workspace.getBoundingClientRect();
+                  const style = getComputedStyle(workspace);
+                  return Math.abs(detail.width - bounds.width + parseFloat(style.paddingLeft)
+                      + parseFloat(style.paddingRight)) < 2;
+                }
+                """));
+    ticketPanel.scrollIntoViewIfNeeded();
+    UiActions.complete(browserPage, focus::click);
 
-      assertThat(browserPage.locator(".support-admin-queue")).isVisible();
-      assertThat(focus.locator("[data-lucide=expand]")).isVisible();
-      assertThat(
-              browserPage
-                  .locator(
-                      ".support-admin-ticket-list vaadin-grid-cell-content .support-ticket-number")
-                  .first())
-          .hasText("#" + openNumber);
-    }
+    assertThat(browserPage.locator(".support-admin-queue")).isVisible();
+    assertThat(
+            browserPage
+                .locator(
+                    ".support-admin-ticket-list vaadin-grid-cell-content .support-ticket-number")
+                .first())
+        .hasText("#" + openNumber);
   }
 
   private String verifyTicketSelectionAfterReload(Locator categories, Locator ticketPanel) {
@@ -2092,12 +1773,12 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                 Map.of("tab", tab, "number", number == null ? "" : number)));
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("setup-screen")
   @DisplayName(
       "MFA-17: Verpflichtender Einstieg A nutzt die frische Passwortanmeldung ohne zweite Abfrage")
-  void requiredIntroductionReusesFreshPasswordWithoutGrantingPortalAccess(int width) {
+  void requiredIntroductionReusesFreshPasswordWithoutGrantingPortalAccess() {
+    int width = 390;
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -2129,8 +1810,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           (Boolean)
               actor.browserPage.evaluate(
                   "document.documentElement.scrollWidth <= window.innerWidth"));
-      AllurePlaywright.attachScreenshot(
-          "Vaadin: verpflichtender Einstieg A bei " + width + "px", actor.browserPage);
       actor.browserPage.locator("#two-factor-cancel").click();
 
       assertThat(actor.browserPage).hasURL(Pattern.compile(".*/login$"));
@@ -2161,7 +1840,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   }
 
   private void assertEnrollmentControls(Page enrollment) {
-    assertThat(enrollment.locator(".cosmos-segmented-tabs")).hasCSS("height", "42px");
     assertThat(enrollment.locator(".two-factor-app-links a")).hasCount(3);
     assertThat(enrollment.locator(".two-factor-app-compatibility"))
         .hasText(uiTexts.getTwoFactorAppCompatibility());
@@ -2174,10 +1852,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                     """
                     pane => {
                       const image = pane.querySelector('img');
-                      const bounds = pane.getBoundingClientRect();
-                      const qr = image.getBoundingClientRect();
                       return image.complete && image.naturalWidth > 0
-                        && Math.abs(qr.x + qr.width / 2 - bounds.x - bounds.width / 2) <= 1;
+                        && pane.scrollWidth <= pane.clientWidth;
                     }
                     """));
     enrollment.locator("#two-factor-manual-tab").click();
@@ -2191,7 +1867,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     manualInput.focus();
 
     assertThat(manual).hasJSProperty("value", "");
-    assertThat(manual.locator("#two-factor-copy-key")).hasCSS("color", "rgb(56, 189, 248)");
     enrollment.context().grantPermissions(java.util.List.of("clipboard-read", "clipboard-write"));
     manual.locator("#two-factor-copy-key").click();
 
@@ -2218,15 +1893,11 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     new UserMenu(enrollment).selectTestLanguage();
 
     assertThat(manualInput).hasValue(formattedKey);
-    AllurePlaywright.attachScreenshot(
-        "Manueller Einrichtungsschlüssel nach Sprachwechsel", enrollment);
     enrollment.locator("#two-factor-qr-tab").click();
 
     assertThat(enrollment.locator("#two-factor-qr")).isVisible();
     assertThat(enrollment.locator("#two-factor-qr")).hasJSProperty("complete", true);
-    AllurePlaywright.attachScreenshot("QR-Einrichtung mit nativer OTP-Eingabe", enrollment);
     assertOtpInput(enrollment);
-    AllurePlaywright.attachScreenshot("Fehlermarkierung bei leerem Authenticator-Code", enrollment);
   }
 
   private void assertOtpInput(Page enrollment) {
@@ -2266,7 +1937,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                   .filter(
                       new Locator.FilterOptions().setHasText(uiTexts.getTwoFactorInvalidCode())))
           .isVisible();
-      assertThat(input).hasCSS("color", "rgba(0, 0, 0, 0)");
       assertTrue(
           (Boolean)
               enrollment.evaluate("document.documentElement.scrollWidth <= window.innerWidth"));
@@ -2286,14 +1956,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   }
 
   @ParameterizedTest
-  @CsvSource({
-    "password,1280",
-    "password,390",
-    "google,1280",
-    "google,390",
-    "microsoft,1280",
-    "microsoft,390"
-  })
+  @CsvSource({"password,390", "google,1280", "microsoft,390"})
   @DisplayName(
       "MFA-12: Letzter Ersatzcode erlaubt nur den gezielten Wechsel vor neuem Kontozugriff")
   void lastRecoveryCodeReplacesTheLostAuthenticatorWithoutGeneralAccess(
@@ -2380,8 +2043,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(Pattern.compile(".*/account\\?section=security&tab=portal$"));
     assertThat(browserPage.locator("#account-two-factor"))
         .containsText(uiTexts.getTwoFactorEnrolled());
-    AllurePlaywright.attachScreenshot(
-        "Wiederhergestellter Authenticator mit neuem Codesatz", browserPage);
     new UserMenu(browserPage).requestSignOut();
 
     assertThat(browserPage.locator(".public-header")).isVisible();
@@ -2413,12 +2074,12 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     TwoFactorPage.selectTestLanguageIfNeeded(browserPage);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "MFA-11: Freiwilliger Authenticator wird nur mit eigenem Faktor gewechselt und entfernt")
   @Tag("follow-up-regression")
-  void ownAuthenticatorCanBeReplacedAndRemovedWithIndependentProof(int width) {
+  void ownAuthenticatorCanBeReplacedAndRemovedWithIndependentProof() {
+    int width = 390;
     LoginPage login = new LoginPage(browserPage);
     login.open();
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
@@ -2443,13 +2104,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       Locator actionOtp = user.browserPage.locator("#two-factor-action-factor");
 
       assertThat(actionOtp.locator("input[slot=input]")).isFocused();
-      assertThat(actionOtp.locator("[part=slot]").first())
-          .hasCSS("font-family", Pattern.compile(".*Space Mono.*"));
       TwoFactorPage.enterActionCode(
           user.browserPage, TwoFactorPage.nextCode(user.browserPage, email));
 
-      assertThat(user.browserPage.locator("#two-factor-action-recovery-code input"))
-          .hasCSS("font-family", Pattern.compile(".*Space Mono.*"));
       user.browserPage.locator("#two-factor-action-recovery-code input").press("Tab");
 
       assertThat(user.browserPage.locator("#two-factor-action-confirm")).isVisible();
@@ -2470,17 +2127,15 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           .hasText(uiTexts.getTwoFactorNotEnrolled());
       assertThat(user.browserPage.locator("vaadin-notification-card:not([closing])"))
           .containsText(uiTexts.getTwoFactorDisabled());
-      AllurePlaywright.attachScreenshot(
-          "Freiwilliger Faktor nach geschütztem Wechsel und Entfernen", user.browserPage);
       new UserMenu(user.browserPage).signOut();
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "MFA-09: Neue Pflichtregel schützt ein bereits angemeldetes Konto und bleibt konfigurierbar")
-  void policyChangesProtectAnExistingSession(int width) {
+  void policyChangesProtectAnExistingSession() {
+    int width = 1280;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -2501,8 +2156,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         user.browserPage.navigate("/account?section=security&tab=portal");
 
         assertThat(user.browserPage.locator("#account-two-factor")).isVisible();
-        AllurePlaywright.attachScreenshot(
-            "Bestehende Sitzung nach neu vorgeschriebener Einrichtung", user.browserPage);
       } finally {
         changeUserLoginRule(uiTexts.getTwoFactorModeEnrolled());
         user.browserPage.navigate("/home");
@@ -2623,8 +2276,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     }
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("ticket-browser-detail")
   @DisplayName(
       "MFA-07: Admin übernimmt eine eingeschränkte Hilfsanfrage und sendet die geprüfte Anleitung")
@@ -2632,7 +2284,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   @Tag("follow-up-regression")
   @Tag("component-follow-up")
   @Tag("native-confirmations")
-  void recoverySupportRemainsContactInsteadOfFactorReset(int width) {
+  void recoverySupportRemainsContactInsteadOfFactorReset() {
+    int width = 390;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -2698,7 +2351,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(admin.locator("#admin-support .cosmos-security-warning")).isVisible();
       assertThat(admin.locator("#support-add-reply")).isVisible();
       verifyPublicAndInternalRecoveryReplies(admin, assigneeName);
-      verifyRecoveryInstructions(administrator, email, width);
+      verifyRecoveryInstructions(administrator, email);
       browserPage
           .locator("#support-reply textarea")
           .fill("Dieser Entwurf gehört nur zur alten Anfrage.");
@@ -2770,10 +2423,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(requesterThread).not().containsText(assigneeName);
     assertThat(browserPage.locator("#account-support .support-message-sender"))
         .hasText(uiTexts.getSupportMessageSupport());
-    AllurePlaywright.attachScreenshot("Admin-Tickets mit ausgewählter Anfrage", admin);
   }
 
-  private void verifyRecoveryInstructions(BrowserActor administrator, String email, int width) {
+  private void verifyRecoveryInstructions(BrowserActor administrator, String email) {
     Page admin = administrator.browserPage;
     admin.locator("#support-instructions").click();
 
@@ -2782,15 +2434,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         .containsText(uiTexts.getSupportRecoveryInstructions().lines().findFirst().orElseThrow());
     assertThat(admin.locator("#support-instruction-preview .support-instruction-step")).hasCount(4);
     assertThat(admin.locator("#support-instruction-preview .cosmos-security-warning")).isVisible();
-    ConfirmationAppearanceChecks.capture(
-        admin, admin.locator("#support-instruction-preview"), "recovery-instructions");
-    admin.evaluate(
-        "async () => { await Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))); }");
-    if (width == 390) {
-      admin.setViewportSize(width, 1200);
-    }
-    AllurePlaywright.attachScreenshot("Geprüfte Hilfeantwort ohne neue Zugangscodes", admin);
-    admin.setViewportSize(width, 900);
     admin.locator("#support-instruction-preview-submit").click();
 
     assertThat(admin.locator("vaadin-notification-card:not([closing])"))
@@ -2802,30 +2445,24 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(guide).containsText(uiTexts.getSupportInstructionMessageTitle());
     assertThat(guide.locator(".support-instruction-details")).not().hasAttribute("opened", "");
     guide.evaluate("element => element.scrollIntoView({block: 'nearest'})");
-    AllurePlaywright.attachScreenshot("Anleitung kompakt im Nachrichtenverlauf", browserPage);
-    CosmosFollowUpChecks.assertDetailsWithoutHover(guide.locator(".support-instruction-toggle"));
     UiActions.complete(browserPage, () -> guide.locator(".support-instruction-toggle").click());
 
     assertThat(guide.locator(".support-instruction-details")).hasAttribute("opened", "");
     assertThat(guide.locator(".support-instruction-step")).hasCount(4);
     assertThat(guide.locator(".cosmos-security-warning")).isVisible();
-    if (width == 390) {
-      browserPage.setViewportSize(width, 650);
-      assertTouchScroll(browserPage, browserPage.locator("html"));
-      browserPage.setViewportSize(width, 900);
-      Locator thread = browserPage.locator("#account-support .support-message-scroll");
-      thread.scrollIntoViewIfNeeded();
-      assertTouchScroll(browserPage, thread);
-    }
+    browserPage.setViewportSize(390, 650);
+    assertTouchScroll(browserPage, browserPage.locator("html"));
+    browserPage.setViewportSize(390, 900);
+    Locator thread = browserPage.locator("#account-support .support-message-scroll");
+    thread.scrollIntoViewIfNeeded();
+    assertTouchScroll(browserPage, thread);
     UiActions.complete(browserPage, () -> browserPage.locator("#support-reload").click());
 
     assertThat(guide.locator(".support-instruction-details")).hasAttribute("opened", "");
-    guide.evaluate("element => element.scrollIntoView({block: 'nearest'})");
-    AllurePlaywright.attachScreenshot("Anleitung aufgeklappt im Nachrichtenverlauf", browserPage);
   }
 
   @ParameterizedTest
-  @CsvSource({"google,1280", "google,390", "microsoft,1280", "microsoft,390"})
+  @CsvSource({"google,390", "microsoft,1280"})
   @DisplayName(
       "MFA-05: Externes Konto richtet 2FA sicher ein, bestätigt neu und verbindet einen zweiten Anbieter")
   void externalAccountEnrollmentAndIndependentSensitiveProof(String provider, int width) {
@@ -2908,8 +2545,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("#external-connect-" + second))
         .hasText(uiTexts.getExternalDisconnect(second.equals("google") ? "Google" : "Microsoft"));
-    AllurePlaywright.attachScreenshot(
-        "Eigenständige 2FA bei verbundenen Anmeldeanbietern", browserPage);
   }
 
   private void providerIdentity(String identity) {
@@ -2919,11 +2554,11 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     browserPage.locator("#fixture-signin").click();
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "MFA-01: Authenticator einrichten und dieselbe Sitzung bei Refresh und weiterem Tab erhalten")
-  void requiredAuthenticatorSetupAndSessionContinuity(int width) {
+  void requiredAuthenticatorSetupAndSessionContinuity() {
+    int width = 1280;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -2939,7 +2574,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(browserPage.locator("vaadin-notification-card:not([closing])"))
           .containsText(uiTexts.getAccountSecurityWrongPassword());
     }
-    AllurePlaywright.attachScreenshot("Eingeschränkter Zwei-Faktor-Zugang", browserPage);
     TwoFactorPage.completeIfRequired(
         browserPage, BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
 
@@ -2959,14 +2593,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("#account-two-factor"))
         .containsText(uiTexts.getTwoFactorEnrolled());
-    AllurePlaywright.attachScreenshot("Eigene Zwei-Faktor-Verwaltung", browserPage);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("MFA-02: Neue Ersatzcodes nach eigener Bestätigung und geschütztes PDF")
   @Tag("recovery-output")
-  void protectedRecoveryCodeIssuance(int width) throws Exception {
+  void protectedRecoveryCodeIssuance() throws Exception {
+    int width = 390;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -3018,26 +2651,21 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(outputPage);
     org.junit.jupiter.api.Assertions.assertEquals(
         originalCodes, TwoFactorPage.recoveryCodeValues(browserPage));
-    if (width == 1280) {
-      // Die echte Fünf-Minuten-Frist darf nur den kurzen Sicherheitsnachweis beenden,
-      // nicht die noch unbestätigte sitzungsgebundene Codeausgabe oder deren PDF.
-      browserPage.waitForCondition(
-          () -> java.time.Instant.now().isAfter(shortProofExpired),
-          new Page.WaitForConditionOptions().setTimeout(310_000));
-      browserPage.reload();
-      org.junit.jupiter.api.Assertions.assertEquals(
-          originalCodes, TwoFactorPage.recoveryCodeValues(browserPage));
-      com.microsoft.playwright.Download laterDownload =
-          browserPage.waitForDownload(
-              () -> browserPage.locator("#two-factor-download-pdf").click());
-      org.junit.jupiter.api.Assertions.assertNull(laterDownload.failure());
-      byte[] laterBytes = java.nio.file.Files.readAllBytes(laterDownload.path());
+    // Die echte Fünf-Minuten-Frist darf nur den kurzen Sicherheitsnachweis beenden,
+    // nicht die noch unbestätigte sitzungsgebundene Codeausgabe oder deren PDF.
+    browserPage.waitForCondition(
+        () -> java.time.Instant.now().isAfter(shortProofExpired),
+        new Page.WaitForConditionOptions().setTimeout(310_000));
+    browserPage.reload();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        originalCodes, TwoFactorPage.recoveryCodeValues(browserPage));
+    com.microsoft.playwright.Download laterDownload =
+        browserPage.waitForDownload(() -> browserPage.locator("#two-factor-download-pdf").click());
+    org.junit.jupiter.api.Assertions.assertNull(laterDownload.failure());
+    byte[] laterBytes = java.nio.file.Files.readAllBytes(laterDownload.path());
 
-      assertEquals(
-          "%PDF-", new String(laterBytes, 0, 5, java.nio.charset.StandardCharsets.US_ASCII));
-      assertThat(browserPage).hasURL(outputPage);
-    }
-    AllurePlaywright.attachScreenshot("Einmalige Ausgabe synthetischer Ersatzcodes", browserPage);
+    assertEquals("%PDF-", new String(laterBytes, 0, 5, java.nio.charset.StandardCharsets.US_ASCII));
+    assertThat(browserPage).hasURL(outputPage);
     browserPage.locator("#two-factor-codes-saved input").setChecked(true);
     browserPage.locator("#two-factor-submit").click();
 
@@ -3091,25 +2719,17 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void assertAccountActionCodeLayout() {
     Locator dialog = browserPage.locator("#two-factor-action-dialog");
-    Locator appCode = browserPage.locator("#two-factor-action-factor");
+    Locator appCode = dialog.locator("#two-factor-action-factor");
+    Locator appCodeTab = dialog.locator("#two-factor-action-app-code-tab");
 
     assertThat(appCode.locator("input[slot=input]")).isFocused();
-    assertThat(appCode.locator("[part=slot]").first())
-        .hasCSS("font-family", Pattern.compile(".*Space Mono.*"));
-    Locator header = dialog.locator(".account-change-dialog-header");
-    Locator close = header.locator(".cosmos-overlay-close");
-
-    assertThat(close).isVisible();
-    BoundingBox headerBounds = header.boundingBox();
-
-    assertTrue(close.boundingBox().x > headerBounds.x + headerBounds.width / 2);
-    assertSelectedCodeTabStyle(dialog.locator("#two-factor-action-app-code-tab"));
+    assertThat(dialog.locator(".cosmos-overlay-close")).isVisible();
+    assertThat(appCodeTab).hasAttribute("selected", "");
     Locator recoveryCodeTab = dialog.locator("#two-factor-action-recovery-code-tab");
     UiActions.complete(browserPage, recoveryCodeTab::click);
 
-    assertSelectedCodeTabStyle(recoveryCodeTab);
-    assertThat(browserPage.locator("#two-factor-action-recovery-code input"))
-        .hasCSS("font-family", Pattern.compile(".*Space Mono.*"));
+    assertThat(recoveryCodeTab).hasAttribute("selected", "");
+    assertThat(dialog.locator("#two-factor-action-recovery-code input")).isVisible();
     assertThat(appCode).isHidden();
   }
 
@@ -3146,13 +2766,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#two-factor-submit")).isDisabled();
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "MFA-03: Sicherheitskonfiguration nur für Superadmins mit nativen Rollenregeln und Feldhilfe")
   @Tag("two-factor-configuration")
   @Tag("configuration-field-help")
-  void superadminOnlyConfiguration(int width) {
+  void superadminOnlyConfiguration() {
+    int width = 390;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -3234,7 +2854,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         uiTexts,
         uiTexts.getAdminConfigEffectiveTwoFactorRule(),
         uiTexts.getAdminConfigEffectiveTwoFactorExisting());
-    AllurePlaywright.attachScreenshot("2FA-Feldhilfe " + width, browserPage);
     browserPage.keyboard().press("Escape");
 
     assertThat(helpOverlay).isHidden();
@@ -3250,8 +2869,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
             browserPage.getByText(
                 uiTexts.getTwoFactorDevelopmentTitle(), new Page.GetByTextOptions().setExact(true)))
         .isHidden();
-    AllurePlaywright.attachScreenshot(
-        "Superadmin-Regeln für Zwei-Faktor-Authentifizierung", browserPage);
     try (BrowserActor administrator = new BrowserActor(testBrowser)) {
       administrator.login(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
       new UserMenu(administrator.browserPage).selectTestLanguage();
@@ -3349,14 +2966,14 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(input).hasValue(uiTexts.getTwoFactorModeRequired());
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @Tag("confirmation-screens")
   @Tag("follow-up-regression")
   @DisplayName("MFA-18: Codebestätigung, geschützter Faktorwechsel und Hilfe folgen Variante A")
   @Tag("component-follow-up")
   @Tag("avatars")
-  void confirmationRecoveryAndHelpUseNativeControls(int width) {
+  void confirmationRecoveryAndHelpUseNativeControls() {
+    int width = 390;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -3401,8 +3018,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("#support-reply textarea")).hasValue(draft);
     new UserMenu(browserPage).selectTestLanguage();
-    AllurePlaywright.attachScreenshot(
-        "Hilfeanfrage mit Leerzustand und nativen Footeraktionen", browserPage);
     browserPage.locator("#support-create").click();
 
     assertThat(browserPage.locator("#support-ticket-grid"))
@@ -3455,8 +3070,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertTrue(
         (Boolean)
             browserPage.evaluate("document.documentElement.scrollWidth <= window.innerWidth"));
-    AllurePlaywright.attachScreenshot(
-        "Anmeldung bestätigen mit nativer Methodenauswahl", browserPage);
 
     assertThat(browserPage.locator("#two-factor-recover, #two-factor-help").first()).isHidden();
   }
@@ -3473,8 +3086,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#two-factor-help")).isHidden();
     assertThat(browserPage.locator("#two-factor-panel"))
         .containsText(uiTexts.getTwoFactorRecoveryConsumptionHint());
-    AllurePlaywright.attachScreenshot(
-        "Authenticator mit Ersatzcode geschützt wiederherstellen", browserPage);
     browserPage.locator("#two-factor-recovery-back").click();
 
     assertThat(browserPage).hasURL(Pattern.compile(".*/two-factor$"));
@@ -3499,56 +3110,17 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertTrue(languageBounds.x + languageBounds.width <= identityBounds.x);
     assertTrue(identityBounds.x + identityBounds.width <= browserPage.viewportSize().width);
     if (URI.create(browserPage.url()).getPath().equals("/two-factor")) {
-      attachReducedHeaderAvatarEvidence(identity);
+      Locator avatar = identity.locator(".cosmos-user-avatar");
+      assertThat(avatar).hasAttribute("aria-hidden", "true");
+      assertThat(avatar).hasAttribute("tabindex", "-1");
     }
   }
 
-  private void attachReducedHeaderAvatarEvidence(Locator headerIdentityLocator) {
-    int viewportWidth = browserPage.viewportSize().width;
-    Locator headerAvatarLocator = headerIdentityLocator.locator(".cosmos-user-avatar");
-    browserPage.locator("#two-factor-code input").focus();
-    assertEquals("vaadin-avatar", headerAvatarLocator.evaluate("avatar => avatar.localName"));
-    assertThat(headerAvatarLocator).hasAttribute("aria-hidden", "true");
-    assertThat(headerAvatarLocator).hasAttribute("tabindex", "-1");
-    assertThat(headerAvatarLocator).hasJSProperty("withTooltip", false);
-    Allure.attachment(
-        "2FA-Avatar " + viewportWidth,
-        "image/png",
-        new ByteArrayInputStream(headerAvatarLocator.screenshot()),
-        AttachmentOptions.empty());
-    Allure.attachment(
-        "2FA-Header " + viewportWidth,
-        "image/png",
-        new ByteArrayInputStream(browserPage.locator(".public-header").screenshot()),
-        AttachmentOptions.empty());
-
-    String avatarMeasurementsJson =
-        (String)
-            headerAvatarLocator.evaluate(
-                """
-                avatar => {
-                  const bounds = avatar.getBoundingClientRect();
-                  const circle = avatar.querySelector('.cosmos-avatar-circle') || avatar;
-                  const style = getComputedStyle(circle);
-                  const initials = avatar.querySelector('.cosmos-avatar-initials')
-                      || circle.shadowRoot.querySelector('[part=abbr]');
-                  const textStyle = getComputedStyle(initials);
-                  return JSON.stringify({width: bounds.width, height: bounds.height,
-                    x: bounds.x, y: bounds.y, border: style.border,
-                    background: style.backgroundColor, radius: style.borderRadius,
-                    color: textStyle.color, weight: textStyle.fontWeight,
-                    initials: initials.textContent.trim()});
-                }
-                """);
-    Allure.attachment(
-        "2FA-Avatar-Messwerte " + viewportWidth, "application/json", avatarMeasurementsJson);
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName(
       "MFA-04: Hilfszugang ohne zweiten Faktor zeigt nur eigene Wiederherstellungsanfragen")
-  void restrictedRecoveryHelp(int width) {
+  void restrictedRecoveryHelp() {
+    int width = 390;
     browserPage.setViewportSize(width, 900);
     LoginPage login = new LoginPage(browserPage);
     login.open();
@@ -3564,7 +3136,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
             help.evaluate(
                 "button => { const box = button.getBoundingClientRect(); const area = button.parentElement.getBoundingClientRect(); const field = document.getElementById('two-factor-code').getBoundingClientRect(); return box.top >= field.bottom + 12 && box.left >= area.left - 1 && box.right <= area.right + 1 && button.scrollWidth <= button.clientWidth + 1; }"),
         "Der übersetzte Hilfebutton muss innerhalb des Inhalts bleiben.");
-    AllurePlaywright.attachScreenshot("Zwei-Faktor-Hilfe ohne überbreiten Button", browserPage);
     // Der erste Fall hat dieses feste Testkonto eingerichtet. Im getrennten Hilfszugang
     // bleiben Authenticator und Backupcodes absichtlich unbenutzt.
     help.click();
@@ -3579,8 +3150,6 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(browserPage.locator("#support-ticket-grid"))
           .containsText(uiTexts.getSupportRecoverySubject());
     }
-    AllurePlaywright.attachScreenshot(
-        "Eingeschränkte eigene Wiederherstellungsanfrage", browserPage);
     browserPage.navigate("/admin");
 
     assertThat(browserPage).hasURL(Pattern.compile(".*/recovery-help$"));

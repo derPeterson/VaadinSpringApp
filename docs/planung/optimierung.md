@@ -13,8 +13,9 @@ Die Erfahrungswerte am Entwicklungsrechner liegen bei rund 20–30 GB je
 Sprachlauf und drei bis vier Stunden für eine grüne Runde in DE und EN.
 Mit Korrekturen und Nachtests am offenen Testbedarf wurden rund 120 GB
 zusätzliche Daten und 13 bis 15 Stunden beobachtet. Der letzte dokumentierte
-Gesamtlauf umfasste 389 Browserfälle je Sprache. Die Ursachen für Zeit- und
-Speicherverbrauch sind noch zu messen. Bis zur Verbesserung greift der dokumentierte
+Gesamtlauf umfasste 389 Browserfälle je Sprache. Wiederholte Abläufe je
+Gerätebreite, erneuter Datenaufbau und Erfolgsbelege haben die gemessenen
+Vergleichsläufe verlängert und vergrößert. Bis zur vollständigen Prüfung greift der
 [Release-Übergangsweg](../releases.md#vorübergehend-ohne-browser-vollrunde).
 Für den lokalen Release `0.2.1` wurde auf ausdrückliche Freigabe die
 Gesamt-QA einschließlich Browser DE/EN und Sonar-Gate als Freigabebedingung
@@ -26,39 +27,22 @@ Entwicklungsrechner. Den einmaligen Image-Bau separat ausweisen. Als Sparziel
 vergleichbare Läufe messen. Die Zahl der Testfälle ergibt sich aus der
 benötigten Abdeckung.
 
-- [ ] Jede Browser-Testklasse und darin jede Prüfung einzeln sichten. Pro Klasse
-  die abgedeckten Abläufe, unverzichtbare Prüfungen und Kandidaten zum
-  Zusammenlegen, Verschieben oder Streichen mit Begründung festhalten.
-  Gemeinsame Browser- und Anwendungsfixtures, Page Objects und Testhelfer
-  auf wiederholte Navigation, Anmeldung, Datenaufbau und Wartezeiten prüfen.
-  Die Analyse klassenweise abschließen und daraus Arbeitspakete bilden.
-- [ ] Kritische Abläufe in Browsern absichern, etwa Anmeldung, Rechte,
-  Kontoverwaltung, Tickets, Benachrichtigungen und Konfiguration. Auf festen
-  Desktop-, Tablet- und Smartphone-Größen repräsentative responsive Abläufe
-  in DE/EN prüfen. Geeignete Kriterien sind erreichbare Aktionen, bedienbare
-  Dialoge, verständliche Fehlerzustände, lesbare Inhalte, passende Umbrüche
-  und ausbleibender störender Überlauf. Wiederholungen über Sprache und Größe
-  auf ihren jeweiligen zusätzlichen Erkenntniswert prüfen.
-- [ ] Rein kosmetische Detailprüfungen wie Icon-Varianten und genaue
-  Innenabstände aus der regulären Runde herausnehmen. Funktionale Folgen
-  wie verdeckte Aktionen und unbedienbare Layouts weiter absichern.
-  Fachregeln und Zeitgrenzen nach Möglichkeit mit JUnit prüfen. Für
-  notwendige zeitversetzte Browserabläufe kurze isolierte Testzeiten oder
-  steuerbare Zeit prüfen, bei unverändertem Anwendungsverhalten. Gezielte
-  Suites oder Einzelfälle für Nachtests nutzen.
-- [ ] Laufzeit und Spitzenbelegung für Image-Bau, Worker-Aufbau, Tests,
-  Nachtests und Berichtserstellung getrennt ermitteln. Vorhandene Berichte
-  und Größenmetadaten zuerst nutzen. Laufverzeichnisse und temporäre
-  Worker-Dateien getrennt von Maven-, Playwright- und Docker-Daten messen.
-  Traces, Screenshots und Report-Anhänge erfolgreicher Fälle auf ihren
-  Diagnosewert prüfen. Für erfolgreiche Läufe kompakte Ergebnisse und
-  für Fehlschläge gezielte Diagnosebelege vorsehen.
-- [ ] Nach der Optimierung Laufzeit, Spitzenbelegung und Abdeckung belegen.
-  Danach den bisherigen Release-Ablauf mit verpflichtender Gesamt-QA
-  wiederherstellen. Dazu gehören DE/EN am selben Image, Coverage und das
-  grüne Sonar-Gate für den Kandidaten. Die Übergangsausnahme dann entfernen.
+Die 48 Testklassen sind paketweise auf Deutsch und Englisch geprüft.
+Repräsentative Gerätebreiten decken die responsive Bedienung ab. Rollen,
+Zugriffsschutz, echte Testmails, Fristen und Neustarts bleiben abgedeckt.
+Die Messvergleiche zeigen pro Klasse, welche Abläufe zusammengeführt,
+welche Darstellungsdetails entfallen und welche Fachregeln die
+JUnit-Prüfungen übernehmen.
 
-### Erkenntnisse für die nächste Browser-Arbeit
+- [ ] Den optimierten Stand in einer vollständigen DE-/EN-Runde auf demselben
+  Image prüfen. Zeitgrenze, Abdeckung und Spitzenbelegung erfassen.
+  Die Messung für Laufordner, temporäre Worker-Dateien und Docker-/Maven-/
+  Playwright-Daten getrennt ausweisen.
+- [ ] Nach der vollständigen Prüfung den bisherigen Release-Ablauf mit
+  verpflichtender Gesamt-QA, Coverage und grünem Sonar-Gate wiederherstellen
+  und die Übergangsausnahme entfernen.
+
+### Ergebnisse der Browser-Arbeit
 
 Der Pilot `optimization-pilot` hat 39 Fälle aus sieben Klassen untersucht.
 Nach dem Umbau sind 35 Fälle je Sprache grün. Auf demselben Anwendungsimage
@@ -219,17 +203,30 @@ Der Test wartet bei Ersatzcodes auf die Wertübernahme, bevor er bestätigt.
 | DE | 33 → 19 | 1377,8 → 580,8 s (−57,8 %) | 1229,57 → 161,38 MiB (−86,9 %) |
 | EN | 33 → 19 | 1353,8 → 567,7 s (−58,1 %) | 1176,98 → 155,34 MiB (−86,8 %) |
 
-- [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
-  sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
-  betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
-  abbauen, wo die gleichen Verhaltensverträge weiter geprüft werden.
+Das Paket „Zwei-Faktor-Schutz und Tickets“ (`two-factor-and-tickets`) prüft
+Einrichtung, Anmeldung, Wiederherstellung, Ausgabe der Ersatzcodes, Berechtigungen,
+Ticketentwürfe und Live-Aktualisierung. Ablauf- und Neustartprüfungen bleiben
+mit ihrer echten Wirkung erhalten. Wiederholungen über Gerätebreiten und
+gestalterische Messwerte wurden reduziert.
 
-### Noch offene Klassenpakete
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 45 → 26 | 2535,0 → 1414,7 s (−44,2 %) | 3664,10 → 452,83 MiB (−87,6 %) |
+| EN | 45 → 26 | 2541,2 → 1410,3 s (−44,5 %) | 3610,34 → 437,31 MiB (−87,9 %) |
 
-- [ ] Zwei-Faktor-Schutz und Tickets
-  `TwoFactorBrowserTest`,
-  `TwoFactorLifecycleBrowserTest`,
-  `TwoFactorPushBrowserTest`
+#### Summe der 13 Paketmessungen
+
+Der Pilot verwendet ein eigenes Vergleichsimage und ist separat dokumentiert.
+Die Tabelle summiert die gezielten Läufe. Die vollständige Suite hat eine andere
+Verteilung der Klassen auf die Worker und eigene Aufbauzeiten.
+
+| Sprache | Fälle vorher → nachher | Summe der Laufzeiten | Summe der Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 354 → 251 | 171,2 → 91,2 min (−46,8 %) | 17,30 → 1,87 GiB (−89,2 %) |
+| EN | 354 → 251 | 169,5 → 90,6 min (−46,6 %) | 16,57 → 1,78 GiB (−89,3 %) |
+
+Die Fehlerberichte und Einzelwerte stehen im lokalen
+[Messvergleich](../../browser-tests/runs/optimierung/vergleich.md).
 
 ## Lombok – Bestandsanalyse und Umsetzung
 

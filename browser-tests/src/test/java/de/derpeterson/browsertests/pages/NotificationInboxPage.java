@@ -3,13 +3,11 @@ package de.derpeterson.browsertests.pages;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static de.derpeterson.app.config.AppRouteConstants.NOTIFICATIONS_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.path;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.BoundingBox;
 import de.derpeterson.browsertests.i18n.UiTexts;
 import io.qameta.allure.Step;
 import io.qameta.allure.playwright.AllurePlaywright;
@@ -164,49 +162,5 @@ public final class NotificationInboxPage {
     button(dialog(), uiTexts.getNotificationsClose()).last().click();
 
     assertThat(dialog()).hasCount(0);
-  }
-
-  private void assertRowContentSpacing(Locator row, boolean compact) {
-    int padding = compact ? 12 : 16;
-    int titleGap = compact ? 4 : 8;
-    int metadataGap = compact ? 8 : 12;
-    Locator title = row.locator(".cosmos-notification-title");
-    Locator titleLabel = title.locator("[part=label]");
-    Locator actions = row.locator(rowPartSelector(compact, "actions"));
-    assertThat(actions).isVisible();
-    assertThat(title.locator("vaadin-icon")).hasCount(0);
-    assertThat(titleLabel).hasCSS("text-align", "left");
-    assertThat(row).hasCSS("padding", padding + "px");
-    assertThat(row).hasCSS("border-left-width", "3px");
-
-    BoundingBox rowBounds = row.boundingBox();
-    BoundingBox titleBounds = title.boundingBox();
-    BoundingBox messageBounds = row.locator(rowPartSelector(compact, "message")).boundingBox();
-    BoundingBox metadataBounds = row.locator(rowPartSelector(compact, "meta")).boundingBox();
-    BoundingBox actionsBounds = actions.boundingBox();
-    assertEquals(rowBounds.x + padding + 3, titleLabel.boundingBox().x, 1);
-    assertEquals(titleBounds.x, messageBounds.x, 1);
-    assertEquals(titleBounds.x, metadataBounds.x, 1);
-    assertEquals(titleGap, messageBounds.y - titleBounds.y - titleBounds.height, 1);
-    assertEquals(metadataGap, metadataBounds.y - messageBounds.y - messageBounds.height, 1);
-    assertEquals(titleBounds.y, actionsBounds.y, 1);
-    assertTrue(actionsBounds.x >= titleBounds.x + titleBounds.width);
-    assertEquals(
-        rowBounds.x + rowBounds.width - padding - 1, actionsBounds.x + actionsBounds.width, 1);
-    assertEquals(
-        rowBounds.y + rowBounds.height - padding - 1, metadataBounds.y + metadataBounds.height, 1);
-  }
-
-  public void assertPreviewReadLine(Locator row, boolean unread) {
-    assertThat(row).hasCSS("border-left-color", unread ? "rgb(0, 119, 182)" : "rgb(148, 163, 184)");
-    assertRowContentSpacing(row, true);
-    CosmosFollowUpChecks.assertReadableBadge(
-        row.locator("vaadin-badge.cosmos-notification-preview-source"), 22);
-    CosmosFollowUpChecks.assertReadableBadge(
-        row.locator("vaadin-badge.cosmos-notification-preview-state"), 22);
-  }
-
-  private String rowPartSelector(boolean compact, String part) {
-    return ".cosmos-notification-" + (compact ? "preview-" : "inbox-") + part;
   }
 }

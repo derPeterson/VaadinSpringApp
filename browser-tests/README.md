@@ -111,20 +111,21 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `external-login` | Google/Microsoft mit eigenem OIDC-Anbieter, Admin-Anbietereinrichtung, freiwillige Profilfelder sowie bestehende Registrierungs-/Konto-/Sicherheitsfälle und Formularpanels | 48 |
 | `external-login-flow` | Google und Microsoft mit eigenem Anbieter, den jeweiligen Nachweisen, Anbietereinstellungen, Verknüpfungen, Kontaktänderung und Wiederanmeldung | 19 |
 | `external-login-settings` | Superadmin-Konfiguration mit 2FA, Neustart und Kontozugriff bei deaktivierten Anbietern | 3 |
-| `follow-up-regressions` | Anmeldewege, aktive und gespeicherte Sitzungen, 2FA-Hilfe und Ersatzcodes, Ticketliste und Live-Updates, Benachrichtigungsziele und Anwesenheitsauswahl | 18 |
-| `two-factor` | Einrichtung, erneute Anmeldung, aktionsgebundene Bestätigung, geschützter Faktorwechsel/Entfernen, Wiederherstellung mit dem letzten Ersatzcode nach Portal-/Google-/Microsoft-Anmeldung, Ersatzcodes/PDF, eingeschränkte Hilfe und Adminbearbeitung, Superadminrechte, Regelwechsel einer offenen Sitzung, echte Browser-/Anwendungsneustarts, Ticketaktivität und Inaktivität auch bei Push | 40 |
-| `two-factor-confirmation` | Nur Bestätigung mit nativer OTP-/Ersatzcodeumschaltung, geschützter Faktorwechsel und Hilfeanfrage auf Desktop/Smartphone | 2 |
-| `two-factor-otp` | Nur sechsstellige OTP-Eingaben: echter Anfangsfokus, Teilcodes, automatische Bestätigung nach Tippen und Einfügen, erneute Eingabe nach Fehler sowie freiwillige/verpflichtende Einrichtung, Anmeldung, Adminbestätigung, App-Wechsel und Wiederherstellung auf Desktop/Smartphone | 2 |
+| `follow-up-regressions` | Anmeldewege, aktive und gespeicherte Sitzungen, 2FA-Hilfe und Ersatzcodes, Ticketliste und Live-Updates, Benachrichtigungsziele und Anwesenheitsauswahl | 14 |
+| `two-factor` | Faktoreinrichtung und Wiederanmeldung, Ersatzcode und geschützte Ausgabe, Richtlinien, echte Neustarts, Tickets und Push | 23 |
+| `two-factor-and-tickets` | Vollständige 2FA-, Lifecycle- und Push-Klassen mit Ticketabläufen | 26 |
+| `two-factor-confirmation` | Bestätigung mit OTP- und Ersatzcodewechsel, geschützter Faktorwechsel und erreichbare Hilfe | 1 |
+| `two-factor-otp` | Sechsstellige Codes mit Fokus, Tastatur und Einfügen. Gültige Eingaben bestätigen automatisch in Einrichtung, Anmeldung, Wechsel und Wiederherstellung. | 1 |
 | `two-factor-ticket-filters` | Vorgangsfilter und Ticketsprung sowie kompakte Pagination mit 10, 20 und 50 Einträgen, erhaltenen Details und Antwortentwurf auf Desktop/Smartphone | 2 |
-| `two-factor-instructions` | Anleitungsvorschau und aufklappbare Anleitung im gemeinsamen Ticketverlauf, mit isoliertem Mailversand und unveränderten Zugriffsgrenzen auf Desktop/Smartphone | 2 |
-| `two-factor-ticket-panel` | Nur Ticketpanel-Darstellung aus MFA-19: Info-/Warnicons an der ersten Textzeile, zentriertes Icon bei Fließtext in der Anleitungsvorschau und rechtsbündige Werkzeugaktion, einschließlich Desktop-/Smartphone-Darstellung; zusätzlich Status-History ohne Nachrichtenzählung, öffentliche/interne Editorumschaltung, gespeicherter Vermerk und Ausschluss aus der Nutzeransicht; ohne Versand oder vollständige Glockenregression | 1 |
-| `two-factor-ticket-layout` | Nur administrative Ticketansicht: Übersicht mit Mindestbreite, responsivem Umbruch, vollständigen Tabs und Auswahlhinweis bei 1600/1280/1024/390 px; Tab-/Ticketauswahl in der URL und Wiederherstellung nach Browser-Refresh; ausgewähltes Ticketpanel mit Kopf, Werkzeugleiste und Footer vor/nach Übernahme; Fokusansicht und Wiederherstellen mit erhaltenem Entwurf auf Desktop/Smartphone; Tooltip-Mauszeiger an Avatar, Button und Texteingabe; zuständigkeitsabhängige Ticketzähler, Beobachten ein/aus, Nutzerabschluss mit/ohne Bearbeiter und live erledigte Glockenhinweise auf Desktop/Smartphone | 3 |
+| `two-factor-instructions` | Anleitungsvorschau und aufklappbare Anleitung im Ticketverlauf mit isoliertem Mailversand und Zugriffsgrenzen | 1 |
+| `two-factor-ticket-panel` | Ticketstatus und Entwurf beim Ansichtswechsel, Werkzeugaktionen, interner Vermerk und separate Nutzeransicht | 1 |
+| `two-factor-ticket-layout` | Ticketliste und Tabs über Desktop, Tablet und Smartphone, URL- und Entwurfserhalt, Fokusansicht und mobile Rückkehr sowie live aktualisierte Zähler | 2 |
 | `ticket-browser-details` | Gezielte Ticketprüfungen zu Navigationspunkt und Tooltip, Glockensprung bei aktivem Filter, responsiver Liste und Tabs, Lesezählern sowie Sichtbarkeit interner Vermerke und Bearbeiterdaten | 5 |
-| `two-factor-configuration` | Superadmin-Konfiguration mit Rollenwechsel, Erklärspalte, Feldhilfe und Rechteprüfung auf Desktop/Smartphone | 2 |
-| `two-factor-push` | Echte einminütige Inaktivitätsfrist, native Benutzereingabe gegenüber Hintergrundabrufen, gesperrte Vorschauupdates nach Ablauf und Live-Ticketpunkt außerhalb des Ticketsystems | 3 |
-| `two-factor-setup` | Verpflichtender Einstieg, QR/manueller Schlüssel, native OTP-Eingabe mit Einfügen und Tastatur sowie Kopierfehler auf Desktop/Smartphone | 2 |
-| `two-factor-recovery-output` | Gezielter Ersatzcode-/PDF-Nachtest auf Desktop und Smartphone: fehlgeschlagener Abruf ohne Fehlerdatei, echter Download ohne Navigation und ausdrückliche Sicherungsbestätigung; auf Desktop zusätzlich echter Ablauf der fünfminütigen Sicherheitsfrist bei weiterhin verfügbaren Codes und PDF | 2 |
-| `two-factor-lifecycle` | Sprachwechsel während Mailcode/QR/Codeausgabe/Hilfe, Entzug der Superadminrolle bei zwei offenen Konfigurationen sowie Startfreigabe und Neustart mit gespeicherten Entwicklungsausnahmen | 5 |
+| `two-factor-configuration` | Superadmin-Konfiguration mit Rollenwahl, Feldhilfe und Rechteprüfung | 1 |
+| `two-factor-push` | Echte einminütige Inaktivitätsfrist, native Benutzereingabe gegenüber Hintergrundabrufen, gesperrte Vorschauupdates nach Ablauf und Live-Ticketpunkt außerhalb des Ticketsystems | 2 |
+| `two-factor-setup` | Verpflichtender Einstieg, QR-Code, manueller Schlüssel und bedienbare Codeeingabe | 1 |
+| `two-factor-recovery-output` | Ersatzcodes und echter PDF-Download, zusätzlich die erhaltene Ausgabe nach Ablauf der Fünf-Minuten-Frist | 1 |
+| `two-factor-lifecycle` | Sprachwechsel während Mailcode/QR/Codeausgabe/Hilfe, Entzug der Superadminrolle bei zwei offenen Konfigurationen sowie Startfreigabe und Neustart mit gespeicherten Entwicklungsausnahmen | 3 |
 | `external-login-layout` | Getrennte Anmelde- und Registrierungsbereiche, erreichbare Aktionen, Kontoreiter nach dem Neuladen, Bestätigungsdialoge, Anbieterentwürfe und Feldhilfen | 9 |
 | `registration` | Registrierung bis zur ausstehenden Bestätigung auf dem Smartphone, Pflichtfelder und Korrektur fehlerhafter Angaben | 3 |
 | `verification` | Echte Aktivierungsmails und Linkzustände, ausstehender Nachweis, Rollen bei der Kontoanlage und Startkonto mit Verifikationspflicht | 8 |
@@ -147,8 +148,8 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `user-administration` | Vollständige Klassen für Benutzerrechte, Verwaltung, Filter und Anwesenheitsstatus | 27 |
 | `metric-cards` | Kontenzahl und Postfach-Kennzahlen folgen Änderungen, Filtern und Sprache | 2 |
 | `confirmation-dialog` | Sammellesebestätigung in Postfach und Glocke. Abbruchwege, Fokus und bestätigte Lesemarkierung am Smartphone prüfen. | 1 |
-| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 9 |
-| `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 9 |
+| `native-confirmations` | Benachrichtigungen, Sitzungen, Profilbild, Formularschutz, Benutzerlöschung, Mailwarteschlange und Wiederherstellungsanleitung | 8 |
+| `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 7 |
 | `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
 | `native-cards` | Erreichbarkeit der Konto- und Verwaltungskarten auf Desktop und Smartphone, Mailqueue-Assistent und Ticketablauf mit Direktlink | 2 |
 | `account-forms` | Registrierung und Benutzeranlage/-bearbeitung, Speichern und Korrektur von Eingabefehlern | 6 |
@@ -163,7 +164,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `user-status` | Manuelle Wahl, Live-Anzeige in zweitem Tab, Abwesenheit/Rückkehr | 2 |
 | `configuration` | Konfiguration speichern, validieren und wiederherstellen. Feldhilfen, Formularschutz, Offline-Zustand und Rollen prüfen. | 14 |
 | `configuration-follow-up` | Feldhilfen, Zeitfelder und Entwurfschutz in Konfiguration, Sitzungsfristen und SMTP-Wechsel | 7 |
-| `configuration-field-help` | Feldhilfen in Konfiguration, Anmeldeanbietern und 2FA-Regeln | 6 |
+| `configuration-field-help` | Feldhilfen in Konfiguration, Anmeldeanbietern und 2FA-Regeln | 5 |
 | `operations` | Persistenz ohne Bootstrap, zwei eigene SMTP-Ziele und echte begrenzte Transportfehler mit einem kurzen Testintervall | 3 |
 | `operations-and-maintenance` | Infrastruktur, Neustart und SMTP sowie Wartungsmodus mit allen Rollen | 16 |
 | `mail-queue-resolution` | Echte SMTP-Ablehnung und Antwortabbruch, Mindestfrist, wartende Übernahme ohne zweiten Klick, Rechteentzug und Queue-Reiter | 8 |
@@ -176,10 +177,10 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 24 |
 | `login-layout` | Anmeldung bei vier Fenstergrößen, Maus- und Tastaturbedienung, Anmeldefehler, erfolgreiche Wiederholung und Link zur Registrierung | 5 |
 | `responsive-foundation` | Gemeinsame Auswahl der vollständigen Klassen für Hintergrund, responsiven Login und native Karten | 9 |
-| `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
+| `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 11 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 21 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
-| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 29 |
+| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 27 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |

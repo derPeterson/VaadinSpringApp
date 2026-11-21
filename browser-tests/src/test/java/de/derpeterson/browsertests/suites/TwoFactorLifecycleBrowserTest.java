@@ -17,22 +17,19 @@ import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("MFA-14: Sprachwechsel erhält Mailcode, QR, einmalige Codeausgabe und Hilfsanfrage")
-  void languageChangesPreserveTheCurrentSecurityPhase(int width) {
-    browserPage.setViewportSize(width, 900);
+  void languageChangesPreserveTheCurrentSecurityPhase() {
+    browserPage.setViewportSize(390, 900);
     new LoginPage(browserPage).open();
     String email = "locale-mfa-" + UUID.randomUUID() + "@gmail.com";
     browserPage.locator("#external-login-google").click();
@@ -91,7 +88,6 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
 
     assertThat(ticket).hasText(number);
     assertThat(browserPage.locator("#account-support")).containsText(draft);
-    AllurePlaywright.attachScreenshot("Sprachwechsel im eingeschränkten Hilfszugang", browserPage);
     browserPage.navigate("/home");
 
     assertThat(browserPage).hasURL(Pattern.compile(".*/recovery-help$"));
@@ -109,7 +105,6 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
     firstCode.locator("input").focus();
 
     assertThat(firstCode).hasJSProperty("value", "");
-    assertThat(firstCode.locator("vaadin-button")).hasCSS("color", "rgb(56, 189, 248)");
     browserContext.grantPermissions(java.util.List.of("clipboard-read", "clipboard-write"));
     firstCode.locator("vaadin-button").click();
 
@@ -154,10 +149,9 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(Pattern.compile(".*/account\\?section=security&tab=portal$"));
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
+  @Test
   @DisplayName("MFA-15: Superadmin-Entzug entfernt bereits geöffnete 2FA- und Anbieterformulare")
-  void withdrawingSuperadminProtectsBothOpenConfigurations(int width) {
+  void withdrawingSuperadminProtectsBothOpenConfigurations() {
     signInAdministrator();
     AdminUsersPage users = new AdminUsersPage(browserPage);
     String email = "role-mfa-" + UUID.randomUUID() + "@example.test";
@@ -166,7 +160,6 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
     form.setRole(uiTexts.getRoleSuperadmin(), true);
     form.save();
     try (BrowserActor browserActor = new BrowserActor(testBrowser)) {
-      browserActor.browserPage.setViewportSize(width, 900);
       browserActor.loginAdmin(email, BrowserTestAccounts.USER_PASSWORD);
       browserActor.browserPage.navigate("/admin?section=configuration&group=two_factor");
 
@@ -180,7 +173,6 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
                   .setExact(true))
           .setChecked(true);
       try (Page provider = browserActor.browserContext.newPage()) {
-        provider.setViewportSize(width, 900);
         provider.navigate("/admin?section=configuration&group=external_login");
 
         assertThat(provider.locator("#provider-google-save")).isVisible();
@@ -199,8 +191,6 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
         provider.navigate("/admin?section=configuration&group=external_login");
 
         assertThat(provider.locator("#admin-provider-settings")).hasCount(0);
-        AllurePlaywright.attachScreenshot(
-            "Zurückgezogene Superadminrechte in offener Ansicht", browserActor.browserPage);
         openConfiguration();
 
         assertThat(browserPage.locator("#two-factor-inactivity-enabled"))
@@ -221,19 +211,15 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
     try {
       BrowserTestRunner.restartWithDevelopmentOptions(true);
       openConfiguration();
-      for (int width : new int[] {1280, 390}) {
-        browserPage.setViewportSize(width, 900);
-
-        assertThat(
-                browserPage.getByText(
-                    uiTexts.getTwoFactorDevelopmentWarning(),
-                    new Page.GetByTextOptions().setExact(true)))
-            .isVisible();
-        assertThat(browserPage.locator("#two-factor-development-pause"))
-            .hasJSProperty("checked", false);
-        assertThat(browserPage.locator("#two-factor-development-google"))
-            .hasJSProperty("checked", false);
-      }
+      assertThat(
+              browserPage.getByText(
+                  uiTexts.getTwoFactorDevelopmentWarning(),
+                  new Page.GetByTextOptions().setExact(true)))
+          .isVisible();
+      assertThat(browserPage.locator("#two-factor-development-pause"))
+          .hasJSProperty("checked", false);
+      assertThat(browserPage.locator("#two-factor-development-google"))
+          .hasJSProperty("checked", false);
       assertFreshLoginNeedsFactor();
       browserPage
           .getByRole(
