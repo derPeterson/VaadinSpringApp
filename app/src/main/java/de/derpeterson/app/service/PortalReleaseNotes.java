@@ -33,6 +33,9 @@ public class PortalReleaseNotes {
   // Innerhalb eines Releases trennen nur Deutsch und Englisch die Sprachabschnitte.
   private static final Pattern LANGUAGE_HEADING = Pattern.compile("(?m)^### (DE|EN)\\h*$");
   private static final String TITLE_PREFIX = "#### ";
+  // Der abschließende Technikabschnitt gehört ausschließlich zum Changelog.
+  private static final Pattern TECHNICAL_CHANGES_HEADING =
+      Pattern.compile("(?m)^#### (?:Technische Änderungen|Technical changes)\\h*$");
   // Die beiden Überschriften bilden die redaktionelle Struktur einer hervorgehobenen Ausgabe.
   private static final Pattern HIGHLIGHTS_HEADING = Pattern.compile("(?m)^##### (Highlights)\\h*$");
   private static final Pattern IMPROVEMENTS_HEADING =
@@ -102,7 +105,7 @@ public class PortalReleaseNotes {
 
       LocalDate releasedOn = LocalDate.parse(releaseHeadingMatcher.group(2));
       String releaseBody = releaseSection.substring(releaseHeadingMatcher.end());
-      visibleReleases.add(parseRelease(releaseVersion, releasedOn, releaseBody));
+      parseRelease(releaseVersion, releasedOn, releaseBody).ifPresent(visibleReleases::add);
     }
 
     visibleReleases.sort(
@@ -112,7 +115,8 @@ public class PortalReleaseNotes {
     return List.copyOf(visibleReleases);
   }
 
-  private static Release parseRelease(Version version, LocalDate releasedOn, String releaseBody) {
+  private static Optional<Release> parseRelease(
+      Version version, LocalDate releasedOn, String releaseBody) {
     Matcher languageHeadingMatcher = LANGUAGE_HEADING.matcher(releaseBody);
     if (!languageHeadingMatcher.find()
         || !"DE".equals(languageHeadingMatcher.group(1))
@@ -128,8 +132,27 @@ public class PortalReleaseNotes {
     if (languageHeadingMatcher.find()) {
       throw new IllegalArgumentException("Duplicate release language");
     }
-    return new Release(
-        version.toString(), releasedOn, parseText(germanBody), parseText(englishBody));
+
+    Optional<ReleaseText> germanText = parsePortalText(germanBody);
+    Optional<ReleaseText> englishText = parsePortalText(englishBody);
+    if (germanText.isPresent() != englishText.isPresent()) {
+      throw new IllegalArgumentException("Portal release notes must be present in both languages");
+    }
+    return germanText.map(releaseText ->
+        new Release(version.toString(), releasedOn, releaseText, englishText.orElseThrow()));
+  }
+
+  private static Optional<ReleaseText> parsePortalText(String releaseBody) {
+    Matcher technicalChangesMatcher = TECHNICAL_CHANGES_HEADING.matcher(releaseBody);
+    if (!technicalChangesMatcher.find()) {
+      return Optional.of(parseText(releaseBody));
+    }
+
+    String portalMarkdown = releaseBody.substring(0, technicalChangesMatcher.start());
+    if (portalMarkdown.isBlank()) {
+      return Optional.empty();
+    }
+    return Optional.of(parseText(portalMarkdown));
   }
 
   private static ReleaseText parseText(String releaseBody) {

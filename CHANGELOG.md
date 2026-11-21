@@ -4,7 +4,19 @@
 
 ### DE
 
+#### Technische Änderungen
+
+- Browser-Test-Suite deutlich gestrafft. Doppelte Abläufe zusammengeführt,
+  maßgebliche Gerätebreiten für die responsive Bedienung beibehalten und die
+  gespeicherten Diagnosebelege erfolgreicher Tests reduziert.
+
 ### EN
+
+#### Technical changes
+
+- Streamlined the browser test suite. Combined duplicate scenarios, kept the
+  viewport sizes needed to verify responsive behavior, and reduced diagnostic
+  artifacts saved for passing tests.
 
 ## [0.2.1] - 2026-11-21
 

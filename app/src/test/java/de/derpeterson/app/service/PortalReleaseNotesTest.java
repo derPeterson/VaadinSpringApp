@@ -57,6 +57,10 @@ class PortalReleaseNotesTest {
 
         - Mit Details
 
+      #### Technische Änderungen
+
+      - Browsertests gestrafft.
+
       ### EN
       #### Portal updates
 
@@ -69,6 +73,10 @@ class PortalReleaseNotesTest {
       ##### Further improvements
 
       - New sorting order
+
+      #### Technical changes
+
+      - Streamlined the browser tests.
       """;
 
   @Test
@@ -100,11 +108,13 @@ class PortalReleaseNotesTest {
             "Der kurze Einstieg.",
             "##### Highlights",
             "##### Weitere Verbesserungen",
-            "![Empfängersuche](/images/release-notes/0.2.0/recipients.png)");
+            "![Empfängersuche](/images/release-notes/0.2.0/recipients.png)")
+        .doesNotContain("Technische Änderungen", "Browsertests gestrafft");
     assertThat(latestRelease.textFor(Locale.ENGLISH).title()).isEqualTo("Portal updates");
     assertThat(latestRelease.textFor(Locale.ENGLISH).markdown())
         .contains("A short introduction.", "##### Further improvements")
-        .doesNotContain("Der kurze Einstieg.");
+        .doesNotContain(
+            "Der kurze Einstieg.", "Technical changes", "Streamlined the browser tests");
 
     FeaturedRelease germanRelease = latestRelease.textFor(Locale.GERMAN).featured().orElseThrow();
     assertThat(germanRelease.introduction()).isEqualTo("Der kurze Einstieg.");
@@ -144,19 +154,56 @@ class PortalReleaseNotesTest {
     assertThat(germanDownload.markdown())
         .startsWith("# Neues im Portal\n\nVersion 0.2.0 · 2026-11-20\n\nDer kurze Einstieg.")
         .contains("- **Empfänger finden**\n  Übersichtliche [Empfängerliste](/notifications)")
-        .doesNotContain("nav-icon", "Portal updates", "Erstes Portal", "Entwurf");
+        .doesNotContain(
+            "nav-icon",
+            "Portal updates",
+            "Erstes Portal",
+            "Entwurf",
+            "Technische Änderungen",
+            "Browsertests gestrafft");
 
     MarkdownDownload englishDownload = releases.getFirst().markdownDownload(Locale.US);
     assertThat(englishDownload.fileName()).isEqualTo("release-notes-0.2.0-en.md");
     assertThat(englishDownload.markdown())
         .startsWith("# Portal updates\n\nVersion 0.2.0 · 2026-11-20\n\nA short introduction.")
         .contains("- New sorting order")
-        .doesNotContain("Erstes Portal", "First portal release", "Draft", "Neues im Portal");
+        .doesNotContain(
+            "Erstes Portal",
+            "First portal release",
+            "Draft",
+            "Neues im Portal",
+            "Technical changes",
+            "Streamlined the browser tests");
 
     MarkdownDownload earlierDownload = releases.getLast().markdownDownload(Locale.ENGLISH);
     assertThat(earlierDownload.fileName()).isEqualTo("release-notes-0.1.0-en.md");
     assertThat(earlierDownload.markdown())
         .isEqualTo("# Version 0.1.0\n\n2026-11-18\n\n- First portal release\n");
+  }
+
+  @Test
+  void technicalOnlyReleaseDoesNotReplaceTheLatestPortalRelease() {
+    String technicalRelease =
+        """
+        ## [0.2.1] - 2026-11-21
+
+        ### DE
+
+        #### Technische Änderungen
+
+        - Browser-Berichte verkleinert.
+
+        ### EN
+
+        #### Technical changes
+
+        - Reduced the size of browser reports.
+        """;
+
+    assertThat(PortalReleaseNotes.parse(CHANGELOG + "\n" + technicalRelease, "0.2.1"))
+        .extracting(Release::version)
+        .containsExactly("0.2.0", "0.1.0");
+    assertThat(PortalReleaseNotes.parse(technicalRelease, "0.2.1")).isEmpty();
   }
 
   @Test
@@ -167,6 +214,28 @@ class PortalReleaseNotesTest {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> PortalReleaseNotes.parse(incompleteChangelog, "0.2.1-SNAPSHOT"))
         .withMessage("Missing English release notes");
+  }
+
+  @Test
+  void technicalNotesCannotSubstituteForMissingPortalTranslation() {
+    String incompleteChangelog =
+        """
+        ## [0.2.1] - 2026-11-21
+
+        ### DE
+
+        - Benachrichtigungen schneller finden.
+
+        ### EN
+
+        #### Technical changes
+
+        - Reduced the size of browser reports.
+        """;
+
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> PortalReleaseNotes.parse(incompleteChangelog, "0.2.1"))
+        .withMessage("Portal release notes must be present in both languages");
   }
 
   @Test

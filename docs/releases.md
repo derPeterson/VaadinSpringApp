@@ -29,10 +29,20 @@ sind keine Voraussetzung und werden durch einen lokalen Release nicht eingericht
 
 [CHANGELOG.md](../CHANGELOG.md) ist die eine redaktionelle Quelle. Oben steht
 `## [Unreleased]`, darunter jeweils `### DE` und `### EN`. Releaseabschnitte heißen
-`## [X.Y.Z] - YYYY-MM-DD`. Beide Sprachen beschreiben dieselben nutzbaren Funktionen
-oder wichtigen Fehlerkorrekturen; keine Buttonverschiebungen oder Commitchronik.
-Bei fachlicher Featureabnahme ergänzen, beim Review prüfen. Leere unveröffentlichte
-Sprachabschnitte sind erlaubt, leere Releases oder einseitige Übersetzungen nicht.
+`## [X.Y.Z] - YYYY-MM-DD`. Beide Sprachen beschreiben dieselben wesentlichen
+Verbesserungen, Fehlerkorrekturen und größeren technischen Arbeitspakete. Bei
+fachlicher Abnahme ergänzen und beim Review prüfen. Leere unveröffentlichte
+Sprachabschnitte sind erlaubt. Veröffentlichte Notizen brauchen Inhalt in beiden
+Sprachen.
+
+Größere technische Arbeitspakete wie die Optimierung der Browser-Test-Suite unter
+`#### Technische Änderungen` (DE) und `#### Technical changes` (EN) zusammenfassen.
+Der Technikabschnitt steht am Ende des jeweiligen Sprachabschnitts. Gibt es
+Portalnotizen, stehen sie in beiden Sprachen vor den technischen Änderungen.
+Bei einem rein technischen Release genügt der Technikabschnitt in beiden Sprachen.
+Kleine Aufräumarbeiten, kosmetische Korrekturen und einzelne Umstellungen bleiben
+in der Git-Historie.
+
 Für „Was ist neu?“ übernimmt der Build die Datei in den Classpath. Innerhalb
 der Sprachabschnitte beginnen redaktionelle Titel mit `#### `. Unterabschnitte
 wie `Highlights` und `Weitere Verbesserungen` beziehungsweise
@@ -51,15 +61,18 @@ Screenshot mit Beispieldaten liegt unter `app/src/main/resources/META-INF/resour
 Die beiden Sprachabschnitte können dieselbe Bilddatei mit passendem Alternativtext
 über `/images/release-notes/` referenzieren.
 
-Release-Builds zeigen datierte Ausgaben bis einschließlich ihrer eigenen Version.
-Dadurch erscheinen die Notizen bereits im Kandidaten-JAR, das vor dem Tag geprüft
-und anschließend unverändert aufbewahrt wird. Snapshot-Builds zeigen nur kleinere
-Versionen. `Unreleased` bleibt in beiden Fällen ausgeblendet.
+Release-Builds berücksichtigen datierte Ausgaben bis einschließlich ihrer eigenen
+Version. Die öffentlichen Notizen des Releases erscheinen dadurch bereits im
+Kandidaten-JAR, das vor dem Tag geprüft und anschließend unverändert aufbewahrt
+wird. Snapshot-Builds berücksichtigen nur kleinere Versionen. `Unreleased` bleibt
+in beiden Fällen ausgeblendet. Das Portal verwendet in beiden Sprachen den Inhalt
+vor dem Technikabschnitt. Rein technische Releases werden in „Was ist neu?“
+übersprungen. Oben bleibt die jüngste Ausgabe mit Portalnotizen sichtbar.
 
 Jede sichtbare Ausgabe lässt sich in der eingestellten Portalsprache als
 Markdown-Datei herunterladen. Bei der aktuellen Version steht der Button rechts
 im Kopf, bei älteren Ausgaben rechts unter den Notizen im aufgeklappten Eintrag.
-Die Datei enthält Titel, Version, Datum und die Notizen der gewählten Ausgabe.
+Die Datei enthält Titel, Version, Datum und dieselben Portalnotizen wie die Seite.
 
 Das ausführbare JAR liegt versionsunabhängig unter `app/target/app.jar`.
 `META-INF/build-info.properties` im gepackten Spring-Boot-JAR enthält Projektversion,
