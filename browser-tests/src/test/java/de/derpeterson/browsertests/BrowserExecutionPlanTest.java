@@ -231,7 +231,6 @@ class BrowserExecutionPlanTest {
                   "superadminCanExplicitlyCreateUncheckedAccount",
                   "developmentAccountIsExplicitAndDoesNotSendAccountMail",
                   "bootstrapAccountCanRequireVerification",
-                  "realMailAllowsActivationAndLogin",
                   "usedLinkRemainsSuccessfulForActiveAccount",
                   "invalidAndMissingTokensHaveDefinedUiBehavior",
                   "signInDetailsDistinguishAccountAndSessionMethods",

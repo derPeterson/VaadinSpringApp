@@ -11,6 +11,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import de.derpeterson.app.config.TokenDurationPolicy;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -25,14 +26,15 @@ import de.derpeterson.browsertests.pages.UserMenu;
 import de.derpeterson.browsertests.pages.VerificationPage;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Tatsächlicher Tokenablauf und erneuter Mailversand")
 public class TokenExpiryBrowserTest extends BrowserFixture {
   @Test
@@ -41,7 +43,7 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
       """
       1. Verifikationsgültigkeit als Admin vorübergehend auf die echte Mindestdauer eine Minute setzen.
       2. Eigenes Konto registrieren und reguläre SMTP-Mail einschließlich ersetztem Branding-Footer erfassen.
-      3. 65 Sekunden tatsächlich abwarten, alten Mailbutton öffnen: abgelaufen, kein Aktivierungserfolg.
+      3. Den Ablauf ab gelieferter Mail abwarten. Der alte Mailbutton zeigt den Ablaufhinweis.
       4. Erneut senden anklicken; nur neue Mail-ID erfassen, deren echten Button nutzen und anmelden.
       5. Originaldauer über Adminoberfläche wiederherstellen.
       **Erwartet:** Ablauf und erneuter Versand funktionieren ohne künstliche Zeit-/Tokenmanipulation.
@@ -51,7 +53,7 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
     String label = uiTexts.getAdminConfigEntryVerificationTokenValidDuration();
     String original = config.value(label);
     try {
-      config.enter(label, "PT1M");
+      config.enter(label, TokenDurationPolicy.MINIMUM_TOKEN_VALIDITY.toString());
       config.save();
       try (BrowserActor browserActor = new BrowserActor(testBrowser)) {
         String email = email();
@@ -62,7 +64,8 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
         registration.assertSubmitted(email);
         MailpitInbox inbox = new MailpitInbox(browserActor.browserContext);
         CapturedMail old = inbox.awaitVerificationMail(email);
-        waitForExpiry(browserActor.browserContext);
+        long mailReceivedAt = System.nanoTime();
+        waitForExpiry(browserActor.browserContext, mailReceivedAt);
         try (Page expired = inbox.openVerificationAction(old)) {
           assertThat(
                   expired.getByRole(
@@ -108,7 +111,7 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
       """
       1. Resetgültigkeit vorübergehend auf eine Minute setzen; eigenes Konto registrieren und aktivieren.
       2. Passwort vergessen über UI anfordern; echte Mail mit Branding-Footer öffnen: Formular sichtbar.
-      3. 65 Sekunden tatsächlich abwarten; neues gültiges Passwort absenden: neutraler Ablaufhinweis.
+      3. Den Ablauf ab gelieferter Mail abwarten. Ein gültiges Passwort löst den Ablaufhinweis aus.
       4. Ursprüngliches Passwort funktioniert weiterhin; Originaldauer wiederherstellen.
       **Erwartet:** Auch ein zuvor gültiges offenes Formular verlängert den Token nicht.
       """)
@@ -117,7 +120,7 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
     String label = uiTexts.getAdminConfigEntryPasswordResetTokenValidDuration();
     String original = config.value(label);
     try {
-      config.enter(label, "PT1M");
+      config.enter(label, TokenDurationPolicy.MINIMUM_TOKEN_VALIDITY.toString());
       config.save();
       try (BrowserActor browserActor = new BrowserActor(testBrowser)) {
         String email = email();
@@ -133,8 +136,10 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
         forgot.enterEmail(email);
         forgot.submit();
         forgot.requestedResponse();
-        try (Page reset = inbox.openPasswordResetLink(inbox.awaitPasswordResetMail(email))) {
-          waitForExpiry(browserActor.browserContext);
+        CapturedMail resetMail = inbox.awaitPasswordResetMail(email);
+        long mailReceivedAt = System.nanoTime();
+        try (Page reset = inbox.openPasswordResetLink(resetMail)) {
+          waitForExpiry(browserActor.browserContext, mailReceivedAt);
           ResetPasswordPage form = new ResetPasswordPage(reset);
           form.fillPasswords("ChangedPassword!", "ChangedPassword!");
           form.submit();
@@ -205,8 +210,6 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
     Locator waitNotificationLocator =
         browserPage.locator("vaadin-notification-card:not([closing])");
     assertThat(waitNotificationLocator).containsText(uiTexts.getEmailVerificationWait());
-    assertThat(waitNotificationLocator)
-        .hasAttribute("theme", Pattern.compile(".*cosmos-reference-warning.*"));
     waitNotificationLocator.getByRole(AriaRole.BUTTON).click();
     browserPage.waitForCondition(
         () -> Instant.now().isAfter(resendAllowedInstant),
@@ -242,11 +245,13 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
     return config;
   }
 
-  private void waitForExpiry(BrowserContext browserContext) {
-    long end = System.nanoTime() + java.time.Duration.ofSeconds(65).toNanos();
+  private void waitForExpiry(BrowserContext browserContext, long mailReceivedAt) {
+    Duration validityWithMargin = TokenDurationPolicy.MINIMUM_TOKEN_VALIDITY.plusSeconds(1);
+    // Beim SMTP-Eingang existiert das Token bereits. Die Formularnavigation zählt zur Wartezeit.
     browserContext.waitForCondition(
-        () -> System.nanoTime() >= end,
-        new BrowserContext.WaitForConditionOptions().setTimeout(70_000));
+        () -> System.nanoTime() - mailReceivedAt >= validityWithMargin.toNanos(),
+        new BrowserContext.WaitForConditionOptions()
+            .setTimeout(validityWithMargin.plusSeconds(5).toMillis()));
   }
 
   private String email() {

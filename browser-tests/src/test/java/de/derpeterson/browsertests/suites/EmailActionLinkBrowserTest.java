@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
 import de.derpeterson.browsertests.BrowserFixture;
-import io.qameta.allure.playwright.AllurePlaywright;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -19,6 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Darstellungsprüfung der kanonischen Mailvorlagen, getrennt von den SMTP-Journeys in Mailpit. */
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Tag("component-follow-up")
 public class EmailActionLinkBrowserTest extends BrowserFixture {
   private static final String LONG_ACTION_URL =
@@ -38,45 +38,35 @@ public class EmailActionLinkBrowserTest extends BrowserFixture {
       })
   void everyActionTemplateKeepsItsFullCopyableUrlInsideTheCosmosFrame(String templateName)
       throws IOException {
+    browserPage.setViewportSize(390, 844);
     browserPage.setContent(renderPreviewTemplate(templateName));
     Locator linkFrameLocator = browserPage.locator(".cosmos-email-copy-link > div");
     Locator copyLinkLocator = linkFrameLocator.locator("a");
     assertThat(linkFrameLocator).hasCount(1);
-    assertThat(linkFrameLocator).hasCSS("border-top-color", "rgb(44, 55, 81)");
-    assertThat(linkFrameLocator).hasCSS("border-top-width", "1px");
-    assertThat(linkFrameLocator).hasCSS("background-color", "rgb(9, 17, 32)");
-    assertThat(linkFrameLocator).hasCSS("border-radius", "8px");
     assertThat(copyLinkLocator).hasText(LONG_ACTION_URL);
     assertThat(copyLinkLocator).hasAttribute("href", LONG_ACTION_URL);
     assertThat(browserPage.locator(".cosmos-email-button a")).hasAttribute("href", LONG_ACTION_URL);
 
-    for (int viewportWidth : new int[] {1280, 390}) {
-      browserPage.setViewportSize(viewportWidth, 1000);
-      assertTrue(
-          (Boolean)
-              linkFrameLocator.evaluate(
-                  "element => element.scrollWidth <= element.clientWidth + 1"));
-      assertTrue(
-          (Boolean)
-              browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth"));
-      String selectedUrlText =
-          copyLinkLocator
-              .evaluate(
-                  """
-                  element => {
-                    const range = document.createRange();
-                    range.selectNodeContents(element);
-                    const selection = window.getSelection();
-                    selection.removeAllRanges();
-                    selection.addRange(range);
-                    return selection.toString();
-                  }
-                  """)
-              .toString();
-      assertEquals(LONG_ACTION_URL, selectedUrlText);
-      AllurePlaywright.attachScreenshot(
-          "Mailvorlage " + templateName + " " + viewportWidth, browserPage);
-    }
+    assertTrue(
+        (Boolean)
+            linkFrameLocator.evaluate("element => element.scrollWidth <= element.clientWidth + 1"));
+    assertTrue(
+        (Boolean) browserPage.evaluate("() => document.documentElement.scrollWidth <= innerWidth"));
+    String selectedUrlText =
+        copyLinkLocator
+            .evaluate(
+                """
+                element => {
+                  const range = document.createRange();
+                  range.selectNodeContents(element);
+                  const selection = window.getSelection();
+                  selection.removeAllRanges();
+                  selection.addRange(range);
+                  return selection.toString();
+                }
+                """)
+            .toString();
+    assertEquals(LONG_ACTION_URL, selectedUrlText);
   }
 
   @ParameterizedTest

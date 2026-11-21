@@ -125,6 +125,18 @@ geprüft. Die weiteren Abläufe decken die jeweiligen Fachsuiten ab.
 | DE | 33 → 18 | 220,0 → 141,7 s (−35,6 %) | 529,03 → 27,58 MiB (−94,8 %) |
 | EN | 33 → 18 | 216,7 → 138,6 s (−36,0 %) | 501,92 → 27,47 MiB (−94,5 %) |
 
+Das Paket „Verifikation, Mailvorlagen und Token“ (`verification-process`) prüft
+echte Aktivierungsmails, Zugriff vor der Bestätigung, Rollen bei der Kontoanlage
+und erneuten Versand. Alle vier Tokenfelder behalten eine Prüfung der
+Speichergrenze. Zwei Ablauftests messen die echte Mindestdauer ab Eingang
+der Testmail. Alle zehn Vorlagen werden weiterhin auf Deutsch und Englisch
+geprüft, die Aktionslinks in der schmalen Ansicht.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 32 → 25 | 503,4 → 301,1 s (−40,2 %) | 1048,04 → 135,04 MiB (−87,1 %) |
+| EN | 32 → 25 | 506,2 → 298,5 s (−41,0 %) | 975,73 → 124,98 MiB (−87,2 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
@@ -132,11 +144,6 @@ geprüft. Die weiteren Abläufe decken die jeweiligen Fachsuiten ab.
 
 ### Noch offene Klassenpakete
 
-- [ ] Verifikation, Mailvorlagen und Token
-  `VerificationBrowserTest`,
-  `TokenConfigurationBrowserTest`,
-  `TokenExpiryBrowserTest`,
-  `EmailActionLinkBrowserTest`
 - [ ] Konto und Sicherheit
   `AccountSettingsBrowserTest`,
   `AccountSecurityBrowserTest`,

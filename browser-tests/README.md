@@ -127,8 +127,9 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `two-factor-lifecycle` | Sprachwechsel während Mailcode/QR/Codeausgabe/Hilfe, Entzug der Superadminrolle bei zwei offenen Konfigurationen sowie Startfreigabe und Neustart mit gespeicherten Entwicklungsausnahmen | 5 |
 | `external-login-layout` | Getrennte Anmelde- und Registrierungsbereiche, erreichbare Aktionen, Kontoreiter nach dem Neuladen, Bestätigungsdialoge, Anbieterentwürfe und Feldhilfen | 9 |
 | `registration` | Registrierung bis zur ausstehenden Bestätigung auf dem Smartphone, Pflichtfelder und Korrektur fehlerhafter Angaben | 3 |
-| `verification` | Tatsächliche Aktivierungsmail und Links, eingeschränkte Bestätigungsseite, normale Adminanlage, Superadmin-Ausnahme und Startkonten mit Verifikationspflicht auf Desktop/Smartphone | 17 |
-| `email-verification` | `verification` plus Google-/Microsoft-Nachweis, Herkunft und verfügbare Anmeldewege sowie Passwortstatus vor/nach Einrichtung auf Desktop/Smartphone | 23 |
+| `verification` | Echte Aktivierungsmails und Linkzustände, ausstehender Nachweis, Rollen bei der Kontoanlage und Startkonto mit Verifikationspflicht | 8 |
+| `email-verification` | `verification` plus Google-/Microsoft-Nachweis, Herkunft und verfügbare Anmeldewege | 16 |
+| `verification-process` | Gemeinsame Auswahl für Verifikation, Mailvorlagen, Token-Grenzen und Ablauf | 25 |
 | `password-reset` | Echte Resetmail, Passwortwechsel, Fehler, Linkverhalten, Sprache neuer Anfragen und Tastaturbedienung bei schmaler Ansicht | 8 |
 | `public-panels` | E-Mail-Änderung und Reaktivierung über mobile Bestätigungsseiten mit echten Testmails | 2 |
 | `public-account-flows` | Gemeinsame Auswahl für Registrierung, Passwortreset, öffentliche Bestätigungen und Sprach-/Tastaturbedienung | 18 |
@@ -139,7 +140,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `account-settings` | Profil/Sprachen/E-Mail-Dialog, persistente Profilbilder, kompakte Geburtstage, Status am Kontobild, Formularschutz und eigene Kontodeaktivierung/Reaktivierung/Löschung auf Desktop und Smartphone | 23 |
 | `account-lifecycle` | Einzelvalidierungen, kanonisierte Dubletten, unverifizierte Anfrage und altes Resetformular | 5 |
 | `presentation` | Sprachwechsel, gespeicherte Sprache, schmale Registrierung mit Datumeingabe/Kalenderauswahl und Tastaturlogin | 5 |
-| `token-configuration` | Vier Mindestdauern, Feldfehler, Speicherung und Erklärungen | 4 |
+| `token-configuration` | Je Tokenfeld einen ungültigen Wert ablehnen, die Mindestdauer speichern und beide Zustände nach Neuladen prüfen | 4 |
 | `user-management` | Suche/Pagination, Filterentwürfe/Badges, Anlage, Bearbeitung, sichere Dialogaktionen und Passwortbestätigung und kompakte Zeit | 18 |
 | `metric-cards` | Konten-Karte und Postfach-Kennzahlen auf Desktop/Smartphone: Darstellung, Zähleränderungen, Filter und Sprache | 4 |
 | `confirmation-dialog` | Sammellesebestätigung in Inbox und Glockenvorschau: Vergleichsaufnahmen/Messwerte, Abbrechen, Close, Escape, Außenklick, Tastaturfokus und bestätigte persistente Lesemarkierung auf Desktop/Smartphone | 2 |
@@ -165,7 +166,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `queue-full-run` | Vollständiger Lauf über 101 alte Aufträge mit echtem wartendem SMTP, automatischer Übernahme und Gesamtergebnis in beiden Breiten | 1 |
 | `background-variants` | Gemeinsamer Hintergrund in Besucherbereich, Portal und Administration auf Desktop und Smartphone. Parallaxe und reduzierte Bewegung bei der Anmeldung sowie der echte Link zur Registrierung | 3 |
 | `admin-mail` | Formularfehler, Feldinfos/Sprachwechsel, sicherer mehrzeiliger Text und tatsächliche Unicode-SMTP-Mails | 3 |
-| `token-expiry` | Echte Mindestdauer abwarten, erneuter Verifikationsversand, offenes Resetformular, Anfragefehler | 3 |
+| `token-expiry` | Echte Mindestdauer ab E-Mail-Eingang, erneuter Verifikationsversand, abgelaufener Link im offenen Resetformular und korrigierbare Anfragefehler | 3 |
 | `remaining-configuration` | Konfiguration, Adminmail und Tokenablauf gemeinsam | 21 |
 | `remaining-coverage` | Remember-me/Status sowie weitere Konfiguration/Mailabläufe gemeinsam | 27 |
 | `login-layout` | Anmeldung bei vier Fenstergrößen, Maus- und Tastaturbedienung, Anmeldefehler, erfolgreiche Wiederholung und Link zur Registrierung | 5 |
@@ -173,16 +174,16 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 22 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
-| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 40 |
+| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 37 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 33 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliche Inbox/Header-Vorschau, Sammellesebestätigung, Löschaktionen und Versandarchiv | 11 |
-| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 12 |
+| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 11 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
 | `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |
-| `breadcrumbs` | Native Elternpfade in Besucherbereich, Portal und Administration; alle Konfigurationsgruppen und gruppenspezifische Titel, Elternnavigation per Tastatur, Profilentwurfsschutz und gesperrte 2FA-/Hilfe-/Verifikations-/Reaktivierungspfade auf Desktop/Smartphone | 3 |
+| `breadcrumbs` | Native Elternpfade, Sprachwechsel, Überlauf und Profilentwurfsschutz. Bestätigungs- und Sicherheitswege bleiben ohne klickbare Elternlinks. | 2 |
 | `duration-field` | Ganzzahlige und präzise Zeitfelder erhöhen, leeren und neu befüllen | 1 |
 | `cosmos-scrollbars` | Native Scrollbereiche per Maus und Tastatur bedienen und den Systemkontrast verwenden | 1 |
 | `all` | Alle Browserfälle einschließlich der Fast-Fälle | alle |
