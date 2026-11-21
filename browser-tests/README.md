@@ -55,6 +55,7 @@ wegen einer Entscheidung wartende Aufgaben dort erhalten.
 | Option | Bedeutung |
 | --- | --- |
 | `-Suite fast` | 34 ausdrücklich markierte Kernfälle |
+| `-Suite optimization-pilot` | Auswahl für gezielte Messungen der Browser-Optimierung |
 | `-Suite NAME` | Fachliche Auswahl aus der Tabelle |
 | `-Language de/en` | Genau eine über die UI gewählte Sprache |
 | `-Workers 1..4` | Getrennte JVM-/Docker-/H2-/Mailpit-Umgebungen; Standard 1, lokal meist 2 |
@@ -65,7 +66,7 @@ wegen einer Entscheidung wartende Aufgaben dort erhalten.
 | `-ReportPath PFAD` | Bestimmten vorhandenen HTML-Bericht öffnen |
 | `-RunsDirectory PFAD` | Stamm für diesen Lauf beziehungsweise `-Report` überschreiben; auch außerhalb des Projekts |
 | `-Trace PFAD` | Gespeicherte Playwright-Trace-ZIP öffnen |
-| `-FailureProbe` | Eigenständiger absichtlich falscher Titelvergleich; Exitcode 1 erwartet |
+| `-FailureProbe` | Absichtlich falscher Titelvergleich mit kompaktem Fehlernachweis. Exitcode 1 erwartet. |
 | `-SetupHttps` / `-RemoveHttps` | Bewusste einmalige Test-CA-Einrichtung bzw. ausdrücklicher Rückbau, keine Browserfälle |
 
 Parallele Worker haben ein Gesamtbudget von 90 Minuten einschließlich Aufbau,
@@ -91,13 +92,14 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | Suite | Inhalt | Fälle |
 | --- | --- | ---: |
 | `inbox-pagination` | Benutzerverwaltung, Versandhistorie und Inbox bei 1280/390 px: zentrierte Seitenzahlen, Originalaufnahmen und Messwerte; echte Inbox-Seiten, Größenwechsel, Suche/Lesefilter sowie Vorschaugrenze und Sammellesen | 2 |
-| `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, native Überlaufpfeile, Auswahl und gezielte Vergleichsaufnahmen | 4 |
-| `identity-overflow` | Normale und lange Benutzerangaben im Kopf, in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 4 |
+| `optimization-pilot` | Anmeldung, Konfigurations- und Kontoformulare, Reiter, Benachrichtigungen, Kontoaktionen, lange Kontodaten und segmentierte Auswahl | 35 |
+| `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, bedienbare Überlaufpfeile und Auswahl | 4 |
+| `identity-overflow` | Lange Benutzerangaben in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 2 |
 | `mobile-confirmation-footers` | Nur Formularschutz und „Alle anderen abmelden“ bei 1280/390 px: Aktionsbreiten, Reihenfolge, Fokus, Abbruch und unveränderte Einzelabmeldung | 4 |
 | `account-action-cards` | Konto deaktivieren/löschen bei 1280/390 px: mobile Ausrichtung, erreichbare Aktionen und abbrechbare Identitätsbestätigung | 2 |
-| `configuration-footers` | Alle Konfigurationsfooter für Admin/Superadmin, beide Anmeldeanbieter, Queue-Assistent und vier 2FA-Rollen bei 1280/390 px: mobile Vollbreite und Vergleichsaufnahmen | 6 |
+| `configuration-footers` | Erreichbare Konfigurationsaktionen für Admin/Superadmin, beide Anmeldeanbieter, Queue-Assistent und vier 2FA-Rollen bei 1280/390 px mit mobiler Vollbreite | 6 |
 | `profile-notification` | Bestehender Profil-Speicherfall bei 1280/390 px: Erfolgsmeldung, Originalaufnahmen und Messwerte, automatische/manuelle Schließung und erneut gespeicherte Daten | 2 |
-| `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, reiner Titel, dauerhafte Anzeige, hervorgehobene Registrierungsadresse und native Neustart-Aufzählung bei 1280/390 px: echte Fachabläufe, Originalaufnahmen und Messwerte | 10 |
+| `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 9 |
 | `duration-custom-field` | Nur 2FA-Inaktivitätsdauer bei 1280/390 px: ausgeschaltet/aktiv, Einheitenauswahl, unveränderte Zahl, Speichern mit 2FA, leere Eingabe, Neuladen und Formularschutz; Originalaufnahmen und Messwerte | 2 |
 | `avatar-group` | Administrative Empfängervorschau bei 1280/390 px mit 1/2/3/5/6/7/9 eigenen Empfängern: Avatarrahmen, Überlauf, sichtbare Zeilenzahl, Maus- und Tastaturbedienung, Suche und Auswahl bei gleichen Namen sowie Rückfokus. Die Vorschau löst keinen Versand aus | 2 |
 | `queue-cleanup-appearance` | Nur Assistentenwarnung und manuelle Bereinigungsbestätigung bei 1280/390 px: Gestaltung und alle vier Abbruchwege, ohne Bereinigung auszuführen | 2 |
@@ -142,7 +144,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `confirmation-dialog` | Sammellesebestätigung in Inbox und Glockenvorschau: Vergleichsaufnahmen/Messwerte, Abbrechen, Close, Escape, Außenklick, Tastaturfokus und bestätigte persistente Lesemarkierung auf Desktop/Smartphone | 2 |
 | `native-confirmations` | Bestehende Benachrichtigungs-, Sitzungs-, Profilbild-, Formularschutz-, Benutzerlösch-, Bereinigungs- und Anleitungsabläufe mit Dialogaufnahmen und Messwerten auf Desktop/Smartphone | 16 |
 | `avatars` | Profilbildmodi und Bildfehler, Header/Sidebar/Menü, Benutzertabelle und Bestätigung, Status-/Namenswechsel, Ticketidentitäten und 2FA-Header auf Desktop/Smartphone | 11 |
-| `form-layouts` | Allgemeine Konfiguration für Admin/Superadmin, Anbieter, 2FA-Rollen, Mailtest, Benachrichtigungen, Kontodialoge, öffentliche Formulare und Superadmin-Zusatzfelder: Maße und Vergleichsaufnahmen auf Desktop/Smartphone | 12 |
+| `form-layouts` | Erreichbare Eingaben, Feldhilfen und Aktionen auf Desktop und Smartphone in Konfiguration, Mailtest, Benachrichtigungen, Kontodialogen und öffentlichen Formularen | 12 |
 | `native-cards` | Konto, Sicherheitsreiter, Sitzungen, Inbox und administrative Karten einschließlich Mailqueue-Assistent: Vergleichsaufnahmen und Layoutmesswerte auf Desktop/Smartphone | 2 |
 | `account-forms` | Registrierung sowie Benutzer anlegen/bearbeiten: Vorher-/Nachher-Aufnahmen, Feldmaße, Speichern und Validierung | 8 |
 | `profile-form` | Persönliche Daten: Anordnung und Spaltengrenzen auf Desktop/Smartphone, Speichern, Validierung, Formularschutz und Sprachwechsel | 7 |
@@ -168,7 +170,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `login-layout` | Login bei fünf Fenstergrößen, reale Fehler-/Erfolgsanmeldung und reduzierte Bewegung | 6 |
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 14 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 23 |
-| `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur, Auswahl und Screenshots bei 1280/390/320 px | 3 |
+| `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
 | `component-follow-up` | Gezielte Nachtests für Zeitfelder, Details-Schalter, Kontoaktionen/-typ, Sperre/Selbstdeaktivierung, Verifikations-/Reaktivierungsdarstellung und E-Mail-Linkrahmen; kanonische Mailvorlagen werden ergänzend separat von tatsächlichen Mailpit-Journeys dargestellt | 4 |
 | `cosmos-design` | Kontoansichten, mobiler Mailablauf, Copyright, Theme, Navigation, Infoicon-Ausrichtung und gemeinsamer Seitenrahmen mit Feldhilfe/Benutzerfilter bei breitem Desktop, Desktop und Smartphone | 16 |
 | `fast` | Explizit markierte Kernfälle; Auswahl und Grenzen siehe unten | 34 |
@@ -432,6 +434,11 @@ werden URL-kodiert; Belege und HTML-Einstieg bleiben relativ zum Laufordner.
 Der konfigurierte Stamm enthält pro Lauf `report.md`, `metadata.json`, `runner.log`, Allure-Daten,
 Screenshots/Traces und `html/`. Metadaten halten Sprache, Quellstand, Image-ID und
 Aufbau/Abbau fest. Bei Fehlern die erste konkrete Ursache und den Trace ansehen.
+
+Für Fälle mit `compact-browser-evidence` verwirft die BrowserFixture den Trace des
+Hauptkontexts nach einem erfolgreichen Test. Bei einem Fehler im Testkörper
+hängt sie vor dem Aufräumen Screenshot und Trace an. Zusätzliche Browserkontexte
+aus `BrowserActor` behalten ihre bisherige Diagnose.
 `html/open-report.bat` oder `-Report` verwenden; `index.html` benötigt einen lokalen
 HTTP-Server. Chromium fehlt: `-InstallBrowsers`. Port-/Dockerfehler: eigene
 Metadaten und verfügbare Ports prüfen. Falsches JDK nicht durch Downgrade umgehen.

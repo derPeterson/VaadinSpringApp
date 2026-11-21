@@ -16,28 +16,6 @@ Der Download-Button bleibt am seitlichen Innenabstand des Textes ausgerichtet.
 
 - [ ] Die Vorher-Nachher-Screenshots des geöffneten Eintrags 0.2.0 gemeinsam sichten.
 
-## Lombok – Bestandsanalyse und Umsetzung
-
-Status: geplant. Nach dem Startsignal zuerst den Bestand analysieren und daraus
-Arbeitspakete ableiten. Die klar begründeten Pakete anschließend umsetzen.
-Maßstab sind die bestehenden Projektkonventionen.
-
-- [ ] Die versionierten Java-Produktiv- und Testquellen aller Module sichten.
-  Vergleichbare Klassen auf uneinheitlichen Lombok-Einsatz prüfen und
-  ausgeschriebenen Standardcode mit konkretem Vereinfachungspotenzial erfassen.
-  Die Lombok-Einrichtung der jeweiligen Module berücksichtigen.
-- [ ] Bei bestehendem Lombok prüfen, welche Annotationen weiterhin passen
-  und welche enger gefasst oder durch expliziten Code ersetzt werden sollten.
-  Insbesondere bei JPA-Entitäten und sensiblen Feldern die Auswirkungen auf
-  `equals`, `hashCode`, `toString`, Konstruktoren und Setter berücksichtigen.
-- [ ] Die Befunde in fachlich zusammenhängende Arbeitspakete bündeln. Pro
-  Paket Fundstellen, geplante Änderung, konkreten Nutzen, Risiken und
-  passende gezielte Prüfungen festhalten. Kleine, verhaltensneutrale Pakete
-  zuerst bearbeiten.
-- [ ] Die Pakete einzeln umsetzen und prüfen. Bestehende Verträge, Sichtbarkeit
-  und fachliche Logik erhalten. Befunde mit offenen Fachentscheidungen samt
-  Entscheidungsbedarf im Plan lassen und unabhängige Pakete weiterbearbeiten.
-
 ## Vorrangig: Browserläufe wieder alltagstauglich machen
 
 Die Erfahrungswerte am Entwicklungsrechner liegen bei rund 20–30 GB je
@@ -89,28 +67,39 @@ benötigten Abdeckung.
   wiederherstellen. Dazu gehören DE/EN am selben Image, Coverage und das
   grüne Sonar-Gate für den Kandidaten. Die Übergangsausnahme dann entfernen.
 
-### Erster Umsetzungsschritt: Zehn-Prozent-Pilotversuch
+### Erkenntnisse für die nächste Browser-Arbeit
 
-Nach Abschluss der Planung und Startsignal den Pilotversuch tatsächlich
-umsetzen und ausführen. Als Stichprobe rund zehn Prozent des aktuellen
-Browserbestands aus mehreren Klassen selbst auswählen. Beim zuletzt
-dokumentierten Stand von 389 Fällen entspricht das etwa 39 Fällen.
-Fachliche Abläufe und responsive Prüfungen aufnehmen, damit die Stichprobe
-sowohl Wiederholungen als auch umfangreiche Diagnosebelege enthält.
+Der Pilot `optimization-pilot` hat 39 Fälle aus sieben Klassen untersucht.
+Nach dem Umbau sind 35 Fälle je Sprache grün. Auf demselben Anwendungsimage
+mit zwei Workern sank die Laufzeit um 39–40 % und die Größe der abgeschlossenen
+Laufordner um 95,5 %. Die Klassenmessungen wurden separat vorgelegt.
 
-- [ ] Auswahl, Klassen und Fallzahl vorab festhalten. Die ursprünglichen
-  Fälle gezielt als Vorher-Messung ausführen.
-- [ ] Die ausgewählten Fälle umbauen. Funktions- und Bedienbarkeitsprüfungen
-  erhalten, rein kosmetische Details und redundante Schritte reduzieren.
-  Sinnvolle Zusammenlegungen festhalten, damit der Vergleich trotz einer
-  möglicherweise geänderten Fallzahl nachvollziehbar bleibt.
-- [ ] Die überarbeitete Auswahl gezielt erneut ausführen. Vorher und nachher
-  dasselbe Anwendungsimage und dieselbe Workerzahl verwenden. DE mit DE
-  und EN mit EN vergleichen. Den einmaligen Image-Bau getrennt ausweisen.
-- [ ] Je Klasse Fallzahl, Laufzeit und Größe der zuordenbaren Artefakte
-  vorher und nachher angeben. Gemeinsame Kosten wie Aufbau, Docker-/Build-Cache
-  und Gesamtbericht gesondert messen. Für die Stichprobe die Einsparung
-  und die erhaltene Funktionsabdeckung ausweisen.
+- [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
+  sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
+  betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
+  abbauen, wo die gleichen Verhaltensverträge weiter geprüft werden.
+
+## Lombok – Bestandsanalyse und Umsetzung
+
+Status: geplant. Nach dem Startsignal zuerst den Bestand analysieren und daraus
+Arbeitspakete ableiten. Die klar begründeten Pakete anschließend umsetzen.
+Maßstab sind die bestehenden Projektkonventionen.
+
+- [ ] Die versionierten Java-Produktiv- und Testquellen aller Module sichten.
+  Vergleichbare Klassen auf uneinheitlichen Lombok-Einsatz prüfen und
+  ausgeschriebenen Standardcode mit konkretem Vereinfachungspotenzial erfassen.
+  Die Lombok-Einrichtung der jeweiligen Module berücksichtigen.
+- [ ] Bei bestehendem Lombok prüfen, welche Annotationen weiterhin passen
+  und welche enger gefasst oder durch expliziten Code ersetzt werden sollten.
+  Insbesondere bei JPA-Entitäten und sensiblen Feldern die Auswirkungen auf
+  `equals`, `hashCode`, `toString`, Konstruktoren und Setter berücksichtigen.
+- [ ] Die Befunde in fachlich zusammenhängende Arbeitspakete bündeln. Pro
+  Paket Fundstellen, geplante Änderung, konkreten Nutzen, Risiken und
+  passende gezielte Prüfungen festhalten. Kleine, verhaltensneutrale Pakete
+  zuerst bearbeiten.
+- [ ] Die Pakete einzeln umsetzen und prüfen. Bestehende Verträge, Sichtbarkeit
+  und fachliche Logik erhalten. Befunde mit offenen Fachentscheidungen samt
+  Entscheidungsbedarf im Plan lassen und unabhängige Pakete weiterbearbeiten.
 
 ## JUnit – Aussagekraft und Lesbarkeit
 

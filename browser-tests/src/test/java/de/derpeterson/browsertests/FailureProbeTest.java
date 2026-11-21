@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** Deliberate failure, selected only by run.ps1 -FailureProbe; excluded from mvn test. */
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 class FailureProbeTest extends BrowserFixture {
   @Test
   @DisplayName("REPORTING-PROBE: Absichtlicher Fehler zum Vergleich von Screenshot und Trace")

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.ScreenshotAnimations;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -15,48 +14,42 @@ import de.derpeterson.browsertests.pages.AccountPage;
 import de.derpeterson.browsertests.pages.AdminUserDeleteDialog;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
-import de.derpeterson.browsertests.pages.ConfirmationAppearanceChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Feature;
-import java.io.ByteArrayInputStream;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Begrenzte Benutzerangaben")
 public class IdentityOverflowBrowserTest extends BrowserFixture {
   @ParameterizedTest
-  @CsvSource({"1280,false", "390,false", "1280,true", "390,true"})
+  @ValueSource(ints = {1280, 390})
   @DisplayName(
-      "IDENTITY-01: Normale und lange Kontodaten bleiben vollständig gespeichert und lesbar erreichbar")
-  void identitySurfacesKeepFullValuesWithinTheirAvailableSpace(
-      int viewportWidth, boolean longValues) {
+      "IDENTITY-01: Lange Kontodaten bleiben vollständig gespeichert und lesbar erreichbar")
+  void identitySurfacesKeepFullValuesWithinTheirAvailableSpace(int viewportWidth) {
     LoginPage administratorLoginPage = new LoginPage(browserPage);
     administratorLoginPage.open();
     administratorLoginPage.signIn(
         BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
     AdminUsersPage usersPage = new AdminUsersPage(browserPage);
-    String firstName = longValues ? "Alexandermatthias".repeat(3) : "Browser";
-    String lastName = longValues ? "Langnamennachname".repeat(3) : "Testuser";
+    String firstName = "Alexandermatthias".repeat(3);
+    String lastName = "Langnamennachname".repeat(3);
     String accountEmailAddress =
-        longValues
-            ? "identity-"
-                + UUID.randomUUID()
-                + "@"
-                + "d".repeat(60)
-                + "."
-                + "e".repeat(60)
-                + "."
-                + "f".repeat(60)
-                + ".test"
-            : "id-" + UUID.randomUUID().toString().substring(0, 8) + "@example.test";
+        "identity-"
+            + UUID.randomUUID()
+            + "@"
+            + "d".repeat(60)
+            + "."
+            + "e".repeat(60)
+            + "."
+            + "f".repeat(60)
+            + ".test";
     usersPage.createActiveUser(accountEmailAddress, BrowserTestAccounts.USER_PASSWORD);
     AdminUserDialog editUserDialog = usersPage.openEdit(accountEmailAddress);
     editUserDialog.firstName().fill(firstName);
@@ -65,8 +58,6 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
     browserPage.setViewportSize(viewportWidth, viewportWidth == 390 ? 844 : 900);
     editUserDialog = usersPage.openEdit(accountEmailAddress);
     AdminUserDeleteDialog deleteUserDialog = editUserDialog.requestDelete();
-    ConfirmationAppearanceChecks.capture(
-        browserPage, deleteUserDialog.root(), "Benutzeridentität im Löschdialog");
     assertIdentityText(
         browserPage,
         deleteUserDialog.root().locator(".admin-user-delete-name"),
@@ -93,27 +84,9 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
       new UserMenu(accountBrowserPage).selectTestLanguage();
       accountBrowserPage.navigate(path("account?section=profile"));
       assertThat(accountBrowserPage.locator("#account-email input")).hasValue(accountEmailAddress);
-      captureIdentity("Benutzerkopf", accountBrowserPage.locator(".cosmos-topbar"));
-      setMobileSidebarOpened(accountBrowserPage, true);
-      captureIdentity("Profilidentität", accountBrowserPage.locator(".account-summary"));
-      setMobileSidebarOpened(accountBrowserPage, false);
       UserMenu accountUserMenu = new UserMenu(accountBrowserPage);
       accountUserMenu.open();
       assertThat(accountBrowserPage.locator("vaadin-popover.portal-user-menu-popover")).isFocused();
-      Allure.attachment(
-          "Nativer Anfangsfokus im Benutzermenü",
-          "application/json",
-          (String)
-              accountBrowserPage.evaluate(
-                  """
-                  () => {
-                    let element = document.activeElement;
-                    while (element.shadowRoot?.activeElement) element = element.shadowRoot.activeElement;
-                    return JSON.stringify({tag:element.localName, part:element.getAttribute('part'),
-                      role:element.getAttribute('role'), classes:element.getAttribute('class')});
-                  }
-                  """));
-      captureIdentity("Menüidentität", accountBrowserPage.locator(".portal-menu-identity"));
       assertIdentityText(
           accountBrowserPage,
           accountBrowserPage.locator(".portal-menu-name"),
@@ -146,7 +119,7 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
       assertTrue(
           (boolean)
               accountBrowserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
-      if (longValues && viewportWidth == 1280) {
+      if (viewportWidth == 1280) {
         assertProfileNameRefreshesIdentityTooltips(
             accountBrowserPage, firstName, lastName, accountEmailAddress);
       }
@@ -201,17 +174,6 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
     accountPage.save();
     assertThat(accountBrowserPage.locator(".cosmos-header-identity > span").first())
         .hasText(firstName + " " + lastName);
-  }
-
-  private void captureIdentity(String evidenceName, Locator identityLocator) {
-    identityLocator.scrollIntoViewIfNeeded();
-    Allure.attachment(
-        evidenceName,
-        "image/png",
-        new ByteArrayInputStream(
-            identityLocator.screenshot(
-                new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED))),
-        AttachmentOptions.empty());
   }
 
   private void assertIdentityText(

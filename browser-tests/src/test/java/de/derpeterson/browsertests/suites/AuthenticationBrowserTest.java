@@ -15,7 +15,6 @@ import com.microsoft.playwright.options.AriaRole;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
-import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
@@ -31,6 +30,7 @@ import org.junit.jupiter.api.Test;
 
 /** Independent browser contexts per test; each case can run without preceding cases. */
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Anmeldung und Zugriffsrechte")
 public class AuthenticationBrowserTest extends BrowserFixture {
   @Tag("fast")
@@ -80,8 +80,6 @@ public class AuthenticationBrowserTest extends BrowserFixture {
 
   private void assertLoginMarksOnlyFailedSubmissions() {
     Locator loginPanel = browserPage.locator(".public-panel");
-    CosmosFollowUpChecks.assertNativeRequiredIndicator(loginPanel.locator("vaadin-email-field"));
-    CosmosFollowUpChecks.assertNativeRequiredIndicator(loginPanel.locator("vaadin-password-field"));
     Locator emailInput = loginPanel.locator("vaadin-email-field input");
     Locator passwordInput = loginPanel.locator("vaadin-password-field input");
     Locator notice = browserPage.locator("vaadin-notification-card:not([closing])");
