@@ -159,21 +159,17 @@ class BrowserExecutionPlanTest {
                   "queueTabUrlsSurviveReloadAndRejectUnauthorizedAssistantAccess",
                   "queueTabsKeepDraftsAndSeparateGeneralSettingsFromSuperadminAssistants");
           case "inbox-pagination" -> Set.of("paginationPreviewLimitAndSentArchive");
-          case "aura-fields" ->
-              Set.of(
-                  "nativeFieldsShareDisabledColorsAndErrorPresentation",
-                  "nativeCheckboxesKeepWhiteSelectionMarks",
-                  "calendarAndTimePickerKeepTheirCosmosPresentation");
+          case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
           case "avatar-group" -> Set.of("recipientAvatarGroupOpensSearchablePreviewWithoutSending");
           case "duration-custom-field" ->
-              Set.of("inactivityDurationPreservesPresentationAndItsSavedValue");
+              Set.of("inactivityDurationCanBeSavedAndCorrectedOnASmartphone");
           case "notification-variants" ->
               Set.of(
                   "profilePersistsAndCanBeSavedTwice",
                   "registrationNeedsVerificationBeforeLogin",
-                  "requiredErrorAndTitleOnlyRefreshKeepTheirAppearance",
+                  "requiredErrorAndRefreshFeedbackCanBeDismissed",
                   "restartWarningKeepsItsNativeListAndPermanentLifetime",
-                  "queuedCleanupKeepsItsInformationPresentation");
+                  "queuedCleanupExplainsWhyDeliveryMustFinishFirst");
           case "profile-notification" -> Set.of("profilePersistsAndCanBeSavedTwice");
           case "configuration-footers" ->
               Set.of(
@@ -193,12 +189,11 @@ class BrowserExecutionPlanTest {
           case "background-variants" ->
               Set.of(
                   "chosenBackgroundRemainsDecorativeAcrossPublicPortalAndAdministration",
-                  "reducedMotionAndBackgroundScope");
+                  "registrationLinkOpensPageWithTheSharedBackground");
           case "component-follow-up" ->
               Set.of(
-                  "durationUnitIsCenteredInsideNumericField",
+                  "durationFieldsCanBeSteppedAndCleared",
                   "durationVariantsKeepKeyboardAndValidationContracts",
-                  "headerActionsAndReadFiltersUsePointerWithoutProfileHover",
                   "verificationAndReactivationBreadcrumbsStayUnlinked",
                   "administrativeCreationRequiresMailProof",
                   "developmentAccountIsExplicitAndDoesNotSendAccountMail",
@@ -216,15 +211,14 @@ class BrowserExecutionPlanTest {
                   "informationalTemplatesDoNotContainAnEmptyActionFrame",
                   "combineAndClearTypedFilters",
                   "languageChangesRetainSelectedFilterAndSearch");
-          case "duration-field" -> Set.of("durationUnitIsCenteredInsideNumericField");
-          case "cosmos-scrollbars" ->
-              Set.of("globalScrollbarsPreserveNativeScrollingAndLocalChatSpacing");
+          case "duration-field" -> Set.of("durationFieldsCanBeSteppedAndCleared");
+          case "cosmos-scrollbars" -> Set.of("globalScrollbarsPreserveNativeScrolling");
           case "form-details" ->
               Set.of(
-                  "globalScrollbarsPreserveNativeScrollingAndLocalChatSpacing",
-                  "navigationStatesAreConsistentInPortalAndAdministration",
+                  "globalScrollbarsPreserveNativeScrolling",
+                  "mobileNavigationOpensConfigurationAndProfile",
                   "roleSearchPreservesSelectedRolesInBothDialogs",
-                  "choiceHoverPaginationAndDaySuffixUseTheSharedFieldStyle",
+                  "fixedDayUnitsRemainReachable",
                   "profileDraftSurvivesCancelledNavigationAndIsClearedOnDiscard",
                   "providerAndFactorDraftsRequireExplicitDiscard",
                   "changingConfigurationGroupRequiresDiscardingTheDraft",
@@ -265,7 +259,7 @@ class BrowserExecutionPlanTest {
           case "switch-style" ->
               Set.of(
                   "loginRemainsUsable",
-                  "configurationSwitchGeometryAndBothClickTargets",
+                  "configurationSwitchesCanBeOperatedFromBothTargets",
                   "providerAndRoleFormsKeepTheirArrangement",
                   "mailAndSuperadminFormsKeepTheirArrangement",
                   "otpFocusAndAutomaticConfirmationCoverSetupLoginReplacementAndRecovery",
@@ -362,7 +356,7 @@ class BrowserExecutionPlanTest {
   }
 
   @Test
-  void fastCaseCountMatchesDocumentedSelectionIncludingAllCsvVariants() {
+  void fastCaseCountMatchesDocumentedSelectionIncludingParameterVariants() {
     int testCaseCount = 0;
     for (Class<?> testClass : BrowserExecutionPlan.classes("fast")) {
       for (Method testMethod : testClass.getDeclaredMethods()) {
@@ -370,7 +364,17 @@ class BrowserExecutionPlanTest {
           continue;
         }
         CsvSource csvSource = testMethod.getAnnotation(CsvSource.class);
-        testCaseCount += csvSource == null ? 1 : csvSource.value().length;
+        ValueSource valueSource = testMethod.getAnnotation(ValueSource.class);
+        if (csvSource != null) {
+          testCaseCount += csvSource.value().length;
+        } else if (valueSource != null) {
+          testCaseCount +=
+              valueSource.ints().length
+                  + valueSource.booleans().length
+                  + valueSource.strings().length;
+        } else {
+          testCaseCount++;
+        }
 
         assertFalse(testMethod.isAnnotationPresent(Disabled.class));
       }

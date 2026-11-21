@@ -105,6 +105,8 @@ final class BrowserSuites {
               SessionLimitBrowserTest.class,
               MaintenanceBrowserTest.class);
       case "avatar-group" -> List.of(AvatarGroupBrowserTest.class);
+      case "component-interaction" ->
+          List.of(CosmosComponentsBrowserTest.class, DurationCustomFieldBrowserTest.class);
       case "portal-view-layout" ->
           List.of(CosmosDesignBrowserTest.class, ExternalLoginLayoutBrowserTest.class);
       case "responsive-foundation" ->
@@ -223,8 +225,7 @@ final class BrowserSuites {
           List.of(CosmosComponentsBrowserTest.class, VerificationBrowserTest.class);
       case "cosmos-components", "cosmos-scrollbars", "duration-field" ->
           List.of(CosmosComponentsBrowserTest.class);
-      case "aura-fields" ->
-          List.of(CosmosComponentsBrowserTest.class, UserFiltersBrowserTest.class);
+      case "aura-fields" -> List.of(UserFiltersBrowserTest.class);
       case "login-layout" -> List.of(LoginLayoutBrowserTest.class);
       case "switch-style" ->
           List.of(

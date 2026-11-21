@@ -100,7 +100,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `configuration-footers` | Erreichbare Konfigurationsaktionen für Admin/Superadmin, beide Anmeldeanbieter, Queue-Assistent und vier 2FA-Rollen bei 1280/390 px mit mobiler Vollbreite | 6 |
 | `profile-notification` | Bestehender Profil-Speicherfall bei 1280/390 px: Erfolgsmeldung, Originalaufnahmen und Messwerte, automatische/manuelle Schließung und erneut gespeicherte Daten | 2 |
 | `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 9 |
-| `duration-custom-field` | Nur 2FA-Inaktivitätsdauer bei 1280/390 px: ausgeschaltet/aktiv, Einheitenauswahl, unveränderte Zahl, Speichern mit 2FA, leere Eingabe, Neuladen und Formularschutz; Originalaufnahmen und Messwerte | 2 |
+| `duration-custom-field` | 2FA-Inaktivitätsdauer am Smartphone mit Einheitenauswahl, Speichern mit 2FA, Eingabefehler und geschütztem Entwurf beim Neuladen | 1 |
 | `avatar-group` | Administrative Empfängervorschau bei 1280/390 px mit 1/2/3/5/6/7/9 eigenen Empfängern: Avatarrahmen, Überlauf, sichtbare Zeilenzahl, Maus- und Tastaturbedienung, Suche und Auswahl bei gleichen Namen sowie Rückfokus. Die Vorschau löst keinen Versand aus | 2 |
 | `queue-cleanup-appearance` | Nur Assistentenwarnung und manuelle Bereinigungsbestätigung bei 1280/390 px: Gestaltung und alle vier Abbruchwege, ohne Bereinigung auszuführen | 2 |
 | `infrastructure` | Startseite, Bilder, Loginformular, Mailpit-Erreichbarkeit und HTTPS-/HTTP-Grenze | 4 |
@@ -149,7 +149,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `account-forms` | Registrierung sowie Benutzer anlegen/bearbeiten: Vorher-/Nachher-Aufnahmen, Feldmaße, Speichern und Validierung | 8 |
 | `profile-form` | Persönliche Daten: Anordnung und Spaltengrenzen auf Desktop/Smartphone, Speichern, Validierung, Formularschutz und Sprachwechsel | 7 |
 | `user-filters` | Entwürfe/Anwenden/Badges, Kalender/Datumabhängigkeit, Zeitoverlay und kombinierte Filter/Reset und kompakte Zeit mit Sprachwechsel | 5 |
-| `aura-fields` | Deaktivierte native Feldtypen, Fehlertexte, Zahlenplatzhalter, Checkbox-Markierungen, Kalenderstil und erneut geöffnete Zeitauswahl bei 1280/390 px | 6 |
+| `aura-fields` | Kalender und erneut geöffnete Zeitauswahl der Benutzerfilter auf Desktop und Smartphone | 2 |
 | `user-access` | Sperren/Freigeben, Rollenvergabe/-entzug mit und ohne bestehende Sitzung, Superadmin-/Gastzugriff, unverifizierte Konten, zwei offene Formulare und Selbstschutz | 8 |
 | `session-security` | Alte Speichern-Aktion nach Rollenentzug/Sperre/Löschung, Sperre/Löschung auch mit Remember-me | 5 |
 | `blocked-links` | Alte Verifikations-/Resetbuttons nach Adminänderung; neutrale Anfrage gesperrter Adresse | 5 |
@@ -172,17 +172,18 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `switch-style` | Gezielte Prüfung nativer Schalter bei Login, Konfiguration, Anbietern, 2FA, Benutzerformular, Ersatzcodes, Ticketbeobachtung und Empfängerauswahl | 13 |
 | `login-checks` | Loginlayout, bestehende Anmeldung/Zugriff, Präsentation/Tastatur und Remember-me gemeinsam | 22 |
 | `segmented-selection` | Profilbild, Inbox/Glockenvorschau und Benutzer-/Ticketfilter: native Tabs, Tastatur und Auswahl bei 1280/320 px | 2 |
-| `component-follow-up` | Gezielte Nachtests für Zeitfelder, Details-Schalter, Kontoaktionen/-typ, Sperre/Selbstdeaktivierung, Verifikations-/Reaktivierungsdarstellung und E-Mail-Linkrahmen; kanonische Mailvorlagen werden ergänzend separat von tatsächlichen Mailpit-Journeys dargestellt | 4 |
+| `component-follow-up` | Gezielte Prüfungen für Zeitfelder, Kontoaktionen und -typen, Verifikation und Reaktivierung, Mitteilungen, Benutzerfilter sowie kopierbare E-Mail-Aktionslinks | 40 |
 | `cosmos-design` | Erreichbare Kontoformulare und Navigation auf Smartphone, Tablet und Desktop, mobiler Mailablauf, Copyright und Seitenrahmen mit Feldhilfe und Benutzerfilter | 11 |
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
-| `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
+| `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 34 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliche Inbox/Header-Vorschau, Sammellesebestätigung, Löschaktionen und Versandarchiv | 11 |
-| `form-details` | Gemeinsame Hoverflächen in Navigation, Tabelle, Eingaben, Auswahllisten, Kalender und Buttons; Scrollleisten, MultiSelect-Rahmen/Abstand, Pagination-Breite, Tages-Suffixe und Formularschutz mit Fokus, Schließen/Escape, native Neuladehinweise und Verwerfen auf Desktop/Smartphone | 12 |
-| `cosmos-components` | Rollensuche, Auswahldetails/Tages-Suffixe, Konfigurations-Switches, SideNav-Zustände, Tooltips, Benutzermenü, Header-/Filter-Mauszeiger und native Scrollleisten sowie integriertes Zeitfeld und Seitenpfade | 12 |
+| `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 12 |
+| `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
+| `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |
 | `breadcrumbs` | Native Elternpfade in Besucherbereich, Portal und Administration; alle Konfigurationsgruppen und gruppenspezifische Titel, Elternnavigation per Tastatur, Profilentwurfsschutz und gesperrte 2FA-/Hilfe-/Verifikations-/Reaktivierungspfade auf Desktop/Smartphone | 3 |
-| `duration-field` | Nur die integrierte Zeiteinheit: vertikale Ausrichtung von Fläche, Text und Pfeil sowie freier Feldrahmen auf Desktop/Smartphone | 1 |
-| `cosmos-scrollbars` | Nur globale Scrollleisten: Dokument, Chat, Grid, TextArea und Dialog auf Desktop/Smartphone, Scrollbedienung und Systemkontrast | 1 |
+| `duration-field` | Ganzzahlige und präzise Zeitfelder erhöhen, leeren und neu befüllen | 1 |
+| `cosmos-scrollbars` | Native Scrollbereiche per Maus und Tastatur bedienen und den Systemkontrast verwenden | 1 |
 | `all` | Alle Browserfälle einschließlich der Fast-Fälle | alle |
 
 IDs, Schritte und erwartetes Ergebnis stehen pro Fall in `@DisplayName` und

@@ -101,10 +101,70 @@ Für das Paket Seitenrahmen liegen zusätzlich Speicherstichproben im
 Fünf-Sekunden-Takt vor. Der lokale Messvergleich enthält die beobachteten
 Höchstwerte der Laufordner und den Rückgang des freien Platzes auf C:.
 
+Das Paket Komponentenbedienung (`component-interaction`) prüft Rollenfilter,
+Seitenpfade, Schalter, Scrollen und Zeitfelder über Bedienabläufe. Der mobile
+2FA-Fall überprüft Speicherung, Korrektur und Entwurfschutz. Zwölf zusätzliche
+Benutzer für Auswahlrahmen und reine Stilprüfungen entfallen. Beim ersten
+Nachher-Durchgang lieferte ein Fehler der Schalterprüfung Screenshot und Trace.
+Der korrigierte Test klickt auf die sichtbare Schalterfläche und ist in beiden
+Sprachen grün.
+
+| Sprache | Grüne Fälle vorher → nachher | Laufzeit | Abgeschlossener Laufordner |
+| --- | ---: | ---: | ---: |
+| DE | 18 → 11 | 593,9 → 168,7 s (−71,6 %) | 978,03 → 5,28 MiB (−99,5 %) |
+| EN | 18 → 11 | 589,6 → 166,0 s (−71,8 %) | 923,78 → 5,18 MiB (−99,4 %) |
+
 - [ ] Bei der restlichen Suite prüfen, wo dieselbe kompakte Fehlerdiagnose
   sinnvoll ist. Zusätzliche Browserkontexte, Aufbau und Caches gesondert
   betrachten. Wiederholungen aus Rollen- und Breitenvarianten nur dort
   abbauen, wo die gleichen Verhaltensverträge weiter geprüft werden.
+
+### Noch offene Klassenpakete
+
+- [ ] Öffentliche Kontoseiten
+  `RegistrationBrowserTest`,
+  `PasswordResetBrowserTest`,
+  `PublicPanelsBrowserTest`,
+  `PresentationBrowserTest`
+- [ ] Verifikation, Mailvorlagen und Token
+  `VerificationBrowserTest`,
+  `TokenConfigurationBrowserTest`,
+  `TokenExpiryBrowserTest`,
+  `EmailActionLinkBrowserTest`
+- [ ] Konto und Sicherheit
+  `AccountSettingsBrowserTest`,
+  `AccountSecurityBrowserTest`,
+  `AccountLifecycleBrowserTest`
+- [ ] Anmeldung, Sitzungen und gesperrte Links
+  `LoginAttemptBrowserTest`,
+  `SessionManagementBrowserTest`,
+  `SessionSecurityBrowserTest`,
+  `SessionLimitBrowserTest`,
+  `RememberMeBrowserTest`,
+  `BlockedLinksBrowserTest`
+- [ ] Benutzerverwaltung
+  `UserAccessBrowserTest`,
+  `UserFiltersBrowserTest`,
+  `UserManagementBrowserTest`,
+  `UserStatusBrowserTest`
+- [ ] Mitteilungen
+  `NotificationInboxBrowserTest`,
+  `UserNotificationsBrowserTest`,
+  `AvatarGroupBrowserTest`
+- [ ] Infrastruktur und Wartung
+  `InfrastructureBrowserTest`,
+  `RestartAndSmtpBrowserTest`,
+  `MaintenanceBrowserTest`
+- [ ] Mailwarteschlange, Mailtest und Konfiguration
+  `MailQueueResolutionBrowserTest`,
+  `AdminMailBrowserTest`,
+  `ConfigurationBrowserTest`
+- [ ] Externe Anmeldeabläufe
+  `ExternalLoginBrowserTest`
+- [ ] Zwei-Faktor-Schutz und Tickets
+  `TwoFactorBrowserTest`,
+  `TwoFactorLifecycleBrowserTest`,
+  `TwoFactorPushBrowserTest`
 
 ## Lombok – Bestandsanalyse und Umsetzung
 

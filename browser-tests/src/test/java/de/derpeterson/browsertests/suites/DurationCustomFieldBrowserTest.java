@@ -5,7 +5,6 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.ScreenshotAnimations;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -16,34 +15,28 @@ import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UnsavedChangesPrompt;
 import de.derpeterson.browsertests.pages.UserMenu;
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
-import java.io.ByteArrayInputStream;
 import java.net.URI;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
 
 @Tag("browser")
+@Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class DurationCustomFieldBrowserTest extends BrowserFixture {
-  @ParameterizedTest
-  @ValueSource(ints = {1280, 390})
-  void inactivityDurationPreservesPresentationAndItsSavedValue(int width) {
+  @Test
+  void inactivityDurationCanBeSavedAndCorrectedOnASmartphone() {
     LoginPage loginPage = new LoginPage(browserPage);
     loginPage.open();
     loginPage.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
-    browserPage.setViewportSize(width, width == 390 ? 844 : 900);
+    browserPage.setViewportSize(390, 844);
     new AdminConfigurationPage(browserPage).open(AdminConfigGroup.TWO_FACTOR);
     ActionGridChecks.assertActions(
-        browserPage.locator(".cosmos-mfa-settings .cosmos-config-card-actions"), 2, width <= 600);
+        browserPage.locator(".cosmos-mfa-settings .cosmos-config-card-actions"), 2, true);
     assertThat(amountInput()).isDisabled();
     assertThat(amountInput()).hasValue("12");
-    capture("Ausgeschaltet");
     automaticSwitch().setChecked(true);
     assertThat(amountInput()).isEnabled();
     assertThat(amountInput()).hasAccessibleName(uiTexts.getTwoFactorInactivityDuration());
-    capture("Eingeschaltet");
     durationField().locator("vaadin-select").click();
     Locator unitOptions = browserPage.getByRole(AriaRole.OPTION);
     assertThat(unitOptions)
@@ -53,7 +46,6 @@ public class DurationCustomFieldBrowserTest extends BrowserFixture {
               uiTexts.getAdminConfigDurationUnitHours(),
               uiTexts.getAdminConfigDurationUnitDays()
             });
-    capture("Einheiten");
     UiActions.completeValueChange(
         browserPage,
         () ->
@@ -153,39 +145,5 @@ public class DurationCustomFieldBrowserTest extends BrowserFixture {
     assertThat(notice).containsText(expectedText);
     notice.getByRole(AriaRole.BUTTON).click();
     assertThat(browserPage.locator("vaadin-notification-card")).hasCount(0);
-  }
-
-  private void capture(String state) {
-    Locator section = browserPage.locator(".mfa-inactivity-section");
-    section.scrollIntoViewIfNeeded();
-    browserPage.mouse().move(0, 0);
-    String name = "Zeitfeld " + state + " " + browserPage.viewportSize().width;
-    Allure.attachment(
-        name + " Messwerte",
-        "application/json",
-        (String)
-            section.evaluate(
-                """
-                section => JSON.stringify([...section.querySelectorAll(
-                  '#two-factor-inactivity-label,vaadin-integer-field,vaadin-select')].map(element => {
-                    const bounds = element.getBoundingClientRect();
-                    const style = getComputedStyle(element);
-                    return {width:bounds.width,height:bounds.height,font:style.font,color:style.color};
-                  }))
-                """));
-    Allure.attachment(
-        name,
-        "image/png",
-        new ByteArrayInputStream(
-            section.screenshot(
-                new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED))),
-        AttachmentOptions.empty());
-    Allure.attachment(
-        name + " Seite",
-        "image/png",
-        new ByteArrayInputStream(
-            browserPage.screenshot(
-                new Page.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED))),
-        AttachmentOptions.empty());
   }
 }
