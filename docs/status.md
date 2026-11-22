@@ -1,5 +1,54 @@
 # Prüfstand
 
+## Große Testrunde für Release 0.2.3 vom 22.11.2026
+
+Geprüft wurde der saubere Kandidat `edfc2b9c` auf `main`.
+Das geprüfte JAR enthält die deutschen und englischen Release-Notizen samt
+Dashboard-Highlight und der Portalversion `0.2.3`.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Root-Reactor mit Produktionsbuild und Coverage | Bestanden |
+| Anwendungs-JUnit | 3.296 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
+| Browser-Helfertests | 144 bestanden |
+| Frontend-Offlineprüfungen | 23 bestanden |
+| Offline-Tests der Coverage-, Sonar- und Release-Helfer | 18, 49 und 15 bestanden |
+| Lokale Zeilenabdeckung | Anwendung 86,21 %, Shared 100 %. Gemeinsame Coverage-Prüfung bestanden. |
+| Stilprüfungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
+| Browser Deutsch und Englisch | Je 287 von 287 bestanden, keine Fehler oder Skips |
+| Browser-Aufbau, -Abbau und HTML-Bericht | In beiden Sprachen bestanden |
+
+Die Browserläufe verwendeten je vier isolierte Worker, 48 Klassen und
+das unveränderte Image `sha256:3e3f18265e886e4cc22e0190c6c5ca4a35360764be310c8f169dd9f08e64ff93`.
+Der zusätzliche Fall NEWS-01 gegenüber der unten dokumentierten
+Optimierungsrunde prüft Portalneuigkeiten und Markdown-Downloads.
+Die Laufablage auf `D:` entsprach dem Eintrag in `runs.directory`.
+
+| Sprache | Fälle | Runner gesamt | Ohne Image-Bau und Vorbereitung / Optimierungsrunde | Fertiger Laufordner / Optimierungsrunde | Laufbaum-Spitze | C: Stichprobenspitze | D: Stichprobenspitze |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DE | 287/287 | 51,0 min | 48,3 min / 45,9 min | 1921,9 / 1950,4 MiB | 1921,9 MiB | 2,44 GiB | 0,94 GiB |
+| EN | 287/287 | 48,3 min | 48,3 min / 46,3 min | 1840,9 / 1907,3 MiB | 1840,9 MiB | 2,16 GiB | 0,90 GiB |
+
+Der einmalige Image-Bau einschließlich der kurzen Vorbereitung bis zum Start
+der Worker dauerte 2,7 min und entfällt im englischen Lauf.
+Die Speicherwerte stammen aus Stichproben im Abstand von etwa 20 s. Für die
+Laufbaum-Spitze zählt auch der fertige Ordner. Die Laufwerksmessung enthält
+alle Prozesse, einschließlich temporärer Browserdaten und Docker. Kurze Spitzen
+zwischen zwei Stichproben können darin fehlen.
+
+## Sonar zum Release-Kandidaten
+
+Die Analyse `d88c2f31-b12a-4ce6-9985-faea2df7ace1` für `edfc2b9c`
+meldet Quality Gate OK, null offene Findings und null Sicherheits-Hotspots.
+Sonar weist 83,9 % Gesamtabdeckung, 86,9 % Zeilenabdeckung und 74,6 %
+Zweigabdeckung aus.
+
+Von 32 anfangs offenen Findings wurden 30 im Code behoben. Das bestätigt
+der Nachscan `eb628641-48b9-4fd3-8b3a-b85183fa183c` für `e7bc4b51`.
+Zwei Befunde zur gemeinsamen Vaadin-Basis und Konstruktorinjektion der
+Release-Ansicht wurden begründet akzeptiert. Insgesamt führt Sonar
+43 Ausnahmen.
+
 ## Browser-Vollrunde zur Optimierung vom 22.11.2026
 
 Der saubere Commit `40410bae` auf `feature/optimierung` wurde
@@ -59,7 +108,7 @@ Stichprobe dafür begann während des laufenden Tests.
 Die Laufwerksmessung umfasst auch andere Prozesse. Docker meldete die
 logischen Größen aller Container, Images, Volumes und des Build-Caches.
 Eine isolierte physische Spitze der Docker-VM lässt sich daraus nicht
-ableiten. Die Browser-Vollrunde ergänzt die unten dokumentierte Gesamt-QA.
+ableiten. Die Browser-Vollrunde ist der Vergleichsstand für den Release-Lauf.
 
 ## Anwendungs-JUnit nach der Optimierung vom 22.11.2026
 
@@ -106,60 +155,8 @@ bleiben abgedeckt. Links und Bilder in Portalnotizen benötigen bei tatsächlich
 Verwendung eine passende Prüfung. Zusätzliche Varianten für native
 Browserzustände würden die hier geprüften fachlichen Abläufe wiederholen.
 
-## Große Testrunde vom 20.11.2026
-
-Geprüft wurde der saubere Release-Kandidat `05814927` auf `main`.
-Die vorherige vollständig erfolgreiche Testrunde lief auf `486a54c0`.
-
-| Prüfung | Ergebnis |
-| --- | --- |
-| Root-Reactor mit Produktionsbuild und Coverage | Bestanden |
-| Anwendungs-JUnit | 3.270 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
-| Browser-Helfertests | 143 bestanden |
-| Frontend-Offlineprüfungen | 23 bestanden |
-| Coverage-, Sonar- und Release-Helfer | 18, 49 und 14 bestanden |
-| Lokale Zeilenabdeckung | Anwendung 86,10 %, Shared 100 %. Gemeinsame Coverage-Prüfung bestanden. |
-| Java- und CSS-Stilprüfungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
-| Browser Deutsch, gesamte Suite | 389 von 389 bestanden, keine Fehler oder Skips |
-| Browser Englisch, gesamte Suite | 389 von 389 bestanden, keine Fehler oder Skips |
-| Aufbau, Abbau und HTML-Bericht | In beiden Browserläufen bestanden |
-
-Beide Browserläufe verwendeten je vier isolierte Worker und dasselbe
-unveränderte Anwendungsimage
-`sha256:8ea12c5422a66073b3827eda12b9a1edaeae1093a75d4e0b25644f4a377b7198`.
-
-## Geprüfte Änderungen
-
-- Die Größenänderung in den Mailformularen und im Mitteilungsentwurf
-  einschließlich der Folgeschritte in MAIL-02, MAIL-03 und NOTIFY-01 ist
-  in beiden Sprachen bestätigt. Die SMTP-Testkonfiguration wird nach dem
-  Wiederherstellen anhand der gespeicherten Werte geprüft.
-- Im Vorgangsdetail sind die Aktionen auch bei 320 px erreichbar. Die Tests
-  decken Rückkehr und Fokus, Entwürfe auf einer gefilterten Folgeseite,
-  Größenänderung und Scrollen im Antwortfeld sowie die Pflichtfeldprüfung ab.
-- Die Empfängervorschau schließt gesperrte, deaktivierte und unbestätigte
-  Konten aus. Der Versand weist zwischenzeitlich ungültig gewordene Auswahlen zurück. Die
-  Empfängerliste, der Rückfokus und die Inbox-Aktionen sind geprüft.
-- Mobile Kontokarten und Admin-Benachrichtigungsaktionen wurden bei 390 und
-  320 px geprüft. Die Anbieterlogos halten den vorgesehenen Abstand zum
-  Text ein. Beim Verlassen des Profilbilddialogs trat der behobene
-  JavaScript-Fehler im Nachtest nicht mehr auf.
-
 ## Offene Nachweise
 
-Weitere automatisierte Szenarien stehen im [Testbedarf](testbedarf.md).
+Der [Testbedarf](testbedarf.md) enthält derzeit keine offenen automatisierten Prüfungen.
 Reale Anbieter, echter SMTP-Versand und menschliche Sonderprüfungen
 stehen im [manuellen Katalog](manual-tests/README.md).
-
-## Sonar
-
-Der Nachscan `eb628641-48b9-4fd3-8b3a-b85183fa183c` für `e7bc4b51` auf `main`
-bestätigt 30 Codebehebungen und ein grünes Quality Gate. Zwei Hinweise zur
-Vaadin-Basis und zur Konstruktorinjektion der Release-Ansicht sind fachlich
-begründet akzeptiert. Der anschließende Abruf zeigt null offene Findings,
-null Hotspots und 43 dokumentierte Ausnahmen.
-
-Die geschützte Analyse `e93e1381-ae45-4026-9a37-20f6e4f5949f` für
-`05814927` meldet Quality Gate OK, null offene Issues, null offene Hotspots
-und 45 bestehende Ausnahmen. Sonar weist 83,8 % Gesamtabdeckung, 86,8 %
-Zeilenabdeckung und 74,6 % Zweigabdeckung aus.
