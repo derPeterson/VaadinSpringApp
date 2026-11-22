@@ -4,6 +4,8 @@ import static de.derpeterson.app.ConfirmDialogTestActions.click;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -40,6 +42,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.data.domain.Page;
 import org.springframework.test.util.ReflectionTestUtils;
 
 class AdminMailQueueCleanupComponentTest {
@@ -63,6 +66,7 @@ class AdminMailQueueCleanupComponentTest {
 
     messageProperties = new MessageProperties(new CustomI18NProvider());
     emailQueueCleanupService = mock(EmailQueueCleanupService.class);
+    when(emailQueueCleanupService.history(any(), anyInt(), anyInt())).thenReturn(Page.empty());
     when(emailQueueCleanupService.runManually())
         .thenReturn(result(EmailQueueCleanupStatus.COMPLETED, 2));
     cleanupComponent =

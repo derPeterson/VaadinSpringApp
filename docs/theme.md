@@ -689,6 +689,9 @@ Laden/Speichern bleiben im äußeren Footer. Gestaltung: `cosmos-mailqueue-assis
 - Laufzeitpunkt und bereinigte Gesamtzahl stehen in getrennten Monospace-Zeilen.
 - Während aktiver Aufträge ist die Startaktion deaktiviert. Vorübergehendes Polling
   stellt danach den vorherigen Abstand wieder her.
+- Der Bereinigungsverlauf kombiniert ein natives Grid mit Cosmos-Pagination
+  und der segmentierten Zeitraumauswahl. Das Filter-Seitenpanel übernimmt
+  Checkboxen sowie Anwenden, Zurücksetzen und Abbrechen aus der Benutzerverwaltung.
 
 Umfang, Paketgrenzen und Historie: [Mailqueue](mailqueue.md).
 

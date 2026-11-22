@@ -37,11 +37,8 @@
   Info-Buttons einführen. Eigenständige spätere Aufgabe. Bei langen Benutzerangaben
   bleiben vorerst Kürzung und normale Tooltips wie abgestimmt.
 
-- [ ] Eine sichtbare Verlaufsliste für Bereinigungsläufe der E-Mail-Queue gemeinsam
-  entwerfen. Darstellung, Umfang und Bedienung vor der Umsetzung abstimmen.
-  Technische Speicherung und konfigurierbare Aufbewahrung sind bereits vorhanden;
-  siehe [Mailqueue-Vertrag](docs/mailqueue.md#ergebnisse-und-wiederholung).
-  Die History-Oberfläche bleibt eine eigene spätere Umsetzung.
+- [ ] Den [Prototyp des Mailqueue-Bereinigungsverlaufs](docs/planung/dashboard-verfeinerung.md#verlauf-der-mailqueue-bereinigung-als-prototyp-anzeigen)
+  gemeinsam sichten und über die weitere Verfeinerung entscheiden.
 
 - [ ] Nutzen und Aufwand der Rolle GUEST bei späteren Funktionserweiterungen
   erneut bewerten. Ursprünglich für „Als Gast anmelden“ gedacht, aktuell ohne

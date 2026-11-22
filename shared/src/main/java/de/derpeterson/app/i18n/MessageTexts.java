@@ -4823,6 +4823,62 @@ public class MessageTexts {
     return getTranslation("admin.queueCleanup.manualHint");
   }
 
+  public String getAdminQueueHistoryTitle() {
+    return getTranslation("admin.queueHistory.title");
+  }
+
+  public String getAdminQueueHistoryPeriod() {
+    return getTranslation("admin.queueHistory.period");
+  }
+
+  public String getAdminQueueHistoryLastDay() {
+    return getTranslation("admin.queueHistory.lastDay");
+  }
+
+  public String getAdminQueueHistoryLastTenDays() {
+    return getTranslation("admin.queueHistory.lastTenDays");
+  }
+
+  public String getAdminQueueHistoryEntire() {
+    return getTranslation("admin.queueHistory.entire");
+  }
+
+  public String getAdminQueueHistoryFinishedAt() {
+    return getTranslation("admin.queueHistory.finishedAt");
+  }
+
+  public String getAdminQueueHistoryTrigger() {
+    return getTranslation("admin.queueHistory.trigger");
+  }
+
+  public String getAdminQueueHistoryManual() {
+    return getTranslation("admin.queueHistory.manual");
+  }
+
+  public String getAdminQueueHistoryAutomatic() {
+    return getTranslation("admin.queueHistory.automatic");
+  }
+
+  public String getAdminQueueHistoryOutcome() {
+    return getTranslation("admin.queueHistory.outcome");
+  }
+
+  public String getAdminQueueHistoryResolvedCount() {
+    return getTranslation("admin.queueHistory.resolvedCount");
+  }
+
+  public String getAdminQueueHistoryChangedOnly() {
+    return getTranslation("admin.queueHistory.changedOnly");
+  }
+
+  public String getAdminQueueHistoryEmpty() {
+    return getTranslation("admin.queueHistory.empty");
+  }
+
+  public String getAdminQueueHistoryUnavailable() {
+    return getTranslation("admin.queueHistory.unavailable");
+  }
+
   public String getAdminQueueCleanupHistoryDays() {
     return getTranslation("admin.queueCleanup.historyDays");
   }

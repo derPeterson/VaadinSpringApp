@@ -196,6 +196,12 @@ wird. Grundlage bleibt eine gemeinsame Anwendung für alle Geräte.
 
 ## Verlauf der Mailqueue-Bereinigung als Prototyp anzeigen
 
+Die erste Fassung des Verlaufs mit Zeitraum, Trefferfilter und mehrfacher
+Ergebnisauswahl steht zur gemeinsamen Sichtung bereit. Auf dem Smartphone ist
+das Grid horizontal scrollbar. Die geöffnete Filterleiste und die Kombination
+aus Teilergebnis und mindestens einem bereinigten Auftrag wurden mit isolierten
+Beispieldaten in der laufenden Vaadin-Ansicht geprüft.
+
 - Im vorhandenen Bereinigungspanel unter **Konfiguration → E-Mail-Queue →
   Assistenten** eine erste schreibgeschützte Verlaufsliste für Superadmins
   einbauen. Abgeschlossene manuelle und automatische Läufe aus der bestehenden
@@ -221,5 +227,5 @@ wird. Grundlage bleibt eine gemeinsame Anwendung für alle Geräte.
   maßgeblich ist die konfigurierte Frist für die gespeicherten Läufe. Umfang
   und Bedienung der Anzeige nach der gemeinsamen Sichtung separat verfeinern.
 
-Der Prototyp beginnt nach dem Startschuss. Die fachlichen Regeln der
-Bereinigung bleiben Grundlage für die Darstellung.
+Bei der Sichtung entscheiden wir, ob die Spalten, die Zeiträume und der Filter
+für den Alltag genügen oder die Darstellung separat verfeinert werden soll.

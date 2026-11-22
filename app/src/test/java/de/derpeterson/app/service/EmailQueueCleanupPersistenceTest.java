@@ -37,6 +37,9 @@ import de.derpeterson.app.repository.EmailQueueRepository;
 import de.derpeterson.app.repository.RoleRepository;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.AdminRolePolicy;
+import de.derpeterson.app.service.EmailQueueCleanupService.CleanupResult;
+import de.derpeterson.app.service.EmailQueueCleanupService.HistoryFilter;
+import de.derpeterson.app.service.EmailQueueCleanupService.HistoryPeriod;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -44,6 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
@@ -60,6 +64,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.Page;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -213,6 +218,9 @@ class EmailQueueCleanupPersistenceTest {
     when(adminRolePolicy.currentSuperadminId()).thenThrow(new AccessDeniedException("Denied"));
     assertThrows(AccessDeniedException.class, emailQueueCleanupService::runManually);
     assertThrows(AccessDeniedException.class, emailQueueCleanupService::latestResult);
+    HistoryFilter allRuns = new HistoryFilter(HistoryPeriod.ALL, Set.of(), false);
+    assertThrows(
+        AccessDeniedException.class, () -> emailQueueCleanupService.history(allRuns, 0, 10));
   }
 
   @Test
@@ -290,6 +298,53 @@ class EmailQueueCleanupPersistenceTest {
     assertEquals(3, emailQueueCleanupRunRepository.count());
     assertEquals(
         EmailQueueCleanupStatus.COMPLETED, emailQueueCleanupService.latestResult().status());
+  }
+
+  @Test
+  void historyCombinesPeriodMultipleOutcomesAndResolvedOrders() {
+    LocalDateTime now = LocalDateTime.now(cleanupClock);
+    Long olderId = saveHistoryRun(EmailQueueCleanupStatus.COMPLETED, now.minusDays(20), 4);
+    Long partialId = saveHistoryRun(EmailQueueCleanupStatus.PARTIAL, now.minusDays(5), 7);
+    Long boundaryId = saveHistoryRun(EmailQueueCleanupStatus.COMPLETED, now.minusHours(24), 2);
+    Long failedId = saveHistoryRun(EmailQueueCleanupStatus.FAILED, now.minusHours(1), 0);
+    Long emptyId = saveHistoryRun(EmailQueueCleanupStatus.COMPLETED, now, 0);
+    saveHistoryRun(EmailQueueCleanupStatus.RUNNING, now, 6);
+
+    HistoryFilter recent = new HistoryFilter(HistoryPeriod.LAST_DAY, Set.of(), false);
+    Page<CleanupResult> firstPage = emailQueueCleanupService.history(recent, 0, 2);
+    assertEquals(3, firstPage.getTotalElements());
+    assertEquals(List.of(emptyId, failedId), firstPage.stream().map(CleanupResult::runId).toList());
+    assertEquals(
+        List.of(boundaryId),
+        emailQueueCleanupService.history(recent, 1, 2).stream().map(CleanupResult::runId).toList());
+
+    Set<EmailQueueCleanupStatus> outcomes =
+        Set.of(EmailQueueCleanupStatus.COMPLETED, EmailQueueCleanupStatus.PARTIAL);
+    HistoryFilter changed = new HistoryFilter(HistoryPeriod.LAST_TEN_DAYS, outcomes, true);
+    assertEquals(
+        List.of(boundaryId, partialId),
+        emailQueueCleanupService.history(changed, 0, 10).stream()
+            .map(CleanupResult::runId)
+            .toList());
+    HistoryFilter entireHistory = new HistoryFilter(HistoryPeriod.ALL, outcomes, true);
+    assertEquals(
+        List.of(boundaryId, partialId, olderId),
+        emailQueueCleanupService.history(entireHistory, 0, 10).stream()
+            .map(CleanupResult::runId)
+            .toList());
+  }
+
+  private Long saveHistoryRun(EmailQueueCleanupStatus status, LocalDateTime time, long resolved) {
+    EmailQueueCleanupRunEntity run = new EmailQueueCleanupRunEntity();
+    run.setStatus(status);
+    run.setAttemptedAt(time.minusMinutes(3));
+    run.setStartedAt(time.minusMinutes(1));
+    run.setMinimumClaimAge("PT30M");
+    run.setResolvedCount(resolved);
+    if (!status.isActive()) {
+      run.setFinishedAt(time);
+    }
+    return emailQueueCleanupRunRepository.saveAndFlush(run).getId();
   }
 
   @Test

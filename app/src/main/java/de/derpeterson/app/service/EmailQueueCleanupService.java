@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.AccessDeniedException;
@@ -71,6 +73,30 @@ public class EmailQueueCleanupService {
       implements Serializable {
     public boolean active() {
       return status.isActive();
+    }
+  }
+
+  public enum HistoryPeriod {
+    LAST_DAY,
+    LAST_TEN_DAYS,
+    ALL
+  }
+
+  public record HistoryFilter(
+      HistoryPeriod period, Set<EmailQueueCleanupStatus> results, boolean changedOnly)
+      implements Serializable {
+    public static final List<EmailQueueCleanupStatus> COMPLETED_RESULTS =
+        List.of(
+            EmailQueueCleanupStatus.COMPLETED,
+            EmailQueueCleanupStatus.PARTIAL,
+            EmailQueueCleanupStatus.FAILED);
+
+    public HistoryFilter {
+      Objects.requireNonNull(period);
+      results = Set.copyOf(results);
+      if (!COMPLETED_RESULTS.containsAll(results)) {
+        throw new IllegalArgumentException("History filters require terminal cleanup results");
+      }
     }
   }
 
@@ -140,6 +166,26 @@ public class EmailQueueCleanupService {
   public @Nullable CleanupResult resultFor(Long runId) {
     adminRolePolicy.requireSuperadmin();
     return cleanupRunRepository.findById(runId).map(this::resultOf).orElse(null);
+  }
+
+  @Transactional(readOnly = true)
+  public Page<CleanupResult> history(HistoryFilter filter, int page, int pageSize) {
+    adminRolePolicy.requireSuperadmin();
+    Instant now = cleanupClock.instant();
+    LocalDateTime finishedSince =
+        switch (filter.period()) {
+          case LAST_DAY ->
+              LocalDateTime.ofInstant(now.minus(Duration.ofDays(1)), cleanupClock.getZone());
+          case LAST_TEN_DAYS ->
+              LocalDateTime.ofInstant(now.minus(Duration.ofDays(10)), cleanupClock.getZone());
+          case ALL -> null;
+        };
+    Set<EmailQueueCleanupStatus> results =
+        filter.results().isEmpty() ? Set.copyOf(HistoryFilter.COMPLETED_RESULTS) : filter.results();
+    return cleanupRunRepository
+        .findHistory(
+            finishedSince, results, filter.changedOnly() ? 1 : 0, PageRequest.of(page, pageSize))
+        .map(this::resultOf);
   }
 
   /** Der bestätigte Auftrag ist vor der Hintergrundübergabe bereits dauerhaft gespeichert. */

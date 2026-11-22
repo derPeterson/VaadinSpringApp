@@ -33,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
   private final MessageProperties messageProperties;
   private final transient EmailQueueCleanupService emailQueueCleanupService;
+  private final AdminMailQueueCleanupHistory history;
 
   private final H3 queueTitleHeading = new H3();
   private final Span warningTextSpan = new Span();
@@ -58,6 +59,7 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
       MessageProperties messageProperties, EmailQueueCleanupService emailQueueCleanupService) {
     this.messageProperties = messageProperties;
     this.emailQueueCleanupService = emailQueueCleanupService;
+    history = new AdminMailQueueCleanupHistory(messageProperties, emailQueueCleanupService);
     setId("admin-mail-queue-resolution");
     addClassNames("admin-mail-queue-resolution", CosmosCssClasses.PANEL_CARD);
     // Der lokale responsive Kartenrand bestimmt die Breite statt der Basis-Card mit 100 %.
@@ -129,7 +131,8 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
             cleanupSettingsFormLayout,
             securityWarningHorizontalLayout,
             cleanupStatusHorizontalLayout,
-            manualHintHorizontalLayout);
+            manualHintHorizontalLayout,
+            history);
     cleanupContentVerticalLayout.addClassName("admin-queue-cleanup-content");
     cleanupContentVerticalLayout.setPadding(false);
     cleanupContentVerticalLayout.setSpacing(false);
@@ -137,7 +140,10 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
         new PortalConfirmationDialog(messageProperties, "admin-mail-queue-confirm");
     cleanupConfirmationDialog.addClassName("admin-queue-cleanup-confirmation");
     add(assistantHeaderHorizontalLayout, cleanupContentVerticalLayout, cleanupConfirmationDialog);
-    addAttachListener(event -> loadLatestCleanupResult(false));
+    addAttachListener(event -> {
+      loadLatestCleanupResult(false);
+      history.reload();
+    });
     addDetachListener(event -> {
       stopCleanupPolling(event.getUI());
       cleanupConfirmationDialog.close();
@@ -170,11 +176,13 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
     refreshResultButton.setTooltipText(messageProperties.getNotificationsRefresh());
     runCleanupButton.setText(messageProperties.getAdminQueueCleanupManualTitle());
     cleanupConfirmationDialog.refreshTexts();
+    history.refreshTexts();
     renderCleanupResult();
   }
 
   private void loadLatestCleanupResult(boolean announceSuccess) {
     try {
+      CleanupResult previousResult = latestCleanupResult;
       CleanupResult observedResult =
           observedManualRunId == null
               ? null
@@ -188,6 +196,14 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
       if (announcedCompletion) {
         observedManualRunId = null;
         announceCleanupOutcome(observedResult);
+      }
+      boolean finishedDuringPolling =
+          previousResult != null
+              && previousResult.active()
+              && latestCleanupResult != null
+              && !latestCleanupResult.active();
+      if (announceSuccess || announcedCompletion || finishedDuringPolling) {
+        history.reload();
       }
       updateCleanupPolling();
       if (announceSuccess && !announcedCompletion) {
@@ -374,6 +390,7 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
                 NotificationType.NORMAL);
       } else {
         announceCleanupOutcome(requestedResult);
+        history.reload();
       }
       updateCleanupPolling();
     } catch (RuntimeException cleanupFailure) {

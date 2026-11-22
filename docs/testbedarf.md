@@ -16,6 +16,10 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Wiederherstellungsanleitung „Zur Vorgangsliste“ bei Smartphone-Breite
   prüfen. Die Aktion hebt die Auswahl auf, setzt den Fokus in die Liste und
   erhält den Antwortentwurf. Offen bis zur gezielten DE-/EN-Browserprüfung.
+- **Mailqueue-Bereinigungsverlauf:** Gezielt in DE und EN prüfen, dass nur
+  Superadmins die Historie erreichen und sich Zeitraum, Ergebnis-Checkboxen
+  und Trefferfilter kombinieren lassen. Abbrechen erhält die bisherige Auswahl.
+  Offen bis zur Abnahme des Prototyps und zur gezielten Browserprüfung.
 
 ## JUnit-Tests
 

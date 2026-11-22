@@ -185,8 +185,15 @@ werden nicht in die Bereinigungshistorie kopiert.
 mindestens einen ganzen Tag, Vorgabe 30 Tage. Täglich um 03:15 Uhr Serverzeit werden
 ältere terminale Einträge anhand ihres Endzeitpunkts entfernt, unabhängig vom
 Automatikschalter. Der aktuelle Anzeigeeintrag und aktive Aufträge bleiben erhalten.
-Änderungen gelten ohne Neustart für den nächsten Löschlauf. Eine sichtbare
-Verlaufsliste bleibt eine spätere offene Aufgabe.
+Änderungen gelten ohne Neustart für den nächsten Löschlauf.
+
+Der Bereinigungsverlauf im Reiter **Assistenten** zeigt Superadmins die
+gespeicherten abgeschlossenen Läufe. Die jüngsten Abschlüsse stehen oben.
+Die Zeitraumauswahl bietet 24 Stunden, 10 Tage (Vorgabe) und den gesamten
+gespeicherten Verlauf. Über **Filter** lassen sich mehrere Ergebnisse und
+**Nur Läufe mit Bereinigungen** kombinieren. Abgeschlossene Läufe mit null
+Treffern sind in der Standardansicht sichtbar. Aktive Läufe stehen weiterhin
+in der Statusanzeige der Bereinigung.
 
 Die Sperrdatei liegt neben der H2-Datei (`*.email-dispatch.lock`); sie nicht bei
 laufenden Instanzen löschen. Das Betriebssystem gibt die Sperre bei Prozessende frei.
