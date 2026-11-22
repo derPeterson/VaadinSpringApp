@@ -215,55 +215,20 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 release.tag_release(self.root, artifact)
             self.assertEqual([], release.release_tags(self.root))
 
-    def deferred_browser_qa(self, revision, artifact):
+    def test_tag_rejects_a_release_with_deferred_browser_runs(self):
+        revision = self.candidate()
+        artifact = self.artifact(revision)
         state = self.qa(revision, artifact)
-        qualification = state.pop("last_success")["release_qualification"]
-        for language in ("de", "en"):
-            del qualification[f"browser_image_{language}"]
-            qualification["checks"][f"browser_{language}"] = "deferred"
-        qualification["browser_deferral_reason"] = (
-            "Browserläufe benötigen zu viel Speicher."
-        )
-        state["release_without_browser"] = qualification
+        qualification = state["last_success"]["release_qualification"]
+        for browser_check in release.BROWSER_CHECKS:
+            qualification["checks"][browser_check] = "deferred"
         self.write_qa(state)
-        return state, qualification
 
-    def test_tag_without_browser_requires_explicit_option_and_records_deferral(self):
-        revision = self.candidate()
-        artifact = self.artifact(revision)
-        _, qualification = self.deferred_browser_qa(revision, artifact)
-
-        with self.assertRaises(release.ReleaseError):
-            release.tag_release(self.root, artifact)
-        self.assertEqual([], release.release_tags(self.root))
-
-        result = release.tag_release(self.root, artifact, without_browser=True)
-        manifest = self.root / ".codex/releases/0.1.0/manifest.json"
-        self.assertEqual(result, json.loads(manifest.read_text(encoding="utf-8")))
-        self.assertEqual(qualification, result["qa"])
-
-    def test_tag_without_browser_still_checks_artifact_sonar_and_remaining_tests(self):
-        revision = self.candidate()
-        artifact = self.artifact(revision)
-        good, _ = self.deferred_browser_qa(revision, artifact)
-        for key, value in (
-            ("sha256", "wrong"),
-            ("quality_gate", "ERROR"),
-            ("sonar_revision", "c" * 40),
-            ("browser_deferral_reason", ""),
-            ("browser_image_de", "sha256:" + "a" * 64),
+        with self.assertRaisesRegex(
+            release.ReleaseError, "Browserläufe auf DE und EN fehlen"
         ):
-            state = copy.deepcopy(good)
-            state["release_without_browser"][key] = value
-            self.write_qa(state)
-            with self.subTest(key=key), self.assertRaises(release.ReleaseError):
-                release.tag_release(self.root, artifact, without_browser=True)
-        for check in (*release.REQUIRED_CHECKS, *release.BROWSER_CHECKS):
-            state = copy.deepcopy(good)
-            del state["release_without_browser"]["checks"][check]
-            self.write_qa(state)
-            with self.subTest(check=check), self.assertRaises(release.ReleaseError):
-                release.tag_release(self.root, artifact, without_browser=True)
+            release.tag_release(self.root, artifact)
+
         self.assertEqual([], release.release_tags(self.root))
 
     def test_tag_rejects_malformed_qa_without_creating_a_tag(self):

@@ -72,10 +72,6 @@ Version, Commit, Artefaktprüfsumme, Sonar-Revision und DE-/EN-Image an die tats
 bestandenen Prüfungen. Vorher nicht ausfüllen und bei abweichendem Artefakt nicht
 übernehmen; ein normaler QA-Auftrag erzeugt dadurch keinen Release.
 
-Bei ausdrücklich ausgesetzter Browser-Vollrunde kann der lokale Release den
-separaten Eintrag `release_without_browser` verwenden. Die Gesamt-QA-Baseline
-und eine laufende Runde bleiben dabei erhalten.
-
 Testzahlen aus tatsächlichen Reports beziehen, nicht aus der vorherigen Dokumentation.
 JUnit-Anwendung und JUnit-basierte Browser-/Helfertests getrennt halten, damit keine
 doppelte Gesamtzahl entsteht. Bestandene, fehlgeschlagene, abgebrochene und übersprungene

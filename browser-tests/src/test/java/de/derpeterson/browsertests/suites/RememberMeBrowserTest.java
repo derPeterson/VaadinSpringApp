@@ -137,7 +137,7 @@ public class RememberMeBrowserTest extends BrowserFixture {
   }
 
   private void assertRestored(Page page, String email) {
-    page.reload();
+    page.navigate(path(HOME_ROUTE));
     new UserMenu(page).assertUserSignedInWithoutAdminAction(email);
   }
 

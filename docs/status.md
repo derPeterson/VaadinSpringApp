@@ -1,5 +1,66 @@
 # Prüfstand
 
+## Browser-Vollrunde zur Optimierung vom 22.11.2026
+
+Der saubere Commit `40410bae` auf `feature/optimierung` wurde
+mit der gesamten Suite auf Deutsch und Englisch geprüft. Beide Sprachläufe
+verwendeten je vier isolierte Worker, 48 Klassen und dasselbe
+Anwendungsimage `sha256:dcecd277d15cb1b2022dc854841c60576096c86d58111187def3b41193852fcf`.
+Aufbau, Abbau und HTML-Bericht waren
+in beiden Sprachen erfolgreich. Die Tabellenwerte stammen aus den vollständigen
+Läufen einschließlich der beiden später gezielt nachgeprüften Fehler.
+
+| Sprache | Fälle bestanden | Runner gesamt | Ohne Image-Bau | 20.11. ohne Image-Bau | Kürzer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DE | 285/286 | 48,5 min | 45,9 min | 83,4 min | 45,0 % |
+| EN | 285/286 | 46,3 min | 46,3 min | 84,2 min | 45,0 % |
+
+Im deutschen Lauf meldete Chromium beim Neuladen eines der vier Tabs nach dem
+isolierten Anwendungsneustart „Not attached to an active page“. Der Test öffnet
+jetzt nach dem Neustart die Startseite in denselben Tabs. Er prüft weiterhin beide
+Anmeldearten, alle vier Tabs und die Abmeldung nach einem weiteren Neustart.
+Der gezielte Nachtest mit `remember-me` am identischen Image war auf Deutsch
+(3/3) und Englisch (3/3) erfolgreich.
+
+Im englischen Lauf prüfte der mobile Kalender nach der Jahreswahl auf einen
+Tag im Jahr 2025, während der Testbeleg 2030 zeigte. Der Test wartet auf den
+sichtbaren ausgewählten Kalendertag und das sichtbare Jahr, bevor er in der
+virtuell scrollbaren Liste klickt. Die Wahl des Vorjahres und des Datums
+bleibt geprüft. `aura-fields` am identischen Image war auf Deutsch
+(1/1) und Englisch (1/1) erfolgreich.
+
+Docker BuildKit erfasste für den einmaligen Image-Bau 2 min 38 s. Die Läufe
+enthalten Aufbau, Testausführung, Abbau und Bericht. Der frühere englische
+Volllauf vom 20.11. wurde für den Vergleich ebenfalls um seinen Image-Bau
+von 2 min 37 s bereinigt. Er umfasste wie der damalige deutsche Lauf 389 Fälle.
+Für die frühere Vollrunde fehlen vergleichbare Speicherwerte. In den
+separaten 13 Paketvergleichen schrumpften die fertigen Laufordner um
+89,2 % (DE) und 89,3 % (EN).
+
+| Sprache | Fertiger Laufordner | Spitze im Laufbaum | Spitze der Worker | Playwright-Temp-Spitze |
+| --- | ---: | ---: | ---: | ---: |
+| DE | 1950,4 MiB | 1950,4 MiB | 961,0 MiB | 1,86 GiB |
+| EN | 1907,3 MiB | 1907,3 MiB | 941,3 MiB | 1,78 GiB |
+
+Die aktuelle Laufablage lag auf `D:`, wie in `runs.directory` eingestellt.
+Dateigrößen wurden in Stichproben von etwa 20 s erfasst. Die Worker-Spitze
+ist bereits in der Laufbaum-Spitze enthalten. Die separat gemessenen
+Playwright-Tempdateien stammen aus dem Windows-Tempordner, die deutsche
+Stichprobe dafür begann während des laufenden Tests.
+
+| Weitere Speicherbereiche | DE | EN |
+| --- | ---: | ---: |
+| Maven-Repository, erste → letzte Stichprobe | 3,22 → 3,22 GiB | 3,22 → 3,22 GiB |
+| Installierte Playwright-Browser, erste → letzte Stichprobe | 1,21 → 1,21 GiB | 1,21 → 1,21 GiB |
+| Browser-Maven-Target, erste → letzte Stichprobe | 38,7 → 38,7 MiB | 38,7 → 38,7 MiB |
+| Docker-Volumes aller Projekte, logische Spitze | 1,087 GB | 1,064 GB |
+| Zusätzliche Laufwerksbelegung auf C: | 1,96 GiB | 1,90 GiB |
+
+Die Laufwerksmessung umfasst auch andere Prozesse. Docker meldete die
+logischen Größen aller Container, Images, Volumes und des Build-Caches.
+Eine isolierte physische Spitze der Docker-VM lässt sich daraus nicht
+ableiten. Die Browser-Vollrunde ergänzt die unten dokumentierte Gesamt-QA.
+
 ## Große Testrunde vom 20.11.2026
 
 Geprüft wurde der saubere Release-Kandidat `05814927` auf `main`.

@@ -288,27 +288,22 @@ def verify_artifact(root, artifact):
     return {"version": version, "commit": revision, "sha256": digest}
 
 
-def require_qa(root, artifact_metadata, without_browser):
+def require_qa(root, artifact_metadata):
     state = json.loads((root / ".codex/qa/state.json").read_text(encoding="utf-8"))
     if not isinstance(state, dict):
         raise ReleaseError("Ungültiger QA-Zustand.")
-    if without_browser:
-        qualification = state.get("release_without_browser")
-    else:
-        success = state.get("last_success")
-        if (
-            state.get("current") is not None
-            or not isinstance(success, dict)
-            or success.get("phase") != "complete"
-        ):
-            raise ReleaseError("Eine vollständige abgeschlossene Gesamt-QA fehlt.")
-        if success.get("commit") != artifact_metadata["commit"]:
-            raise ReleaseError(
-                "Die erfolgreiche QA gehört zu einer anderen Quellrevision."
-            )
-        qualification = success.get("release_qualification")
+    success = state.get("last_success")
+    if (
+        state.get("current") is not None
+        or not isinstance(success, dict)
+        or success.get("phase") != "complete"
+    ):
+        raise ReleaseError("Eine vollständige abgeschlossene Gesamt-QA fehlt.")
+    if success.get("commit") != artifact_metadata["commit"]:
+        raise ReleaseError("Die erfolgreiche QA gehört zu einer anderen Quellrevision.")
+    qualification = success.get("release_qualification")
     if not isinstance(qualification, dict):
-        raise ReleaseError("Releasequalifikation für den gewählten Prüfumfang fehlt.")
+        raise ReleaseError("Releasequalifikation der Gesamt-QA fehlt.")
     for key in ("version", "commit", "sha256"):
         if qualification.get(key) != artifact_metadata[key]:
             raise ReleaseError(
@@ -326,19 +321,6 @@ def require_qa(root, artifact_metadata, without_browser):
         or qualification.get("sonar_revision") != artifact_metadata["commit"]
     ):
         raise ReleaseError("Kein grünes Sonar Quality Gate für den Kandidaten belegt.")
-    if without_browser:
-        reason = qualification.get("browser_deferral_reason")
-        if (
-            not isinstance(reason, str)
-            or not reason.strip()
-            or any(checks.get(check) != "deferred" for check in BROWSER_CHECKS)
-            or "browser_image_de" in qualification
-            or "browser_image_en" in qualification
-        ):
-            raise ReleaseError(
-                "Die Aussetzung beider Browserläufe muss begründet sein."
-            )
-        return qualification
     if any(checks.get(check) != "passed" for check in BROWSER_CHECKS):
         raise ReleaseError("Erfolgreiche Browserläufe auf DE und EN fehlen.")
     image = qualification.get("browser_image_de")
@@ -352,9 +334,9 @@ def require_qa(root, artifact_metadata, without_browser):
     return qualification
 
 
-def tag_release(root, artifact, without_browser=False):
+def tag_release(root, artifact):
     metadata = verify_artifact(root, artifact)
-    qualification = require_qa(root, metadata, without_browser)
+    qualification = require_qa(root, metadata)
     version = metadata["version"]
     if version in release_tags(root):
         raise ReleaseError(
@@ -438,12 +420,6 @@ def main(arguments=None):
         subparser.add_argument(
             "--artifact", type=Path, default=ROOT / "app/target/app.jar"
         )
-        if command == "tag":
-            subparser.add_argument(
-                "--without-browser",
-                action="store_true",
-                help="Mit dokumentierter Aussetzung beider Browserläufe taggen",
-            )
     commands.add_parser(
         "next", help="Nach dem Release den nächsten Patch-Snapshot setzen"
     )
@@ -456,9 +432,7 @@ def main(arguments=None):
         elif options.command == "verify":
             result = verify_artifact(ROOT, options.artifact.resolve())
         elif options.command == "tag":
-            result = tag_release(
-                ROOT, options.artifact.resolve(), options.without_browser
-            )
+            result = tag_release(ROOT, options.artifact.resolve())
         else:
             result = next_snapshot(ROOT)
         print(json.dumps(result, ensure_ascii=False, indent=2))

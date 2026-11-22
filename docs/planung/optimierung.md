@@ -15,11 +15,10 @@ Mit Korrekturen und Nachtests am offenen Testbedarf wurden rund 120 GB
 zusätzliche Daten und 13 bis 15 Stunden beobachtet. Der letzte dokumentierte
 Gesamtlauf umfasste 389 Browserfälle je Sprache. Wiederholte Abläufe je
 Gerätebreite, erneuter Datenaufbau und Erfolgsbelege haben die gemessenen
-Vergleichsläufe verlängert und vergrößert. Bis zur vollständigen Prüfung greift der
-[Release-Übergangsweg](../releases.md#vorübergehend-ohne-browser-vollrunde).
-Für den lokalen Release `0.2.1` wurde auf ausdrückliche Freigabe die
-Gesamt-QA einschließlich Browser DE/EN und Sonar-Gate als Freigabebedingung
-ausgesetzt. `0.2.2-SNAPSHOT` ist die Basis für die Optimierung.
+Vergleichsläufe verlängert und vergrößert. Für den lokalen Release `0.2.1`
+wurde auf ausdrückliche Freigabe die Gesamt-QA ausgesetzt.
+`0.2.2-SNAPSHOT` ist die Basis für die Optimierung. Mit der abgeschlossenen
+Browser-Vollrunde gilt wieder der reguläre [Release-Ablauf](../releases.md#qa-freigabe).
 
 Ziel sind höchstens 60 Minuten pro Sprache für einen grünen Lauf auf dem
 Entwicklungsrechner. Den einmaligen Image-Bau separat ausweisen. Als Sparziel
@@ -34,19 +33,16 @@ Die Messvergleiche zeigen pro Klasse, welche Abläufe zusammengeführt,
 welche Darstellungsdetails entfallen und welche Fachregeln die
 JUnit-Prüfungen übernehmen.
 
-- [ ] Den optimierten Stand in einer vollständigen DE-/EN-Runde auf demselben
-  Image prüfen. Zeitgrenze, Abdeckung und Spitzenbelegung erfassen.
-  Die Messung für Laufordner, temporäre Worker-Dateien und Docker-/Maven-/
-  Playwright-Daten getrennt ausweisen.
-- [ ] Nach der vollständigen Prüfung den bisherigen Release-Ablauf mit
-  verpflichtender Gesamt-QA, Coverage und grünem Sonar-Gate wiederherstellen
-  und die Übergangsausnahme entfernen.
-- [ ] Zum Abschluss der Browser-Optimierung die bisherigen Laufordner unter
-  `browser-tests/runs/` aufräumen. Die Vergleichsläufe bis zur Auswertung der
-  Vollrunde behalten. Zuerst Laufzeit und Speicherverbrauch je Sprache samt
-  Messbedingungen im [Prüfstand](../status.md) festhalten. Danach die nicht mehr
-  benötigten Optimierungsläufe zur Löschung auswählen und Verweise auf gelöschte
-  Laufordner aus diesem Plan entfernen. Belege für offene Fehlerdiagnosen behalten.
+- [x] Die optimierte Suite auf demselben Image vollständig auf Deutsch und
+  Englisch geprüft. Die beiden in der Vollrunde aufgefallenen Fälle nach
+  Korrektur in den betroffenen Suiten je Sprache bestätigt. Laufzeiten und
+  Speichermessungen stehen im [Prüfstand](../status.md#browser-vollrunde-zur-optimierung-vom-22112026).
+- [x] Den Release-Ablauf mit Gesamt-QA, Coverage und grünem Sonar-Gate
+  wiederhergestellt und die Übergangsausnahme entfernt.
+- [x] Die 13 alten Paketablagen unter `browser-tests/runs/optimierung/`
+  nach der Auswertung aufgeräumt (39,7 GiB Dateidaten). Die
+  zusammengefassten Klassenmessungen und die Belege der aktuellen Vollrunde
+  liegen im konfigurierten Ablageort.
 
 ### Ergebnisse der Browser-Arbeit
 
@@ -71,9 +67,7 @@ dasselbe Image und drei isolierte Worker. Der einmalige Image-Bau dauerte
 | `LoginLayoutBrowserTest` | Vier Fenstergrößen prüfen Bedienung per Maus und Tastatur, Fehler und erneute Anmeldung. Der Link zur Registrierung bleibt ein echter Navigationsfall. |
 | `NativeCardsBrowserTest` | Erreichbarkeit repräsentativer Karten und Ticketablauf in beiden Breiten. Weitere Konfigurationsgruppen und Mail-Test deckt `FormLayoutsBrowserTest` ab. |
 
-Der lokale [Messvergleich](../../browser-tests/runs/optimierung/vergleich.md)
-enthält die Fallzeiten, gespeicherten Anhänge und Änderungen je Klasse. Die
-Laufordnergrößen messen die gespeicherten Ergebnisse inklusive Berichten.
+Die Laufordnergrößen messen die gespeicherten Ergebnisse inklusive Berichten.
 
 Das Paket Seitenrahmen (`portal-view-layout`) bündelt Kontoansichten,
 Verwaltungsnavigation und externe Anmeldebereiche. Smartphone, Tablet und
@@ -230,9 +224,6 @@ Verteilung der Klassen auf die Worker und eigene Aufbauzeiten.
 | --- | ---: | ---: | ---: |
 | DE | 354 → 251 | 171,2 → 91,2 min (−46,8 %) | 17,30 → 1,87 GiB (−89,2 %) |
 | EN | 354 → 251 | 169,5 → 90,6 min (−46,6 %) | 16,57 → 1,78 GiB (−89,3 %) |
-
-Die Fehlerberichte und Einzelwerte stehen im lokalen
-[Messvergleich](../../browser-tests/runs/optimierung/vergleich.md).
 
 ## Lombok – abgeschlossen
 

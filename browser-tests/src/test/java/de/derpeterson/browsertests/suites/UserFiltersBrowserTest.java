@@ -381,6 +381,7 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     assertThat(datePicker).hasJSProperty("value", filterDate.toString());
 
     datePicker.locator("[part~=toggle-button]").click();
+    assertThat(calendar.locator("[part~=date][part~=selected]")).isInViewport();
     Locator yearToggle = calendar.locator("[part=years-toggle-button]");
     if (yearToggle.isVisible()) {
       yearToggle.click();
@@ -393,11 +394,13 @@ public class UserFiltersBrowserTest extends BrowserFixture {
             && yearBounds.x + yearBounds.width <= browserPage.viewportSize().width + 1);
 
     LocalDate replacementDate = LocalDate.of(filterDate.getYear() - 1, 1, 15);
-    yearScroller
-        .getByText(
+    Locator replacementYear =
+        yearScroller.getByText(
             Integer.toString(replacementDate.getYear()),
-            new Locator.GetByTextOptions().setExact(true))
-        .click();
+            new Locator.GetByTextOptions().setExact(true));
+    // Clicking an off-screen recycled year would also scroll the virtual calendars.
+    assertThat(replacementYear).isInViewport();
+    replacementYear.click();
     String monthName =
         replacementDate
             .getMonth()

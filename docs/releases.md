@@ -138,26 +138,6 @@ Er verhindert, dass versehentlich die QA eines anderen Artefakts zum Taggen gen�
 Die zugrunde liegenden Reports und Zahlen prüft der Release-Ablauf; eine erfundene
 JSON-Freigabe wäre kein gültiger Nachweis.
 
-### Vorübergehend ohne Browser-Vollrunde
-
-Die Browser-Vollrunde kann bis zur Optimierung von Laufzeit und Speicherbedarf
-für einen lokalen Release ausdrücklich ausgesetzt werden. JUnit einschließlich
-Browser-Helfertests, Frontend- und Offlineprüfungen, die gemeinsame Coverage und
-das grüne Sonar-Gate für die exakte Kandidatenrevision bleiben erforderlich.
-
-Nach diesen Prüfungen in `.codex/qa/state.json` einen separaten Eintrag
-`release_without_browser` mit denselben Feldern für Artefakt, Prüfungen und
-Sonar anlegen. In `checks` stehen `browser_de` und `browser_en` auf `deferred`.
-Die beiden Image-Felder entfallen. `browser_deferral_reason` enthält den
-konkreten Grund. `last_success` und `current` der Gesamt-QA bleiben erhalten.
-
-```powershell
-.\.venv\Scripts\python.exe scripts/release/release.py tag --without-browser
-```
-
-Das lokale Release-Manifest hält die Aussetzung beider Sprachläufe fest.
-Offene Browsernachweise bleiben im [Testbedarf](testbedarf.md).
-
 Wartende Bugs oder notwendige Tests nicht für einen grünen Abschluss aus den Listen
 löschen. Ein Git-Rollback setzt keine Datenbank zurück. Bis zum Livebetrieb gelten
 unser aktuelles Schema und austauschbare Testdaten.
