@@ -315,12 +315,17 @@ den geprüften Verträgen.
 | Sicherheit und Sitzungen | 3 | 52 → 52 | Fehlende Anmeldung und unzulässige Anmeldedaten sind getrennt. CSRF- und Sitzungsrotation bleiben für drei Einstiege geprüft. Zwei gleichzeitige Anmeldungen erhalten in Summe genau einen Platz. |
 | Grundlagen | 3 | 107 → 99 | Eingaberegeln werden zentral an Grenzfällen geprüft. Die UI-Prüfung bestätigt die gemeinsame Regelverwendung. Docker-Zuordnungen für Dienstname und Basis-URL stehen als benannte Eingaben in der Falltabelle. |
 
-- [ ] Die Pakete nach Freigabe umsetzen. Je Paket die betroffenen Klassen vorher
+- [x] Die Pakete nach Freigabe umsetzen. Je Paket die betroffenen Klassen vorher
   und nachher gezielt ausführen. Im Review die erhaltenen fachlichen Prüfungen,
   entfernte Doppelungen und Änderungen der Fallzahl gegenüberstellen.
-- [ ] Zum Abschluss die reguläre Anwendungs-JUnit-Suite ausführen und das
+- [x] Zum Abschluss die reguläre Anwendungs-JUnit-Suite ausführen und das
   Ergebnis gegen die gesichteten Klassen abgleichen. Browserläufe und echter
   Mailversand gehören zu ihren eigenen Prüfaufträgen.
+
+Alle 173 Java-Dateien mit Testfällen wurden den Arbeitspaketen zugeordnet und
+je Klasse gesichtet. 21 Klassen wurden geändert. Die gezielten Läufe kamen
+zusammen auf 680 → 672 bestandene Fälle. Der Anwendungs-Gesamtlauf ergab
+3288 bestandene Fälle und 2 optionale HTTPS-Skips.
 
 ## Offenen Testbedarf abschließen
 

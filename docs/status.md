@@ -61,6 +61,14 @@ logischen Größen aller Container, Images, Volumes und des Build-Caches.
 Eine isolierte physische Spitze der Docker-VM lässt sich daraus nicht
 ableiten. Die Browser-Vollrunde ergänzt die unten dokumentierte Gesamt-QA.
 
+## Anwendungs-JUnit nach der Optimierung vom 22.11.2026
+
+Auf Commit `b18f9787` bestand der Maven-Reactor für App und Shared.
+Die regulären Anwendungstests meldeten 3288 bestandene Fälle und
+2 übersprungene opt-in HTTPS-Prüfungen in 172 Klassenberichten.
+Die fünf gezielten Vorher-Nachher-Vergleiche stehen im
+[Optimierungsplan](planung/optimierung.md#paketprüfungen).
+
 ## Große Testrunde vom 20.11.2026
 
 Geprüft wurde der saubere Release-Kandidat `05814927` auf `main`.
