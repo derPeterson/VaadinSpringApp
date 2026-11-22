@@ -1218,6 +1218,9 @@ vaadin-form-layout.account-profile-form {
     font-size: var(--cosmos-font-size-s);
     color: var(--cosmos-text-secondary-color);
 }
+.cosmos-account #account-deactivate-description {
+    white-space: pre-line;
+}
 .cosmos-reference-portal #account-panel-security .account-entry.account-lifecycle-action {
     display: flex;
 }
