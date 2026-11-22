@@ -346,9 +346,6 @@ public class AdminUserManagementSection extends VerticalLayout {
     roleFilter.setLabel(messageProperties.getAdminUsersFilterRole());
 
     roleFilter.setItemLabelGenerator(this::formatRoleType);
-    lastActivityFilter
-        .getElement()
-        .setAttribute("title", messageProperties.getAdminUsersFilterActiveSinceHelp());
     lastActivityFilter.setErrorMessage(messageProperties.getAdminUsersFilterActiveSinceError());
     Locale locale =
         VaadinSession.getCurrent() != null

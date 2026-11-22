@@ -4,6 +4,7 @@ import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import de.derpeterson.app.helper.time.UserActivityTime;
 import de.derpeterson.app.helper.ui.CompactDateInput;
@@ -85,6 +86,14 @@ final class AdminUserActivityFilter extends CustomField<LocalDateTime> {
     activityDatePicker.setPlaceholder(messageProperties.getRegistrationBirthDatePlaceholder());
     refreshActivityTimePlaceholder();
     activityTimePicker.setAriaLabel(messageProperties.getAdminUsersActivityTimeOptional());
+
+    String activityFilterHelp = messageProperties.getAdminUsersFilterActiveSinceHelp();
+    Tooltip.forComponent(activityDatePicker)
+        .withPosition(Tooltip.TooltipPosition.TOP)
+        .setText(activityFilterHelp);
+    Tooltip.forComponent(activityTimePicker)
+        .withPosition(Tooltip.TooltipPosition.TOP)
+        .setText(activityFilterHelp);
   }
 
   void refreshActivityTimePlaceholder() {
