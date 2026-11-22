@@ -210,6 +210,89 @@ class PortalReleaseNotesTest {
   }
 
   @Test
+  void administrativeSectionsAreFilteredBeforeReleaseSelectionAndDownload() {
+    String roleSpecificRelease =
+        """
+        ## [0.2.2] - 2026-11-22
+
+        ### DE
+
+        #### Mailqueue
+
+        Hinweise für den Betrieb.
+
+        ##### Highlights
+
+        - **Queue** <!-- nav-icon: DASHBOARD --> <!-- audience: admin -->
+          Die administrativen Kennzahlen.
+
+        ##### Hinweise zum Betrieb
+
+        - Ungeklärte Aufträge prüfen.
+
+        #### Technische Änderungen
+
+        - Testoptimierung.
+
+        ### EN
+
+        #### Mail queue
+
+        Operational information.
+
+        ##### Highlights
+
+        - **Queue** <!-- nav-icon: DASHBOARD --> <!-- audience: admin -->
+          Administrative figures.
+
+        ##### Operational notes
+
+        - Review unresolved sends.
+
+        #### Technical changes
+
+        - Test optimization.
+        """;
+
+    String changelog = CHANGELOG + "\n" + roleSpecificRelease;
+    assertThat(PortalReleaseNotes.parse(changelog, "0.2.2", false))
+        .extracting(Release::version)
+        .containsExactly("0.2.0", "0.1.0");
+
+    Release adminRelease = PortalReleaseNotes.parse(changelog, "0.2.2", true).getFirst();
+    assertThat(adminRelease.version()).isEqualTo("0.2.2");
+    FeaturedRelease release = adminRelease.textFor(Locale.GERMAN).featured().orElseThrow();
+    assertThat(release.highlights().getFirst().administrative()).isTrue();
+    assertThat(release.highlights().getFirst().navigationIconName()).contains("DASHBOARD");
+    assertThat(release.improvementsHeading()).isEmpty();
+    assertThat(release.operationsHeading()).isEqualTo("Hinweise zum Betrieb");
+    MarkdownDownload download = adminRelease.markdownDownload(Locale.ENGLISH);
+    assertThat(download.requiresAdministration()).isTrue();
+    assertThat(download.markdown())
+        .contains("Operational notes", "Review unresolved sends.")
+        .doesNotContain("Test optimization", "audience:", "nav-icon:");
+  }
+
+  @Test
+  void bundledMixedReleaseKeepsPublicNotesAndOmitsTheAdministrativeHighlight() {
+    PortalReleaseNotes notes = new PortalReleaseNotes("0.2.4-SNAPSHOT");
+    Release publicRelease = notes.getReleases(false).orElseThrow().getFirst();
+    assertThat(publicRelease.version()).isEqualTo("0.2.3");
+    assertThat(publicRelease.textFor(Locale.GERMAN).featured().orElseThrow().highlights())
+        .isEmpty();
+    assertThat(publicRelease.markdownDownload(Locale.GERMAN).markdown())
+        .contains("Portal-Startseite", "Weitere Verbesserungen")
+        .doesNotContain(
+            "Kennzahlen im Admin-Dashboard", "Benutzerverwaltung", "Technische Änderungen");
+    assertThat(publicRelease.markdownDownload(Locale.ENGLISH).requiresAdministration()).isFalse();
+
+    Release administrativeRelease = notes.getReleases(true).orElseThrow().getFirst();
+    assertThat(administrativeRelease.markdownDownload(Locale.ENGLISH).markdown())
+        .contains("Admin dashboard figures", "In user management")
+        .doesNotContain("Technical changes", "audience:", "nav-icon:");
+  }
+
+  @Test
   void missingTranslationIsRejectedInsteadOfPublishingAnIncompleteRelease() {
     int englishHeading = CHANGELOG.lastIndexOf("### EN");
     String incompleteChangelog = CHANGELOG.substring(0, englishHeading);

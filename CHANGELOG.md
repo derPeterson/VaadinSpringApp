@@ -12,12 +12,11 @@
 
 #### Wichtige Informationen schneller finden
 
-Das Admin-Dashboard zeigt aktuelle Kennzahlen. Die Portal-Startseite bietet
-Direkteinstiege zu den wichtigsten Bereichen.
+Die Portal-Startseite bietet Direkteinstiege zu den wichtigsten Bereichen.
 
 ##### Highlights
 
-- **Kennzahlen im Admin-Dashboard** <!-- nav-icon: DASHBOARD -->
+- **Kennzahlen im Admin-Dashboard** <!-- nav-icon: DASHBOARD --> <!-- audience: admin -->
   Benutzerkonten, aktive Tickets und Mailaufträge auf einen Blick. Zeitverläufe
   zeigen eingegangene Tickets und für Superadmins auch eigene gesendete Mitteilungen.
 
@@ -26,12 +25,11 @@ Direkteinstiege zu den wichtigsten Bereichen.
 - Benachrichtigungen, Kontoeinstellungen und „Was ist neu?“ sind direkt von der
   Portal-Startseite erreichbar.
 - Aktuelle und frühere Release-Notizen lassen sich nacheinander aus derselben Ansicht herunterladen.
-- In der Benutzerverwaltung ist die Hilfe zum Aktivitätsfilter per Tastatur
-  erreichbar. Ein Hinweis erklärt, wenn die ausstehende E-Mail-Bestätigung
+- In der Benutzerverwaltung ist die Hilfe zum Aktivitätsfilter per Tastatur erreichbar. <!-- audience: admin -->
+  Ein Hinweis erklärt, wenn die ausstehende E-Mail-Bestätigung
   den Versand eines Passwort-Reset-Links sperrt.
-- Hinweise und automatische Benachrichtigungen gliedern Auswirkungen und nächste
-  Schritte in kurze Abschnitte. Beim Erstellen einer Mitteilung stehen die Hinweise
-  zum Versand und zur Vorschau zusammen.
+- Hinweise und automatische Benachrichtigungen gliedern Auswirkungen und nächste Schritte in kurze Abschnitte.
+- Beim Erstellen einer Mitteilung stehen die Hinweise zum Versand und zur Vorschau zusammen. <!-- audience: admin -->
 
 #### Technische Änderungen
 
@@ -43,12 +41,11 @@ Direkteinstiege zu den wichtigsten Bereichen.
 
 #### Find important information faster
 
-The admin dashboard shows current figures. The portal home page provides
-shortcuts to key areas.
+The portal home page provides shortcuts to key areas.
 
 ##### Highlights
 
-- **Admin dashboard figures** <!-- nav-icon: DASHBOARD -->
+- **Admin dashboard figures** <!-- nav-icon: DASHBOARD --> <!-- audience: admin -->
   See user accounts, active tickets, and queued mail at a glance. Activity charts
   show incoming tickets and, for superadmins, their own sent notifications.
 
@@ -57,12 +54,11 @@ shortcuts to key areas.
 - Open notifications, account settings, and What's New directly from the
   portal home page.
 - Download current and earlier release notes consecutively from the same view.
-- In user management, the activity filter help is accessible from the keyboard.
+- In user management, the activity filter help is accessible from the keyboard. <!-- audience: admin -->
   A message explains when pending email verification prevents sending a password
   reset link.
-- Notices and automatic notifications use short sections to distinguish what
-  happens and what to do next. The delivery and preview instructions appear
-  together when composing an announcement.
+- Notices and automatic notifications use short sections to distinguish what happens and what to do next.
+- The delivery and preview instructions appear together when composing an announcement. <!-- audience: admin -->
 
 #### Technical changes
 
@@ -117,24 +113,27 @@ Häufige Aufgaben im Portal und in der Verwaltung sind jetzt leichter zu erledig
 - **Wiederherstellungsanfragen** <!-- nav-icon: LOCK_QUESTION -->
   Eigene Anfragen in einer scrollbaren Liste mit höchstens fünf sichtbaren
   Einträgen durchsuchen. Strg+Klick hebt die Ticketauswahl auf und erhält Antwortentwürfe.
-- **Empfänger schneller finden** <!-- nav-icon: BELL -->
+- **Empfänger schneller finden** <!-- nav-icon: BELL --> <!-- audience: admin -->
   Die Avatarvorschau einer Mitteilung öffnet eine vollständige Empfängerliste mit
   Suche nach Name und E-Mail-Adresse, auch ohne „+N“-Überlauf.
-- **Tickets auf kleinen Bildschirmen** <!-- nav-icon: MESSAGES -->
+- **Tickets auf kleinen Bildschirmen** <!-- nav-icon: MESSAGES --> <!-- audience: admin -->
   Im Admin-Ticketsystem öffnet das Vorgangsdetail bei wenig Platz über der Liste.
   Beim Zurückkehren zur Liste bleiben ungesendete Antwortentwürfe erhalten.
 
 ##### Weitere Verbesserungen
 
-- Konfiguration, Mail-Test, Tickets und Mitteilungsentwürfe erklären Eingabefehler
-  konkret beim Speichern, Senden oder Öffnen der Vorschau.
+- Konfiguration, Mail-Test und Mitteilungsentwürfe erklären Eingabefehler beim Speichern, Senden oder Öffnen der Vorschau. <!-- audience: admin -->
+- Tickets erklären Eingabefehler beim Speichern oder Senden.
+- In der Zwei-Faktor-Bestätigung stehen App-Code und Ersatzcode im Kopf der
+  Seite oder des Dialogs. Beim Methodenwechsel werden angefangene Eingaben geleert.
+- Vorgänge in der Administration erscheinen mit den neuesten Einträgen zuerst. <!-- audience: admin -->
+- Mitteilungen in der Glockenvorschau und im Posteingang erscheinen mit den neuesten Einträgen zuerst.
+
+##### Hinweise zum Betrieb
+
 - Wiederherstellungsanleitungen lassen sich im Ticket nach 60 Sekunden erneut anfordern.
   Offene zugehörige Mailaufträge verhindern Doppelversand. Entwicklerkonten
   erhalten die Anleitung ausschließlich im Ticketverlauf.
-- In der Zwei-Faktor-Bestätigung stehen App-Code und Ersatzcode im Kopf der
-  Seite oder des Dialogs. Beim Methodenwechsel werden angefangene Eingaben geleert.
-- Vorgänge in der Administration sowie Mitteilungen in der Glockenvorschau und
-  im Posteingang erscheinen mit den neuesten Einträgen zuerst.
 
 ### EN
 
@@ -147,24 +146,27 @@ Common tasks in the portal and admin area are now easier to complete.
 - **Recovery requests** <!-- nav-icon: LOCK_QUESTION -->
   Browse personal recovery requests in a scrollable list with up to five visible
   entries. Ctrl-click clears the selected ticket while preserving reply drafts.
-- **Find recipients faster** <!-- nav-icon: BELL -->
+- **Find recipients faster** <!-- nav-icon: BELL --> <!-- audience: admin -->
   The avatar preview of an announcement opens the complete recipient list with
   search by name and email address, even without a “+N” overflow.
-- **Tickets on narrow screens** <!-- nav-icon: MESSAGES -->
+- **Tickets on narrow screens** <!-- nav-icon: MESSAGES --> <!-- audience: admin -->
   In the admin ticket system, ticket details open over the list on narrow screens.
   Returning to the list preserves unsent reply drafts.
 
 ##### Further improvements
 
-- Configuration, mail tests, tickets and announcement drafts explain invalid input
-  when saving, sending or opening the preview.
+- Configuration, mail tests and announcement drafts explain invalid input when saving, sending or opening the preview. <!-- audience: admin -->
+- Tickets explain invalid input when saving or sending.
+- Two-factor verification shows the app code and recovery code tabs in the page
+  or dialog header. Switching methods clears partial entries.
+- Admin tickets show the newest entries first. <!-- audience: admin -->
+- Notifications in the bell preview and inbox show the newest entries first.
+
+##### Operational notes
+
 - You can request recovery instructions again after 60 seconds within a support ticket.
   Pending associated emails prevent duplicate delivery. Development accounts
   receive the instructions only in the ticket conversation.
-- Two-factor verification shows the app code and recovery code tabs in the page
-  or dialog header. Switching methods clears partial entries.
-- Admin tickets and notifications in the bell preview and inbox show the newest
-  entries first.
 
 ## [0.1.0] - 2026-11-18
 
@@ -186,7 +188,7 @@ Benachrichtigungen an einem Ort verwalten.
 
 - Eigene Geräte und Sitzungen verwalten sowie Konten selbst deaktivieren, reaktivieren oder löschen.
 - Persönliche Benachrichtigungen lesen und bei Zugangsproblemen Wiederherstellungshilfe anfordern.
-- Als berechtigter Administrator Benutzer, Benachrichtigungen, Konfiguration und Mailqueue verwalten.
+- Als berechtigter Administrator Benutzer, Benachrichtigungen, Konfiguration und Mailqueue verwalten. <!-- audience: admin -->
 
 ### EN
 
@@ -206,4 +208,4 @@ together in one place.
 
 - Manage devices and sessions, and deactivate, reactivate or delete your own account.
 - Read personal notifications and request recovery assistance for access problems.
-- As an authorized administrator, manage users, notifications, configuration and the mail queue.
+- As an authorized administrator, manage users, notifications, configuration and the mail queue. <!-- audience: admin -->

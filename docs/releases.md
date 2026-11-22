@@ -69,6 +69,19 @@ in beiden Fällen ausgeblendet. Das Portal verwendet in beiden Sprachen den Inha
 vor dem Technikabschnitt. Rein technische Releases werden in „Was ist neu?“
 übersprungen. Oben bleibt die jüngste Ausgabe mit Portalnotizen sichtbar.
 
+Administrative Einträge in den Highlights oder weiteren Verbesserungen in
+beiden Sprachen am Ende der ersten Listenzeile mit `<!-- audience: admin -->`
+kennzeichnen. Bei einem Highlight steht der Kommentar hinter der vorhandenen
+Nav-Icon-Zuordnung. Titel und Einleitungen gemischter Ausgaben müssen auch
+mit den allgemeinen Einträgen allein verständlich bleiben.
+
+Unter `##### Hinweise zum Betrieb` und `##### Operational notes` stehen
+Auswirkungen auf Administration oder Betrieb. Der Abschnitt folgt den weiteren
+Verbesserungen und ist Admins sowie Superadmins vorbehalten. Allgemeine Nutzer
+sehen die vorangehenden Abschnitte mit ihren sichtbaren Einträgen. Wenn für eine
+Zielgruppe keine sichtbaren Einträge vorhanden sind, entfällt die Ausgabe für
+diese Zielgruppe. Dieselbe Auswahl gilt im Archiv und beim Download.
+
 Jede sichtbare Ausgabe lässt sich in der eingestellten Portalsprache als
 Markdown-Datei herunterladen. Bei der aktuellen Version steht der Button rechts
 im Kopf, bei älteren Ausgaben rechts unter den Notizen im aufgeklappten Eintrag.

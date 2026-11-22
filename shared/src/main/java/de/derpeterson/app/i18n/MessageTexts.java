@@ -3726,6 +3726,10 @@ public class MessageTexts {
     return getTranslation("portal.news.downloadMarkdown");
   }
 
+  public String getPortalNewsAdministrativeAudience() {
+    return getTranslation("portal.news.administrativeAudience");
+  }
+
   public String getPortalNewsEmpty() {
     return getTranslation("portal.news.empty");
   }

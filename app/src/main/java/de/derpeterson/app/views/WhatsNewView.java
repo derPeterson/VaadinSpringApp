@@ -116,7 +116,12 @@ public class WhatsNewView extends IsAuthenticatedBaseView implements HasDynamicT
     newsDescriptionSpan.setText(messageProperties.getPortalNewsDescription());
     getUI().ifPresent(ui -> ui.getPage().setTitle(newsTitle));
     newsPageLayout.refreshTexts();
+    boolean administrative =
+        securityService
+            .getAuthenticatedUser(request)
+            .map(PortalReleaseNotes::canReadAdministrativeNotes)
+            .orElse(false);
     releaseNotesComponent.showReleases(
-        portalReleaseNotes.getReleases(), CustomI18NProvider.getCurrentLocale());
+        portalReleaseNotes.getReleases(administrative), CustomI18NProvider.getCurrentLocale());
   }
 }

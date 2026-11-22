@@ -97,6 +97,9 @@ Anordnung und Lesbarkeit insgesamt im Vordergrund stehen.
 
 ## „Was ist neu?“ abschließen
 
+Rollenfilter, Kennzeichnung, Archiv und Download sind umgesetzt und mit den
+gezielten JUnit-Tests geprüft. Die gemeinsame Sichtung steht aus.
+
 ### Vereinbarter Umfang
 
 „Was ist neu?“ bleibt eine gemeinsame Seite im eingeloggten Portal. Ohne

@@ -115,6 +115,17 @@
     gap: var(--cosmos-space-m);
 }
 
+.cosmos-news-view .cosmos-news-highlight-header:has(.cosmos-news-administration-badge) {
+    flex-wrap: wrap;
+}
+
+.cosmos-news-view .cosmos-news-administration-badge {
+    --vaadin-badge-text-color: var(--cosmos-system-text);
+    border-color: var(--cosmos-system-border);
+    background: var(--cosmos-system-surface);
+    color: var(--cosmos-system-text);
+}
+
 .cosmos-news-view .cosmos-news-highlight-header > .cosmos-panel-icon {
     flex: none;
 }

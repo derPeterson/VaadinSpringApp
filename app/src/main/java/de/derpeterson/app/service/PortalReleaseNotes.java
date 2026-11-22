@@ -1,6 +1,7 @@
 package de.derpeterson.app.service;
 
 import de.derpeterson.app.helper.logging.LogSafety;
+import de.derpeterson.app.model.enums.RoleType;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -15,10 +16,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 /** Liest den beim Build übernommenen Changelog einmal und hält die Portaltexte im Speicher. */
@@ -41,6 +42,13 @@ public class PortalReleaseNotes {
   private static final Pattern HIGHLIGHTS_HEADING = Pattern.compile("(?m)^##### (Highlights)\\h*$");
   private static final Pattern IMPROVEMENTS_HEADING =
       Pattern.compile("(?m)^##### (Weitere Verbesserungen|Further improvements)\\h*$");
+  // Die redaktionellen Überschriften beginnen jeweils auf einer eigenen Zeile.
+  private static final Pattern OPERATIONS_HEADING =
+      Pattern.compile("(?m)^##### (Hinweise zum Betrieb|Operational notes)\\h*$");
+  private static final Pattern FEATURED_HEADING =
+      Pattern.compile(
+          "(?m)^##### (Highlights|Weitere Verbesserungen|Further improvements|Hinweise zum Betrieb|Operational notes)\\h*$");
+  private static final String ADMIN_AUDIENCE_COMMENT = "<!-- audience: admin -->";
   // Ein Bindestrich mit folgendem Leerraum am Zeilenanfang eröffnet einen Listenpunkt.
   private static final Pattern BULLET_ITEM = Pattern.compile("(?m)^-\\h+");
   // Die Zuordnung im Kommentar ist der Name einer AppIcon-Konstante.
@@ -52,13 +60,28 @@ public class PortalReleaseNotes {
   private static final Pattern HIGHLIGHT_ICON_COMMENT =
       Pattern.compile("(?m)^(-\\h+\\*\\*[^\\r\\n]+?\\*\\*)\\h+" + NAV_ICON_COMMENT + "\\h*$");
 
-  @Getter private final Optional<List<Release>> releases;
+  private final Optional<AudienceReleases> releases;
 
   public PortalReleaseNotes(@Value("${app.portal-news.build-version:}") String buildVersion) {
     releases = readBundledReleases(buildVersion);
   }
 
-  private static Optional<List<Release>> readBundledReleases(String buildVersion) {
+  public Optional<List<Release>> getReleases() {
+    return getReleases(false);
+  }
+
+  public Optional<List<Release>> getReleases(boolean administrative) {
+    return releases.map(notes -> administrative ? notes.administration() : notes.portal());
+  }
+
+  public static boolean canReadAdministrativeNotes(UserDetails user) {
+    return user.getAuthorities().stream()
+        .anyMatch(authority ->
+            RoleType.ROLE_ADMIN.getLongName().equals(authority.getAuthority())
+                || RoleType.ROLE_SUPERADMIN.getLongName().equals(authority.getAuthority()));
+  }
+
+  private static Optional<AudienceReleases> readBundledReleases(String buildVersion) {
     if (buildVersion.isBlank()) {
       log.warn("Portal release notes unavailable: missing build version");
       return Optional.empty();
@@ -67,7 +90,9 @@ public class PortalReleaseNotes {
     ClassPathResource changelogResource = new ClassPathResource("portal-news/CHANGELOG.md");
     try (InputStream changelogStream = changelogResource.getInputStream()) {
       String changelog = new String(changelogStream.readAllBytes(), StandardCharsets.UTF_8);
-      return Optional.of(parse(changelog, buildVersion));
+      return Optional.of(
+          new AudienceReleases(
+              parse(changelog, buildVersion, false), parse(changelog, buildVersion, true)));
     } catch (IOException | IllegalArgumentException | DateTimeParseException failure) {
       log.warn("Portal release notes unavailable", LogSafety.safeFailure(failure));
       return Optional.empty();
@@ -75,6 +100,10 @@ public class PortalReleaseNotes {
   }
 
   static List<Release> parse(String changelog, String buildVersion) {
+    return parse(changelog, buildVersion, false);
+  }
+
+  static List<Release> parse(String changelog, String buildVersion, boolean administrative) {
     boolean snapshotBuild = buildVersion.endsWith(SNAPSHOT_SUFFIX);
     String versionText =
         snapshotBuild
@@ -104,7 +133,8 @@ public class PortalReleaseNotes {
 
         LocalDate releasedOn = LocalDate.parse(releaseHeadingMatcher.group(2));
         String releaseBody = releaseSection.substring(releaseHeadingMatcher.end());
-        parseRelease(releaseVersion, releasedOn, releaseBody).ifPresent(visibleReleases::add);
+        parseRelease(releaseVersion, releasedOn, releaseBody, administrative)
+            .ifPresent(visibleReleases::add);
       }
     }
 
@@ -116,7 +146,7 @@ public class PortalReleaseNotes {
   }
 
   private static Optional<Release> parseRelease(
-      Version version, LocalDate releasedOn, String releaseBody) {
+      Version version, LocalDate releasedOn, String releaseBody, boolean administrative) {
     Matcher languageHeadingMatcher = LANGUAGE_HEADING.matcher(releaseBody);
     if (!languageHeadingMatcher.find()
         || !"DE".equals(languageHeadingMatcher.group(1))
@@ -133,8 +163,8 @@ public class PortalReleaseNotes {
       throw new IllegalArgumentException("Duplicate release language");
     }
 
-    Optional<ReleaseText> germanText = parsePortalText(germanBody);
-    Optional<ReleaseText> englishText = parsePortalText(englishBody);
+    Optional<ReleaseText> germanText = parsePortalText(germanBody, administrative);
+    Optional<ReleaseText> englishText = parsePortalText(englishBody, administrative);
     if (germanText.isPresent() != englishText.isPresent()) {
       throw new IllegalArgumentException("Portal release notes must be present in both languages");
     }
@@ -142,17 +172,76 @@ public class PortalReleaseNotes {
         new Release(version.toString(), releasedOn, releaseText, englishText.orElseThrow()));
   }
 
-  private static Optional<ReleaseText> parsePortalText(String releaseBody) {
+  private static Optional<ReleaseText> parsePortalText(String releaseBody, boolean administrative) {
     Matcher technicalChangesMatcher = TECHNICAL_CHANGES_HEADING.matcher(releaseBody);
-    if (!technicalChangesMatcher.find()) {
-      return Optional.of(parseText(releaseBody));
-    }
-
-    String portalMarkdown = releaseBody.substring(0, technicalChangesMatcher.start());
+    boolean includesTechnicalChanges = technicalChangesMatcher.find();
+    String portalMarkdown =
+        includesTechnicalChanges
+            ? releaseBody.substring(0, technicalChangesMatcher.start())
+            : releaseBody;
     if (portalMarkdown.isBlank()) {
+      if (!includesTechnicalChanges) {
+        throw new IllegalArgumentException("Empty release notes");
+      }
       return Optional.empty();
     }
-    return Optional.of(parseText(portalMarkdown));
+    return selectVisibleSections(portalMarkdown, administrative).map(PortalReleaseNotes::parseText);
+  }
+
+  private static Optional<String> selectVisibleSections(String markdown, boolean administrative) {
+    Matcher headings = FEATURED_HEADING.matcher(markdown);
+    if (!headings.find()) {
+      if (markdown.contains(ADMIN_AUDIENCE_COMMENT)) {
+        throw new IllegalArgumentException("Administrative entry outside a release notes section");
+      }
+      return Optional.of(markdown);
+    }
+
+    String introduction = markdown.substring(0, headings.start()).strip();
+    if (introduction.contains(ADMIN_AUDIENCE_COMMENT)) {
+      throw new IllegalArgumentException("Administrative entry outside a release notes section");
+    }
+    List<String> visibleSections = new ArrayList<>();
+    do {
+      String heading = headings.group();
+      boolean operations = OPERATIONS_HEADING.matcher(heading).matches();
+      if (administrative || !operations) {
+        String sectionMarkdown = sectionBody(markdown, headings.end());
+        String visibleBody = administrative ? sectionMarkdown : selectPublicItems(sectionMarkdown);
+        if (!visibleBody.isBlank()) {
+          visibleSections.add(heading.stripTrailing() + "\n\n" + visibleBody);
+        }
+      }
+    } while (headings.find());
+    if (visibleSections.isEmpty()) {
+      return Optional.empty();
+    }
+    String sectionsMarkdown = String.join("\n\n", visibleSections);
+    return Optional.of(
+        introduction.isEmpty() ? sectionsMarkdown : introduction + "\n\n" + sectionsMarkdown);
+  }
+
+  private static String sectionBody(String markdown, int start) {
+    Matcher nextHeading = FEATURED_HEADING.matcher(markdown);
+    int end = nextHeading.find(start) ? nextHeading.start() : markdown.length();
+    return markdown.substring(start, end).strip();
+  }
+
+  private static String selectPublicItems(String markdown) {
+    if (!markdown.contains(ADMIN_AUDIENCE_COMMENT)) {
+      return markdown;
+    }
+    String[] items = BULLET_ITEM.split(markdown, -1);
+    if (items.length < 2 || !items[0].isEmpty()) {
+      throw new IllegalArgumentException("Administrative notes must be list items");
+    }
+    List<String> visibleItems = new ArrayList<>();
+    for (int index = 1; index < items.length; index++) {
+      if (!items[index].contains(ADMIN_AUDIENCE_COMMENT)) {
+        visibleItems.add("- " + items[index].stripTrailing());
+      }
+    }
+    return String.join("\n", visibleItems);
   }
 
   private static ReleaseText parseText(String releaseBody) {
@@ -161,7 +250,7 @@ public class PortalReleaseNotes {
       throw new IllegalArgumentException("Empty release notes");
     }
     if (!releaseText.startsWith(TITLE_PREFIX)) {
-      return new ReleaseText("", releaseText, parseFeaturedRelease(releaseText));
+      return releaseText("", releaseText);
     }
 
     int titleEnd = releaseText.indexOf('\n');
@@ -170,58 +259,63 @@ public class PortalReleaseNotes {
     }
     String editorialTitle = releaseText.substring(TITLE_PREFIX.length(), titleEnd).strip();
     String markdown = releaseText.substring(titleEnd).strip();
-    return new ReleaseText(editorialTitle, markdown, parseFeaturedRelease(markdown));
+    return releaseText(editorialTitle, markdown);
+  }
+
+  private static ReleaseText releaseText(String title, String markdown) {
+    return new ReleaseText(
+        title, markdown.replace(ADMIN_AUDIENCE_COMMENT, ""), parseFeaturedRelease(markdown));
   }
 
   private static Optional<FeaturedRelease> parseFeaturedRelease(String markdown) {
-    Matcher highlightsHeadingMatcher = HIGHLIGHTS_HEADING.matcher(markdown);
-    Matcher improvementsHeadingMatcher = IMPROVEMENTS_HEADING.matcher(markdown);
-    if (!highlightsHeadingMatcher.find()
-        || !improvementsHeadingMatcher.find(highlightsHeadingMatcher.end())) {
+    Matcher firstSection = FEATURED_HEADING.matcher(markdown);
+    if (!firstSection.find()) {
       return Optional.empty();
     }
 
-    String introduction = markdown.substring(0, highlightsHeadingMatcher.start()).strip();
-    String highlightsMarkdown =
-        markdown
-            .substring(highlightsHeadingMatcher.end(), improvementsHeadingMatcher.start())
-            .strip();
-    String improvementsMarkdown = markdown.substring(improvementsHeadingMatcher.end()).strip();
-    String[] highlightItems = BULLET_ITEM.split(highlightsMarkdown, -1);
-    if (highlightItems.length < 2
-        || !highlightItems[0].isEmpty()
-        || improvementsMarkdown.isEmpty()) {
-      return Optional.empty();
-    }
-
-    List<Highlight> highlights = new ArrayList<>();
-    for (int itemIndex = 1; itemIndex < highlightItems.length; itemIndex++) {
-      // Ohne Listenmarker entfällt auch der dazugehörige Einzug der Fortsetzungszeilen.
-      String itemMarkdown = highlightItems[itemIndex].indent(-2).strip();
-      if (itemMarkdown.isEmpty()) {
-        return Optional.empty();
-      }
-
-      Matcher titleMatcher = HIGHLIGHT_TITLE.matcher(itemMarkdown);
-      if (titleMatcher.lookingAt()) {
-        highlights.add(
-            new Highlight(
-                titleMatcher.group(1).strip(),
-                itemMarkdown.substring(titleMatcher.end()).strip(),
-                Optional.ofNullable(titleMatcher.group(2))));
-      } else {
-        highlights.add(new Highlight("", itemMarkdown, Optional.empty()));
-      }
-    }
-
+    Matcher highlights = HIGHLIGHTS_HEADING.matcher(markdown);
+    Matcher improvements = IMPROVEMENTS_HEADING.matcher(markdown);
+    Matcher operations = OPERATIONS_HEADING.matcher(markdown);
+    boolean hasHighlights = highlights.find();
+    boolean hasImprovements = improvements.find();
+    boolean hasOperations = operations.find();
     return Optional.of(
         new FeaturedRelease(
-            introduction,
-            highlightsHeadingMatcher.group(1),
-            List.copyOf(highlights),
-            improvementsHeadingMatcher.group(1),
-            improvementsMarkdown));
+            markdown.substring(0, firstSection.start()).strip(),
+            hasHighlights ? highlights.group(1) : "",
+            hasHighlights ? parseHighlights(sectionBody(markdown, highlights.end())) : List.of(),
+            hasImprovements ? improvements.group(1) : "",
+            hasImprovements ? sectionBody(markdown, improvements.end()) : "",
+            hasOperations ? operations.group(1) : "",
+            hasOperations ? sectionBody(markdown, operations.end()) : ""));
   }
+
+  private static List<Highlight> parseHighlights(String markdown) {
+    String[] items = BULLET_ITEM.split(markdown, -1);
+    if (items.length < 2 || !items[0].isEmpty()) {
+      return List.of(new Highlight("", markdown, Optional.empty(), false));
+    }
+    List<Highlight> highlights = new ArrayList<>();
+    for (int index = 1; index < items.length; index++) {
+      boolean administrative = items[index].contains(ADMIN_AUDIENCE_COMMENT);
+      // Der Listeneinzug wird entfernt, verschachtelte Listen bleiben erhalten.
+      String item = items[index].replace(ADMIN_AUDIENCE_COMMENT, "").indent(-2).strip();
+      Matcher title = HIGHLIGHT_TITLE.matcher(item);
+      if (title.lookingAt()) {
+        highlights.add(
+            new Highlight(
+                title.group(1).strip(),
+                item.substring(title.end()).strip(),
+                Optional.ofNullable(title.group(2)),
+                administrative));
+      } else {
+        highlights.add(new Highlight("", item, Optional.empty(), administrative));
+      }
+    }
+    return List.copyOf(highlights);
+  }
+
+  private record AudienceReleases(List<Release> portal, List<Release> administration) {}
 
   public record Release(
       String version, LocalDate releasedOn, ReleaseText german, ReleaseText english) {
@@ -238,7 +332,10 @@ public class PortalReleaseNotes {
               ? "# " + versionLabel + "\n\n" + releasedOn
               : "# " + releaseText.title() + "\n\n" + versionLabel + " · " + releasedOn;
       String markdown = HIGHLIGHT_ICON_COMMENT.matcher(releaseText.markdown()).replaceAll("$1");
-      return new MarkdownDownload(fileName, heading + "\n\n" + markdown + "\n");
+      return new MarkdownDownload(
+          fileName,
+          heading + "\n\n" + markdown + "\n",
+          releaseText.featured().map(FeaturedRelease::requiresAdministration).orElse(false));
     }
 
     private static boolean isGerman(Locale locale) {
@@ -246,7 +343,11 @@ public class PortalReleaseNotes {
     }
   }
 
-  public record MarkdownDownload(String fileName, String markdown) {}
+  public record MarkdownDownload(String fileName, String markdown, boolean requiresAdministration) {
+    public MarkdownDownload(String fileName, String markdown) {
+      this(fileName, markdown, false);
+    }
+  }
 
   public record ReleaseText(String title, String markdown, Optional<FeaturedRelease> featured) {}
 
@@ -255,31 +356,70 @@ public class PortalReleaseNotes {
       String highlightsHeading,
       List<Highlight> highlights,
       String improvementsHeading,
-      String improvementsMarkdown) {
+      String improvementsMarkdown,
+      String operationsHeading,
+      String operationsMarkdown) {
+    public FeaturedRelease(
+        String introduction,
+        String highlightsHeading,
+        List<Highlight> highlights,
+        String improvementsHeading,
+        String improvementsMarkdown) {
+      this(
+          introduction,
+          highlightsHeading,
+          highlights,
+          improvementsHeading,
+          improvementsMarkdown,
+          "",
+          "");
+    }
+
     public List<String> improvementItems() {
-      String[] bulletItems = BULLET_ITEM.split(improvementsMarkdown, -1);
-      if (bulletItems.length < 2 || !bulletItems[0].isEmpty()) {
+      return improvementNotes().stream().map(ReleaseItem::markdown).toList();
+    }
+
+    public List<ReleaseItem> improvementNotes() {
+      return readNotes(improvementsMarkdown);
+    }
+
+    public List<ReleaseItem> operatingNotes() {
+      return readNotes(operationsMarkdown);
+    }
+
+    public boolean requiresAdministration() {
+      return !operationsHeading.isEmpty()
+          || highlights.stream().anyMatch(Highlight::administrative)
+          || improvementsMarkdown.contains(ADMIN_AUDIENCE_COMMENT);
+    }
+
+    private static List<ReleaseItem> readNotes(String markdown) {
+      String[] items = BULLET_ITEM.split(markdown, -1);
+      if (items.length < 2 || !items[0].isEmpty()) {
         return List.of();
       }
 
-      List<String> improvementItems = new ArrayList<>();
-      for (int itemIndex = 1; itemIndex < bulletItems.length; itemIndex++) {
-        String itemMarkdown = bulletItems[itemIndex];
+      List<ReleaseItem> notes = new ArrayList<>();
+      for (int index = 1; index < items.length; index++) {
+        String item = items[index];
         // Nicht zur Liste gehörende Blöcke bleiben im vollständigen Markdown-Abschnitt.
-        if (itemMarkdown.isBlank()
-            || itemMarkdown
-                .lines()
-                .skip(1)
-                .anyMatch(line -> !line.isBlank() && !line.startsWith("  "))) {
+        if (item.isBlank()
+            || item.lines().skip(1).anyMatch(line -> !line.isBlank() && !line.startsWith("  "))) {
           return List.of();
         }
-        improvementItems.add(itemMarkdown.indent(-2).strip());
+        notes.add(
+            new ReleaseItem(
+                item.replace(ADMIN_AUDIENCE_COMMENT, "").indent(-2).strip(),
+                item.contains(ADMIN_AUDIENCE_COMMENT)));
       }
-      return List.copyOf(improvementItems);
+      return List.copyOf(notes);
     }
   }
 
-  public record Highlight(String title, String markdown, Optional<String> navigationIconName) {}
+  public record ReleaseItem(String markdown, boolean administrative) {}
+
+  public record Highlight(
+      String title, String markdown, Optional<String> navigationIconName, boolean administrative) {}
 
   private record Version(int major, int minor, int patch) implements Comparable<Version> {
     private static final Comparator<Version> ORDER =

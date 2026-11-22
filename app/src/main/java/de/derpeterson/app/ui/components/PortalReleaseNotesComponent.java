@@ -24,10 +24,12 @@ import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.security.SecurityService;
+import de.derpeterson.app.service.PortalReleaseNotes;
 import de.derpeterson.app.service.PortalReleaseNotes.FeaturedRelease;
 import de.derpeterson.app.service.PortalReleaseNotes.Highlight;
 import de.derpeterson.app.service.PortalReleaseNotes.MarkdownDownload;
 import de.derpeterson.app.service.PortalReleaseNotes.Release;
+import de.derpeterson.app.service.PortalReleaseNotes.ReleaseItem;
 import de.derpeterson.app.service.PortalReleaseNotes.ReleaseText;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,6 +41,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import org.springframework.security.core.userdetails.UserDetails;
 
 /** Stellt die neueste Ausgabe ausführlich dar und bietet ältere Ausgaben zum Aufklappen an. */
 public class PortalReleaseNotesComponent extends VerticalLayout {
@@ -131,8 +134,21 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
     if (!featuredRelease.introduction().isBlank()) {
       releaseCard.add(new Markdown(featuredRelease.introduction()));
     }
-    showHighlights(featuredRelease.highlightsHeading(), featuredRelease.highlights());
-    showImprovements(featuredRelease);
+    if (!featuredRelease.highlights().isEmpty()) {
+      showHighlights(featuredRelease.highlightsHeading(), featuredRelease.highlights());
+    }
+    if (!featuredRelease.improvementsHeading().isEmpty()) {
+      showLatestSection(
+          AppIcon.CLIPBOARD_LIST,
+          featuredRelease.improvementsHeading(),
+          buildImprovementsContent(featuredRelease));
+    }
+    if (!featuredRelease.operationsHeading().isEmpty()) {
+      showLatestSection(
+          AppIcon.COGS,
+          featuredRelease.operationsHeading(),
+          buildOperationsContent(featuredRelease));
+    }
   }
 
   private Button buildDownloadButton(Release release, Locale language) {
@@ -160,8 +176,13 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
       DownloadEvent event, MarkdownDownload markdownDownload) {
     event.getResponse().setHeader("Cache-Control", "no-store");
     HttpServletRequest httpRequest = (HttpServletRequest) event.getRequest();
-    if (securityService.getAuthenticatedUser(httpRequest).isEmpty()) {
+    Optional<UserDetails> authenticatedUser = securityService.getAuthenticatedUser(httpRequest);
+    if (authenticatedUser.isEmpty()) {
       return DownloadResponse.error(HttpServletResponse.SC_UNAUTHORIZED);
+    }
+    if (markdownDownload.requiresAdministration()
+        && !PortalReleaseNotes.canReadAdministrativeNotes(authenticatedUser.orElseThrow())) {
+      return DownloadResponse.error(HttpServletResponse.SC_FORBIDDEN);
     }
 
     byte[] markdownBytes = markdownDownload.markdown().getBytes(StandardCharsets.UTF_8);
@@ -177,7 +198,9 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
     highlightsHeading.addClassName("cosmos-news-latest-section-heading");
     Div highlightsGrid = new Div();
     highlightsGrid.addClassName("cosmos-news-highlight-grid");
+    boolean mixedAudience = highlights.stream().anyMatch(highlight -> !highlight.administrative());
     for (Highlight highlight : highlights) {
+      boolean showAdministration = mixedAudience && highlight.administrative();
       Markdown descriptionMarkdown = new Markdown(highlight.markdown());
       CosmosCardComponent highlightCard = new CosmosCardComponent();
       highlightCard.addClassNames(PANEL_CARD, "cosmos-news-highlight");
@@ -187,6 +210,9 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
         HorizontalLayout highlightHeaderLayout = new HorizontalLayout(highlightHeading);
         highlightHeaderLayout.addClassName("cosmos-news-highlight-header");
         highlightHeaderLayout.setAlignItems(Alignment.CENTER);
+        if (showAdministration) {
+          highlightHeaderLayout.add(buildAdministrationBadge());
+        }
         highlight
             .navigationIconName()
             .flatMap(PortalReleaseNotesComponent::findNavigationIcon)
@@ -199,6 +225,9 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
         highlightCard.setAriaLabelledBy(highlightHeading);
       }
 
+      if (showAdministration && highlight.title().isBlank()) {
+        highlightCard.add(buildAdministrationBadge());
+      }
       highlightCard.add(descriptionMarkdown);
       highlightsGrid.add(highlightCard);
     }
@@ -209,16 +238,13 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
     return Arrays.stream(AppIcon.values()).filter(icon -> icon.name().equals(iconName)).findFirst();
   }
 
-  private void showImprovements(FeaturedRelease featuredRelease) {
-    H3 improvementsHeading =
-        buildSectionHeading(AppIcon.CLIPBOARD_LIST, featuredRelease.improvementsHeading());
-    improvementsHeading.addClassName("cosmos-news-latest-section-heading");
-    Component improvementsContent = buildImprovementsContent(featuredRelease);
-    CosmosCardComponent improvementsCard =
-        new CosmosCardComponent(improvementsHeading, improvementsContent);
-    improvementsCard.addClassNames(PANEL_CARD, "cosmos-news-improvements");
-    improvementsCard.setAriaLabelledBy(improvementsHeading);
-    add(improvementsCard);
+  private void showLatestSection(AppIcon icon, String heading, Component content) {
+    H3 sectionHeading = buildSectionHeading(icon, heading);
+    sectionHeading.addClassName("cosmos-news-latest-section-heading");
+    CosmosCardComponent sectionCard = new CosmosCardComponent(sectionHeading, content);
+    sectionCard.addClassNames(PANEL_CARD, "cosmos-news-improvements");
+    sectionCard.setAriaLabelledBy(sectionHeading);
+    add(sectionCard);
   }
 
   private H3 buildSectionHeading(AppIcon headingIcon, String headingText) {
@@ -228,20 +254,41 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
   }
 
   private Component buildImprovementsContent(FeaturedRelease featuredRelease) {
-    List<String> improvementItems = featuredRelease.improvementItems();
-    if (improvementItems.isEmpty()) {
+    List<ReleaseItem> notes = featuredRelease.improvementNotes();
+    if (notes.isEmpty()) {
       return new Markdown(featuredRelease.improvementsMarkdown());
     }
-    return buildNumberedList(improvementItems);
+    return buildNumberedList(notes, true);
   }
 
-  private OrderedList buildNumberedList(List<String> itemMarkdownTexts) {
+  private Component buildOperationsContent(FeaturedRelease featuredRelease) {
+    List<ReleaseItem> notes = featuredRelease.operatingNotes();
+    if (notes.isEmpty()) {
+      return new Markdown(featuredRelease.operationsMarkdown());
+    }
+    return buildNumberedList(notes, false);
+  }
+
+  private Badge buildAdministrationBadge() {
+    Badge badge = new Badge(messageProperties.getPortalNewsAdministrativeAudience());
+    badge.addClassNames("cosmos-panel-meta", "cosmos-news-administration-badge");
+    return badge;
+  }
+
+  private OrderedList buildNumberedList(List<ReleaseItem> items, boolean allowBadges) {
     OrderedList numberedList = new OrderedList();
     numberedList.addClassName("cosmos-news-numbered-list");
     numberedList.getElement().setAttribute("role", "list");
-    for (int itemIndex = 0; itemIndex < itemMarkdownTexts.size(); itemIndex++) {
-      Span numberSpan = buildListNumberSpan(itemIndex + 1);
-      numberedList.add(new ListItem(numberSpan, new Markdown(itemMarkdownTexts.get(itemIndex))));
+    boolean mixedAudience = allowBadges && items.stream().anyMatch(item -> !item.administrative());
+    for (int index = 0; index < items.size(); index++) {
+      ReleaseItem item = items.get(index);
+      Span numberSpan = buildListNumberSpan(index + 1);
+      Markdown markdown = new Markdown(item.markdown());
+      Component content =
+          mixedAudience && item.administrative()
+              ? new Div(buildAdministrationBadge(), markdown)
+              : markdown;
+      numberedList.add(new ListItem(numberSpan, content));
     }
     return numberedList;
   }
@@ -314,17 +361,30 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
       archiveContentLayout.add(new Markdown(featuredRelease.introduction()));
     }
 
-    List<String> highlightMarkdownTexts =
-        featuredRelease.highlights().stream()
-            .map(PortalReleaseNotesComponent::buildArchiveHighlightMarkdown)
-            .toList();
-    archiveContentLayout.add(
-        buildArchiveSection(
-            buildSectionHeading(AppIcon.SPARKLES, featuredRelease.highlightsHeading()),
-            buildNumberedList(highlightMarkdownTexts)),
-        buildArchiveSection(
-            buildSectionHeading(AppIcon.CLIPBOARD_LIST, featuredRelease.improvementsHeading()),
-            buildImprovementsContent(featuredRelease)));
+    if (!featuredRelease.highlights().isEmpty()) {
+      List<ReleaseItem> archiveHighlights =
+          featuredRelease.highlights().stream()
+              .map(highlight ->
+                  new ReleaseItem(
+                      buildArchiveHighlightMarkdown(highlight), highlight.administrative()))
+              .toList();
+      archiveContentLayout.add(
+          buildArchiveSection(
+              buildSectionHeading(AppIcon.SPARKLES, featuredRelease.highlightsHeading()),
+              buildNumberedList(archiveHighlights, true)));
+    }
+    if (!featuredRelease.improvementsHeading().isEmpty()) {
+      archiveContentLayout.add(
+          buildArchiveSection(
+              buildSectionHeading(AppIcon.CLIPBOARD_LIST, featuredRelease.improvementsHeading()),
+              buildImprovementsContent(featuredRelease)));
+    }
+    if (!featuredRelease.operationsHeading().isEmpty()) {
+      archiveContentLayout.add(
+          buildArchiveSection(
+              buildSectionHeading(AppIcon.COGS, featuredRelease.operationsHeading()),
+              buildOperationsContent(featuredRelease)));
+    }
     return archiveContentLayout;
   }
 

@@ -45,6 +45,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 
 class PortalReleaseNotesComponentTest {
@@ -192,6 +193,28 @@ class PortalReleaseNotesComponentTest {
     verify(response, times(2)).setHeader("Cache-Control", "no-store");
   }
 
+  @Test
+  void directAdministrativeDownloadChecksTheCurrentRole() throws IOException {
+    DownloadEvent event = mock(DownloadEvent.class);
+    VaadinServletRequest request = mock(VaadinServletRequest.class);
+    when(event.getRequest()).thenReturn(request);
+    when(event.getResponse()).thenReturn(mock(VaadinResponse.class));
+    MarkdownDownload download = new MarkdownDownload("release-notes-0.2.3-de.md", "Admin", true);
+
+    for (String role : List.of("ADMIN", "SUPERADMIN", "USER")) {
+      UserDetails user = User.withUsername("test").password("unused").roles(role).build();
+      when(securityService.getAuthenticatedUser(request)).thenReturn(Optional.of(user));
+      DownloadResponse result = notes.markdownDownloadResponse(event, download);
+      if (role.equals("USER")) {
+        assertThat(result.getError()).isEqualTo(HttpServletResponse.SC_FORBIDDEN);
+      } else {
+        try (InputStream stream = result.getInputStream()) {
+          assertThat(stream.readAllBytes()).isEqualTo("Admin".getBytes(StandardCharsets.UTF_8));
+        }
+      }
+    }
+  }
+
   private Component metadataAfterSeparator(Component groupedMetadata) {
     List<Component> groupChildren = groupedMetadata.getChildren().toList();
     assertThat(groupChildren).hasSize(2);
@@ -207,7 +230,7 @@ class PortalReleaseNotesComponentTest {
 
   @Test
   void archiveSectionsUseHeadingIconsAndRestartTheNumbering() {
-    notes.showReleases(new PortalReleaseNotes("0.2.1-SNAPSHOT").getReleases(), language);
+    notes.showReleases(new PortalReleaseNotes("0.2.1-SNAPSHOT").getReleases(true), language);
 
     List<Component> archiveSectionChildren =
         onlyArchiveEntry(notes)
@@ -267,7 +290,7 @@ class PortalReleaseNotesComponentTest {
   void publishedHighlightsUseLucideSparklesAndTheAreaIconsInBothLanguages() {
     PortalReleaseNotes releaseNotes = new PortalReleaseNotes("0.2.1-SNAPSHOT");
     for (Locale releaseLanguage : List.of(Locale.GERMAN, Locale.ENGLISH)) {
-      notes.showReleases(releaseNotes.getReleases(), releaseLanguage);
+      notes.showReleases(releaseNotes.getReleases(true), releaseLanguage);
 
       assertThat(notes.getElement().getAttribute("lang"))
           .isEqualTo(releaseLanguage.toLanguageTag());

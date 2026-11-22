@@ -7,7 +7,11 @@ Breite wählen. Weitere Breiten prüfen, wenn sich dort die Bedienung ändert.
 Typografie, Abstände und die Wirkung von Icons gehören zur
 [visuellen Abnahme](manual-tests/README.md#hum-01).
 
-Kein offener Browser-Testbedarf.
+- **Portalneuigkeiten nach Rolle:** `NEWS-01` um die Sichtbarkeit für normale
+  Portalnutzer, Admins und Superadmins erweitern. Aktuelle Ausgabe, Archiv
+  und Markdown-Download zeigen je Sprache dieselbe Auswahl. Warnhinweise für
+  den Betrieb sind nur für Administrationskonten sichtbar. Offen bis zur
+  gezielten DE-/EN-Browserprüfung.
 
 ## JUnit-Tests
 

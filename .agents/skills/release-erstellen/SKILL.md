@@ -32,6 +32,9 @@ keine fachliche Abnahme und erlaubt nicht automatisch die große Browserrunde.
    und dem [Format der Notizen](../../../docs/releases.md#notizen-und-artefakt) folgen.
    Für jede vorgesehene Icon-Zuordnung die `nav-icon`-Namen in beiden Sprachen
    mit dem `AppIcon` der betroffenen Seitennavigation oder Ansicht abgleichen.
+   Die administrativen Einträge und Hinweise zum Betrieb zwischen DE und EN
+   abgleichen. Prüfen, dass gemischte Ausgaben auch für gewöhnliche Portalnutzer
+   einen verständlichen Titel und eine passende Einleitung haben.
    Danach bei passendem sauberen Snapshotstand `prepare --version X.Y.Z` ausführen.
    Der Helfer aktualisiert alle Projekt-POMs und DE-/EN-Notizen; er committet nicht.
    Den tatsächlichen Diff reviewen und den Kandidaten lokal committen.
