@@ -249,17 +249,20 @@ class AdminAccountVerificationPersistenceTest {
 
   @ParameterizedTest
   @CsvSource({
-    "PENDING,ADMINISTRATION",
-    "VERIFIED,PORTAL",
-    "VERIFIED,GOOGLE",
-    "NOT_CHECKED,APPLICATION_START",
-    "NOT_CHECKED,ADMINISTRATION"
+    "PENDING,ADMINISTRATION,PENDING,1,false",
+    "VERIFIED,PORTAL,PENDING,1,false",
+    "VERIFIED,GOOGLE,PENDING,1,false",
+    "NOT_CHECKED,APPLICATION_START,NOT_CHECKED,0,true",
+    "NOT_CHECKED,ADMINISTRATION,NOT_CHECKED,0,true"
   })
   void addressChangeQueuesProofUnlessTheStoredAccountIsExempt(
-      EmailVerificationStatus originalVerificationStatus, RegistrationChannel registrationChannel)
+      EmailVerificationStatus originalVerificationStatus,
+      RegistrationChannel registrationChannel,
+      EmailVerificationStatus expectedVerificationStatus,
+      int expectedQueuedMailCount,
+      boolean expectedSignInAllowed)
       throws IOException {
     UserEntity accountUserEntity = newAccount();
-    boolean verificationExempt = originalVerificationStatus == EmailVerificationStatus.NOT_CHECKED;
     accountUserEntity.setRegistrationChannel(registrationChannel);
     accountUserEntity.setEmailVerificationStatus(originalVerificationStatus);
     accountUserEntity.setPassword("isolated-fixture-hash");
@@ -275,20 +278,18 @@ class AdminAccountVerificationPersistenceTest {
     UserEntity storedUserEntity = userRepository.findById(accountUserEntity.getId()).orElseThrow();
     assertEquals("replacement@example.test", storedUserEntity.getEmail());
     assertEquals(registrationChannel, storedUserEntity.getRegistrationChannel());
+    assertEquals(expectedVerificationStatus, storedUserEntity.getEmailVerificationStatus());
+    assertEquals(expectedQueuedMailCount, emailQueueRepository.count());
     assertEquals(
-        verificationExempt ? EmailVerificationStatus.NOT_CHECKED : EmailVerificationStatus.PENDING,
-        storedUserEntity.getEmailVerificationStatus());
-    assertEquals(verificationExempt ? 0 : 1, emailQueueRepository.count());
-    assertEquals(
-        verificationExempt,
+        expectedSignInAllowed,
         userRepository.findSecurityUser(storedUserEntity.getEmail()).getFirst().isEnabled());
-    if (!verificationExempt) {
+    if (expectedQueuedMailCount == 1) {
       assertEquals(
           "replacement@example.test", emailQueueRepository.findAll().getFirst().getRecipient());
       assertFalse(
           adminAccountMailService.resendVerification(
               storedUserEntity.getId(), storedUserEntity.getEmail()));
-      assertEquals(1, emailQueueRepository.count());
+      assertEquals(expectedQueuedMailCount, emailQueueRepository.count());
     }
   }
 

@@ -53,6 +53,7 @@ import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -327,86 +328,10 @@ class AccountLifecycleServicePersistenceTest {
             eq(EmailType.ACCOUNT_REACTIVATION));
   }
 
-  @Test
-  void deletionRemovesPersonalMailAndNotificationDataAndOtherDurableSessions() {
-    UserEntity accountUser = createAccountUser(true);
-    UserEntity otherAccountUser = createAccountUser(true);
-    MockHttpServletRequest accountRequest = authenticatedAccountRequest(accountUser);
-    JdbcTemplate lifecycleJdbcTemplate = new JdbcTemplate(dataSource);
-    Long accountUserId = accountUser.getId();
-    lifecycleJdbcTemplate.update(
-        "INSERT INTO email_queue (user_id, subject, body, email_type, status, created_at, retry_count) "
-            + "VALUES (?, 'personal mail', 'personal body', 'NOTIFICATION', 'FAILED', ?, 0)",
-        accountUserId,
-        LocalDateTime.now());
-    Long personalQueueId =
-        lifecycleJdbcTemplate.queryForObject(
-            "SELECT id FROM email_queue WHERE user_id = ?", Long.class, accountUserId);
-    lifecycleJdbcTemplate.update(
-        "INSERT INTO admin_notification_attempt (queue_id, started_at, status) VALUES (?, ?, 'SENT')",
-        personalQueueId,
-        LocalDateTime.now());
-
-    String personalNotificationKey = "personal-" + UUID.randomUUID();
-    lifecycleJdbcTemplate.update(
-        "INSERT INTO user_notifications "
-            + "(request_key, type, created_at, broadcast, recipient_count, sender_id, body) "
-            + "VALUES (?, 'ADMIN_ANNOUNCEMENT', ?, false, 1, ?, 'private notice')",
-        personalNotificationKey,
-        Instant.now(),
-        otherAccountUser.getId());
-    Long personalNotificationId =
-        lifecycleJdbcTemplate.queryForObject(
-            "SELECT id FROM user_notifications WHERE request_key = ?",
-            Long.class,
-            personalNotificationKey);
-    lifecycleJdbcTemplate.update(
-        "INSERT INTO user_notification_recipients (notification_id, user_id, relevance) "
-            + "VALUES (?, ?, 'ACTIVE')",
-        personalNotificationId,
-        accountUserId);
-    String expiredSessionId = UUID.randomUUID().toString();
-    lifecycleJdbcTemplate.update(
-        "INSERT INTO SPRING_SESSION (PRIMARY_ID, SESSION_ID, CREATION_TIME, LAST_ACCESS_TIME, "
-            + "MAX_INACTIVE_INTERVAL, EXPIRY_TIME, PRINCIPAL_NAME) VALUES (?, ?, 0, 0, 10, 10, ?)",
-        UUID.randomUUID().toString(),
-        expiredSessionId,
-        accountUser.getEmail());
-
-    accountLifecycleService.changeOwnAccount(
-        accountRequest, AccountAction.DELETE, "correct-password");
-
-    assertFalse(userRepository.existsById(accountUserId));
-    assertTrue(userRepository.existsById(otherAccountUser.getId()));
-    assertEquals(
-        0,
-        lifecycleJdbcTemplate.queryForObject(
-            "SELECT count(*) FROM email_queue WHERE id = ?", Integer.class, personalQueueId));
-    assertEquals(
-        0,
-        lifecycleJdbcTemplate.queryForObject(
-            "SELECT count(*) FROM admin_notification_attempt WHERE queue_id = ?",
-            Integer.class,
-            personalQueueId));
-    assertEquals(
-        0,
-        lifecycleJdbcTemplate.queryForObject(
-            "SELECT count(*) FROM user_notifications WHERE id = ?",
-            Integer.class,
-            personalNotificationId));
-    assertEquals(
-        0,
-        lifecycleJdbcTemplate.queryForObject(
-            "SELECT count(*) FROM SPRING_SESSION WHERE SESSION_ID = ?",
-            Integer.class,
-            expiredSessionId));
-    verify(emailQueueService)
-        .addAccountDeletionConfirmation(eq(accountUser.getEmail()), any(), any());
-  }
-
   @ParameterizedTest
-  @ValueSource(strings = {"SELF", "ADMIN", "EXPIRED"})
-  void allDeletionPathsRemoveConnectedAccountDataAndPreserveOtherAccounts(String deletionPath) {
+  @CsvSource({"SELF,1", "ADMIN,0", "EXPIRED,1"})
+  void allDeletionPathsRemoveConnectedAccountDataAndPreserveOtherAccounts(
+      DeletionPath deletionPath, long expectedConfirmationCount) {
     UserEntity deletedAccountUser = createAccountUser(true);
     UserEntity controlAccountUser = createAccountUser(true);
     JdbcTemplate accountJdbcTemplate = new JdbcTemplate(dataSource);
@@ -440,7 +365,13 @@ class AccountLifecycleServicePersistenceTest {
     assertTrue(userRepository.existsById(controlAccountUser.getId()));
     assertMixedContentAfterDeletion(accountJdbcTemplate, contentFixture, controlAccountUser);
     assertEquals(
-        deletionPath.equals("ADMIN") ? 0 : 1,
+        expectedConfirmationCount,
+        emailQueueRepository.findAll().stream()
+            .filter(mail -> deletedAccountUser.getEmail().equals(mail.getRecipient()))
+            .filter(mail -> mail.getEmailType() == EmailType.ACCOUNT_DELETED)
+            .count());
+    assertEquals(
+        expectedConfirmationCount,
         countRows(accountJdbcTemplate, "email_queue", "recipient", deletedAccountUser.getEmail()));
   }
 
@@ -631,13 +562,19 @@ class AccountLifecycleServicePersistenceTest {
     createLifecycleService();
   }
 
-  private void deleteThroughRequestedPath(String deletionPath, UserEntity accountUser) {
-    if (deletionPath.equals("SELF")) {
+  private enum DeletionPath {
+    SELF,
+    ADMIN,
+    EXPIRED
+  }
+
+  private void deleteThroughRequestedPath(DeletionPath deletionPath, UserEntity accountUser) {
+    if (deletionPath == DeletionPath.SELF) {
       accountLifecycleService.changeOwnAccount(
           authenticatedAccountRequest(accountUser), AccountAction.DELETE, "correct-password");
       return;
     }
-    if (deletionPath.equals("EXPIRED")) {
+    if (deletionPath == DeletionPath.EXPIRED) {
       accountUser.setEnabled(false);
       accountUser.setAccountDeactivation(
           new AccountDeactivation(
@@ -980,6 +917,8 @@ class AccountLifecycleServicePersistenceTest {
             "user_notifications",
             "id",
             contentFixture.ticketNotificationId()));
+    assertEquals(
+        0, countRows(accountJdbcTemplate, "email_queue", "id", contentFixture.personalQueueId()));
     assertEquals(
         0,
         countRows(

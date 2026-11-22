@@ -196,7 +196,7 @@ class EmailQueueCleanupPersistenceTest {
   }
 
   @Test
-  void roleRevocationBeforeTheFirstBatchFailsTheQueuedRunWithoutChangingClaims() {
+  void immediateRunReportsFailedWhenAccessIsRevokedBeforeProcessing() {
     EmailQueueEntity queueEntry = createRequest(EmailStatus.IN_PROGRESS, Duration.ofHours(1));
     doNothing()
         .doThrow(new AccessDeniedException("Role revoked"))
@@ -365,16 +365,20 @@ class EmailQueueCleanupPersistenceTest {
   }
 
   @Test
-  void revokedPendingActorFailsInsteadOfUsingTheWorkersMissingPrincipal() {
+  void revocationBeforeTheFirstBatchFailsTheQueuedRunAndLeavesClaimsUntouched() {
     EmailQueueEntity queueEntry = createRequest(EmailStatus.IN_PROGRESS, Duration.ofHours(1));
     List<Runnable> submittedTasks = new ArrayList<>();
-    recreateService(submittedTasks::add).runManually();
+    EmailQueueCleanupService deferredService = recreateService(submittedTasks::add);
+
+    assertEquals(EmailQueueCleanupStatus.WAITING, deferredService.runManually().status());
     doThrow(new AccessDeniedException("Role revoked"))
         .when(adminRolePolicy)
         .requireSuperadmin(accountUserEntity.getId());
     submittedTasks.getFirst().run();
-    assertEquals(EmailQueueCleanupStatus.FAILED, emailQueueCleanupService.latestResult().status());
+
+    assertEquals(EmailQueueCleanupStatus.FAILED, deferredService.latestResult().status());
     assertEquals(EmailStatus.IN_PROGRESS, storedStatus(queueEntry));
+    assertEquals(1, emailQueueCleanupRunRepository.count());
     assertNull(emailQueueCleanupRunRepository.findAll().getFirst().getRequestedById());
   }
 
