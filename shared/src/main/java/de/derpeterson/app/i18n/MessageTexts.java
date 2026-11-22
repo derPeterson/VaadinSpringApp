@@ -4282,6 +4282,38 @@ public class MessageTexts {
     return getTranslation("public.home.kicker");
   }
 
+  public String getPublicHomeHeadline() {
+    return getTranslation("public.home.headline");
+  }
+
+  public String getPublicHomeRegistrationAction() {
+    return getTranslation("public.home.registration");
+  }
+
+  public String getPublicHomeSecurityTitle() {
+    return getTranslation("public.home.security.title");
+  }
+
+  public String getPublicHomeSecurityDescription() {
+    return getTranslation("public.home.security.description");
+  }
+
+  public String getPublicHomeNotificationsTitle() {
+    return getTranslation("public.home.notifications.title");
+  }
+
+  public String getPublicHomeNotificationsDescription() {
+    return getTranslation("public.home.notifications.description");
+  }
+
+  public String getPublicHomeSupportTitle() {
+    return getTranslation("public.home.support.title");
+  }
+
+  public String getPublicHomeSupportDescription() {
+    return getTranslation("public.home.support.description");
+  }
+
   public String getPublicLoginIntroduction() {
     return getTranslation("public.login.introduction");
   }

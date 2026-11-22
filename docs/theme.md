@@ -549,6 +549,9 @@ Leere Benachrichtigungslisten und Ladefehler bleiben unterschiedliche Zustände.
 Anbieter-Schnellzugänge: `cosmos-external-login.css`.
 
 - Gemeinsamer Servicekopf, DE-/EN-Auswahl, Inhaltsrahmen und Copyright.
+- Die öffentliche Startseite verwendet das Planetenmotiv und stellt drei Vorteile im
+  unteren Bereich der Einstiegskarte vor. Nur auf dieser Seite lassen Servicekopf
+  und Copyright den Hintergrund leicht durchscheinen.
 - „Login speichern“ ist ein nativer Switch, keine Checkbox.
 - Registrierung erlaubt Autovervollständigung beider E-Mail-Felder (`email`);
   beide Passwortfelder nutzen `new-password`. Passwortmanager können Hinweise übergehen.

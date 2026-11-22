@@ -14,6 +14,13 @@
 .cosmos-reference-public .public-header {
     background: var(--cosmos-page-background);
 }
+.cosmos-reference-public[data-public-page="home"] > .cosmos-frame-header {
+    background: color-mix(in srgb, var(--cosmos-page-background) 92%, transparent);
+    backdrop-filter: blur(8px);
+}
+.cosmos-reference-public[data-public-page="home"] .public-header {
+    background: transparent;
+}
 .cosmos-reference-public .public-header-inner {
     display: flex;
     align-items: center;
@@ -199,7 +206,8 @@
     border-bottom: 1px solid var(--cosmos-border-color);
     margin: 0;
 }
-.cosmos-reference-public .public-panel .cosmos-panel-icon {
+.cosmos-reference-public .public-panel .cosmos-panel-icon,
+.cosmos-reference-public .public-home-features .cosmos-panel-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -211,7 +219,8 @@
     background: var(--cosmos-selection-background);
     color: var(--cosmos-primary-text-color);
 }
-.cosmos-reference-public .public-panel .cosmos-panel-icon > vaadin-icon {
+.cosmos-reference-public .public-panel .cosmos-panel-icon > vaadin-icon,
+.cosmos-reference-public .public-home-features .cosmos-panel-icon > vaadin-icon {
     width: 20px;
     height: 20px;
     margin: 0;
@@ -382,6 +391,10 @@
     font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
     text-align: center;
 }
+.cosmos-reference-portal.cosmos-reference-public[data-public-page="home"] > .cosmos-app-main > .cosmos-footer {
+    background: color-mix(in srgb, var(--cosmos-page-background) 76%, transparent);
+    backdrop-filter: blur(5px);
+}
 .cosmos-reference-public .public-panel .cosmos-panel-icon:has(> .cosmos-status-icon--warning) {
     color: var(--cosmos-warning-color);
     border-color: color-mix(in srgb, var(--cosmos-color-warning) 27%, transparent);
@@ -428,11 +441,13 @@
     letter-spacing: 0.05em;
 }
 .cosmos-reference-public .public-home .portal-home-copy h2 {
-    max-width: none;
-    margin: 12px 0 16px;
-    color: var(--cosmos-text-color);
-    font: 700 var(--cosmos-font-size-display)/var(--cosmos-line-height-tight) var(--cosmos-font-family);
-    letter-spacing: normal;
+    max-width: 17ch;
+    margin: var(--cosmos-space-m) 0 var(--cosmos-space-l);
+    color: var(--cosmos-heading-color);
+    font: 700 clamp(var(--cosmos-font-size-display), 4vw, 54px)/var(--cosmos-line-height-tight)
+        var(--cosmos-font-family);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
 }
 .cosmos-reference-public .public-home .portal-home-description {
     max-width: 460px;
@@ -440,11 +455,19 @@
     font: 400 var(--cosmos-font-size-m)/var(--cosmos-line-height-relaxed) var(--cosmos-font-family);
 }
 .cosmos-reference-public .public-home .portal-home-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
     margin-top: 22px;
     gap: 8px;
 }
 .cosmos-reference-public .public-home .portal-home-actions > vaadin-button {
+    min-width: 0;
+    height: auto;
     font-size: var(--cosmos-font-size-s);
+    --vaadin-button-label-wrap: normal;
 }
 .cosmos-reference-public .public-home .portal-home-art {
     width: 100%;
@@ -456,6 +479,43 @@
 .cosmos-reference-public .public-home .portal-home-planet {
     width: 100%;
     max-width: 420px;
+}
+.cosmos-reference-public .public-home-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cosmos-space-xl);
+    margin: 0;
+    padding: var(--cosmos-space-xl) 40px;
+    border-top: 1px solid var(--cosmos-border-color);
+    list-style: none;
+}
+.cosmos-reference-public .public-home-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--cosmos-space-m);
+}
+.cosmos-reference-public .public-home-features h3 {
+    margin: 0 0 var(--cosmos-space-xs);
+    color: var(--cosmos-heading-color);
+    font: 650 var(--cosmos-font-size-m)/var(--cosmos-line-height-m) var(--cosmos-font-family);
+}
+.cosmos-reference-public .public-home-features p {
+    margin: 0;
+    color: var(--cosmos-text-secondary-color);
+    font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-relaxed) var(--cosmos-font-family);
+}
+@media (min-width: 768px) {
+    .cosmos-reference-public .public-home-features li + li {
+        padding-inline-start: var(--cosmos-space-xl);
+        border-inline-start: 1px solid var(--cosmos-border-color);
+    }
+}
+@media (max-width: 767px) {
+    .cosmos-reference-public .public-home-features {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--cosmos-space-l);
+        padding: var(--cosmos-space-xl) var(--cosmos-space-2xl);
+    }
 }
 .cosmos-reference-public .public-cards:has(#session-recovery:not([hidden])) {
     margin-inline: auto;
