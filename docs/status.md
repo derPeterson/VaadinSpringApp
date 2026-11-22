@@ -66,8 +66,24 @@ ableiten. Die Browser-Vollrunde ergänzt die unten dokumentierte Gesamt-QA.
 Auf Commit `b18f9787` bestand der Maven-Reactor für App und Shared.
 Die regulären Anwendungstests meldeten 3288 bestandene Fälle und
 2 übersprungene opt-in HTTPS-Prüfungen in 172 Klassenberichten.
-Die fünf gezielten Vorher-Nachher-Vergleiche stehen im
-[Optimierungsplan](planung/optimierung.md#paketprüfungen).
+Die Sichtung erfasste alle 173 Java-Dateien mit Testfällen. In 21 Klassen
+wurden Fälle gegliedert oder zusammengeführt. Die gezielten Paketprüfungen
+ergaben 680 → 672 bestandene Fälle.
+
+| Paket | Geänderte Klassen | Bestandene Fälle vorher → nachher |
+| --- | ---: | ---: |
+| Oberflächen und Komponenten | 8 | 222 → 222 |
+| Dienste ohne Datenbank | 4 | 228 → 229 |
+| Persistenz und Transaktionen | 3 | 71 → 70 |
+| Sicherheit und Sitzungen | 3 | 52 → 52 |
+| Grundlagen und übrige Klassen | 3 | 107 → 99 |
+
+Für die abschließenden Änderungen an Hinweisen und Benachrichtigungen
+bestanden 426 gezielte JUnit-Fälle. Die Nachprüfung von Rollenmeldung,
+Sitzungsfreigabe und Mitteilungsformular bestand mit 3/3 Fällen pro Sprache.
+Die 41 Vorher-Nachher-Vergleiche auf Desktop, Tablet und Smartphone sind
+abgenommen. Die Regel für neue Hinweise steht in der
+[Theme-Anleitung](theme.md#hinweise-und-warnungen).
 
 ## Gezielte Nachweise zum Testbedarf
 
