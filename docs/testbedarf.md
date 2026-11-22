@@ -13,8 +13,10 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   den Betrieb sind nur für Administrationskonten sichtbar. Offen bis zur
   gezielten DE-/EN-Browserprüfung.
 - **Eigene Wiederherstellungsanfragen:** Im vorhandenen Ablauf der
-  Wiederherstellungsanleitung „Zur Vorgangsliste“ bei Smartphone-Breite
-  prüfen. Die Aktion hebt die Auswahl auf, setzt den Fokus in die Liste und
+  Wiederherstellungsanleitung bei schmaler Smartphone-Breite prüfen, dass
+  Zurück-Pfeil, „Anfrage schließen“ und „Aktualisieren“ bei einem offenen
+  Ticket vollständig sichtbar und ohne horizontales Scrollen bedienbar sind.
+  Der Zurück-Pfeil hebt die Auswahl auf, setzt den Fokus in die Liste und
   erhält den Antwortentwurf. Offen bis zur gezielten DE-/EN-Browserprüfung.
 - **Mailqueue-Bereinigungsverlauf:** Gezielt in DE und EN prüfen, dass nur
   Superadmins die Historie erreichen und sich Zeitraum, Ergebnis-Checkboxen

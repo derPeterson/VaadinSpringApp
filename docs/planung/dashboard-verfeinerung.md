@@ -89,6 +89,36 @@ Vorschlag für die gemeinsame Auswahl ist B als Grundlage mit der Reihenfolge
 aus A, falls offene Tickets und ungeklärte Mailaufträge Vorrang bekommen.
 Die Zahlen und die vergleichbare Skala der Diagramme bleiben fachlich maßgeblich.
 
+### Verfeinerungen nach der Sichtung
+
+1. **Abstände an B annähern.** Die vorhandenen Cosmos-Abstände der Anwendung
+   für Kartenabstand, Innenpadding und Abstände zwischen Titel, Zahl und
+   Statuszeile verwenden. Die 20 px zwischen den Karten in B sind der
+   Ausgangspunkt für die Sichtung.
+2. **Balken für gesendete Mitteilungen.** Die Balken deutlich im vorhandenen
+   System-Violett darstellen.
+3. **E-Mail-Queue hervorheben.** Bei ungeklärten Aufträgen den Kartenrahmen in
+   derselben orangegelben Warnfarbe wie die vorhandene Statuszeile darstellen.
+   Die Statuszeile benennt den Grund für die Hervorhebung.
+4. **Übrige Statuszeilen ruhig halten.** Ausstehende E-Mail-Bestätigungen sowie
+   offene und laufende Tickets in der üblichen Textfarbe darstellen. Warnfarben
+   bleiben konkretem Handlungsbedarf vorbehalten.
+5. **SMTP-Verbindung im Hintergrund prüfen.** Alle fünf Minuten mit den zuletzt
+   gespeicherten SMTP-Einstellungen eine Verbindung zum konfigurierten Server
+   aufbauen und, falls konfiguriert, TLS und Anmeldung prüfen. Die Prüfung sendet
+   keine E-Mail. Ob eine Mail tatsächlich ankommt, lässt sich weiterhin mit einem
+   gesonderten Versandtest beurteilen.
+   - Das letzte Prüfergebnis sowohl an der **Mail-Test-Karte im Dashboard** als
+     auch am **SMTP-Test-Badge im Bereich Mail-Test** anzeigen. Bei einem
+     bestätigten Verbindungs- oder Authentifizierungsfehler die Karte rot umranden
+     und das Badge rot markieren. Ein kurzer Text nennt den Fehlerzustand.
+   - Nach erfolgreicher Prüfung den Fehlerzustand zurücknehmen und das Badge
+     grün anzeigen. Bis zur ersten Prüfung und nach einer Änderung der
+     SMTP-Einstellungen ist der Prüfstatus neutral. Wartung als eigenen Zustand
+     behandeln, damit eine Wartungssperre von einem SMTP-Fehler unterscheidbar ist.
+
+Die Umsetzung beginnt nach der gemeinsamen Abstimmung und dem Startschuss.
+
 ## Offene Entscheidung zum Dashboard
 
 Beim ersten gemeinsamen Blick klären, ob vor allem offene Tickets und
@@ -98,7 +128,9 @@ Anordnung und Lesbarkeit insgesamt im Vordergrund stehen.
 ## „Was ist neu?“ abschließen
 
 Rollenfilter, Kennzeichnung, Archiv und Download sind umgesetzt und mit den
-gezielten JUnit-Tests geprüft. Die gemeinsame Sichtung steht aus.
+gezielten JUnit-Tests geprüft. Der vorhandene Stand ist gesichtet. Zum Abschluss
+stehen die visuelle Nacharbeit und eine letzte gemeinsame Sichtung von Badge
+und Icon aus.
 
 ### Vereinbarter Umfang
 
@@ -112,6 +144,20 @@ Badge „Administration“ die betroffenen Einträge. Die Beschriftung kommt aus
 dem Textkatalog und die Farbe aus den vorhandenen System-Violett-Tokens.
 Titel und Text behalten ihren normalen Stil. Bei den Betriebshinweisen genügt
 die Abschnittsüberschrift.
+
+Für die visuelle Nacharbeit das Badge „Administration“ wie das Versionsbadge
+mit den üblichen eckigen Cosmos-Badge-Kanten gestalten. Größe S (22 px) und
+System-Violett verwenden. In nummerierten Einträgen der aktuellen Ausgabe und
+im Archiv folgt das Badge mit kleinem Abstand auf den letzten Satz in derselben
+Zeile. Bei wenig Platz bricht es als Ganzes in die nächste Zeile um.
+
+Vorschlag für die Highlight-Karten ist, das Badge linksbündig unter die
+Beschreibung zu setzen, mit Space S (8 px) Abstand zum Text. Die Umsetzung
+folgt nach der gemeinsamen Abstimmung.
+
+Für die Überschrift „Hinweise zum Betrieb“ das freigegebene
+Schraubenschlüssel-Icon (`AppIcon.WRENCH`) in Primärfarbe einsetzen. Das gilt
+für die aktuelle Ausgabe und das Archiv.
 
 Betriebshinweise beschreiben für Admins relevante Auswirkungen, etwa ein
 geändertes Verhalten bei der Bereinigung der E-Mail-Queue. Interne Arbeitspakete
@@ -150,28 +196,31 @@ wie die Browser-Testoptimierung gehören in „Technische Änderungen“ und
   Ausgaben ergänzen. Prüfen, dass die jüngste sichtbare Ausgabe korrekt gewählt
   wird und leere Abschnitte entfallen. Den bestehenden Browserablauf `NEWS-01`
   bei Freigabe gezielt für die sichtbare Rollenunterscheidung nutzen.
-- Badge und dritten Abschnitt gemeinsam sichten. Die Änderung als
-  abgeschlossen kennzeichnen, sobald Sichtbarkeit und Download abgenommen sind.
+- Nach der visuellen Nacharbeit das kompakte Badge in Karten und Listen sowie
+  den Schraubenschlüssel noch einmal gemeinsam ansehen. Die betroffenen
+  JUnit-Tests und die offene Browserprüfung auf Deutsch und Englisch für den
+  Abschluss berücksichtigen.
 
 ## Ticketauswahl in der Wiederherstellungsanfrage aufheben
 
-„Zur Vorgangsliste“ ist im Verlauf der eigenen Anfragen eingebaut. Die
-gemeinsame Sichtung von Platzierung und Beschriftung steht aus.
+Die Rückkehr zur Liste und das Verhalten beim Browser-Reload sind fachlich
+abgenommen. Bei der Sichtung auf einem schmalen Smartphone wurde
+„Aktualisieren“ rechts abgeschnitten. Der kompakte Zurück-Pfeil soll der
+Aktionsleiste den nötigen Platz geben. Beim nächsten Browserlauf prüfen, ob
+alle Aktionen vollständig erreichbar sind.
 
 Die Liste der eigenen Anfragen öffnet den Ticketverlauf und bei einem
 antwortfähigen Ticket den Antworteditor. Strg+Klick auf die ausgewählte Zeile
-hebt die Auswahl auf und erhält den Antwortentwurf. Für Touch-Geräte fehlt
-eine entsprechend erreichbare Aktion.
+hebt die Auswahl auf und erhält den Antwortentwurf.
 
-- Die Admin-Tickets als Vorlage für die Bedienung nutzen. „Zur Vorgangsliste“
-  schließt dort das Detail, hebt die Auswahl auf und setzt den Fokus zurück.
-  Für die eigene Anfrageliste eine vergleichbare sichtbare Aktion am Verlauf
-  sichten. Die vorhandene `VirtualList` und die bestehende Abwahlfunktion
-  bilden die Grundlage.
+- Wie im Admin-Ticketsystem nur den Zurück-Pfeil anzeigen. „Zur Vorgangsliste“
+  als zugängliche Beschriftung für Screenreader und als Tooltip verwenden.
 - Bei der Abnahme prüfen, dass die Aktion mit Touch und Tastatur erreichbar
   ist, der Fokus zur Liste zurückkehrt und der Entwurf beim erneuten Öffnen
-  erhalten bleibt. Nachladen darf eine bewusst geleerte Auswahl nicht wieder
-  setzen. Strg+Klick bleibt als Desktop-Kürzel verfügbar.
+  erhalten bleibt. Nach der Abwahl bleibt die Liste beim Aktualisieren über
+  „Aktualisieren“ in derselben Ansicht geöffnet. Bei einem kompletten
+  Browser-Reload wird die Ansicht neu aufgebaut und die Standardauswahl
+  greift wieder. Strg+Klick bleibt als Desktop-Kürzel verfügbar.
 - Die Empfängervorschau für diesen Punkt ausklammern. Die Auswahl markiert
   dort nur eine Zeile. Sie öffnet kein Detail und ändert keine Versandempfänger.
   Ob die Markierung selbst entfallen soll, bleibt eine separate Entscheidung.
@@ -186,46 +235,74 @@ eine entsprechend erreichbare Aktion.
 | Nativer Tooltip | Weiter für ergänzende Kurzinfos und erkennbare Icon-Aktionen. GitHubs Primer weist auf die eingeschränkte Auffindbarkeit bei Touch hin. [GitHub Primer](https://primer.style/product/components/tooltip/accessibility/) |
 | Langes Drücken | Android Compose bietet es für native Tooltips an. Für die Webanwendung wäre die versteckte Geste als einziger Zugang zu Feldhilfe schlecht auffindbar. [Android Developers](https://developer.android.com/develop/ui/compose/components/tooltip) |
 
-**Vorschlag:** Wichtige Hinweise als kurzen sichtbaren Text an Feld oder Aktion
-setzen. Längere Ergänzungen bei Bedarf aufklappbar machen. Für den vorhandenen
-Aktivitätsfilter gibt es eine klickbare Vorschau mit sichtbarer Feldhilfe und
-einer zweiten Variante zum Aufklappen. Die sichtbare Feldhilfe ist hier der
-Favorit, weil beide Sätze beim Anwenden oder Aufheben des Filters helfen.
-Zur gemeinsamen Sichtung steht aus, welche Variante in die Anwendung übernommen
-wird. Grundlage bleibt eine gemeinsame Anwendung für alle Geräte.
+**Entscheidung für den Aktivitätsfilter:** In der Benutzerverwaltung den
+bestehenden Infohinweis unter „Letzte Aktivität ab“ auf Deutsch und Englisch
+erweitern. Die Hinweise aus dem Tooltip dort aufnehmen: Angezeigt werden
+Benutzer, deren letzte Aktivität am oder nach dem gewählten Zeitpunkt lag.
+Leeren von Datum und Uhrzeit hebt den Filter auf. Der Hinweis bleibt auf allen
+Geräten direkt sichtbar. Der separate Tooltip am Filter kann damit entfallen.
+Die Anpassung steht noch aus.
+
+### Bestandsaufnahme und Vorschauen zur Entscheidung
+
+Bestandsaufnahme, Tabelle, Screenshots und HTML-Vorschauen für die gemeinsame
+Sichtung auf Deutsch erstellen.
+
+- Alle öffentlichen, Portal- und Admin-Ansichten durchgehen. Auch Tooltips in
+  Dialogen, an Icon-Buttons und in bedingten Zuständen erfassen. Gemeinsame
+  Komponenten anhand des Codes abgleichen und gleiche Fälle bündeln, dabei
+  die betroffenen Ansichten auflisten.
+- Die Funde in einer Tabelle nach Ansicht dokumentieren. Pro Fundstelle
+  Bedienelement, Tooltiptext, Auslöser, Erreichbarkeit per Touch und den
+  konkreten Vorschlag mit kurzer Begründung festhalten. Vorhandene Infos an
+  derselben Stelle berücksichtigen. Screenshots der aktuellen Ansicht ergänzen,
+  wenn die Platzierung oder der Zustand entscheidend ist.
+- Empfohlene Änderungen in einer klickbaren HTML-Vorschau im Kontext der
+  jeweiligen Ansicht zeigen. Die aktuelle und die vorgeschlagene Darstellung
+  bei Smartphone- und Desktop-Breite vergleichbar machen. Wiederkehrende
+  Lösungen einmal anschaulich zeigen und in der Tabelle darauf verweisen.
+  Beim Aktivitätsfilter die vereinbarte Erweiterung des vorhandenen Hinweises
+  zeigen.
+- Tabelle und Vorschauen gemeinsam sichten und erst danach die ausgewählten
+  Änderungen in die Vaadin-Ansichten übernehmen.
 
 ## Verlauf der Mailqueue-Bereinigung als Prototyp anzeigen
 
-Die erste Fassung des Verlaufs mit Zeitraum, Trefferfilter und mehrfacher
-Ergebnisauswahl steht zur gemeinsamen Sichtung bereit. Auf dem Smartphone ist
-das Grid horizontal scrollbar. Die geöffnete Filterleiste und die Kombination
-aus Teilergebnis und mindestens einem bereinigten Auftrag wurden mit isolierten
-Beispieldaten in der laufenden Vaadin-Ansicht geprüft.
+Die erste Fassung der schreibgeschützten Historie für Superadmins unter
+**Konfiguration → E-Mail-Queue → Assistenten** wurde gesichtet. Für die zweite
+Sichtung sind folgende Änderungen vereinbart:
 
-- Im vorhandenen Bereinigungspanel unter **Konfiguration → E-Mail-Queue →
-  Assistenten** eine erste schreibgeschützte Verlaufsliste für Superadmins
-  einbauen. Abgeschlossene manuelle und automatische Läufe aus der bestehenden
-  Historie lesen und den neuesten Lauf zuerst anzeigen.
-- Für die erste Sichtung Zeitpunkt, Auslöser, Ergebnis und Zahl der bereinigten
-  Aufträge zeigen. Vorhandene Vaadin-Komponenten und Cosmos-Stile für Panel,
-  Liste, Status und Leerzustand wiederverwenden.
-- Die Zeitraumauswahl aus dem Dashboard für **Letzte 24 Stunden**, **Letzte
-  10 Tage** und **Gesamter Verlauf** verwenden. Voreinstellung sind die letzten
-  10 Tage. Ob ein genauer Von-bis-Filter ergänzt wird, nach der Sichtung klären.
-- Den optionalen Filter **Nur Läufe mit Bereinigungen** mit der Zeitraumauswahl
-  kombinieren. Bei aktivem Filter erscheinen Läufe mit mindestens einem
-  tatsächlich bereinigten Auftrag. Standardmäßig sind alle Läufe des
-  gewählten Zeitraums sichtbar.
-- Den Ergebnisfilter bereits im ersten Prototyp einbauen. Wie in der
-  Benutzerverwaltung öffnet der Filterbutton das bestehende Seitenpanel.
-  Unter **Ergebnis** stehen die Checkboxen **Abgeschlossen**, **Teilweise
-  abgeschlossen** und **Fehlgeschlagen**. Mehrere Ergebnisse sind gleichzeitig
-  auswählbar. Ohne Auswahl erscheinen alle Ergebnisse. Anwenden, Zurücksetzen
-  und Abbrechen folgen der Bedienung in der Benutzerverwaltung. Der Filter
-  lässt sich mit Zeitraum und **Nur Läufe mit Bereinigungen** kombinieren.
-- Die bestehende Aufbewahrung berücksichtigen. Die Vorgabe sind 30 Tage,
-  maßgeblich ist die konfigurierte Frist für die gespeicherten Läufe. Umfang
-  und Bedienung der Anzeige nach der gemeinsamen Sichtung separat verfeinern.
+- Den Verlauf anfangs einklappen. Beim Aufbau und beim Aufklapp-Pfeil die
+  Karten unter „Frühere Versionen“ als Vorlage verwenden.
+- Im geöffneten Verlauf den Filterbutton oberhalb der Tabelle linksbündig
+  platzieren. Die Schnellzeiträume **Letzte 24 Stunden**, **Letzte 10 Tage**
+  und **Gesamter Verlauf** stehen rechtsbündig. Zwischen Filterbutton und
+  Schnellzeiträumen bleibt flexibler Platz. Bei Umbruch bleiben beide Gruppen
+  an ihrer jeweiligen Seite ausgerichtet.
+- Benutzerverwaltung und Bereinigungsverlauf auf denselben gemeinsamen
+  Cosmos-Tabellenstil stützen. Die bestehende Gestaltung der Benutzerverwaltung
+  ist die Vorlage für Zeilenhöhe, Zeilenhintergründe im Wechsel, Kopfzeilenfarbe
+  und -schrift sowie Sortierpfeile. Beide Tabellen verwenden dafür dieselben
+  CSS-Regeln. Spaltenbreiten und fachlich bedingte Abstände einzelner Zellen
+  bleiben an der jeweiligen Tabelle.
+- Die Tabelle auch bei null Treffern anzeigen. Die vorhandene Seitennavigation
+  beibehalten. Datum und Uhrzeit wie im Ticketsystem mit einem Punkt trennen.
+  Für die Ergebnisse die Standard-Badges verwenden.
+- Bei null Treffern den Leerzustand wie in der Empfängersuche mittig im
+  Tabellenbereich mit einem Verlaufs- oder Besen-Icon zeigen. Wie im
+  Admin-Ticketsystem den Text nach aktiven Filtern unterscheiden:
+  - Ohne angewendeten Filter aus dem Seitenpanel: „Für diesen Zeitraum sind
+    keine Bereinigungsläufe vorhanden.“
+  - Mit mindestens einem angewendeten Filter aus dem Seitenpanel: „Für diese
+    Auswahl sind keine Bereinigungsläufe vorhanden.“ Darunter „Bitte passen
+    Sie Ihre Filter an.“
+- Im Filterseitenpanel **Von** und **Bis** mit jeweils Datum und Uhrzeit
+  ergänzen. Die Mehrfachauswahl für Ergebnisse an der Benutzerverwaltung
+  ausrichten. **Abgeschlossen** ist grün, **Teilweise abgeschlossen** gelb
+  und **Fehlgeschlagen** rot.
+- **Nur Läufe mit Bereinigungen** als Switch umsetzen. Die aktiven Filter
+  einschließlich Ergebnisauswahl und Switch wie in der Benutzerverwaltung
+  zählen. Im Filterseitenpanel die Zahl links und den kompakten Button
+  **Alle zurücksetzen** rechts anzeigen.
 
-Bei der Sichtung entscheiden wir, ob die Spalten, die Zeiträume und der Filter
-für den Alltag genügen oder die Darstellung separat verfeinert werden soll.
+Die Historie berücksichtigt weiterhin die konfigurierte Aufbewahrungsfrist.
