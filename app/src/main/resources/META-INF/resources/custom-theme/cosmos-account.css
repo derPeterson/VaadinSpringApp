@@ -138,6 +138,10 @@ vaadin-dialog.account-change-dialog::part(header-content) {
 /* Der gemeinsame Hinweis ist in anderen Panels ein flexibles Footer-Element.
  * Im senkrechten Formular braucht er keine feste Mindesthöhe. */
 
+vaadin-dialog.account-email-dialog .account-change-dialog-form > .cosmos-panel-hint > span {
+    white-space: pre-line;
+}
+
 .account-change-dialog-form > .cosmos-panel-hint {
     flex: none;
     margin-top: var(--cosmos-space-s);
