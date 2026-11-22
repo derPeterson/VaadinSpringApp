@@ -251,7 +251,7 @@ public class TokenExpiryBrowserTest extends BrowserFixture {
     browserContext.waitForCondition(
         () -> System.nanoTime() - mailReceivedAt >= validityWithMargin.toNanos(),
         new BrowserContext.WaitForConditionOptions()
-            .setTimeout(validityWithMargin.plusSeconds(5).toMillis()));
+            .setTimeout((double) validityWithMargin.plusSeconds(5).toMillis()));
   }
 
   private String email() {

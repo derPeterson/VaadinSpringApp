@@ -9,6 +9,7 @@ import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -302,7 +303,7 @@ public class PresentationBrowserTest extends BrowserFixture {
     userMenu.selectLanguage(alternate.language());
     assertThat(releaseNotes).hasAttribute("lang", alternate.language());
     String translatedTitle = latestRelease.locator("h2").innerText();
-    assertFalse(translatedTitle.equals(displayedTitle));
+    assertNotEquals(displayedTitle, translatedTitle);
     Locator translatedDownload =
         latestRelease.getByRole(
             AriaRole.BUTTON,

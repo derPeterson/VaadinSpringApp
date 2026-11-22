@@ -204,6 +204,9 @@ class PortalReleaseNotesTest {
         .extracting(Release::version)
         .containsExactly("0.2.0", "0.1.0");
     assertThat(PortalReleaseNotes.parse(technicalRelease, "0.2.1")).isEmpty();
+    String technicalReleaseWithCombiningMark =
+        technicalRelease.replace("Änderungen", "A\u0308nderungen");
+    assertThat(PortalReleaseNotes.parse(technicalReleaseWithCombiningMark, "0.2.1")).isEmpty();
   }
 
   @Test

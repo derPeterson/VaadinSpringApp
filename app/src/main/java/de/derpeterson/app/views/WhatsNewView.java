@@ -37,7 +37,7 @@ public class WhatsNewView extends IsAuthenticatedBaseView implements HasDynamicT
   private final Span newsTitleAccentSpan = new Span();
   private final Span newsDescriptionSpan = new Span();
   private final PortalReleaseNotesComponent releaseNotesComponent;
-  private final PortalReleaseNotes portalReleaseNotes;
+  private final transient PortalReleaseNotes portalReleaseNotes;
   private final PortalSidebarPageLayout newsPageLayout;
 
   public WhatsNewView(

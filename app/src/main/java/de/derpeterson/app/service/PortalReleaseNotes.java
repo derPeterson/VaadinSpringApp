@@ -29,13 +29,14 @@ public class PortalReleaseNotes {
   private static final Pattern RELEASE_START = Pattern.compile("(?m)(?=^## \\[)");
   // Nur die datierten Versionsüberschriften des Release-Helfers beginnen eine Ausgabe.
   private static final Pattern RELEASE_HEADING =
-      Pattern.compile("^## \\[([0-9]+\\.[0-9]+\\.[0-9]+)] - ([0-9]{4}-[0-9]{2}-[0-9]{2})\\h*\\R");
+      Pattern.compile("^## \\[(\\d+\\.\\d+\\.\\d+)] - (\\d{4}-\\d{2}-\\d{2})\\h*\\R");
   // Innerhalb eines Releases trennen nur Deutsch und Englisch die Sprachabschnitte.
   private static final Pattern LANGUAGE_HEADING = Pattern.compile("(?m)^### (DE|EN)\\h*$");
   private static final String TITLE_PREFIX = "#### ";
   // Der abschließende Technikabschnitt gehört ausschließlich zum Changelog.
   private static final Pattern TECHNICAL_CHANGES_HEADING =
-      Pattern.compile("(?m)^#### (?:Technische Änderungen|Technical changes)\\h*$");
+      Pattern.compile(
+          "(?m)^#### (?:Technische Änderungen|Technical changes)\\h*$", Pattern.CANON_EQ);
   // Die beiden Überschriften bilden die redaktionelle Struktur einer hervorgehobenen Ausgabe.
   private static final Pattern HIGHLIGHTS_HEADING = Pattern.compile("(?m)^##### (Highlights)\\h*$");
   private static final Pattern IMPROVEMENTS_HEADING =
@@ -96,16 +97,15 @@ public class PortalReleaseNotes {
       Version releaseVersion = Version.parse(releaseHeadingMatcher.group(1));
       // Der geprüfte Release-Build zeigt seine eigene Ausgabe bereits vor dem Tag.
       int versionComparison = releaseVersion.compareTo(applicationVersion);
-      if (versionComparison > 0 || (snapshotBuild && versionComparison == 0)) {
-        continue;
-      }
-      if (!includedVersions.add(releaseVersion)) {
-        throw new IllegalArgumentException("Duplicate release version");
-      }
+      if (versionComparison < 0 || (!snapshotBuild && versionComparison == 0)) {
+        if (!includedVersions.add(releaseVersion)) {
+          throw new IllegalArgumentException("Duplicate release version");
+        }
 
-      LocalDate releasedOn = LocalDate.parse(releaseHeadingMatcher.group(2));
-      String releaseBody = releaseSection.substring(releaseHeadingMatcher.end());
-      parseRelease(releaseVersion, releasedOn, releaseBody).ifPresent(visibleReleases::add);
+        LocalDate releasedOn = LocalDate.parse(releaseHeadingMatcher.group(2));
+        String releaseBody = releaseSection.substring(releaseHeadingMatcher.end());
+        parseRelease(releaseVersion, releasedOn, releaseBody).ifPresent(visibleReleases::add);
+      }
     }
 
     visibleReleases.sort(

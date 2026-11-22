@@ -8,6 +8,7 @@ import de.derpeterson.app.model.enums.ConfigEntry;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import java.io.IOException;
+import java.util.Objects;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
@@ -43,9 +44,9 @@ public class EmailService {
    */
   public void sendEmail(UserEntity userEntity, String subject, String htmlContent)
       throws MailException, MessagingException {
-    // Erst im MIME-Aufbau auswerten: Eine gebundene Methodenreferenz würde bei null früher
-    // scheitern.
-    sendEmailResolved(() -> userEntity.getEmail(), subject, htmlContent);
+    // Den Empfänger erst beim Aufbau der MIME-Nachricht prüfen.
+    sendEmailResolved(
+        () -> Objects.requireNonNull(userEntity, "userEntity").getEmail(), subject, htmlContent);
   }
 
   /** Fester Empfänger für verifizierungsgebundene Sicherheitsmails; kein Entity-Umschreiben. */

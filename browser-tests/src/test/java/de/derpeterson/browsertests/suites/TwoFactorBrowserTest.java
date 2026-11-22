@@ -567,30 +567,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       actor.browserPage.setViewportSize(width, 900);
       actor.login(email, BrowserTestAccounts.USER_PASSWORD);
       new UserMenu(actor.browserPage).selectTestLanguage();
-      actor.browserPage.navigate("/account?section=security&tab=portal");
-      assertTwoFactorAccountActions(actor.browserPage, 1);
-      actor.browserPage.locator("#account-password-edit-security").click();
-      Locator passwordDialog =
-          actor.browserPage.locator("vaadin-dialog.account-password-dialog[opened]");
-      assertThat(passwordDialog.locator("#account-password-current")).isVisible();
-      assertThat(passwordDialog.locator(".two-factor-code-tabs:visible")).hasCount(0);
-      passwordDialog.locator("#account-password-cancel").click();
-      actor.browserPage.locator("#account-two-factor-setup").click();
-      Locator setupPassword = actor.browserPage.locator("#two-factor-password");
-      CosmosFollowUpChecks.assertNativeRequiredIndicator(setupPassword);
-      setupPassword.locator("input").fill(BrowserTestAccounts.USER_PASSWORD);
-      actor.browserPage.locator("#two-factor-submit").click();
-      checkEnrollmentOtp(actor.browserPage, email, false);
-
-      assertTwoFactorAccountActions(actor.browserPage, 3);
-      verifyPortalPasswordCodeTabs(actor.browserPage, email);
-      actor.browserPage.locator("#account-two-factor-replace").click();
-      assertActionDialogCodeMethods(actor.browserPage);
-      TwoFactorPage.enterActionCode(
-          actor.browserPage, TwoFactorPage.nextCode(actor.browserPage, email));
-      actor.browserPage.locator("#two-factor-action-confirm").click();
-      checkEnrollmentOtp(actor.browserPage, email, true);
-      signOutToLogin(actor.browserPage);
+      verifyFirstAuthenticatorEnrollment(actor.browserPage, email);
+      verifyAuthenticatorReplacement(actor.browserPage, email);
 
       LoginPage login = new LoginPage(actor.browserPage);
       login.signInFirstFactor(email, BrowserTestAccounts.USER_PASSWORD);
@@ -603,39 +581,70 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       actor.browserPage.waitForURL(url -> !URI.create(url).getPath().equals("/two-factor"));
       signOutToLogin(actor.browserPage);
 
-      login.signInFirstFactor(email, BrowserTestAccounts.USER_PASSWORD);
-      TwoFactorPage.selectTestLanguageIfNeeded(actor.browserPage);
-      TwoFactorPage.openLoginHelp(actor.browserPage);
-      UiActions.complete(
-          actor.browserPage, () -> actor.browserPage.locator("#two-factor-recover").click());
-      Locator recoveryInput = actor.browserPage.locator("vaadin-text-field#two-factor-code input");
-
-      assertThat(recoveryInput).isVisible();
-      assertThat(
-              actor.browserPage.locator(
-                  "#two-factor-panel > [slot=header] .two-factor-code-tabs:visible"))
-          .hasCount(0);
-      recoveryInput.fill(TwoFactorPage.nextCode(actor.browserPage, email));
-      actor.browserPage.locator("#two-factor-submit").click();
-      checkEnrollmentOtp(actor.browserPage, email, true);
-      signOutToLogin(actor.browserPage);
-
-      login.signInFirstFactor(adminEmail, BrowserTestAccounts.USER_PASSWORD);
-      TwoFactorPage.selectTestLanguageIfNeeded(actor.browserPage);
-
-      assertThat(actor.browserPage.locator("#two-factor-introduction-title")).isVisible();
-      actor.browserPage.locator("#two-factor-submit").click();
-      checkEnrollmentOtp(actor.browserPage, adminEmail, true);
-      signOutToLogin(actor.browserPage);
-      login.signInFirstFactor(adminEmail, BrowserTestAccounts.USER_PASSWORD);
-      actor.browserPage.navigate("/two-factor?administration");
-      assertOtpFocus(actor.browserPage, "two-factor-code");
-      TwoFactorPage.selectTestLanguageIfNeeded(actor.browserPage);
-      assertLoginCodeMethods(actor.browserPage);
-      checkOtpInputAndConfirm(actor.browserPage, adminEmail, "two-factor-code", true);
-      actor.browserPage.waitForURL(url -> !URI.create(url).getPath().equals("/two-factor"));
-      signOutToLogin(actor.browserPage);
+      verifyAuthenticatorRecovery(actor.browserPage, login, email);
+      verifyAdministrationOtp(actor.browserPage, login, adminEmail);
     }
+  }
+
+  private void verifyFirstAuthenticatorEnrollment(Page actorPage, String email) {
+    actorPage.navigate("/account?section=security&tab=portal");
+    assertTwoFactorAccountActions(actorPage, 1);
+    actorPage.locator("#account-password-edit-security").click();
+    Locator passwordDialog = actorPage.locator("vaadin-dialog.account-password-dialog[opened]");
+    assertThat(passwordDialog.locator("#account-password-current")).isVisible();
+    assertThat(passwordDialog.locator(".two-factor-code-tabs:visible")).hasCount(0);
+    passwordDialog.locator("#account-password-cancel").click();
+    actorPage.locator("#account-two-factor-setup").click();
+    Locator setupPassword = actorPage.locator("#two-factor-password");
+    CosmosFollowUpChecks.assertNativeRequiredIndicator(setupPassword);
+    setupPassword.locator("input").fill(BrowserTestAccounts.USER_PASSWORD);
+    actorPage.locator("#two-factor-submit").click();
+    checkEnrollmentOtp(actorPage, email, false);
+  }
+
+  private void verifyAuthenticatorReplacement(Page actorPage, String email) {
+    assertTwoFactorAccountActions(actorPage, 3);
+    verifyPortalPasswordCodeTabs(actorPage, email);
+    actorPage.locator("#account-two-factor-replace").click();
+    assertActionDialogCodeMethods(actorPage);
+    TwoFactorPage.enterActionCode(actorPage, TwoFactorPage.nextCode(actorPage, email));
+    actorPage.locator("#two-factor-action-confirm").click();
+    checkEnrollmentOtp(actorPage, email, true);
+    signOutToLogin(actorPage);
+  }
+
+  private void verifyAuthenticatorRecovery(Page actorPage, LoginPage login, String email) {
+    login.signInFirstFactor(email, BrowserTestAccounts.USER_PASSWORD);
+    TwoFactorPage.selectTestLanguageIfNeeded(actorPage);
+    TwoFactorPage.openLoginHelp(actorPage);
+    UiActions.complete(actorPage, () -> actorPage.locator("#two-factor-recover").click());
+    Locator recoveryInput = actorPage.locator("vaadin-text-field#two-factor-code input");
+
+    assertThat(recoveryInput).isVisible();
+    assertThat(actorPage.locator("#two-factor-panel > [slot=header] .two-factor-code-tabs:visible"))
+        .hasCount(0);
+    recoveryInput.fill(TwoFactorPage.nextCode(actorPage, email));
+    actorPage.locator("#two-factor-submit").click();
+    checkEnrollmentOtp(actorPage, email, true);
+    signOutToLogin(actorPage);
+  }
+
+  private void verifyAdministrationOtp(Page actorPage, LoginPage login, String adminEmail) {
+    login.signInFirstFactor(adminEmail, BrowserTestAccounts.USER_PASSWORD);
+    TwoFactorPage.selectTestLanguageIfNeeded(actorPage);
+
+    assertThat(actorPage.locator("#two-factor-introduction-title")).isVisible();
+    actorPage.locator("#two-factor-submit").click();
+    checkEnrollmentOtp(actorPage, adminEmail, true);
+    signOutToLogin(actorPage);
+    login.signInFirstFactor(adminEmail, BrowserTestAccounts.USER_PASSWORD);
+    actorPage.navigate("/two-factor?administration");
+    assertOtpFocus(actorPage, "two-factor-code");
+    TwoFactorPage.selectTestLanguageIfNeeded(actorPage);
+    assertLoginCodeMethods(actorPage);
+    checkOtpInputAndConfirm(actorPage, adminEmail, "two-factor-code", true);
+    actorPage.waitForURL(url -> !URI.create(url).getPath().equals("/two-factor"));
+    signOutToLogin(actorPage);
   }
 
   private void verifyPortalPasswordCodeTabs(Page actor, String email) {

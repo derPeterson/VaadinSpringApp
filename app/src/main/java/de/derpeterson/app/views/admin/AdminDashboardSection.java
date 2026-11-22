@@ -49,6 +49,8 @@ import org.springframework.transaction.TransactionException;
 /** Aktueller Verwaltungsstand, zeitbezogene Aktivität und Direkteinstiege. */
 @Slf4j
 public class AdminDashboardSection extends VerticalLayout {
+  private static final String SECTION_QUERY_PARAMETER = "section";
+  private static final String DASHBOARD_GRID_CLASS = "admin-dashboard-grid";
   private static final String NO_VALUE = "—";
 
   private final MessageProperties messageProperties;
@@ -102,7 +104,8 @@ public class AdminDashboardSection extends VerticalLayout {
     sentMessagesCard.addToFooter(
         createCardFooterDiv(
             createOpenButton(
-                messageProperties::getNotificationsTitle, Map.of("section", "notifications"))));
+                messageProperties::getNotificationsTitle,
+                Map.of(SECTION_QUERY_PARAMETER, "notifications"))));
     sentMessagesCard.setVisible(false);
 
     loadFailureParagraph.addClassName("admin-dashboard-load-failure");
@@ -147,7 +150,8 @@ public class AdminDashboardSection extends VerticalLayout {
     accountsCard.addToFooter(
         createCardFooterDiv(
             createOpenButton(
-                messageProperties::getAdminUsersTitle, Map.of("section", "user_management"))));
+                messageProperties::getAdminUsersTitle,
+                Map.of(SECTION_QUERY_PARAMETER, "user_management"))));
 
     Card activeTicketsCard =
         buildCurrentCard(
@@ -157,7 +161,8 @@ public class AdminDashboardSection extends VerticalLayout {
             ticketStatusSpan);
     activeTicketsCard.addToFooter(
         createCardFooterDiv(
-            createOpenButton(messageProperties::getSupportTitle, Map.of("section", "support"))));
+            createOpenButton(
+                messageProperties::getSupportTitle, Map.of(SECTION_QUERY_PARAMETER, "support"))));
 
     Card queueCard =
         buildCurrentCard(
@@ -173,13 +178,13 @@ public class AdminDashboardSection extends VerticalLayout {
             createOpenButton(
                 messageProperties::getAdminConfigGroupQueue,
                 Map.of(
-                    "section",
+                    SECTION_QUERY_PARAMETER,
                     "configuration",
                     "group",
                     AdminConfigGroup.QUEUE.name().toLowerCase(Locale.ROOT)))));
 
     Div currentGridDiv = new Div(accountsCard, activeTicketsCard, queueCard);
-    currentGridDiv.addClassNames("admin-dashboard-grid", "admin-dashboard-current");
+    currentGridDiv.addClassNames(DASHBOARD_GRID_CLASS, "admin-dashboard-current");
     return buildSectionDiv(messageProperties::getAdminDashboardCurrent, currentGridDiv);
   }
 
@@ -201,7 +206,7 @@ public class AdminDashboardSection extends VerticalLayout {
             incomingTicketValueSpan,
             incomingTicketChartList);
     Div activityGridDiv = new Div(incomingTicketsCard, sentMessagesCard);
-    activityGridDiv.addClassNames("admin-dashboard-grid", "admin-dashboard-activity");
+    activityGridDiv.addClassNames(DASHBOARD_GRID_CLASS, "admin-dashboard-activity");
     return buildSectionDiv(
         messageProperties::getAdminDashboardActivity, activityGridDiv, activityPeriodTabs);
   }
@@ -213,7 +218,7 @@ public class AdminDashboardSection extends VerticalLayout {
     Card mailTestCard =
         buildShortcutCard(AppIcon.ENVELOPE, messageProperties::getAdminMailTitle, "mail_test");
     Div shortcutsGridDiv = new Div(configurationCard, mailTestCard);
-    shortcutsGridDiv.addClassNames("admin-dashboard-grid", "admin-dashboard-shortcuts");
+    shortcutsGridDiv.addClassNames(DASHBOARD_GRID_CLASS, "admin-dashboard-shortcuts");
     return buildSectionDiv(messageProperties::getAdminDashboardShortcuts, shortcutsGridDiv);
   }
 
@@ -262,7 +267,7 @@ public class AdminDashboardSection extends VerticalLayout {
     Div shortcutDiv =
         new Div(
             createCardTitleDiv(appIcon, titleSupplier),
-            createOpenButton(titleSupplier, Map.of("section", section)));
+            createOpenButton(titleSupplier, Map.of(SECTION_QUERY_PARAMETER, section)));
     shortcutDiv.addClassName("admin-dashboard-shortcut");
     return createCard(shortcutDiv);
   }

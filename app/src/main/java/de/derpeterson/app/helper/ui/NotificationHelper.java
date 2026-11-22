@@ -333,7 +333,7 @@ public class NotificationHelper implements Serializable {
         highlightedText == null || highlightedText.isEmpty()
             ? -1
             : notificationMessage.indexOf(highlightedText);
-    if (highlightStartIndex < 0) {
+    if (highlightedText == null || highlightStartIndex < 0) {
       Paragraph notificationMessageParagraph = new Paragraph();
       CompactText.setText(notificationMessageParagraph, notificationMessage);
       return notificationMessageParagraph;

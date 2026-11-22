@@ -26,6 +26,7 @@ import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.MessageProperties;
+import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.AppRoute;
 import de.derpeterson.app.security.AccountActionNotice;
 import de.derpeterson.app.security.SecurityService;
@@ -141,10 +142,7 @@ public final class AccountLifecycleComponent extends VerticalLayout {
 
   public void refreshLifecycleTexts() {
     boolean developmentAccount =
-        securityService
-            .getCurrentUser()
-            .map(userEntity -> userEntity.isDevelopmentAccount())
-            .orElse(false);
+        securityService.getCurrentUser().map(UserEntity::isDevelopmentAccount).orElse(false);
     deactivateTitleSpan.setText(messageProperties.getAccountDeactivateAction());
     CompactText.setText(
         deactivateDescriptionSpan,

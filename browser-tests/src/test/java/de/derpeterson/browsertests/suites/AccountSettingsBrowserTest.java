@@ -655,13 +655,20 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     browserPage.setViewportSize(width, height);
     AccountPage form = new AccountPage(browserPage);
     form.open();
+    saveAndVerifyFirstAvatar();
+    verifyAvatarInAdministration(email, width, height);
+    cancelReplacementAndReturnToEditor();
+    verifyModeSwitchAndAvatarReplacement();
+    verifyAvatarRemovalRequiresSaving();
+  }
+
+  private void saveAndVerifyFirstAvatar() throws Exception {
     openAvatar();
     chooseMode(uiTexts.getAccountAvatarCustom());
     uploadAvatar(java.awt.Color.BLUE, true);
 
     assertThat(browserPage.locator(".account-avatar-upload")).isHidden();
     Locator reset = browserPage.locator("[data-avatar='reset']");
-    Locator cancel = browserPage.locator("#account-avatar-cancel-selection");
 
     browserPage.locator("[data-avatar='zoom']").focus();
     browserPage.keyboard().press("ArrowRight");
@@ -675,6 +682,9 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     browserPage.reload();
     assertPhotos();
     assertUnavailableImageFallsBackToInitials();
+  }
+
+  private void verifyAvatarInAdministration(String email, int width, int height) {
     try (BrowserActor administrator = new BrowserActor(testBrowser)) {
       AdminUsersPage users =
           administrator.loginAdmin(
@@ -704,13 +714,16 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
       editUserDialog.cancel();
       new UserMenu(administrator.browserPage).signOut();
     }
+  }
+
+  private void cancelReplacementAndReturnToEditor() throws Exception {
     openAvatar();
 
     assertThat(browserPage.locator("account-avatar-editor")).hasAttribute("data-mode", "CUSTOM");
     assertThat(browserPage.locator(".account-avatar-upload")).isVisible();
     assertThat(browserPage.locator(".account-avatar-crop-controls")).isHidden();
     uploadAvatar(java.awt.Color.RED);
-    cancel.click();
+    browserPage.locator("#account-avatar-cancel-selection").click();
 
     assertThat(browserPage.locator(".account-avatar-upload")).isVisible();
     assertThat(browserPage.locator("account-avatar-editor"))
@@ -721,6 +734,9 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("account-avatar-editor"))
         .hasAttribute("data-local-image", "false");
+  }
+
+  private void verifyModeSwitchAndAvatarReplacement() throws Exception {
     chooseMode(uiTexts.getAccountAvatarInitials());
     saveAvatar();
 
@@ -734,6 +750,9 @@ public class AccountSettingsBrowserTest extends BrowserFixture {
     saveAvatar();
     assertPhotos();
     openAvatar();
+  }
+
+  private void verifyAvatarRemovalRequiresSaving() {
     browserPage.locator("#account-avatar-delete").click();
     Locator confirmation = browserPage.locator("#account-avatar-delete-confirmation");
 

@@ -130,7 +130,7 @@ public class UserStatusBrowserTest extends BrowserFixture {
         browserActor.browserContext.waitForCondition(
             () -> System.nanoTime() >= deadline,
             new BrowserContext.WaitForConditionOptions()
-                .setTimeout(observationTime.plusSeconds(5).toMillis()));
+                .setTimeout((double) observationTime.plusSeconds(5).toMillis()));
         menu.expect(uiTexts.getUserStatusEmployed());
         menu.select(uiTexts.getUserStatusAbsent());
         browserActor.browserPage.reload();

@@ -179,7 +179,7 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
       browserContext.waitForCondition(
           () -> Instant.now().isAfter(retryPeriodEnds),
           new BrowserContext.WaitForConditionOptions()
-              .setTimeout(RETRY_OBSERVATION.plusSeconds(9).toMillis()));
+              .setTimeout((double) RETRY_OBSERVATION.plusSeconds(9).toMillis()));
 
       assertEquals(recover ? 1 : 0, countMessages(email, false));
     } finally {

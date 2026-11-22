@@ -79,8 +79,9 @@ public final class CosmosFollowUpChecks {
     assertThat(marker)
         .hasCSS("background-color", checked ? "rgb(255, 255, 255)" : "rgb(148, 163, 184)");
     assertThat(label).isVisible();
-    assertTrue(
-        Boolean.TRUE.equals(label.evaluate("label => label.scrollWidth <= label.clientWidth + 1")),
+    assertEquals(
+        Boolean.TRUE,
+        label.evaluate("label => label.scrollWidth <= label.clientWidth + 1"),
         "Die Schalterbeschriftung muss vollständig in die Zeile passen.");
 
     BoundingBox trackBounds = track.boundingBox();

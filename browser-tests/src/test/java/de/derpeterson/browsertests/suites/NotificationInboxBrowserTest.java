@@ -81,84 +81,9 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
       NotificationInboxPage inbox = new NotificationInboxPage(browserActor.browserPage);
       inbox.open();
 
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-total")).hasText("3");
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-unread-total"))
-          .hasText("3");
-
-      assertThat(inbox.rows(inbox.inbox())).hasCount(3);
-      inbox.openPreview();
-
-      assertThat(inbox.rows(inbox.preview())).hasCount(3);
-      Locator previewClose = inbox.button(inbox.preview(), uiTexts.getNotificationsClose());
-      assertThat(previewClose).hasAccessibleName(uiTexts.getNotificationsClose());
-      assertLongTitleWrapsOnMobile(inbox.row(inbox.preview(), subject));
-      assertPreviewDeleteCanBeCancelled(browserActor.browserPage, inbox, subject);
-      inbox.openDetail(inbox.preview(), subject, body, true);
-      assertDetailTextFits(inbox.dialog());
-      inbox.closeDetail();
-      inbox.filter(inbox.preview(), uiTexts.getNotificationsRead());
-
-      assertThat(inbox.rows(inbox.preview())).hasCount(0);
-      inbox.filter(inbox.preview(), uiTexts.getNotificationsUnread());
-
-      assertThat(inbox.rows(inbox.preview())).hasCount(3);
-      inbox.button(inbox.preview(), uiTexts.getNotificationsHistory()).click();
-
-      assertThat(inbox.inbox()).isVisible();
-      assertThat(inbox.preview()).not().isVisible();
-      assertLongTitleWrapsOnMobile(inbox.row(inbox.inbox(), subject));
-      inbox.openDetail(inbox.inbox(), subject, body, false);
-
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-unread-total"))
-          .hasText("3");
-      markReadFromDetailAndVerifyItStaysRead(inbox, subject);
-      inbox.openPreview();
-      inbox.filter(inbox.preview(), uiTexts.getNotificationsAll());
-      assertThat(inbox.row(inbox.preview(), subject)).isVisible();
-      previewClose.focus();
-      assertThat(previewClose).isFocused();
-      previewClose.press("Enter");
-      assertThat(inbox.preview()).not().isVisible();
-
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-unread-total"))
-          .hasText("2");
-      inbox.filter(inbox.inbox(), uiTexts.getNotificationsRead());
-
-      assertThat(inbox.rows(inbox.inbox())).hasCount(1);
-      inbox.filter(inbox.inbox(), uiTexts.getNotificationsAll());
-      inbox.button(inbox.inbox(), uiTexts.getNotificationsDismissRead()).click();
-      inbox.confirm();
-
-      assertThat(inbox.rows(inbox.inbox())).hasCount(2);
-      assertThat(inbox.row(inbox.inbox(), subject)).hasCount(0);
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-unread-total"))
-          .hasText("2");
-      assertThat(inbox.button(inbox.inbox(), uiTexts.getNotificationsDismissRead())).isDisabled();
-      inbox.openDetail(inbox.inbox(), prefix + " first", "First body", false);
-      inbox.button(inbox.dialog(), uiTexts.getNotificationsMoreActions()).click();
-      browserActor
-          .browserPage
-          .locator(".cosmos-notification-detail-tools:visible .cosmos-notification-detail-delete")
-          .click();
-      inbox.confirm();
-
-      assertThat(inbox.rows(inbox.inbox())).hasCount(1);
-      assertThat(inbox.dialog()).hasCount(0);
-      inbox.button(inbox.inbox(), uiTexts.getNotificationsMarkAll()).click();
-      inbox.confirm();
-
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-unread-total"))
-          .hasText("0");
-      assertThat(inbox.button(inbox.inbox(), uiTexts.getNotificationsMarkAll())).isDisabled();
-      inbox.button(inbox.inbox(), uiTexts.getNotificationsDismissRead()).click();
-      inbox.confirm();
-
-      assertThat(inbox.rows(inbox.inbox())).hasCount(0);
-      assertThat(inbox.inbox().locator(".cosmos-notification-empty"))
-          .containsText(uiTexts.getNotificationsEmpty());
-      browserActor.browserPage.reload();
-
-      assertThat(browserActor.browserPage.locator("#notifications-inbox-total")).hasText("0");
+      verifyUnreadPreview(browserActor.browserPage, inbox, subject, body);
+      verifyExplicitRead(browserActor.browserPage, inbox, subject, body);
+      verifyInboxDeletion(browserActor.browserPage, inbox, prefix + " first", subject);
     }
     // Der privilegierte Header muss auch von der Inbox aus zum Adminbereich führen.
     NotificationInboxPage own = new NotificationInboxPage(browserPage);
@@ -174,6 +99,89 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
         .click();
 
     assertThat(browserPage).hasURL(urlPattern(ADMIN_ROUTE));
+  }
+
+  private void verifyUnreadPreview(
+      Page recipientPage, NotificationInboxPage inbox, String subject, String body) {
+    assertThat(recipientPage.locator("#notifications-inbox-total")).hasText("3");
+    assertThat(recipientPage.locator("#notifications-inbox-unread-total")).hasText("3");
+
+    assertThat(inbox.rows(inbox.inbox())).hasCount(3);
+    inbox.openPreview();
+
+    assertThat(inbox.rows(inbox.preview())).hasCount(3);
+    Locator previewClose = inbox.button(inbox.preview(), uiTexts.getNotificationsClose());
+    assertThat(previewClose).hasAccessibleName(uiTexts.getNotificationsClose());
+    assertLongTitleWrapsOnMobile(inbox.row(inbox.preview(), subject));
+    assertPreviewDeleteCanBeCancelled(recipientPage, inbox, subject);
+    inbox.openDetail(inbox.preview(), subject, body, true);
+    assertDetailTextFits(inbox.dialog());
+    inbox.closeDetail();
+    inbox.filter(inbox.preview(), uiTexts.getNotificationsRead());
+
+    assertThat(inbox.rows(inbox.preview())).hasCount(0);
+    inbox.filter(inbox.preview(), uiTexts.getNotificationsUnread());
+
+    assertThat(inbox.rows(inbox.preview())).hasCount(3);
+    inbox.button(inbox.preview(), uiTexts.getNotificationsHistory()).click();
+  }
+
+  private void verifyExplicitRead(
+      Page recipientPage, NotificationInboxPage inbox, String subject, String body) {
+    assertThat(inbox.inbox()).isVisible();
+    assertThat(inbox.preview()).not().isVisible();
+    assertLongTitleWrapsOnMobile(inbox.row(inbox.inbox(), subject));
+    inbox.openDetail(inbox.inbox(), subject, body, false);
+
+    assertThat(recipientPage.locator("#notifications-inbox-unread-total")).hasText("3");
+    markReadFromDetailAndVerifyItStaysRead(inbox, subject);
+    inbox.openPreview();
+    inbox.filter(inbox.preview(), uiTexts.getNotificationsAll());
+    assertThat(inbox.row(inbox.preview(), subject)).isVisible();
+    Locator previewClose = inbox.button(inbox.preview(), uiTexts.getNotificationsClose());
+    previewClose.focus();
+    assertThat(previewClose).isFocused();
+    previewClose.press("Enter");
+    assertThat(inbox.preview()).not().isVisible();
+  }
+
+  private void verifyInboxDeletion(
+      Page recipientPage, NotificationInboxPage inbox, String firstSubject, String readSubject) {
+    assertThat(recipientPage.locator("#notifications-inbox-unread-total")).hasText("2");
+    inbox.filter(inbox.inbox(), uiTexts.getNotificationsRead());
+
+    assertThat(inbox.rows(inbox.inbox())).hasCount(1);
+    inbox.filter(inbox.inbox(), uiTexts.getNotificationsAll());
+    inbox.button(inbox.inbox(), uiTexts.getNotificationsDismissRead()).click();
+    inbox.confirm();
+
+    assertThat(inbox.rows(inbox.inbox())).hasCount(2);
+    assertThat(inbox.row(inbox.inbox(), readSubject)).hasCount(0);
+    assertThat(recipientPage.locator("#notifications-inbox-unread-total")).hasText("2");
+    assertThat(inbox.button(inbox.inbox(), uiTexts.getNotificationsDismissRead())).isDisabled();
+    inbox.openDetail(inbox.inbox(), firstSubject, "First body", false);
+    inbox.button(inbox.dialog(), uiTexts.getNotificationsMoreActions()).click();
+    recipientPage
+        .locator(".cosmos-notification-detail-tools:visible .cosmos-notification-detail-delete")
+        .click();
+    inbox.confirm();
+
+    assertThat(inbox.rows(inbox.inbox())).hasCount(1);
+    assertThat(inbox.dialog()).hasCount(0);
+    inbox.button(inbox.inbox(), uiTexts.getNotificationsMarkAll()).click();
+    inbox.confirm();
+
+    assertThat(recipientPage.locator("#notifications-inbox-unread-total")).hasText("0");
+    assertThat(inbox.button(inbox.inbox(), uiTexts.getNotificationsMarkAll())).isDisabled();
+    inbox.button(inbox.inbox(), uiTexts.getNotificationsDismissRead()).click();
+    inbox.confirm();
+
+    assertThat(inbox.rows(inbox.inbox())).hasCount(0);
+    assertThat(inbox.inbox().locator(".cosmos-notification-empty"))
+        .containsText(uiTexts.getNotificationsEmpty());
+    recipientPage.reload();
+
+    assertThat(recipientPage.locator("#notifications-inbox-total")).hasText("0");
   }
 
   private void assertLongTitleWrapsOnMobile(Locator row) {

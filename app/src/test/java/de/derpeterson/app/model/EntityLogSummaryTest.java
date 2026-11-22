@@ -18,8 +18,8 @@ class EntityLogSummaryTest {
     account.setRoleEntities(List.of(role));
     role.setUserEntities(List.of(account));
 
-    assertThat(account.toString()).isEqualTo("UserEntity(id=7)");
-    assertThat(role.toString()).isEqualTo("RoleEntity(id=2)");
+    assertThat(account).hasToString("UserEntity(id=7)");
+    assertThat(role).hasToString("RoleEntity(id=2)");
   }
 
   @Test
@@ -36,9 +36,9 @@ class EntityLogSummaryTest {
     emailChange.setCredentialDigest("fixture-credential-digest");
     emailChange.setNewEmail("fixture-new-email@example.test");
 
-    assertThat(verification.toString()).isEqualTo("VerificationTokenEntity(id=3)");
-    assertThat(reset.toString()).isEqualTo("PasswordResetTokenEntity(id=4)");
-    assertThat(emailChange.toString()).isEqualTo("EmailChangeTokenEntity(id=5)");
+    assertThat(verification).hasToString("VerificationTokenEntity(id=3)");
+    assertThat(reset).hasToString("PasswordResetTokenEntity(id=4)");
+    assertThat(emailChange).hasToString("EmailChangeTokenEntity(id=5)");
   }
 
   @Test
@@ -52,7 +52,7 @@ class EntityLogSummaryTest {
     configuration.setKey("fixture-key");
     configuration.setValue("fixture-value");
 
-    assertThat(queuedMail.toString()).isEqualTo("EmailQueueEntity(id=6)");
-    assertThat(configuration.toString()).isEqualTo("ConfigEntity(id=8)");
+    assertThat(queuedMail).hasToString("EmailQueueEntity(id=6)");
+    assertThat(configuration).hasToString("ConfigEntity(id=8)");
   }
 }
