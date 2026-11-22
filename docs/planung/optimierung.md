@@ -310,6 +310,7 @@ den geprüften Verträgen.
 | Paket | Geänderte Klassen | Bestandene gezielte Fälle vorher → nachher | Im Review bestätigt |
 | --- | ---: | ---: | --- |
 | Oberflächen und Komponenten | 8 | 222 → 222 | Versionswechsel beim zweiten Profilspeichern, lokalisierte Downloads und Fehler beim Anlegen, Bearbeiten oder Löschen bleiben geprüft. Die Komponentensuche wird gemeinsam genutzt. Die feste Symbolzuordnung aus der Anbieteransicht entfällt. |
+| Dienste ohne Datenbank | 4 | 228 → 229 | Verifikations- und Reset-Einstiege sind benannt. Konfigurationszuordnungen werden einmal geprüft. Queuefehler vor dem Versand und bei der Adminmeldung behalten eigene Fälle. |
 
 - [ ] Die Pakete nach Freigabe umsetzen. Je Paket die betroffenen Klassen vorher
   und nachher gezielt ausführen. Im Review die erhaltenen fachlichen Prüfungen,

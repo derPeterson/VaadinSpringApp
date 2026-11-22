@@ -57,7 +57,6 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -265,31 +264,25 @@ class PasswordResetServiceTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"create", "validate", "reset", "status", "invalidate", "mail"})
-  void accountLockFailurePropagatesBeforeTokenMutation(String operation) {
+  @EnumSource(ResetOperation.class)
+  void accountLockFailurePropagatesBeforeTokenMutation(ResetOperation resetOperation) {
     DataAccessResourceFailureException failure =
         new DataAccessResourceFailureException("test account lock");
     when(userRepository.lockVerificationUser(1L)).thenThrow(failure);
-    if (operation.equals("mail")) {
+    if (resetOperation == ResetOperation.REQUEST_MAIL) {
       when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUserEntity));
     }
-    Executable operationUnderTest =
-        switch (operation) {
-          case "create" -> () -> passwordResetService.createToken(testUserEntity);
-          case "validate" -> () -> passwordResetService.inspectToken("valid");
-          case "reset" -> () -> passwordResetService.resetPassword("valid", "Password!");
-          case "status" -> () -> passwordResetService.setTokenStatus("valid", TokenStatus.USED);
-          case "invalidate" -> () -> passwordResetService.setInactiveTokensForUser(testUserEntity);
-          case "mail" -> () -> passwordResetService.sendPasswordResetEmail("test@example.com");
-          default -> throw new IllegalArgumentException("Unknown fixture operation: " + operation);
-        };
 
-    assertSame(failure, assertThrows(DataAccessResourceFailureException.class, operationUnderTest));
+    assertSame(
+        failure,
+        assertThrows(
+            DataAccessResourceFailureException.class,
+            () -> runResetOperation(resetOperation, "valid")));
+
     verify(passwordResetTokenRepository, never()).save(any());
     verify(userRepository, never()).save(any());
     verifyNoInteractions(passwordEncoder, emailQueueService);
-    verifyMaintenanceOnly(
-        Set.of("create", "validate", "reset", "mail").contains(operation) ? 1 : 0);
+    verifyMaintenanceOnly(resetOperation.maintenanceChecks);
   }
 
   @Test
@@ -478,47 +471,70 @@ class PasswordResetServiceTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"validate", "reset", "status", "invalidate", "create"})
-  void repositoryLookupFailuresAreNotConvertedIntoFalseOrSwallowed(String operation) {
+  @EnumSource(value = ResetOperation.class, names = "REQUEST_MAIL", mode = EnumSource.Mode.EXCLUDE)
+  void repositoryLookupFailuresAreNotConvertedIntoFalseOrSwallowed(ResetOperation resetOperation) {
+    String tokenValue = "value";
     DataAccessResourceFailureException failure =
         new DataAccessResourceFailureException("test lookup");
-    if (operation.equals("create")) {
+    if (resetOperation == ResetOperation.CREATE_TOKEN) {
       when(configService.getString(ConfigEntry.PASSWORD_RESET_TOKEN_VALID_DURATION))
           .thenReturn("PT1H");
     }
-    if (operation.equals("validate")) {
-      when(passwordResetTokenRepository.findByToken("value")).thenThrow(failure);
-    } else if (operation.equals("reset")) {
-      when(passwordResetTokenRepository.findByTokenAndStatus("value", TokenStatus.ACTIVE))
-          .thenThrow(failure);
-    } else if (operation.equals("invalidate") || operation.equals("create")) {
-      when(passwordResetTokenRepository.findAllByUserEntityAndStatus(
-              testUserEntity, TokenStatus.ACTIVE))
-          .thenThrow(failure);
-    } else {
-      when(passwordResetTokenRepository.findByToken("value")).thenThrow(failure);
+    switch (resetOperation) {
+      case INSPECT_TOKEN, CHANGE_TOKEN_STATUS ->
+          when(passwordResetTokenRepository.findByToken(tokenValue)).thenThrow(failure);
+      case RESET_PASSWORD ->
+          when(passwordResetTokenRepository.findByTokenAndStatus(tokenValue, TokenStatus.ACTIVE))
+              .thenThrow(failure);
+      case INVALIDATE_TOKENS, CREATE_TOKEN ->
+          when(passwordResetTokenRepository.findAllByUserEntityAndStatus(
+                  testUserEntity, TokenStatus.ACTIVE))
+              .thenThrow(failure);
+      case REQUEST_MAIL ->
+          throw new IllegalArgumentException("Mail preflight is tested separately");
     }
-    Executable operationUnderTest =
-        switch (operation) {
-          case "validate" -> () -> passwordResetService.inspectToken("value");
-          case "reset" -> () -> passwordResetService.resetPassword("value", "Password!");
-          case "status" -> () -> passwordResetService.setTokenStatus("value", TokenStatus.USED);
-          case "invalidate" -> () -> passwordResetService.setInactiveTokensForUser(testUserEntity);
-          case "create" -> () -> passwordResetService.createToken(testUserEntity);
-          default -> throw new IllegalArgumentException("Unknown fixture operation: " + operation);
-        };
 
-    assertSame(failure, assertThrows(DataAccessResourceFailureException.class, operationUnderTest));
+    assertSame(
+        failure,
+        assertThrows(
+            DataAccessResourceFailureException.class,
+            () -> runResetOperation(resetOperation, tokenValue)));
+
     verify(userRepository, never()).save(any());
     verifyNoInteractions(passwordEncoder);
-    if (!operation.equals("create")) {
-      verifyMaintenanceOnly(Set.of("validate", "reset").contains(operation) ? 1 : 0);
-    }
-    if (operation.equals("create")) {
+    if (resetOperation == ResetOperation.CREATE_TOKEN) {
       verify(emailQueueService)
           .hasOpenEmailForUserAndType(testUserEntity, EmailType.PASSWORD_RESET);
     } else {
+      verifyMaintenanceOnly(resetOperation.maintenanceChecks);
       verifyNoInteractions(emailQueueService);
+    }
+  }
+
+  private void runResetOperation(ResetOperation resetOperation, String tokenValue)
+      throws IOException {
+    switch (resetOperation) {
+      case CREATE_TOKEN -> passwordResetService.createToken(testUserEntity);
+      case INSPECT_TOKEN -> passwordResetService.inspectToken(tokenValue);
+      case RESET_PASSWORD -> passwordResetService.resetPassword(tokenValue, "Password!");
+      case CHANGE_TOKEN_STATUS -> passwordResetService.setTokenStatus(tokenValue, TokenStatus.USED);
+      case INVALIDATE_TOKENS -> passwordResetService.setInactiveTokensForUser(testUserEntity);
+      case REQUEST_MAIL -> passwordResetService.sendPasswordResetEmail("test@example.com");
+    }
+  }
+
+  private enum ResetOperation {
+    CREATE_TOKEN(1),
+    INSPECT_TOKEN(1),
+    RESET_PASSWORD(1),
+    CHANGE_TOKEN_STATUS(0),
+    INVALIDATE_TOKENS(0),
+    REQUEST_MAIL(1);
+
+    private final int maintenanceChecks;
+
+    ResetOperation(int maintenanceChecks) {
+      this.maintenanceChecks = maintenanceChecks;
     }
   }
 

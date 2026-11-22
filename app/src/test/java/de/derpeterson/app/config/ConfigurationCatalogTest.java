@@ -68,39 +68,45 @@ class ConfigurationCatalogTest {
     assertThrows(IllegalArgumentException.class, () -> ProviderField.SECRET.property("unknown"));
   }
 
+  @Test
+  void everyEnvironmentMappingResolvesToTheRelatedProperty() throws Exception {
+    MockEnvironment environment = new MockEnvironment();
+    environment
+        .getPropertySources()
+        .addLast(new ResourcePropertySource("classpath:application.properties"));
+
+    for (Entry entry : ConfigurationCatalog.entries()) {
+      assertNotNull(entry.group(), entry.key());
+      String environmentVariable = entry.environmentVariable();
+      if (environmentVariable != null) {
+        String sampleValue = "fixture-for-" + environmentVariable;
+        environment.setProperty(environmentVariable, sampleValue);
+
+        assertEquals(sampleValue, environment.getRequiredProperty(entry.property()));
+      }
+    }
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {
         "APP_SECURITY_TOTP_ENCRYPTION_KEY",
         "APP_SECURITY_PROVIDER_SECRETS_ENCRYPTION_KEY"
       })
-  void startupOnlySecretsNeverBecomeGeneralDatabaseEntriesAndMappingsResolve(String variable)
-      throws Exception {
-    MockEnvironment environment = new MockEnvironment();
-    environment
-        .getPropertySources()
-        .addLast(new ResourcePropertySource("classpath:application.properties"));
-    for (Entry entry : ConfigurationCatalog.entries()) {
-      assertNotNull(entry.group());
-      if (entry.environmentVariable() != null) {
-        environment.setProperty(entry.environmentVariable(), "own-fixture-value");
-
-        assertEquals("own-fixture-value", environment.getRequiredProperty(entry.property()));
-      }
-    }
-    Entry encryption =
-        ConfigurationCatalog.entries().stream()
-            .filter(entry ->
-                entry.environmentVariable() != null && entry.environmentVariable().equals(variable))
+  void encryptionKeysAreStartupOnlySecretsAndStayOutOfTheDatabase(String environmentVariable) {
+    List<Entry> configurationEntries = ConfigurationCatalog.entries();
+    Entry encryptionKey =
+        configurationEntries.stream()
+            .filter(entry -> environmentVariable.equals(entry.environmentVariable()))
             .findFirst()
             .orElseThrow();
 
-    assertTrue(encryption.secret());
-    assertEquals(Storage.STARTUP_ONLY, encryption.storage());
+    assertTrue(encryptionKey.secret());
+    assertEquals(Storage.STARTUP_ONLY, encryptionKey.storage());
     assertFalse(
-        ConfigurationCatalog.entries().stream()
+        configurationEntries.stream()
             .filter(entry -> entry.storage() == Storage.GENERAL_SETTINGS)
-            .anyMatch(entry -> entry.property().equals(encryption.property())));
+            .anyMatch(entry -> entry.property().equals(encryptionKey.property())));
   }
 
   @ParameterizedTest

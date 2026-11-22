@@ -706,35 +706,51 @@ class EmailQueueServiceTest {
     verify(configService).getInteger(ConfigEntry.EMAIL_QUEUE_MAX_RETRY);
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"save", "adminConfig", "adminSender"})
-  void infrastructureRuntimeFailuresAreIsolatedWithoutAutomaticRelease(String stage)
-      throws Exception {
-    EmailQueueEntity emailQueueEntry = item(EmailStatus.PENDING, 0);
-    batch(emailQueueEntry);
-    IllegalStateException failure = new IllegalStateException(stage);
-    if (stage.equals("save")) {
-      when(emailQueueRepository.save(emailQueueEntry)).thenThrow(failure);
-    } else {
-      doThrow(new MailAuthenticationException("smtp"))
-          .when(emailService)
-          .sendEmail(testUserEntity, "subject", "body");
-      {
-        when(configService.getInteger(ConfigEntry.EMAIL_QUEUE_MAX_RETRY)).thenReturn(0);
-        if (stage.equals("adminConfig")) {
-          when(configService.getString(ConfigEntry.EMAIL_ADMIN)).thenThrow(failure);
-        } else {
-          when(configService.getString(ConfigEntry.EMAIL_ADMIN)).thenReturn("admin@example.com");
-          doThrow(failure).when(emailService).sendAdminEmail(any(), any(), any());
-        }
-      }
-    }
+  @Test
+  void aFailedClaimSavePreventsDispatch() {
+    EmailQueueEntity pendingEntry = item(EmailStatus.PENDING, 0);
+    batch(pendingEntry);
+    when(emailQueueRepository.save(pendingEntry))
+        .thenThrow(new IllegalStateException("queue claim failed"));
+
     assertDoesNotThrow(emailQueueService::processQueue);
-    if (stage.equals("save")) {
-      verifyNoInteractions(emailService);
-    } else {
-      assertEquals(EmailStatus.FAILED, emailQueueEntry.getStatus());
-    }
+
+    verifyNoInteractions(emailService);
+  }
+
+  @Test
+  void anUnavailableAdminAddressDoesNotUndoTheFailedDispatch() throws Exception {
+    EmailQueueEntity pendingEntry = item(EmailStatus.PENDING, 0);
+    batch(pendingEntry);
+    failDispatchWithoutRetries();
+    when(configService.getString(ConfigEntry.EMAIL_ADMIN))
+        .thenThrow(new IllegalStateException("admin configuration unavailable"));
+
+    assertDoesNotThrow(emailQueueService::processQueue);
+
+    assertEquals(EmailStatus.FAILED, pendingEntry.getStatus());
+  }
+
+  @Test
+  void aFailedAdminMailDoesNotUndoTheFailedDispatch() throws Exception {
+    EmailQueueEntity pendingEntry = item(EmailStatus.PENDING, 0);
+    batch(pendingEntry);
+    failDispatchWithoutRetries();
+    when(configService.getString(ConfigEntry.EMAIL_ADMIN)).thenReturn("admin@example.com");
+    doThrow(new IllegalStateException("admin transport unavailable"))
+        .when(emailService)
+        .sendAdminEmail(any(), any(), any());
+
+    assertDoesNotThrow(emailQueueService::processQueue);
+
+    assertEquals(EmailStatus.FAILED, pendingEntry.getStatus());
+  }
+
+  private void failDispatchWithoutRetries() throws Exception {
+    doThrow(new MailAuthenticationException("smtp"))
+        .when(emailService)
+        .sendEmail(testUserEntity, "subject", "body");
+    when(configService.getInteger(ConfigEntry.EMAIL_QUEUE_MAX_RETRY)).thenReturn(0);
   }
 
   @ParameterizedTest

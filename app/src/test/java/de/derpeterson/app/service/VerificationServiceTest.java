@@ -276,10 +276,10 @@ class VerificationServiceTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"token,en", "email,en", "user,en", "token,de", "email,de", "user,de"})
+  @CsvSource({"TOKEN,en", "EMAIL,en", "ACCOUNT,en", "TOKEN,de", "EMAIL,de", "ACCOUNT,de"})
   void resendForDisabledUserRotatesTokenAndQueuesRealClasspathTemplate(
-      String entry, String language) throws IOException {
-    prepareResend(entry);
+      ResendEntry resendEntry, String language) throws IOException {
+    prepareKnownAccount(resendEntry);
     when(configService.getString(ConfigEntry.VERIFICATION_TOKEN_VALID_DURATION)).thenReturn("PT1H");
     when(configService.getString(ConfigEntry.SERVICE_NAME)).thenReturn("Example Service");
     when(configService.getString(ConfigEntry.BASE_URL)).thenReturn("https://example.com/app/");
@@ -287,7 +287,7 @@ class VerificationServiceTest {
     try (MockedStatic<CustomI18NProvider> locale = mockStatic(CustomI18NProvider.class)) {
       locale.when(CustomI18NProvider::getCurrentLocale).thenReturn(Locale.forLanguageTag(language));
 
-      assertTrue(resend(entry));
+      assertTrue(resend(resendEntry));
     }
 
     ArgumentCaptor<VerificationTokenEntity> tokenCaptor =
@@ -329,7 +329,7 @@ class VerificationServiceTest {
 
   @Test
   void customCopyrightIsResolvedFromConfigurationAndEscapedInTheMail() throws IOException {
-    prepareResend("email");
+    prepareKnownAccount(ResendEntry.EMAIL);
     when(configService.getString(ConfigEntry.VERIFICATION_TOKEN_VALID_DURATION)).thenReturn("PT1H");
     when(configService.getString(ConfigEntry.SERVICE_NAME)).thenReturn("Company & Partners");
     when(configService.getString(ConfigEntry.BASE_URL)).thenReturn("https://example.com/");
@@ -337,7 +337,7 @@ class VerificationServiceTest {
         .thenReturn("© {year} {serviceName} <b>Eigener Text</b>");
     when(messageProperties.getEmailVerificationSubject()).thenReturn("subject");
 
-    assertTrue(resend("email"));
+    assertTrue(resend(ResendEntry.EMAIL));
     ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
 
     verify(emailQueueService)
@@ -352,26 +352,26 @@ class VerificationServiceTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"token", "email", "user"})
-  void openQueueEntryRejectsAnotherRequestWithoutRotatingOrQueuingAgain(String entry)
+  @EnumSource(ResendEntry.class)
+  void openQueueEntryRejectsAnotherRequestWithoutRotatingOrQueuingAgain(ResendEntry resendEntry)
       throws IOException {
-    prepareResend(entry);
+    prepareKnownAccount(resendEntry);
     when(emailQueueService.hasOpenEmailForUserAndType(testUserEntity, EmailType.VERIFICATION))
         .thenReturn(true);
 
-    assertFalse(resend(entry));
+    assertFalse(resend(resendEntry));
     verify(verificationTokenRepository, never()).save(any());
     verify(emailQueueService, never()).addEmailToQueue(any(), any(), any(), any());
     verifyMaintenanceOnly(1);
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"token", "email", "user"})
-  void resendForEnabledAccountIsRejected(String entry) throws IOException {
-    prepareResend(entry);
+  @EnumSource(ResendEntry.class)
+  void resendForEnabledAccountIsRejected(ResendEntry resendEntry) throws IOException {
+    prepareKnownAccount(resendEntry);
     testUserEntity.setEnabled(true);
 
-    assertFalse(resend(entry));
+    assertFalse(resend(resendEntry));
     verifyNoInteractions(emailQueueService);
     verifyMaintenanceOnly(1);
 
@@ -379,12 +379,14 @@ class VerificationServiceTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"token", "email"})
-  void resendForUnknownTokenOrEmailIsRejected(String entry) throws IOException {
-    if (entry.equals("token")) {
+  @EnumSource(
+      value = ResendEntry.class,
+      names = {"TOKEN", "EMAIL"})
+  void resendForUnknownTokenOrEmailIsRejected(ResendEntry resendEntry) throws IOException {
+    if (resendEntry == ResendEntry.TOKEN) {
       when(verificationTokenRepository.findUserIdByToken("token")).thenReturn(Optional.empty());
     }
-    assertFalse(resend(entry));
+    assertFalse(resend(resendEntry));
     verifyNoInteractions(emailQueueService);
     verifyMaintenanceOnly(1);
   }
@@ -449,22 +451,25 @@ class VerificationServiceTest {
     return new VerificationTokenEntity(null, "token", testUserEntity, expiry, status);
   }
 
-  private void prepareResend(String entry) {
-    if (entry.equals("token")) {
-      // Scalar reference from the fixture; account state is checked under its lock.
-    } else if (entry.equals("email")) {
+  private void prepareKnownAccount(ResendEntry resendEntry) {
+    if (resendEntry == ResendEntry.EMAIL) {
       when(userRepository.findByEmail(testUserEntity.getEmail()))
           .thenReturn(Optional.of(testUserEntity));
     }
   }
 
-  private boolean resend(String entry) throws IOException {
-    return switch (entry) {
-      case "token" -> verificationService.sendVerificationEmailByToken("token");
-      case "email" -> verificationService.sendVerificationEmailByEmail(testUserEntity.getEmail());
-      case "user" -> verificationService.sendVerificationEmailByUser(testUserEntity);
-      default -> throw new IllegalArgumentException(entry);
+  private boolean resend(ResendEntry resendEntry) throws IOException {
+    return switch (resendEntry) {
+      case TOKEN -> verificationService.sendVerificationEmailByToken("token");
+      case EMAIL -> verificationService.sendVerificationEmailByEmail(testUserEntity.getEmail());
+      case ACCOUNT -> verificationService.sendVerificationEmailByUser(testUserEntity);
     };
+  }
+
+  private enum ResendEntry {
+    TOKEN,
+    EMAIL,
+    ACCOUNT
   }
 
   private void verifyMaintenanceOnly(int reads) {
