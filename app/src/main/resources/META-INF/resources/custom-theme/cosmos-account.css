@@ -760,6 +760,9 @@ vaadin-form-layout.account-profile-form {
 .cosmos-reference-portal #account-panel-security .cosmos-panel-actions {
     display: none;
 }
+.cosmos-reference-portal #account-panel-sessions .cosmos-panel-hint > span {
+    white-space: pre-line;
+}
 .cosmos-reference-portal #account-panel-sessions > .account-panel-body {
     padding: 0;
 }
