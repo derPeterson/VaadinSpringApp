@@ -1,4 +1,7 @@
 /* Geführte Anbietereinrichtung und gemeinsame Panel-Tabs. Controls und Panelwerte kommen aus dem Cosmos-Theme. */
+#admin-provider-settings .cosmos-config-save-hint > span {
+    white-space: pre-line;
+}
 .cosmos-provider-settings .cosmos-card > div {
     width: 100%;
 }
