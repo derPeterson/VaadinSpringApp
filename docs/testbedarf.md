@@ -12,6 +12,10 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   und Markdown-Download zeigen je Sprache dieselbe Auswahl. Warnhinweise für
   den Betrieb sind nur für Administrationskonten sichtbar. Offen bis zur
   gezielten DE-/EN-Browserprüfung.
+- **Eigene Wiederherstellungsanfragen:** Im vorhandenen Ablauf der
+  Wiederherstellungsanleitung „Zur Vorgangsliste“ bei Smartphone-Breite
+  prüfen. Die Aktion hebt die Auswahl auf, setzt den Fokus in die Liste und
+  erhält den Antwortentwurf. Offen bis zur gezielten DE-/EN-Browserprüfung.
 
 ## JUnit-Tests
 

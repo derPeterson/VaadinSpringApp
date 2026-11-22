@@ -106,6 +106,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   // Vorgangsliste und Admin-Detailbereich
   private final Grid<Ticket> ticketGrid = new Grid<>();
   private final VirtualList<Ticket> userTicketVirtualList = new VirtualList<>();
+  private final Button returnToUserTicketListButton = new Button(AppIcon.ANGLE_LEFT.create());
   private final ComponentRenderer<Button, Ticket> userTicketRenderer =
       new ComponentRenderer<>(
           this::createUserTicketButton,
@@ -318,7 +319,10 @@ public final class SupportTicketsComponent extends VerticalLayout {
     userConversationActions.setSpacing(false);
     userConversationActions.setAlignItems(Alignment.CENTER);
     userConversationActions.addClassName("support-conversation-actions");
-    userConversationActions.add(closeTicketButton);
+    returnToUserTicketListButton.setId("support-return-to-own-list");
+    returnToUserTicketListButton.addThemeVariants(ButtonVariant.SMALL);
+    returnToUserTicketListButton.addClickListener(event -> returnToUserTicketList());
+    userConversationActions.add(returnToUserTicketListButton, closeTicketButton);
     userConversationHeader.add(userConversationActions);
 
     userMessageThread.setSpacing(false);
@@ -450,6 +454,13 @@ public final class SupportTicketsComponent extends VerticalLayout {
       failed(messageProperties::getSupportRefreshFailed);
     }
     publishNavigation();
+  }
+
+  private void returnToUserTicketList() {
+    if (selectedTicket != null) {
+      selectUserTicket(selectedTicket.id(), true);
+      reloadTicketsButton.focus();
+    }
   }
 
   private void configureEditor() {
@@ -932,6 +943,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       returnToTicketListButton.setTooltipText(returnToTicketListText);
     } else {
       userRequestsHeading.setText(messageProperties.getSupportExistingRequests());
+      returnToUserTicketListButton.setText(messageProperties.getSupportReturnToTicketList());
       userTicketVirtualList
           .getElement()
           .setAttribute(ARIA_LABEL, messageProperties.getSupportExistingRequests());

@@ -155,6 +155,9 @@ wie die Browser-Testoptimierung gehören in „Technische Änderungen“ und
 
 ## Ticketauswahl in der Wiederherstellungsanfrage aufheben
 
+„Zur Vorgangsliste“ ist im Verlauf der eigenen Anfragen eingebaut. Die
+gemeinsame Sichtung von Platzierung und Beschriftung steht aus.
+
 Die Liste der eigenen Anfragen öffnet den Ticketverlauf und bei einem
 antwortfähigen Ticket den Antworteditor. Strg+Klick auf die ausgewählte Zeile
 hebt die Auswahl auf und erhält den Antwortentwurf. Für Touch-Geräte fehlt

@@ -761,8 +761,10 @@ Die eigene Ticketliste in der öffentlichen Wiederherstellungsanfrage verwendet
 sie; ohne Tickets erscheint der vorhandene Leerzustand. Die Dienstgrenze von
 höchstens 20 eigenen Tickets bleibt erhalten. Native Buttons öffnen den jeweiligen
 Verlauf per Klick oder Tastatur und kennzeichnen die aktuelle Auswahl über
-`aria-pressed`. Strg+Klick auf das ausgewählte Ticket hebt die Auswahl auf;
-der Antwortentwurf bleibt beim erneuten Öffnen erhalten. Nachladen und
+`aria-pressed`. „Zur Vorgangsliste“ schließt den Verlauf, hebt die Auswahl auf
+und setzt den Fokus auf „Aktualisieren“ am Kopf der eigenen Anfrageliste.
+Strg+Klick auf das ausgewählte Ticket hebt die Auswahl ebenfalls auf.
+Der Antwortentwurf bleibt beim erneuten Öffnen erhalten. Nachladen und
 Live-Aktualisierungen lassen eine bewusst aufgehobene Auswahl leer.
 Stabile Ticket-IDs und ein aktualisierbarer Renderer erhalten die
 Buttonidentität bei Datenänderungen. Die Liste verwendet die gemeinsamen

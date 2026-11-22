@@ -977,10 +977,21 @@ class TwoFactorFlowViewTest {
         ((Component) ReflectionTestUtils.getField(ticketComponent, "ticketConversationLayout"))
             .isVisible());
 
+    when(ticketService.loadTicketConversation(mockHttpRequest, activeTicket.id(), false))
+        .thenReturn(List.of(existingReply));
     ticketButton.click();
     ticketRenderer.updateComponent(ticketButton, activeTicket);
     assertEquals("true", ticketButton.getElement().getAttribute("aria-pressed"));
     assertTrue(find(ticketComponent, "support-add-reply").isVisible());
+    assertEquals("Meine noch nicht gesendete Antwort.", replyDraft.getValue());
+
+    Button backToList = (Button) find(ticketComponent, "support-return-to-own-list");
+    assertEquals(messageProperties.getSupportReturnToTicketList(), backToList.getText());
+    backToList.click();
+    ticketRenderer.updateComponent(ticketButton, activeTicket);
+    assertEquals("false", ticketButton.getElement().getAttribute("aria-pressed"));
+    assertFalse(find(ticketComponent, "support-add-reply").isVisible());
+    ticketButton.click();
     assertEquals("Meine noch nicht gesendete Antwort.", replyDraft.getValue());
   }
 
