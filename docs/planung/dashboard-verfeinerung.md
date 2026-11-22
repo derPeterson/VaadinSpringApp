@@ -45,6 +45,50 @@ außerhalb dieses Umfangs.
    vorhandenen JUnit-Tests absichern. Bestehende Browserfälle für wichtige
    Bedienabläufe nutzen und bei Bedarf gezielt erweitern.
 
+### Kennzahlen und Ist-Zustand
+
+| Heute sichtbar | Was die Zahl bedeutet |
+| --- | --- |
+| Benutzerkonten und ausstehende E-Mail-Bestätigungen | Konten insgesamt und noch ausstehende Bestätigungen. |
+| Aktive Tickets | Summe aus offenen Tickets und Tickets in Bearbeitung, mit Aufschlüsselung. |
+| E-Mail-Queue | Wartende und laufende Aufträge als Summe. Ungeklärte Aufträge erscheinen separat, wenn welche vorliegen. |
+| Eingegangene Tickets | Anzahl und zeitlicher Verlauf für 7, 30 oder 90 Tage. |
+| Eigene gesendete Mitteilungen | Nur für Superadmins mit Versandberechtigung. Gezählt werden die eigenen Mitteilungen im sichtbaren Zeitraum der Historie. |
+
+Aus den vorhandenen Daten wären **offene Tickets ohne Zuständigkeit**, das
+**Alter des ältesten offenen Tickets** und **jüngste SMTP-Fehler** sinnvoll.
+Sie helfen beim nächsten Arbeitsschritt. Bei der Queue wären zudem Zeitpunkt
+und Ergebnis der letzten Bereinigung ein möglicher Einstieg zum Verlauf,
+soweit die Rolle den Zugriff erlaubt.
+
+Kontaktdaten einzelner Benutzer, Inhalte von Tickets oder Mails und
+personenbezogene Ranglisten gehören in die zuständigen Fachansichten. Eine
+vermeintliche Zustellquote wäre irreführend, weil SMTP-Annahme und tatsächliche
+Zustellung unterschiedliche Dinge sind. Neuregistrierungen sind für diese
+Verfeinerung zurückgestellt.
+
+Der Ist-Zustand wurde mit isolierten synthetischen Daten erfasst: 248 Konten,
+14 ausstehende Bestätigungen, 12 aktive Tickets, 22 wartende oder laufende
+Mailaufträge und 2 ungeklärte Aufträge. Im 30-Tage-Zeitraum zeigt die Ansicht
+57 eingegangene Tickets und 12 eigene gesendete Mitteilungen. Die Belege
+für Desktop, Tablet und Smartphone liegen in der konfigurierten lokalen Ablage.
+
+### Stitch-Entwürfe zur Sichtung
+
+Die drei Entwürfe verwenden ausschließlich den freigestellten Dashboard-Inhalt.
+Stitch lieferte gerenderte Entwürfe. Die folgende Kritik stammt aus unserer
+Sichtung der Bilder.
+
+| Entwurf | Was er verbessert | Was vor einer Übernahme zu korrigieren wäre |
+| --- | --- | --- |
+| [A – Handlungsorientiert](https://stitch.google.com/projects/1890738950983431555?node-id=17162148266867050991) | Zeigt Tickets und Queue zuerst und hebt ungeklärte Aufträge hervor. | Der pauschale Alarm und die vermeintliche Live-Aktualisierung gehen über das bestehende Verhalten hinaus. |
+| [B – Ruhige Übersicht](https://stitch.google.com/projects/1890738950983431555?node-id=10661226680649057137) | Zeigt drei gleichwertige Karten und lässt die Queue-Warnung lokal. | Der Leerraum in den Karten und einige Fußzeilen könnten kompakter sein. |
+| [C – Diagrammfokus](https://stitch.google.com/projects/1890738950983431555?node-id=14627657943873758470) | Ordnet Statuszeilen und Diagramme klar und gibt der Aktivität mehr Gewicht. | Der Unterschied zu B ist gering. Farbe sollte in der Statuszeile eine Bedeutung haben, etwa bei ungeklärten Aufträgen. |
+
+Vorschlag für die gemeinsame Auswahl ist B als Grundlage mit der Reihenfolge
+aus A, falls offene Tickets und ungeklärte Mailaufträge Vorrang bekommen.
+Die Zahlen und die vergleichbare Skala der Diagramme bleiben fachlich maßgeblich.
+
 ## Offene Entscheidung zum Dashboard
 
 Beim ersten gemeinsamen Blick klären, ob vor allem offene Tickets und
