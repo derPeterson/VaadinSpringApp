@@ -158,8 +158,9 @@ class AdminMailQueueCleanupComponentTest {
     Badge badge = (Badge) ReflectionTestUtils.getField(cleanupComponent, "cleanupStatusBadge");
     Span output = (Span) ReflectionTestUtils.getField(cleanupComponent, "cleanupResultSpan");
     assertEquals(status.name(), badge.getElement().getAttribute("data-status"));
-    assertTrue(output.getText().contains("250"));
-    assertTrue(output.getText().contains("\n"));
+    String outputText = output.getElement().getTextRecursively();
+    assertTrue(outputText.contains("250"));
+    assertTrue(outputText.contains("\n"));
     String germanLabel = badge.getText();
     currentLocale.set(Locale.ENGLISH);
     cleanupComponent.refreshTexts();

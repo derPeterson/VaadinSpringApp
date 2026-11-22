@@ -277,7 +277,16 @@ Fachdateien gestalten Beschriftung und Zeileninhalt, nicht den gemeinsamen Auße
 - Bei **fetter Einleitung mit Doppelpunkt** steht das Icon an der ersten Textzeile
   (`Alignment.START`). Die Erklärung folgt direkt daneben.
 - Bei reinem Fließtext darf das Icon zur gesamten Texthöhe zentriert bleiben.
-- Inhaltlich getrennte Hinweise stehen in Absätzen, ohne HTML im Textkatalog.
+- Inhaltlich zusammengehörige Hinweise stehen in einem Block mit einem
+  gemeinsamen Icon. Bei einem Themenwechsel beginnt der nächste Sinnabschnitt
+  auf einer eigenen Zeile mit Space XS (`--cosmos-space-xs`) Abstand. So lassen
+  sich zum Beispiel der Zustand, seine Auswirkung und der nächste Schritt
+  im selben Hinweis erfassen.
+- `CompactText.setText` rendert die Abschnitte mit `cosmos-text-section`
+  aus `cosmos-utilities.css`. Der Baustein kommt in Info- und Warnhinweisen,
+  eingeblendeten Rückmeldungen sowie in der Liste und Detailansicht von
+  Systemmeldungen zum Einsatz. Bei getrennt aufgebauten Textkomponenten im
+  selben Hinweis ebenfalls Space XS zwischen den Abschnitten verwenden.
 - Footerhinweise verwenden die bestehende Fläche und Trennlinie.
 
 #### Badges und Tabellen

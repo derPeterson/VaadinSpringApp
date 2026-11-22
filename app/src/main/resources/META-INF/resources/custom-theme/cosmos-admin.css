@@ -1369,9 +1369,6 @@ vaadin-app-layout.cosmos-reference-admin .admin-notification-body-field > textar
 vaadin-app-layout.cosmos-reference-admin .cosmos-admin-section--notifications .cosmos-panel-footer {
     display: block;
 }
-vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-info + .cosmos-panel-hint {
-    padding-top: 0;
-}
 vaadin-app-layout.cosmos-reference-admin .cosmos-admin-section--notifications .cosmos-panel-actions {
     box-sizing: border-box;
     width: 100%;

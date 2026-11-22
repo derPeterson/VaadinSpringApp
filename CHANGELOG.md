@@ -23,6 +23,9 @@ Direkteinstiege zu den wichtigsten Bereichen.
 - In der Benutzerverwaltung ist die Hilfe zum Aktivitätsfilter per Tastatur
   erreichbar. Ein Hinweis erklärt, wenn die ausstehende E-Mail-Bestätigung
   den Versand eines Passwort-Reset-Links sperrt.
+- Hinweise und automatische Benachrichtigungen gliedern Auswirkungen und nächste
+  Schritte in kurze Abschnitte. Beim Erstellen einer Mitteilung stehen die Hinweise
+  zum Versand und zur Vorschau zusammen.
 
 #### Technische Änderungen
 
@@ -51,6 +54,9 @@ shortcuts to key areas.
 - In user management, the activity filter help is accessible from the keyboard.
   A message explains when pending email verification prevents sending a password
   reset link.
+- Notices and automatic notifications use short sections to distinguish what
+  happens and what to do next. The delivery and preview instructions appear
+  together when composing an announcement.
 
 #### Technical changes
 

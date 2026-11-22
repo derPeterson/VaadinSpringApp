@@ -365,13 +365,14 @@ Anmeldevarianten mit echten externen Anbietern und seltene technische
 Fehlermeldungen wurden im Code abgeglichen. Die Browserbilder stammen aus
 isolierten Abläufen mit Testkonten.
 
-### Visuelle Abnahme
+### Visuelle Abnahme – abgeschlossen
 
-- [ ] Bildpaare der 36 Änderungen pro Commit ansehen. Die Vergleiche enthalten
-  Deutsch und Englisch in Desktop-, Tablet- und Smartphone-Breite. Sie liegen
-  im konfigurierten Ablageordner unter `textpruefung-20261122-155600/vergleiche.html`.
-- [ ] Bei der Abnahme die betroffenen Bedien- und Sprachprüfungen aus dem
-  manuellen Katalog berücksichtigen.
+Die 23 direkt freigegebenen Punkte der ersten Sichtung und alle 41 Nachvergleiche
+in Deutsch und Englisch auf Desktop, Tablet und Smartphone sind abgenommen.
+Die Nachvergleiche decken die Rückmeldungen aus dem Sammelticket und weitere
+Funde in Feldhilfen, Warnkästen und Systemmeldungen ab. Sie liegen im konfigurierten
+Ablageordner unter `hinweisabstaende-20261122/vergleiche.html`.
+Die Regel für künftige Texte steht in der [Theme-Anleitung](../theme.md#hinweise-und-warnungen).
 
 Die allgemeine Tooltip-Bedienung auf Touch-Geräten bleibt eine eigene
 [Aufgabe im TODO](../../TODO.md#künftige-anwendungsfunktionen).

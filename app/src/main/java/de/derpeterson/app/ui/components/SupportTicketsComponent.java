@@ -34,6 +34,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.server.WrappedHttpSession;
 import com.vaadin.flow.shared.Registration;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.SupportReplyEntity.Kind;
@@ -981,7 +982,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private void updateAdminComposerLabels() {
     boolean privateNote = isInternalNote();
     adminEditorLayout.getElement().setAttribute("data-internal", Boolean.toString(privateNote));
-    securityWarningSpan.setText(
+    CompactText.setText(
+        securityWarningSpan,
         privateNote
             ? messageProperties.getSupportInternalSecurityNotice()
             : messageProperties.getSupportSecurityNotice());

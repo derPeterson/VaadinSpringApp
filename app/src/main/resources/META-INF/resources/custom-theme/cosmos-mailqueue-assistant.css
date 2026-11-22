@@ -98,7 +98,7 @@
     color: var(--cosmos-warning-color);
 }
 .admin-queue-cleanup-parameters-copy {
-    gap: var(--cosmos-space-s);
+    gap: var(--cosmos-space-xs);
 }
 .admin-queue-cleanup-info {
     width: 100%;

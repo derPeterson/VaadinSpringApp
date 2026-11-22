@@ -319,17 +319,24 @@ class AdminUserManagementSectionTest {
         create
             ? messageProperties.getAdminUsersPasswordHelperCreate()
             : messageProperties.getAdminUsersPasswordHelperEdit(),
-        hint.getText());
+        hint.getElement().getTextRecursively());
     assertFalse(passwords.get(1).isEnabled());
-    assertTrue(hint.getText().contains(messageProperties.getAdminUsersPasswordHelperCreate()));
+    assertTrue(
+        hint.getElement()
+            .getTextRecursively()
+            .contains(messageProperties.getAdminUsersPasswordHelperCreate()));
 
     passwords.getFirst().setValue("Password!");
 
-    assertEquals(messageProperties.getAdminUsersPasswordHelperCreate(), hint.getText());
+    assertEquals(
+        messageProperties.getAdminUsersPasswordHelperCreate(),
+        hint.getElement().getTextRecursively());
     assertTrue(passwords.get(1).isEnabled());
     LanguageChangeEvent.fire(testUi, Locale.ENGLISH);
 
-    assertEquals(messageProperties.getAdminUsersPasswordHelperCreate(), hint.getText());
+    assertEquals(
+        messageProperties.getAdminUsersPasswordHelperCreate(),
+        hint.getElement().getTextRecursively());
 
     passwords.getFirst().clear();
 
@@ -337,16 +344,19 @@ class AdminUserManagementSectionTest {
         create
             ? messageProperties.getAdminUsersPasswordHelperCreate()
             : messageProperties.getAdminUsersPasswordHelperEdit(),
-        hint.getText());
+        hint.getElement().getTextRecursively());
     assertFalse(passwords.get(1).isEnabled());
-    assertTrue(hint.getText().contains(messageProperties.getAdminUsersPasswordHelperCreate()));
+    assertTrue(
+        hint.getElement()
+            .getTextRecursively()
+            .contains(messageProperties.getAdminUsersPasswordHelperCreate()));
     LanguageChangeEvent.fire(testUi, Locale.GERMAN);
 
     assertEquals(
         create
             ? messageProperties.getAdminUsersPasswordHelperCreate()
             : messageProperties.getAdminUsersPasswordHelperEdit(),
-        hint.getText());
+        hint.getElement().getTextRecursively());
   }
 
   private Dialog dialog() {

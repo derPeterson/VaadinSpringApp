@@ -37,6 +37,7 @@ import com.vaadin.flow.function.SerializableConsumer;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
 import de.derpeterson.app.config.TokenDurationPolicy;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.ConfigEntry;
@@ -775,7 +776,9 @@ public class AdminConfigurationSection extends VerticalLayout {
     helpGroupSpan.addClassName("admin-help-group");
     H3 fieldTitleH3 = new H3(messageProperties.getAdminConfigEntryLabel(configEntry));
     fieldTitleH3.addClassName("admin-help-field-title");
-    Span fieldDescriptionSpan = new Span(messageProperties.getAdminConfigEntryTooltip(configEntry));
+    Span fieldDescriptionSpan = new Span();
+    CompactText.setText(
+        fieldDescriptionSpan, messageProperties.getAdminConfigEntryTooltip(configEntry));
     fieldDescriptionSpan.addClassName("admin-help-description");
 
     Div defaultValueDiv =

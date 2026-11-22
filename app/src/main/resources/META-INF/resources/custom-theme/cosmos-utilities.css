@@ -75,6 +75,15 @@ vaadin-tabs.cosmos-equal-width-tabs > vaadin-tab {
     white-space: pre-line;
 }
 
+.cosmos-text-section {
+    white-space: normal;
+}
+
+.cosmos-text-section + .cosmos-text-section {
+    display: block;
+    margin-block-start: var(--cosmos-space-xs);
+}
+
 /* Konfigurationsfelder und Statusbeschreibung im Benutzermenü. */
 .cosmos-config-field {
     gap: var(--cosmos-space-xs);

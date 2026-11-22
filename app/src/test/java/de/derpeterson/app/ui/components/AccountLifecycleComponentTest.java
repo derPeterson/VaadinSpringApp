@@ -42,7 +42,9 @@ class AccountLifecycleComponentTest {
         developmentAccount
             ? messageProperties.getAccountDevelopmentDeactivateDescription()
             : messageProperties.getAccountDeactivateDescription(),
-        findDescriptionSpan(accountLifecycleComponent, "account-deactivate-description").getText());
+        findDescriptionSpan(accountLifecycleComponent, "account-deactivate-description")
+            .getElement()
+            .getTextRecursively());
     assertEquals(
         messageProperties.getAccountDeleteDescription(),
         findDescriptionSpan(accountLifecycleComponent, "account-delete-description").getText());

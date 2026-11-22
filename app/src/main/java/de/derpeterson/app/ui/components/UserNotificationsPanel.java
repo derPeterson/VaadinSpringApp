@@ -28,6 +28,7 @@ import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.QueryParameters;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.UserNotificationTexts;
@@ -527,6 +528,16 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     }
   }
 
+  private void setNotificationBody(Div notificationBodyDiv, Item notificationItem) {
+    String notificationBodyText =
+        UserNotificationTexts.getNotificationBodyText(messageProperties, notificationItem);
+    if (notificationItem.type() == UserNotificationType.ADMIN_ANNOUNCEMENT) {
+      notificationBodyDiv.setText(notificationBodyText);
+      return;
+    }
+    CompactText.setText(notificationBodyDiv, notificationBodyText);
+  }
+
   private Div buildNotificationRow(Item item) {
     Button notificationTitleButton =
         new Button(
@@ -567,8 +578,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         new Div(openNotificationButton, markNotificationReadButton, dismissButton(item));
     rowActionsDiv.addClassName("cosmos-notification-inbox-actions");
     Div notificationBodyDiv = new Div();
-    notificationBodyDiv.setText(
-        UserNotificationTexts.getNotificationBodyText(messageProperties, item));
+    setNotificationBody(notificationBodyDiv, item);
     notificationBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-inbox-message");
     Div notificationRowDiv =
@@ -889,8 +899,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     notificationMetadataDiv.addClassName("cosmos-notification-detail-meta");
 
     Div notificationBodyDiv = new Div();
-    notificationBodyDiv.setText(
-        UserNotificationTexts.getNotificationBodyText(messageProperties, openedNotification));
+    setNotificationBody(notificationBodyDiv, openedNotification);
     notificationBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-detail-body");
 

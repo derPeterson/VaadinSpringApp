@@ -17,6 +17,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.AppRoute;
 import de.derpeterson.app.security.MaintenanceService;
@@ -100,7 +101,8 @@ public class MaintenanceView extends VerticalLayout implements BeforeEnterObserv
     Runnable refreshMaintenanceTextsAction =
         () -> {
           maintenanceTitleH1.setText(messageProperties.getMaintenanceTitle());
-          maintenanceMessageSpan.setText(
+          CompactText.setText(
+              maintenanceMessageSpan,
               maintenanceService.state() == MaintenanceService.State.UNAVAILABLE
                   ? messageProperties.getMaintenanceUnavailableMessage()
                   : messageProperties.getMaintenanceDescription());

@@ -33,6 +33,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.shared.Registration;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.UserNotificationTexts;
@@ -106,7 +107,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final H2 previewTitleH2 = new H2();
   private final Span previewDescriptionSpan = new Span();
   private final Span previewBeforeSendHintSpan = new Span();
-  private final Span recipientRecheckHintSpan = new Span();
   private final H2 historyTitleH2 = new H2();
   private final Span historyDescriptionSpan = new Span();
   private final Badge historyCountBadge = new Badge();
@@ -267,14 +267,11 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     notificationPreviewDiv.addClassName("cosmos-notification-compose-preview");
     notificationPreviewDiv.setVisible(false);
-    Div recipientRecheckHintDiv =
-        new Div(createDecorativeSvgIcon(AppIcon.INFO_CIRCLE), recipientRecheckHintSpan);
-    recipientRecheckHintDiv.addClassName("cosmos-panel-hint");
     configureNotificationPreviewCard();
 
     Div previewActionsDiv = new Div(previewButton);
     previewActionsDiv.addClassName("cosmos-panel-actions");
-    Div composeFooterDiv = new Div(deliveryInfoDiv, recipientRecheckHintDiv, previewActionsDiv);
+    Div composeFooterDiv = new Div(deliveryInfoDiv, previewActionsDiv);
     composeFooterDiv.addClassName("cosmos-panel-footer");
 
     previewStatusBadge.addClassName("cosmos-notification-compose-status");
@@ -873,7 +870,11 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     composeHeadingH2.setText(messageProperties.getNotificationsComposeTitle());
     deliveryStatusBadge.setText(messageProperties.getNotificationsInternal());
     refreshDeliveryState();
-    deliveryInfoSpan.setText(messageProperties.getNotificationsDeliveryInfo());
+    CompactText.setText(
+        deliveryInfoSpan,
+        messageProperties.getNotificationsDeliveryInfo()
+            + "\n"
+            + messageProperties.getNotificationsRecheckHint());
     everyoneHintSpan.setText(messageProperties.getNotificationsEveryoneHint());
     refreshNotificationCharacterCounts();
     refreshRecipientSelectionControls();
@@ -885,7 +886,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationBodyField.setLabel(messageProperties.getNotificationsBody());
     previewButton.setText(messageProperties.getNotificationsPreview());
     sendNotificationButton.setText(messageProperties.getNotificationsSend());
-    recipientRecheckHintSpan.setText(messageProperties.getNotificationsRecheckHint());
 
     historyTitleH2.setText(messageProperties.getNotificationsSentHistory());
     historyDescriptionSpan.setText(messageProperties.getNotificationsHistoryDescription());

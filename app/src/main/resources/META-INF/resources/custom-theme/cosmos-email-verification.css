@@ -5,7 +5,7 @@
 
 .pending-email-verification-view .pending-verification-warning-text {
     min-width: 0;
-    gap: var(--cosmos-space-m);
+    gap: var(--cosmos-space-xs);
 }
 
 .pending-email-verification-view .pending-verification-spam-hint {

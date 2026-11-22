@@ -133,7 +133,7 @@ class PasswordResetViewsTest {
     assertEquals(
         success ? expectedTexts.getBaseSuccessTitle() : expectedTexts.getBaseFailedTitle(),
         titleSpan.getText());
-    assertEquals(body, messageParagraph.getText());
+    assertEquals(body, messageParagraph.getElement().getTextRecursively());
   }
 
   @Test
@@ -343,7 +343,9 @@ class PasswordResetViewsTest {
           (Paragraph) ReflectionTestUtils.getField(notificationHelper, "messageText");
       assertEquals(messageProperties.getEmailVerificationTitle(), titleSpan.getText());
       assertTrue(titleSpan.hasClassName("cosmos-text-warning"));
-      assertEquals(messageProperties.getEmailVerificationWait(), messageParagraph.getText());
+      assertEquals(
+          messageProperties.getEmailVerificationWait(),
+          messageParagraph.getElement().getTextRecursively());
     }
   }
 

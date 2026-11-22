@@ -22,6 +22,7 @@ import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.function.SerializableSupplier;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -145,7 +146,8 @@ public final class AccountLifecycleComponent extends VerticalLayout {
             .map(userEntity -> userEntity.isDevelopmentAccount())
             .orElse(false);
     deactivateTitleSpan.setText(messageProperties.getAccountDeactivateAction());
-    deactivateDescriptionSpan.setText(
+    CompactText.setText(
+        deactivateDescriptionSpan,
         developmentAccount
             ? messageProperties.getAccountDevelopmentDeactivateDescription()
             : messageProperties.getAccountDeactivateDescription());

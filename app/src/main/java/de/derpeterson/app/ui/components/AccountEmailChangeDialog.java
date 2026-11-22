@@ -21,6 +21,7 @@ import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.function.SerializableConsumer;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.ValidationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -222,7 +223,7 @@ public class AccountEmailChangeDialog extends Dialog {
     confirmEmailField.setPlaceholder(messageProperties.getAccountConfirmEmailPlaceholder());
     currentPasswordField.setLabel(messageProperties.getAccountEmailDialogPassword());
     currentPasswordField.setPlaceholder(messageProperties.getAccountPasswordPlaceholder());
-    emailChangeHintSpan.setText(messageProperties.getAccountEmailDialogHint());
+    CompactText.setText(emailChangeHintSpan, messageProperties.getAccountEmailDialogHint());
     cancelEmailChangeButton.setText(messageProperties.getAdminUsersCancel());
     requestEmailChangeButton.setText(messageProperties.getAccountEmailDialogRequest());
   }

@@ -52,6 +52,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.helper.time.UserActivityTime;
 import de.derpeterson.app.helper.ui.CompactDateInput;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.ConfirmDialogInitialFocus;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.ValidationHelper;
@@ -1162,7 +1163,8 @@ public class AdminUserManagementSection extends VerticalLayout {
     private void refreshPasswordHintText() {
       boolean passwordRequired =
           !editMode || ValidationHelper.isRequiredTextValid(passwordField.getValue());
-      passwordHintSpan.setText(
+      CompactText.setText(
+          passwordHintSpan,
           passwordRequired
               ? messageProperties.getAdminUsersPasswordHelperCreate()
               : messageProperties.getAdminUsersPasswordHelperEdit());

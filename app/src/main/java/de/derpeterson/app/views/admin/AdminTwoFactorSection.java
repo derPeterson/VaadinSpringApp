@@ -23,6 +23,7 @@ import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.tabs.TabSheetVariant;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.RoleType;
@@ -419,7 +420,7 @@ public final class AdminTwoFactorSection extends VerticalLayout {
 
     fieldTextRefreshActions.add(() -> {
       guideTitleSpan.setText(guideTitleTextSupplier.get());
-      guideDescriptionSpan.setText(guideDescriptionTextSupplier.get());
+      CompactText.setText(guideDescriptionSpan, guideDescriptionTextSupplier.get());
     });
 
     VerticalLayout guideTextLayout = new VerticalLayout(guideTitleSpan, guideDescriptionSpan);
@@ -607,7 +608,8 @@ public final class AdminTwoFactorSection extends VerticalLayout {
     helpGroupSpan.addClassName("admin-help-group");
     H3 fieldHelpTitleH3 = new H3(fieldHelp.titleTextSupplier().get());
     fieldHelpTitleH3.addClassName("admin-help-field-title");
-    Span fieldHelpDescriptionSpan = new Span(fieldHelp.descriptionTextSupplier().get());
+    Span fieldHelpDescriptionSpan = new Span();
+    CompactText.setText(fieldHelpDescriptionSpan, fieldHelp.descriptionTextSupplier().get());
     fieldHelpDescriptionSpan.addClassName("admin-help-description");
 
     Div fieldDefaultValueDiv =
@@ -660,7 +662,7 @@ public final class AdminTwoFactorSection extends VerticalLayout {
     developmentPauseSwitch.setLabel(messageProperties.getTwoFactorDevelopmentPause());
     developmentGoogleConfirmationSwitch.setLabel(messageProperties.getTwoFactorDevelopmentGoogle());
 
-    policySaveHintSpan.setText(messageProperties.getTwoFactorSaveHint());
+    CompactText.setText(policySaveHintSpan, messageProperties.getTwoFactorSaveHint());
     reloadPolicyButton.setText(messageProperties.getAdminConfigReload());
     savePolicyButton.setText(messageProperties.getAdminConfigSave());
     closeFieldHelpButton.setText(messageProperties.getAdminUsersCloseDialog());

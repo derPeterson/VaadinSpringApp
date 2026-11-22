@@ -203,7 +203,7 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
     margin: 0;
 }
 .two-factor-restore-notice p + p {
-    margin-top: 8px;
+    margin-block-start: var(--cosmos-space-xs);
 }
 .support-recovery-help {
     max-width: 640px;

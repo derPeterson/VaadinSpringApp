@@ -2312,7 +2312,8 @@ class UserNotificationsUiTest {
             .map(Div.class::cast)
             .anyMatch(candidateDiv ->
                 candidateDiv
-                    .getText()
+                    .getElement()
+                    .getTextRecursively()
                     .equals(
                         UserNotificationTexts.getNotificationBodyText(
                             messageProperties, inboxNotificationItem))));

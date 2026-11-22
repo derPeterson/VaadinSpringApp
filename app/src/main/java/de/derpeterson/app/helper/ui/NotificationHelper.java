@@ -329,13 +329,14 @@ public class NotificationHelper implements Serializable {
 
   private Paragraph createMessageParagraph(String notificationMessage) {
     String highlightedText = highlightedTextSupplier == null ? null : highlightedTextSupplier.get();
-    if (highlightedText == null || highlightedText.isEmpty()) {
-      return new Paragraph(notificationMessage);
-    }
-
-    int highlightStartIndex = notificationMessage.indexOf(highlightedText);
+    int highlightStartIndex =
+        highlightedText == null || highlightedText.isEmpty()
+            ? -1
+            : notificationMessage.indexOf(highlightedText);
     if (highlightStartIndex < 0) {
-      return new Paragraph(notificationMessage);
+      Paragraph notificationMessageParagraph = new Paragraph();
+      CompactText.setText(notificationMessageParagraph, notificationMessage);
+      return notificationMessageParagraph;
     }
 
     Span highlightedSpan = new Span(highlightedText);

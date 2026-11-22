@@ -818,7 +818,8 @@ class AdminUserDialogValidationTest {
     assertEquals(
         expectedMessage,
         ((Paragraph) ReflectionTestUtils.getField(NotificationHelper.getInstance(), "messageText"))
-            .getText());
+            .getElement()
+            .getTextRecursively());
     assertEquals(
         messageProperties.getBaseFailedTitle(),
         ((Span) ReflectionTestUtils.getField(NotificationHelper.getInstance(), "titleText"))

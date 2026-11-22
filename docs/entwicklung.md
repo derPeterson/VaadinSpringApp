@@ -906,6 +906,13 @@ Bei Arbeiten an diesen Bereichen die folgenden Hinweise lesen und anwenden.
   Dynamische Benachrichtigungen erhalten Titel und Inhalt als `Supplier<String>` über
   `NotificationHelper`; seine Textaktualisierung wertet die Supplier erneut aus.
   Bereits übersetzte Strings nicht vorab festhalten, wenn die Meldung die Sprache wechseln soll.
+- Neue automatisch erzeugte Meldungen im Postfach über `UserNotificationTexts`
+  aus dem DE-/EN-Textkatalog beziehen. Bei Info- und Warnhinweisen und automatischen
+  Benachrichtigungen je Sprache mit einem Zeilenumbruch einen neuen Gedanken
+  beginnen, etwa beim Wechsel von einer Auswirkung zum nächsten Schritt.
+  Textkatalogeinträge als Klartext mit Zeilenumbrüchen pflegen. Für die kompakte
+  Darstellung Space XS und die vorhandenen Bausteine verwenden.
+  [Hinweise und Warnungen](theme.md#hinweise-und-warnungen)
 - Browsertests verwenden die gemeinsamen Getter über `UiTexts` mit fester Testsprache;
   keine eigene DE-/EN-Textliste und keine Erwartung „eine von beiden Sprachen“.
   Details: [Browser-Testanleitung](../browser-tests/README.md).

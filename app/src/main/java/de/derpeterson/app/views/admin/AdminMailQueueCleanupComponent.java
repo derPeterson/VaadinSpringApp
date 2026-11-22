@@ -13,6 +13,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.helper.logging.LogSafety;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -164,7 +165,7 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
     statusTitleSpan.setText(messageProperties.getAdminQueueCleanupStatusTitle());
     manualHintSpan.setText(messageProperties.getAdminQueueCleanupManualHint());
     warningLabelSpan.setText(messageProperties.getSupportSecurityNoticeLabel() + " ");
-    warningTextSpan.setText(messageProperties.getAdminQueueResolutionDescription());
+    CompactText.setText(warningTextSpan, messageProperties.getAdminQueueResolutionDescription());
     refreshResultButton.setAriaLabel(messageProperties.getNotificationsRefresh());
     refreshResultButton.setTooltipText(messageProperties.getNotificationsRefresh());
     runCleanupButton.setText(messageProperties.getAdminQueueCleanupManualTitle());
@@ -213,7 +214,8 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
       runCleanupButton.setEnabled(true);
       cleanupStatusBadge.getElement().setAttribute("data-status", "NOT_RUN");
       cleanupStatusBadge.setText(messageProperties.getAdminQueueCleanupNeverRun());
-      cleanupResultSpan.setText(
+      CompactText.setText(
+          cleanupResultSpan,
           MessageFormat.format(messageProperties.getAdminQueueCleanupResult(), "—", "—"));
       return;
     }
@@ -252,7 +254,8 @@ public final class AdminMailQueueCleanupComponent extends CosmosCardComponent {
                 ? latestCleanupResult.requestedAt()
                 : latestCleanupResult.startedAt())
             .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
-    cleanupResultSpan.setText(
+    CompactText.setText(
+        cleanupResultSpan,
         MessageFormat.format(
             status == EmailQueueCleanupStatus.WAITING
                 ? messageProperties.getAdminQueueCleanupRequestedResult()

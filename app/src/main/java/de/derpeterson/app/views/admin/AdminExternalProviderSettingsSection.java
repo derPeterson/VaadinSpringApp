@@ -40,6 +40,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog.ProviderField;
 import de.derpeterson.app.helper.logging.LogSafety;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -186,7 +187,8 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
         messageProperties.getAdminConfigGroupLabel(AdminConfigGroup.EXTERNAL_LOGIN));
     configurationDescriptionSpan.setText(messageProperties.getAdminConfigDescription());
     providerPanelTitleH2.setText(messageProperties.getProviderSettingsPanelTitle());
-    providerPanelDescriptionSpan.setText(messageProperties.getProviderSettingsPanelDescription());
+    CompactText.setText(
+        providerPanelDescriptionSpan, messageProperties.getProviderSettingsPanelDescription());
 
     providerForms.forEach(ProviderForm::refreshTexts);
     closeFieldHelpButton.setText(messageProperties.getNotificationsClose());
@@ -383,7 +385,8 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
       providerNameSpan.addClassName("admin-help-group");
       H3 fieldTitleH3 = new H3(fieldLabel(fieldHelpProviderField));
       fieldTitleH3.addClassName("admin-help-field-title");
-      Span fieldDescriptionSpan = new Span(fieldHelp(fieldHelpProviderField));
+      Span fieldDescriptionSpan = new Span();
+      CompactText.setText(fieldDescriptionSpan, fieldHelp(fieldHelpProviderField));
       fieldDescriptionSpan.addClassName("admin-help-description");
       UnorderedList fieldRulesList =
           new UnorderedList(new ListItem(fieldRule(fieldHelpProviderField)));
@@ -593,7 +596,7 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
 
       providerEnabledLabelSpan.setText(messageProperties.getProviderSettingsEnable());
       providerEnabledSwitch.setAriaLabel(messageProperties.getProviderSettingsEnable());
-      providerSettingsHintSpan.setText(messageProperties.getProviderSettingsHint());
+      CompactText.setText(providerSettingsHintSpan, messageProperties.getProviderSettingsHint());
       reloadProviderSettingsButton.setText(messageProperties.getAdminConfigReload());
       saveProviderSettingsButton.setText(messageProperties.getAdminConfigSave());
 
