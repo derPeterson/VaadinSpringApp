@@ -1484,11 +1484,7 @@ public class AdminUserManagementSection extends VerticalLayout {
       Hr mailActionsDividerHr = new Hr();
       mailActionsDividerHr.addClassName("admin-user-mail-actions-divider");
 
-      Span mailActionsHintSpan =
-          new Span(
-              editedUserEntity.isDevelopmentAccount()
-                  ? messageProperties.getDevelopmentAccountMailUnavailable()
-                  : messageProperties.getAdminAccountMailActionsHint());
+      Span mailActionsHintSpan = new Span(administrativeMailActionsHint());
       SvgIcon mailActionsInfoSvgIcon = AppIcon.INFO_CIRCLE.create();
       mailActionsInfoSvgIcon.getElement().setAttribute(ARIA_HIDDEN, "true");
       HorizontalLayout mailActionsHintLayout =
@@ -1501,6 +1497,16 @@ public class AdminUserManagementSection extends VerticalLayout {
 
       administrativeMailActionsLayout.add(
           mailActionsDividerHr, mailActionsLayout, mailActionsHintLayout);
+    }
+
+    private String administrativeMailActionsHint() {
+      if (editedUserEntity.isDevelopmentAccount()) {
+        return messageProperties.getDevelopmentAccountMailUnavailable();
+      }
+      if (editedUserEntity.requiresEmailVerification()) {
+        return messageProperties.getAdminAccountMailActionsPendingVerificationHint();
+      }
+      return messageProperties.getAdminAccountMailActionsHint();
     }
 
     private void requestAdministrativeMail(boolean verificationMail) {

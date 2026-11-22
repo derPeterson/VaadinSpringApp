@@ -4755,6 +4755,10 @@ public class MessageTexts {
     return getTranslation("admin.users.accountMailActionsHint");
   }
 
+  public String getAdminAccountMailActionsPendingVerificationHint() {
+    return getTranslation("admin.users.accountMailActionsPendingVerificationHint");
+  }
+
   public String getAdminSendVerificationLink() {
     return getTranslation("admin.users.sendVerificationLink");
   }
