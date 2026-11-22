@@ -24,6 +24,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface UserRepository extends JpaRepository<UserEntity, Long>, UserLockRepository {
 
+  interface AccountCounts {
+    long getTotalCount();
+
+    long getPendingVerificationCount();
+  }
+
+  @Query(
+      """
+      select count(u) as totalCount,
+        coalesce(sum(case when u.administrativelyBlocked = false
+          and u.accountDeactivation.deletionAt is null
+          and ((u.enabled = false and u.verificationPending = true) or (u.enabled = true
+            and u.emailVerificationStatus = de.derpeterson.app.model.enums.EmailVerificationStatus.PENDING))
+          then 1L else 0L end), 0L) as pendingVerificationCount
+      from UserEntity u
+      """)
+  AccountCounts countAccountsForDashboard();
+
   @Query(
       """
       select distinct u

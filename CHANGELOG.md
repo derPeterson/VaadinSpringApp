@@ -4,10 +4,21 @@
 
 ### DE
 
-#### Direkter Einstieg von der Portal-Startseite
+#### Wichtige Informationen schneller finden
 
-Die Portal-Startseite bietet direkten Zugriff auf Benachrichtigungen,
-Kontoeinstellungen und die Release-Notizen unter „Was ist neu?“.
+Das Admin-Dashboard zeigt aktuelle Kennzahlen. Die Portal-Startseite bietet
+Direkteinstiege zu den wichtigsten Bereichen.
+
+##### Highlights
+
+- **Kennzahlen im Admin-Dashboard** <!-- nav-icon: DASHBOARD -->
+  Benutzerkonten, aktive Tickets und Mailaufträge auf einen Blick. Zeitverläufe
+  zeigen eingegangene Tickets und für Superadmins auch eigene gesendete Mitteilungen.
+
+##### Weitere Verbesserungen
+
+- Benachrichtigungen, Kontoeinstellungen und „Was ist neu?“ sind direkt von der
+  Portal-Startseite erreichbar.
 
 #### Technische Änderungen
 
@@ -17,10 +28,21 @@ Kontoeinstellungen und die Release-Notizen unter „Was ist neu?“.
 
 ### EN
 
-#### Quick access from the portal home page
+#### Find important information faster
 
-The portal home page offers direct access to notifications, account settings,
-and the release notes in What's New.
+The admin dashboard shows current figures. The portal home page provides
+shortcuts to key areas.
+
+##### Highlights
+
+- **Admin dashboard figures** <!-- nav-icon: DASHBOARD -->
+  See user accounts, active tickets, and queued mail at a glance. Activity charts
+  show incoming tickets and, for superadmins, their own sent notifications.
+
+##### Further improvements
+
+- Open notifications, account settings, and What's New directly from the
+  portal home page.
 
 #### Technical changes
 

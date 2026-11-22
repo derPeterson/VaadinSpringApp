@@ -297,6 +297,16 @@ Superadminberechtigung ist geschützt; ein Admin darf sich keine höheren Rechte
 Die vollständige Einordnung steht unter [Rollen und Berechtigungen](rollen.md):
 zusätzliche Rechte pro Rolle, gemeinsame Kontofunktionen und geltende Ausnahmen.
 
+Das Dashboard zeigt den aktuellen Kontobestand mit ausstehenden E-Mail-Bestätigungen,
+aktive Tickets und wartende oder laufende Mailaufträge. Ungeklärte Mailaufträge
+erscheinen separat. Die Karten führen zu den jeweiligen Verwaltungsbereichen.
+Konfiguration und Mailtest bleiben eigene Schnellzugriffe.
+
+Die Aktivität lässt sich für 7, 30 oder 90 Kalendertage einschließlich heute
+anzeigen. Sie zählt vorhandene Tickets nach Eingangsdatum. Superadmins sehen
+zusätzlich ihre eigenen gesendeten Mitteilungen innerhalb der Aufbewahrungsfrist
+des Versandarchivs. Die aktuellen Bestände ändern sich beim Zeitraumwechsel nicht.
+
 **Wiederherstellungsanfragen** bieten eine kleine gemeinsame Vorgangsliste mit
 Übernahme, öffentlichen Antworten, internen Vermerken und vorbereiteter Anleitung.
 Nach dem ersten Anmeldenachweis können ausgesperrte Benutzer ausschließlich ihre

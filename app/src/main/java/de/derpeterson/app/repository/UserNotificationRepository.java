@@ -20,6 +20,15 @@ public interface UserNotificationRepository extends JpaRepository<UserNotificati
       @Param("cutoff") Instant historyCutoffTime,
       Pageable page);
 
+  @Query(
+      """
+      select count(m) from UserNotificationEntity m
+      where m.sender.id = :senderUserId
+        and m.type = de.derpeterson.app.model.enums.UserNotificationType.ADMIN_ANNOUNCEMENT
+        and m.createdAt >= :periodStart and m.createdAt < :periodEnd
+      """)
+  long countSentAnnouncements(Long senderUserId, Instant periodStart, Instant periodEnd);
+
   @Modifying
   @Query(
       "delete from UserNotificationEntity m where "

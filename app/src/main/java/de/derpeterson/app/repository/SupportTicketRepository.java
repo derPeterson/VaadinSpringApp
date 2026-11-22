@@ -31,6 +31,21 @@ public interface SupportTicketRepository
       "select t from SupportTicketEntity t where t.owner.id = :owner order by t.publicUpdatedAt desc, t.id desc")
   List<SupportTicketEntity> own(Long owner, Pageable page);
 
+  interface TicketStatusCount {
+    SupportTicketEntity.Status getStatus();
+
+    long getEntryCount();
+  }
+
+  @Query(
+      """
+      select t.status as status, count(t) as entryCount
+      from SupportTicketEntity t where t.status in :statuses group by t.status
+      """)
+  List<TicketStatusCount> countTicketsByStatus(List<SupportTicketEntity.Status> statuses);
+
+  long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant periodStart, Instant periodEnd);
+
   @Query(
       "select count(t) from SupportTicketEntity t where t.owner.id = :owner and t.status in :activeStatuses")
   long openFor(Long owner, List<SupportTicketEntity.Status> activeStatuses);

@@ -33,6 +33,7 @@ import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorPolicies;
 import de.derpeterson.app.service.AdminAccountMailService;
+import de.derpeterson.app.service.AdminDashboardService;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
@@ -144,7 +145,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
       HttpServletRequest httpServletRequest,
       UserStatusBroadcaster userStatusBroadcaster,
       UserAvatarService userAvatarService,
-      ExternalIdentityService externalIdentityService) {
+      ExternalIdentityService externalIdentityService,
+      AdminDashboardService adminDashboardService) {
     super(
         messageProperties,
         securityService,
@@ -177,7 +179,7 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
     adminSectionContentLayout.setSpacing(false);
     adminSectionContentLayout.addClassName("cosmos-admin-sections");
 
-    dashboardSection = new AdminDashboardSection(messageProperties, authenticatedUser);
+    dashboardSection = new AdminDashboardSection(messageProperties, adminDashboardService, request);
     configurationSection =
         new AdminConfigurationSection(
             messageProperties, configService, this::refreshConfigurationState);
@@ -316,6 +318,9 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
     isRestoringAdminNavigation = true;
     try {
       selectSection(requestedAdminSection, requestedConfigurationGroup);
+      if (activeAdminSection == AdminSection.DASHBOARD) {
+        dashboardSection.activate();
+      }
       if (activeAdminSection == AdminSection.CONFIGURATION
           && activeConfigurationGroup == AdminConfigGroup.QUEUE) {
         QueueTab requestedQueueTab =

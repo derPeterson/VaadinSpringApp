@@ -18,6 +18,19 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface EmailQueueRepository extends JpaRepository<EmailQueueEntity, Long> {
 
+  interface EmailStatusCount {
+    EmailStatus getStatus();
+
+    long getEntryCount();
+  }
+
+  @Query(
+      """
+      select e.status as status, count(e) as entryCount
+      from EmailQueueEntity e where e.status in :statuses group by e.status
+      """)
+  List<EmailStatusCount> countEmailsByStatus(List<EmailStatus> statuses);
+
   @Query(
       "SELECT e FROM EmailQueueEntity e WHERE e.status = 'PENDING' "
           + "AND (e.lastRetryAt IS NULL OR e.lastRetryAt <= :retryCutoff) ORDER BY e.createdAt, e.id")

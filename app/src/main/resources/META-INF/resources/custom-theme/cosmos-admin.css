@@ -38,7 +38,7 @@ vaadin-app-layout.cosmos-admin {
     text-align: start;
 }
 
-/* Dashboard: Kopfbereich am linken Inhaltsrand, Card in der Mitte derselben Spalte.
+/* Dashboard: Kopfbereich am linken Inhaltsrand, Kennzahlen über der verfügbaren Breite.
  * Eine begrenzte Headerbreite darf ihn auf großen Bildschirmen nicht nach rechts schieben. */
 
 .cosmos-admin-section--dashboard {
@@ -46,6 +46,7 @@ vaadin-app-layout.cosmos-admin {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     justify-items: center;
+    gap: var(--cosmos-space-2xl);
 }
 
 .cosmos-admin-section--dashboard > .cosmos-section-header,
@@ -1007,79 +1008,171 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     color: var(--cosmos-primary-text-color);
     font: var(--cosmos-font-size-s)/var(--cosmos-line-height-s) monospace;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-hero {
-    overflow: hidden;
-    border: 1px solid var(--cosmos-border-color);
-    border-radius: 16px;
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 28px;
-    padding: 28px;
-    background: var(--cosmos-page-background);
-}
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-copy {
-    background: var(--cosmos-page-background);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+.admin-dashboard-block,
+.admin-dashboard-load-failure {
+    width: 100%;
     min-width: 0;
-    padding: 0;
-    gap: 18px;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-eyebrow {
-    color: var(--cosmos-primary-text-color);
-    font: 600 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+.admin-dashboard-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cosmos-space-s) var(--cosmos-space-l);
+    margin-bottom: var(--cosmos-space-m);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-copy h2 {
+.admin-dashboard-section-heading h2 {
     margin: 0;
     color: var(--cosmos-heading-color);
-    font: 700 var(--cosmos-font-size-display)/var(--cosmos-line-height-display) var(--cosmos-font-family);
-    letter-spacing: -0.03em;
+    font: 700 var(--cosmos-font-size-2xl)/var(--cosmos-line-height-l) var(--cosmos-font-family);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-copy > span {
-    color: var(--cosmos-text-secondary-color);
-    font: 400 var(--cosmos-font-size-m)/var(--cosmos-line-height-l) var(--cosmos-font-family);
+.admin-dashboard-section-heading > .cosmos-segmented-field {
+    width: min(100%, 216px);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-width: 0;
-    min-height: 0;
-    aspect-ratio: 512/286;
-    object-fit: cover;
-    box-sizing: border-box;
-    border: 1px solid var(--cosmos-border-color);
-    border-radius: 10px;
-}
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcuts {
+.admin-dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: var(--cosmos-space-l);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcut {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-    padding: 20px;
-    border: 1px solid var(--cosmos-border-color);
-    border-radius: 12px;
-    background: var(--cosmos-card-background);
+.admin-dashboard-current {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcut > div:nth-child(2) {
-    flex: 1;
+.admin-dashboard-activity {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.admin-dashboard-shortcuts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
+}
+.admin-dashboard-card {
+    --vaadin-card-background: var(--cosmos-card-background);
+    --vaadin-card-border-color: var(--cosmos-card-border);
+    --vaadin-card-border-width: var(--cosmos-border-width);
+    --vaadin-card-border-radius: var(--cosmos-card-radius);
+    --vaadin-card-padding: 0px;
+    --vaadin-card-gap: 0px;
     min-width: 0;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcut h3 {
-    margin: 0 0 5px;
-    font: 600 var(--cosmos-font-size-l)/var(--cosmos-line-height-m) var(--cosmos-font-family);
+.admin-dashboard-card-body {
+    padding: var(--cosmos-space-l) var(--cosmos-space-xl) var(--cosmos-space-m);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcut span {
+.admin-dashboard-card-title {
+    display: flex;
+    align-items: center;
+    gap: var(--cosmos-space-m);
+    min-width: 0;
+}
+.admin-dashboard-card-title > .cosmos-panel-icon {
+    flex: none;
+}
+.admin-dashboard-card-title h3 {
+    margin: 0;
+    color: var(--cosmos-heading-color);
+    font: 650 var(--cosmos-font-size-l)/var(--cosmos-line-height-m) var(--cosmos-font-family);
+}
+.admin-dashboard-value {
+    display: block;
+    margin-top: var(--cosmos-space-s);
+    color: var(--cosmos-heading-color);
+    font: 700 var(--cosmos-font-size-display)/var(--cosmos-line-height-display) var(--cosmos-font-family);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+}
+.admin-dashboard-caption {
+    display: block;
+    margin-top: var(--cosmos-space-xs);
     color: var(--cosmos-text-secondary-color);
-    font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-s) var(--cosmos-font-family);
+    font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-s) var(--cosmos-font-family);
+}
+.admin-dashboard-card-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--cosmos-space-s);
+    flex-wrap: wrap;
+    width: 100%;
+    padding: var(--cosmos-space-s) var(--cosmos-space-xl);
+    border-top: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
+.admin-dashboard-card-footer > vaadin-button {
+    margin-inline-start: auto;
+}
+.admin-dashboard-queue-warning,
+.admin-dashboard-load-failure {
+    color: var(--cosmos-warning-color);
+    font: 500 var(--cosmos-font-size-s)/var(--cosmos-line-height-s) var(--cosmos-font-family);
+}
+.admin-dashboard-load-failure {
+    margin: 0;
+}
+.admin-dashboard-chart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cosmos-space-s);
+}
+.admin-dashboard-chart-heading .admin-dashboard-value {
+    margin: 0;
+    font-size: var(--cosmos-font-size-3xl);
+}
+.admin-dashboard-chart-heading .admin-dashboard-caption {
+    margin: 0;
+}
+.admin-dashboard-chart {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--cosmos-space-s);
+    margin: var(--cosmos-space-m) 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+.admin-dashboard-bar-column {
+    position: relative;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    height: 64px;
+    border-bottom: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
+.admin-dashboard-bar {
+    width: min(100%, var(--cosmos-space-3xl));
+    height: var(--dashboard-bar-height);
+    border-radius: var(--cosmos-radius-xs) var(--cosmos-radius-xs) 0 0;
+    background: linear-gradient(to top, var(--cosmos-color-primary), var(--cosmos-primary-text-color));
+}
+.admin-dashboard-messages-card .admin-dashboard-bar {
+    background: linear-gradient(to top, var(--cosmos-color-slate-600), var(--cosmos-system-text));
+}
+.admin-dashboard-bar-value {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--dashboard-bar-height) + var(--cosmos-space-xs));
+    color: var(--cosmos-label-color);
+    font: 500 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
+}
+.admin-dashboard-bar-label {
+    display: block;
+    margin-top: var(--cosmos-space-xs);
+    color: var(--cosmos-text-secondary-color);
+    font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
+}
+.admin-dashboard-shortcut {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cosmos-space-m);
+    padding: var(--cosmos-space-m) var(--cosmos-space-l);
+}
+@media (max-width: 639px) {
+    .admin-dashboard-grid {
+        gap: var(--cosmos-space-m);
+    }
+    .admin-dashboard-card-body,
+    .admin-dashboard-card-footer {
+        padding-inline: var(--cosmos-space-m);
+    }
+    .admin-dashboard-chart {
+        gap: var(--cosmos-space-xs);
+    }
 }
 vaadin-app-layout.cosmos-reference-admin .admin-notification-columns {
     display: grid;
@@ -1533,12 +1626,6 @@ vaadin-app-layout.cosmos-reference-admin .admin-history-note > span:last-child {
     vaadin-app-layout.cosmos-reference-admin .cosmos-dashboard-description {
         grid-column: 1;
     }
-    vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcuts {
-        grid-template-columns: 1fr;
-    }
-    vaadin-app-layout.cosmos-reference-admin .admin-dashboard-shortcut {
-        flex-wrap: wrap;
-    }
     vaadin-app-layout.cosmos-reference-admin .admin-user-pagination {
         grid-template-columns: 1fr auto;
         gap: 12px;
@@ -1603,29 +1690,6 @@ vaadin-app-layout.cosmos-reference-admin .admin-reference-page-heading {
 }
 vaadin-app-layout.cosmos-reference-admin .admin-reference-page-heading .cosmos-section-header {
     margin: 0;
-}
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-access-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-access-heading h2 {
-    margin: 0;
-    text-align: left;
-    font: 600 var(--cosmos-font-size-2xl)/var(--cosmos-line-height-l) var(--cosmos-font-family);
-}
-vaadin-app-layout.cosmos-reference-admin .admin-dashboard-access-heading > span {
-    color: var(--cosmos-text-secondary-color);
-    font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-s) var(--cosmos-font-family);
-}
-
-@media (max-width: 767px) {
-    vaadin-app-layout.cosmos-reference-admin .admin-dashboard-access-heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 6px;
-    }
 }
 vaadin-app-layout.cosmos-reference-admin .admin-preview-empty {
     display: flex;
@@ -1984,23 +2048,6 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-mail-card .cosmos-mail-body-fie
     overflow: hidden;
     clip-path: inset(50%);
 }
-@media (max-width: 1100px) {
-    vaadin-app-layout.cosmos-reference-admin .admin-dashboard-hero {
-        gap: 22px;
-        padding: 24px;
-    }
-}
-@media (max-width: 760px) {
-    vaadin-app-layout.cosmos-reference-admin .admin-dashboard-hero {
-        grid-template-columns: 1fr;
-        gap: 20px;
-        padding: 20px;
-    }
-    vaadin-app-layout.cosmos-reference-admin .admin-dashboard-image {
-        grid-row: 1;
-    }
-}
-
 /* Externe Feldlabels: keine zweite unsichtbare Labelzeile innerhalb der Controls. */
 .cosmos-reference-admin
     .cosmos-config-field

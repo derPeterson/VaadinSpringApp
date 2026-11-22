@@ -536,10 +536,6 @@ public class MessageTexts {
     return getTranslation("support.conflict");
   }
 
-  public String getSupportShortcutDescription() {
-    return getTranslation("support.shortcutDescription");
-  }
-
   public String getSupportUnassigned() {
     return getTranslation("support.unassigned");
   }
@@ -1845,24 +1841,66 @@ public class MessageTexts {
   }
 
   // Admin-Übersicht
-  public String getAdminDashboardHeroEyebrow() {
-    return getTranslation("adminView.dashboard.hero_eyebrow");
+  public String getAdminDashboardCurrent() {
+    return getTranslation("adminView.dashboard.current");
   }
 
-  public String getAdminDashboardHeroTitle() {
-    return getTranslation("adminView.dashboard.hero_title");
+  public String getAdminDashboardAccounts() {
+    return getTranslation("adminView.dashboard.accounts");
   }
 
-  public String getAdminDashboardHeroDescription() {
-    return getTranslation("adminView.dashboard.hero_description");
+  public String getAdminDashboardPendingVerification(String countText) {
+    return getFormattedTranslation("adminView.dashboard.pending_verification", countText);
+  }
+
+  public String getAdminDashboardActiveTickets() {
+    return getTranslation("adminView.dashboard.active_tickets");
+  }
+
+  public String getAdminDashboardTicketState(String openCountText, String inProgressCountText) {
+    return getFormattedTranslation(
+        "adminView.dashboard.ticket_state", openCountText, inProgressCountText);
+  }
+
+  public String getAdminDashboardQueueState(String waitingCountText, String inProgressCountText) {
+    return getFormattedTranslation(
+        "adminView.dashboard.queue_state", waitingCountText, inProgressCountText);
+  }
+
+  public String getAdminDashboardUnknownEmail(String countText) {
+    return getFormattedTranslation("adminView.dashboard.unknown_email", countText);
+  }
+
+  public String getAdminDashboardActivity() {
+    return getTranslation("adminView.dashboard.activity");
+  }
+
+  public String getAdminDashboardPeriod() {
+    return getTranslation("adminView.dashboard.period");
+  }
+
+  public String getAdminDashboardDays(String daysText) {
+    return getFormattedTranslation("adminView.dashboard.days", daysText);
+  }
+
+  public String getAdminDashboardTicketsReceived() {
+    return getTranslation("adminView.dashboard.tickets_received");
+  }
+
+  public String getAdminDashboardMessagesSent() {
+    return getTranslation("adminView.dashboard.messages_sent");
+  }
+
+  public String getAdminDashboardOwnMessages() {
+    return getTranslation("adminView.dashboard.own_messages");
+  }
+
+  public String getAdminDashboardLoadFailure() {
+    return getTranslation("adminView.dashboard.load_failure");
   }
 
   public String getAdminDashboardShortcuts() {
     return getTranslation("adminView.dashboard.shortcuts");
-  }
-
-  public String getAdminDashboardShortcutsHint() {
-    return getTranslation("adminView.dashboard.shortcuts_hint");
   }
 
   public String getAdminDashboardTitle() {

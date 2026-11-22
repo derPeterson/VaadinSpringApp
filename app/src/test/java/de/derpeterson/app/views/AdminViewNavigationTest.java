@@ -24,6 +24,8 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.page.History;
 import com.vaadin.flow.component.page.Page;
@@ -55,6 +57,12 @@ import de.derpeterson.app.security.ExternalProviderSettings;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.service.AdminAccountMailService;
+import de.derpeterson.app.service.AdminDashboardService;
+import de.derpeterson.app.service.AdminDashboardService.Activity;
+import de.derpeterson.app.service.AdminDashboardService.ActivityBucket;
+import de.derpeterson.app.service.AdminDashboardService.Current;
+import de.derpeterson.app.service.AdminDashboardService.Overview;
+import de.derpeterson.app.service.AdminDashboardService.Period;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
@@ -75,6 +83,7 @@ import de.derpeterson.app.websocket.UserProfileBroadcaster;
 import de.derpeterson.app.websocket.UserStatusBroadcaster;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -149,6 +158,13 @@ class AdminViewNavigationTest {
   }
 
   private AdminView createView() {
+    AdminDashboardService adminDashboardService = mock(AdminDashboardService.class);
+    LocalDate sampleDate = LocalDate.of(2026, 11, 22);
+    when(adminDashboardService.loadOverview(any(), eq(Period.THIRTY_DAYS)))
+        .thenReturn(
+            new Overview(
+                new Current(2, 0, 1, 0, 0, 0, 0),
+                new Activity(List.of(new ActivityBucket(sampleDate, sampleDate, 1, 0)), false)));
     AdminView created =
         new AdminView(
             new MessageProperties(new CustomI18NProvider()),
@@ -161,7 +177,8 @@ class AdminViewNavigationTest {
             mockHttpRequest,
             new UserStatusBroadcaster(),
             userAvatarService,
-            mock(ExternalIdentityService.class));
+            mock(ExternalIdentityService.class),
+            adminDashboardService);
     externalProviderSettings = mock(ExternalProviderSettings.class);
     when(externalProviderSettings.load(any()))
         .thenAnswer(call ->
@@ -361,6 +378,36 @@ class AdminViewNavigationTest {
     SideNavItem nav = (SideNavItem) ReflectionTestUtils.getField(adminView, item);
 
     assertEquals("page", nav.getElement().getAttribute("aria-current"));
+  }
+
+  @Test
+  void dashboardKeepsItsPageTitleAndDescriptionOutsideTheMetricCards() {
+    enter("?section=dashboard");
+    Component pageHeading = (Component) ReflectionTestUtils.getField(adminView, "adminHeadingDiv");
+    Component sectionHeader = pageHeading.getChildren().findFirst().orElseThrow();
+    H1 titleHeading =
+        sectionHeader
+            .getChildren()
+            .filter(H1.class::isInstance)
+            .map(H1.class::cast)
+            .findFirst()
+            .orElseThrow();
+    List<Component> titleParts = titleHeading.getChildren().toList();
+    Span titleSpan = assertInstanceOf(Span.class, titleParts.getFirst());
+    Span accentSpan = assertInstanceOf(Span.class, titleParts.getLast());
+    Span descriptionSpan =
+        sectionHeader
+            .getChildren()
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .findFirst()
+            .orElseThrow();
+
+    assertEquals("Dashboard", titleSpan.getText());
+    assertFalse(titleSpan.hasClassName("admin-dashboard-caption"));
+    assertEquals(".", accentSpan.getText());
+    assertTrue(descriptionSpan.isVisible());
+    assertEquals("Ihr Einstieg in die Administration.", descriptionSpan.getText());
   }
 
   @ParameterizedTest

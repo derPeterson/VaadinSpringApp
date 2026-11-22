@@ -585,6 +585,11 @@ Bedarf im Git-Tag `archiv/html-referenzen`; neue Entwürfe gehen von Vaadin aus.
 Portalbausteine. Adminregeln bleiben auf ihren Scope begrenzt. Navigation und
 Panelköpfe verwenden dieselbe `ConfigGroupIcons`-Zuordnung.
 
+**Dashboard:** Kennzahlen und Schnellzugriffe verwenden native Vaadin-`Card`-
+und `Button`-Komponenten. `CosmosSegmentedTabs` wählt den Zeitraum.
+`cosmos-admin.css` ordnet die Karten responsiv an und gestaltet die kleinen
+CSS-Balkendiagramme. Jedes Intervall enthält Datum und Wert als Text.
+
 **Benutzerverwaltung:** natives Grid, Werkzeugleiste und Pagination. Filter sind
 Entwürfe: Anwenden übernimmt, Zurücksetzen ändert den Entwurf, Abbrechen verwirft ihn.
 Der eingeklappte Bereich Anmeldung zeigt Registrierungsweg, Anmeldewege,
