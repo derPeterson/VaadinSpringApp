@@ -1,5 +1,10 @@
 # Offene Aufgaben
 
+## Laufende Planung
+
+- [ ] [Dashboard-Verfeinerung](docs/planung/dashboard-verfeinerung.md) gemeinsam
+  sichten und den Umfang festlegen.
+
 ## Zurückgestellte Planungen
 
 - [ ] [Passkey-Planung](docs/planung/passkeys.md) bei einer späteren Freigabe
