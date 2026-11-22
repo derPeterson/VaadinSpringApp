@@ -153,6 +153,12 @@ stehen im [manuellen Katalog](manual-tests/README.md).
 
 ## Sonar
 
+Der Nachscan `eb628641-48b9-4fd3-8b3a-b85183fa183c` für `e7bc4b51` auf `main`
+bestätigt 30 Codebehebungen und ein grünes Quality Gate. Zwei Hinweise zur
+Vaadin-Basis und zur Konstruktorinjektion der Release-Ansicht sind fachlich
+begründet akzeptiert. Der anschließende Abruf zeigt null offene Findings,
+null Hotspots und 43 dokumentierte Ausnahmen.
+
 Die geschützte Analyse `e93e1381-ae45-4026-9a37-20f6e4f5949f` für
 `05814927` meldet Quality Gate OK, null offene Issues, null offene Hotspots
 und 45 bestehende Ausnahmen. Sonar weist 83,8 % Gesamtabdeckung, 86,8 %
