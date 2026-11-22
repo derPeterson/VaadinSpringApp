@@ -514,45 +514,56 @@ class DurableSessionPersistenceTest {
   void simultaneousAdmissionsReserveOnlyOneSlot() throws Exception {
     SessionAdmissionService admissions =
         new SessionAdmissionService(configService, new DurableSessionRegistry<>(repository));
-    CountDownLatch ready = new CountDownLatch(2);
-    CountDownLatch start = new CountDownLatch(1);
+
+    List<Boolean> admissionResults = attemptTwoSimultaneousLogins(admissions);
+
+    assertEquals(1, admissionResults.stream().filter(Boolean::booleanValue).count());
+    assertEquals(1, admissions.active(account.get().getUsername()).size());
+  }
+
+  private List<Boolean> attemptTwoSimultaneousLogins(SessionAdmissionService admissions)
+      throws Exception {
+    CountDownLatch bothRequestsReady = new CountDownLatch(2);
+    CountDownLatch beginRequests = new CountDownLatch(1);
     Callable<Boolean> login =
         () -> {
-          ready.countDown();
+          bothRequestsReady.countDown();
+          assertTrue(beginRequests.await(10, TimeUnit.SECONDS));
 
-          assertTrue(start.await(10, TimeUnit.SECONDS));
-          AtomicReference<Boolean> admitted = new AtomicReference<>(false);
-          withRequest(
-              repository,
-              null,
-              mockHttpRequest -> {
-                try {
-                  admissions.complete(
-                      context(false).getAuthentication(),
-                      mockHttpRequest,
-                      new MockHttpServletResponse(),
-                      () -> {});
-                  admitted.set(true);
-                } catch (SessionLimitException _) {
-                  admitted.set(false);
-                }
-              });
-          return admitted.get();
+          return attemptLogin(admissions);
         };
     try (ExecutorService executorService = Executors.newFixedThreadPool(2)) {
-      Future<Boolean> first = executorService.submit(login);
-      Future<Boolean> second = executorService.submit(login);
+      Future<Boolean> firstLogin = executorService.submit(login);
+      Future<Boolean> secondLogin = executorService.submit(login);
+      try {
+        assertTrue(bothRequestsReady.await(10, TimeUnit.SECONDS));
+        beginRequests.countDown();
 
-      assertTrue(ready.await(10, TimeUnit.SECONDS));
-      start.countDown();
-
-      assertEquals(
-          1,
-          (first.get(10, TimeUnit.SECONDS) ? 1 : 0) + (second.get(10, TimeUnit.SECONDS) ? 1 : 0));
-      assertEquals(1, admissions.active(account.get().getUsername()).size());
-    } finally {
-      start.countDown();
+        return List.of(firstLogin.get(10, TimeUnit.SECONDS), secondLogin.get(10, TimeUnit.SECONDS));
+      } finally {
+        beginRequests.countDown();
+      }
     }
+  }
+
+  private boolean attemptLogin(SessionAdmissionService admissions) throws Exception {
+    AtomicReference<Boolean> admitted = new AtomicReference<>(false);
+    withRequest(
+        repository,
+        null,
+        loginRequest -> {
+          try {
+            admissions.complete(
+                context(false).getAuthentication(),
+                loginRequest,
+                new MockHttpServletResponse(),
+                () -> {});
+            admitted.set(true);
+          } catch (SessionLimitException _) {
+            admitted.set(false);
+          }
+        });
+    return admitted.get();
   }
 
   @Test

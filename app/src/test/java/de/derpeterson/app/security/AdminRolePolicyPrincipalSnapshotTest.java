@@ -16,7 +16,7 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -66,22 +66,45 @@ class AdminRolePolicyPrincipalSnapshotTest {
     verify(authentication, times(1)).getPrincipal();
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"missing", "unauthenticated", "null-principal", "wrong-principal"})
-  void invalidAuthenticationIsDeniedBeforeTheRoleLookup(String state) {
+  @Test
+  void missingAuthenticationIsDeniedBeforeTheRoleLookup() {
     SecurityContextHolder.clearContext();
-    if (!state.equals("missing")) {
-      Authentication authentication = mock(Authentication.class);
-      when(authentication.isAuthenticated()).thenReturn(!state.equals("unauthenticated"));
-      when(authentication.getPrincipal())
-          .thenReturn(state.equals("wrong-principal") ? "anonymous" : null);
-      SecurityContextHolder.getContext().setAuthentication(authentication);
-    }
+
+    assertRoleLookupIsDenied();
+  }
+
+  @ParameterizedTest
+  @EnumSource(InvalidAuthentication.class)
+  void invalidAuthenticationIsDeniedBeforeTheRoleLookup(
+      InvalidAuthentication invalidAuthentication) {
+    Authentication authentication = mock(Authentication.class);
+    when(authentication.isAuthenticated()).thenReturn(invalidAuthentication.authenticated);
+    when(authentication.getPrincipal()).thenReturn(invalidAuthentication.principal);
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+    assertRoleLookupIsDenied();
+  }
+
+  private void assertRoleLookupIsDenied() {
     Set<RoleType> desiredRoles = Set.of(RoleType.ROLE_USER);
 
     assertThrows(
         AccessDeniedException.class, () -> adminRolePolicy.authorizeMutation(null, desiredRoles));
 
     verifyNoInteractions(userRepository);
+  }
+
+  private enum InvalidAuthentication {
+    NOT_AUTHENTICATED(false, null),
+    NO_PRINCIPAL(true, null),
+    UNRECOGNIZED_PRINCIPAL(true, "anonymous");
+
+    private final boolean authenticated;
+    private final Object principal;
+
+    InvalidAuthentication(boolean authenticated, Object principal) {
+      this.authenticated = authenticated;
+      this.principal = principal;
+    }
   }
 }

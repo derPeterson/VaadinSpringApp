@@ -14,7 +14,7 @@ import de.derpeterson.app.service.ConfigService;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
@@ -40,48 +40,56 @@ class CsrfAdmissionTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"http", "remember", "flow"})
-  void explicitLoginRotatesAfterAdmissionButContextPersistenceKeepsTokenAndId(String path) {
-    AtomicInteger fixation = new AtomicInteger();
-    MockHttpServletRequest mockHttpRequest =
+  @EnumSource(LoginEntry.class)
+  void loginRotatesSessionAndTokenOnceBeforeTheNextRequest(LoginEntry loginEntry) {
+    AtomicInteger sessionIdChanges = new AtomicInteger();
+    MockHttpServletRequest loginRequest =
         new MockHttpServletRequest() {
           @Override
           public String changeSessionId() {
-            fixation.incrementAndGet();
+            sessionIdChanges.incrementAndGet();
             return super.changeSessionId();
           }
         };
-    CsrfToken before = csrf.generateToken(mockHttpRequest);
-    csrf.saveToken(before, mockHttpRequest, mockHttpResponse);
-    String oldId = mockHttpRequest.getSession().getId();
-    mockHttpRequest.setRequestedSessionId(oldId);
-    Authentication authentication = authentication(path.equals("remember"));
-    if (path.equals("flow")) {
+    CsrfToken initialToken = csrf.generateToken(loginRequest);
+    csrf.saveToken(initialToken, loginRequest, mockHttpResponse);
+    String initialSessionId = loginRequest.getSession().getId();
+    loginRequest.setRequestedSessionId(initialSessionId);
+    Authentication authentication = authentication(loginEntry == LoginEntry.REMEMBER_ME);
+
+    if (loginEntry == LoginEntry.VAADIN_FLOW) {
       sessionAdmissionService.completeLogin(
           authentication,
-          mockHttpRequest,
+          loginRequest,
           mockHttpResponse,
           () -> {
             assertEquals(1, sessionRegistry.getAllSessions(authentication.getName(), false).size());
-            assertNotEquals(before.getToken(), currentToken(mockHttpRequest));
+            assertNotEquals(initialToken.getToken(), currentToken(loginRequest));
           });
     } else {
-      sessionAdmissionService.onAuthentication(authentication, mockHttpRequest, mockHttpResponse);
+      sessionAdmissionService.onAuthentication(authentication, loginRequest, mockHttpResponse);
     }
-    String current = currentToken(mockHttpRequest);
 
-    assertNotEquals(before.getToken(), current);
-    assertNotEquals(oldId, mockHttpRequest.getSession().getId());
-    assertEquals(1, fixation.get());
-    String admittedId = mockHttpRequest.getSession().getId();
-    MockHttpServletRequest next = new MockHttpServletRequest();
-    next.setSession(mockHttpRequest.getSession());
-    next.setRequestedSessionId(admittedId);
-    sessionAdmissionService.complete(authentication, next, mockHttpResponse, () -> {});
+    String admittedToken = currentToken(loginRequest);
+    String admittedSessionId = loginRequest.getSession().getId();
+    assertNotEquals(initialToken.getToken(), admittedToken);
+    assertNotEquals(initialSessionId, admittedSessionId);
+    assertEquals(1, sessionIdChanges.get());
 
-    assertEquals(current, csrf.loadToken(next).getToken());
-    assertEquals(admittedId, next.getSession().getId());
+    MockHttpServletRequest nextRequest = new MockHttpServletRequest();
+    nextRequest.setSession(loginRequest.getSession());
+    nextRequest.setRequestedSessionId(admittedSessionId);
+    sessionAdmissionService.complete(authentication, nextRequest, mockHttpResponse, () -> {});
+
+    assertEquals(admittedToken, csrf.loadToken(nextRequest).getToken());
+    assertEquals(admittedSessionId, nextRequest.getSession().getId());
     assertEquals(1, sessionRegistry.getAllSessions(authentication.getName(), true).size());
+  }
+
+  private enum LoginEntry {
+    HTTP_FORM,
+    REMEMBER_ME,
+    VAADIN_FLOW
   }
 
   @Test
