@@ -334,6 +334,10 @@
     color: var(--cosmos-text-color);
     font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }
+.cosmos-mfa-settings .mfa-guide-item .cosmos-panel-description,
+.cosmos-mfa-settings .cosmos-config-save-hint > span {
+    white-space: pre-line;
+}
 .cosmos-mfa-settings .mfa-role-guide > hr {
     width: 100%;
     height: 1px;
