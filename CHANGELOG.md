@@ -4,6 +4,12 @@
 
 ### DE
 
+### EN
+
+## [0.2.3] - 2026-11-22
+
+### DE
+
 #### Wichtige Informationen schneller finden
 
 Das Admin-Dashboard zeigt aktuelle Kennzahlen. Die Portal-Startseite bietet
