@@ -4,6 +4,8 @@
 
 Die optimierten Browserläufe in einer Vollrunde bestätigen, die Anwendungs-JUnit-
 Tests paketweise überarbeiten und anschließend den offenen Testbedarf abschließen.
+Text- und Tooltip-Verbesserungen dienen als Zusatzaufgabe, sobald die vorrangigen
+Punkte abgearbeitet sind oder dort gerade kein sinnvoller nächster Schritt möglich ist.
 
 ## Vorrangig: Browserläufe wieder alltagstauglich machen
 
@@ -341,3 +343,79 @@ den geprüften Verträgen.
   - **Offen lassen:** Wichtige Prüfungen mit konkretem Hindernis im zentralen
     Testbedarf belassen und den Grund sowie die Voraussetzung für die Fortsetzung
     festhalten.
+
+## Texte und Tooltips je Ansicht sichten
+
+Der erste Durchgang hat die deutschen und englischen Oberflächentexte und ihre
+Aufrufer sowie vorhandene Tooltips und deaktivierte Aktionen im Java-Code
+untersucht. Die folgende Auswertung liefert Vorschläge je Ansicht. Die Wirkung
+in der laufenden Anwendung wird beim Vorher-Nachher-Vergleich beurteilt.
+
+Bei einem Themenwechsel einen Absatz oder kurzen Zeilenumbruch erwägen, etwa
+zwischen Zustand, Auswirkung und nächstem Schritt. Zusammengehörige Sätze als
+Absatz lesen lassen. Kleine Feldhilfen kurz halten. Bei Meldungen mit mehreren
+gleichrangigen Punkten prüfen, ob die vorhandene Listenform besser passt.
+DE und EN nach Aussage gruppieren. Die Satzgrenzen können je Sprache abweichen.
+
+Tooltips kommen für unklare Icon-Aktionen, abgeschnittene Werte und konkrete
+Zustandswechsel infrage. Ein vorhandener sichtbarer Hinweis hat Vorrang. Einen
+für die Bedienung nötigen Sperrgrund auch mit Tastatur und Touch erreichbar
+machen, etwa als sichtbaren Hinweis am betreffenden Feld oder Button. Der
+Sperrgrund im Ticketsystem ist eine Vorlage für Maus und Tastatur. Die allgemeine
+Touch-Lösung bleibt ein eigener [TODO-Punkt](../../TODO.md#künftige-anwendungsfunktionen).
+
+### Administration
+
+| Ansicht und Stelle | Kandidaten für Absätze oder kürzere Texte | Tooltip oder Hinweis mit Mehrwert |
+| --- | --- | --- |
+| Benutzerverwaltung → Filter „Aktiv seit“ | `admin.users.filter.active_since_help` nach dem ersten Satz gliedern. Zuerst erklären, was der Filter einschließt. Danach erklären, wie er aufgehoben wird. | Der Hinweis liegt aktuell im `title` des Filtercontainers. Bei der Sichtung prüfen, ob der Umbruch mit Maus und Tastatur verständlich ankommt. Der Uhrzeit-Picker wird erst bei gültigem Datum aktiv. Bei Bedarf den Schritt „Zuerst Datum wählen“ am Feld erklären. |
+| Benutzerverwaltung → Editor und Tabellenaktionen | „Passwort leer lassen“ von den Regeln für ein neues Passwort trennen (`admin.users.password.helper.edit`). Bei Mailaktionen die Nutzung gespeicherter Daten vom Sperrgrund unterscheiden (`admin.users.accountMailActionsHint`). | Bearbeiten und Löschen haben bereits Aktionsnamen. Bei gesperrtem Löschen zwischen eigenem Konto und fehlender Berechtigung für ein Superadmin-Konto unterscheiden. Bei Mailaktionen den konkreten Grund anzeigen, etwa bereits bestätigte Adresse, fehlendes Portalpasswort oder Konto ohne Mailversand. Der allgemeine Hinweis ist bereits vorhanden. |
+| Konfiguration → Allgemein, Anmeldung und Sitzungen | Wartungsmodus nach normaler Nutzung, Adminzugang und Auswirkungen auf Registrierung/Reset gliedern. Beim Anmeldeversuchslimit Definition und Sperrverhalten trennen. Bei der Sitzungsgrenze die Erklärung zu gemeinsam genutzten Tabs absetzen. Schlüssel `adminView.config.entry.maintenance_mode.tooltip`, `login_attempts_limit.tooltip` und `max_sessions_per_user.tooltip` aus demselben Bereich. | Die Feldhilfe ist bereits vorhanden. Diese Hinweise gehören in die vorhandene Hilfe. |
+| Konfiguration → Mail, Token und Aufbewahrung | Bei Tokenfristen Aufbewahrung und Linkgültigkeit trennen. Bei Inbox- und Historienaufbewahrung Einheit und Bedeutung eines Leerwerts gruppieren. Beim Mailqueue-Retry Wiederholungsregel und unklaren Versand trennen (`email_queue_max_retry.tooltip`). | Bestehende Feldhilfe nutzen. Bei deaktivierter Frist für automatische Queue-Bereinigung auf den zugehörigen Schalter verweisen, falls die Abhängigkeit am Feld schwer erkennbar ist. |
+| Konfiguration → Anmeldeanbieter | Freigabe für neue Anmeldungen, Auswirkung auf laufende Sitzungen und Voraussetzungen für betroffene Nutzer gliedern (`admin.providers.hint`, `enableHelp`). In der Feldhilfe für Client-Secret Fundort, Ersetzen und Anzeige gespeicherter Werte trennen. | „Anbieter aktivieren“ ist ohne die benötigten Zugangsdaten gesperrt. Prüfen, ob die derzeitige Feldhilfe dort bereits deutlich genug erklärt, welcher Wert fehlt. |
+| Konfiguration → Zwei-Faktor-Schutz | `mfa.inactivity.help` in Frist und Verhalten während der Nutzung gliedern. Bei `mfa.save.hint` Wirksamkeit der Einstellung von der Bestätigung beim Speichern trennen. Beim Entwicklungshinweis Ausnahme und Sicherheitsfolgen getrennt lesbar machen. | Ein sichtbarer kurzer Hinweis kann erklären, wann das Fristfeld aktiv wird. Maßgeblich ist der Schalter zur erneuten Bestätigung nach Inaktivität. |
+| Mailwarteschlange → Bereinigungsassistent | Bei `admin.queueResolution.description` trennen, was die Bereinigung abschließt und warum eine bereits angenommene Mail trotzdem eintreffen kann. Bei `admin.queueCleanup.parametersScopeHint` aktuelle Auswahl und später hinzukommende Aufträge absetzen. Bei der Historienhilfe Speicherdauer und erfasste Angaben gliedern. | „Bereinigung starten“ ist bei laufendem oder wartendem Auftrag gesperrt. Die Statuskarte erklärt das bereits. Zusätzliche Hilfe nur erwägen, wenn der Bezug zur Aktion bei schmaler Darstellung schwer erkennbar ist. |
+| Mitteilungen → Erstellen und Vorschau | Bei `notifications.recipientsChanged` und `notifications.requestConflict` Zustand und nächsten Schritt auf engem Raum prüfen. Kurze zusammenhängende Meldungen können ein Absatz bleiben. | „Senden“ benötigt eine gültige Vorschau. Die vorhandene Vorab-Hilfe und das Status-Badge zuerst prüfen. Falls der Grund am Button unklar ist, sichtbar erklären, ob die Vorschau erstmals oder erneut geprüft werden muss. |
+| Ticketsystem → Liste und Detail | `support.subscriptionHint` nach Beobachten und Benachrichtigung beim Nutzerabschluss gliedern. Bei `support.jump.ticketNumber.hint` Suchumfang und Zurücksetzen der Filter trennen. Im Bestätigungsdialog für Entwicklerkonten die Wirkung und den Ablageort kurz gruppieren (`support.instructionsDevelopmentNotice`). | Der Sperrgrund für „Anleitung senden“ hat bereits einen Tooltip für Maus und Tastatur. Fokusansicht, Rückkehr und Aktualisieren haben ebenfalls einen Tooltip. Für den Filter-Button mit Statuszähler prüfen, ob ein kurzer Hinweis beim Auffinden der Aktion hilft. |
+
+### Portal und Konto
+
+| Ansicht und Stelle | Kandidaten für Absätze oder kürzere Texte | Tooltip oder Hinweis mit Mehrwert |
+| --- | --- | --- |
+| Postfach und Glockenvorschau | In den Systemmeldungen zu Passwort, E-Mail und Rollen Ereignis, Auswirkungen auf Sitzungen bzw. Oberfläche und nötige Reaktion trennen (`notifications.passwordChangedBody`, `passwordResetBody`, `emailChangedBody`, `rolesChangedBody`). Lesbarkeit in Vorschau und Detail gemeinsam beurteilen. | Die Glocke hat einen zugänglichen Namen mit Zähler. Ein kurzer Tooltip kann die reine Icon-Aktion sichtbarer erklären. Für „Alle als gelesen“ und „Gelesene entfernen“ gibt es bereits Tooltips. Nur bei unklarer Sperre einen Zustandsgrund ergänzen. |
+| Persönliche Daten → Profil speichern und Profilbild | In `accountSettings.save.failed` Ergebnis und nächsten Schritt trennen. Im Profilbilddialog Initialenmodus, neuen Zuschnitt und Zeitpunkt des Ersetzens gliedern (`account.avatar.keep.hint`). | Die laufende Speicherung sperrt mehrere Aktionen gemeinsam. Ein Status am Dialog genügt, falls eine Rückmeldung fehlt. Für sichtbare Schließen-Symbole die gemeinsame Entscheidung aus dem Testbedarf verwenden. |
+| Kontosicherheit → E-Mail und Passwort ändern | E-Mail-Dialog nach Gültigkeit bis zur Bestätigung und Folgen danach gliedern. Im Passwortdialog aktuelle und andere Sitzungen gegenüberstellen. Erfolgsmeldungen bei Bedarf in Änderung und Sicherheitsfolgen gliedern (`accountSettings.email.dialog.hint`, `accountSettings.password.dialog.hint`, `account.security.password.success`). | Bei ausgeschaltetem Mailversand zuerst prüfen, ob die vorhandene Erklärung für Entwicklungskonten am deaktivierten E-Mail-Button auch erreichbar ist. |
+| Kontosicherheit → Anmeldeanbieter und Authenticator | In `external.disconnect.hint` Auswirkungen auf Portalsitzungen von der Aussage zum Anbieterkonto trennen. `mfa.disable.hint` in Folgen des Entfernens und mögliche Sperre durch die 2FA-Regel gliedern. | Der letzte Anmeldeweg hat bereits einen sichtbaren Grund. Beim gesperrten „Authenticator entfernen“ prüfen, ob die jeweilige Ursache eindeutig und per Tastatur oder Touch erreichbar ist. Am Button gibt es bereits Tooltip-Texte. |
+| Geräte und Sitzungen | `sessions.management.hint` in Sitzungszählung und Folgen beim Abmelden gliedern. Den Erhalt der aktuellen Sitzung beim passenden Aktionshinweis lassen. | „Andere Sitzungen abmelden“ ist gesperrt, wenn keine andere Sitzung vorhanden ist. Nur bei Bedarf am Sammelbutton erklären. Die aktuelle Sitzung ist bereits als solche gekennzeichnet. |
+| Konto deaktivieren oder löschen | In `account.lifecycle.deactivateDescription` die unmittelbare Pause, Reaktivierungsfrist und spätere Löschung trennen. Im Bestätigungsdialog die Folgen vor der Aktion sichtbar lassen. | Die Folgen sind Teil der Entscheidung und gehören in die sichtbare Beschreibung. |
+| Wiederherstellungsanfrage → eigene Tickets | Den Hilfsablauf erläutern und den Hinweis zur Grenze der Identitätsprüfung (`support.noUnlock`) als eigenen Absatz absetzen. Den gemeinsam verwendeten Hinweis auch in der Adminansicht ansehen. | Die Auswahl und Abwahl auf Touch bleibt im TODO. Ein Hover-Tooltip wäre dort keine Bedienhilfe. |
+
+### Öffentliche Ansichten und Bestätigungsschritte
+
+| Ansicht und Stelle | Kandidaten für Absätze oder kürzere Texte | Tooltip oder Hinweis mit Mehrwert |
+| --- | --- | --- |
+| Anmeldung → Sperre und belegte Sitzungen | Bei `login.throttled.message` Sperre und nächsten Schritt trennen. Bei `login.sessions.limit.message` und `sessions.recovery.list.hint` die Aktion zum Freigeben eines Platzes von Hinweisen zu Tabs und gespeicherten Anmeldungen absetzen. | Prüfen, ob „Weiter“ im Schritt zur Sitzungsfreigabe direkt verständlich macht, wann wieder ein Platz frei ist. Die Anweisung soll am Schritt sichtbar sein. |
+| Registrierung, Passwort vergessen und Passwort zurücksetzen | In `registrationView.registration.unavailable_message` Betriebszustand und was mit dem Konto passiert ist vom nächsten Schritt trennen. Bei `forgotPasswordView.request_message` Auskunft zum Versand und Tipps bei ausbleibender Mail gliedern. Beim ungültigen Reset-Link den nächsten Schritt absetzen. | Keine zusätzliche Hilfe für die beschrifteten Standardaktionen einplanen. |
+| E-Mail bestätigen und Bestätigung erneut senden | Bei erfolgreicher E-Mail-Änderung Ergebnis, erneute Anmeldung und Sicherheitsbenachrichtigung gruppieren. Für `email.verification.wait` zwischen Wartezeit, offenem Versandauftrag und Kontakt zur Administration trennen. Der Text wird auch in der Benutzerverwaltung verwendet. | Hinweise zum erneuten Versand in der sichtbaren Meldung belassen. |
+| Zwei-Faktor-Einrichtung und Ersatzcodes | Speicheranweisung und einmalige Anzeige der Codes in `mfa.recovery.storage` gruppieren. Bei `mfa.download.failed` den erhaltenen Zugriff auf die Codes und die nächsten Optionen absetzen. | Kopier-Icons haben bereits Tooltips. „Weiter“ bleibt bis zur Bestätigung der Sicherung gesperrt. Die sichtbare Beziehung zwischen Schalter und Button bei der Sichtung prüfen. Die fehlende Einrichtungsmöglichkeit hat schon einen sichtbaren Hinweis. |
+| Wartung und ausstehende Konto-Reaktivierung | Auf der Wartungsseite Status und erlaubten Adminzugang trennen. Beim deaktivierten Konto den Reaktivierungsschritt mit Datum vom Hinweis auf die endgültige Löschung absetzen (`account.reactivationPending.instructions`). | Gesperrte Mailaktionen nur dann mit einer Zusatzhilfe versehen, wenn der Grund im vorhandenen sichtbaren Text fehlt. |
+
+### Umsetzung und Abnahme
+
+- [ ] Wenn die vorrangigen Aufgaben erledigt sind oder dort gerade kein sinnvoller
+  nächster Schritt möglich ist, die Vorschläge selbstständig umsetzen. Mit
+  „Aktiv seit“, gesperrten Mailaktionen in der Benutzerverwaltung und den
+  Sicherheitsmeldungen im Postfach beginnen. Pro geändertem Text oder neuem bzw.
+  geändertem Tooltip einen eigenen deutschen Commit erstellen. DE und EN für
+  dieselbe Stelle gemeinsam committen.
+- [ ] Je Änderung sechs Aufnahmen erstellen: vorher und nachher jeweils auf
+  Desktop-, Tablet- und Smartphone-Breite. Je Paar denselben Bildschirmbereich
+  im selben Zustand zeigen, bei Sperrgründen also dieselbe deaktivierte Aktion.
+  Die Vergleichsbilder auf Deutsch erstellen und Englisch zusätzlich ansehen.
+  Wenn Englisch sichtbar anders umbricht, dafür eigene Vergleichsbilder ergänzen.
+  Bilder außerhalb von Git im per `runs.directory` konfigurierten
+  [Ablageordner](../../browser-tests/README.md#ablageort-lokal-konfigurieren) speichern.
+- [ ] Zur Abnahme pro Commit die drei Bildpaare nebeneinander mit Commit-Hash und
+  kurzer Erläuterung zeigen. So lässt sich jede Stelle einzeln beurteilen und bei
+  Bedarf zurücknehmen. Die vorhandenen visuellen und sprachlichen Prüffälle für
+  die Sichtung nutzen.
