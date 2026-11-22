@@ -313,6 +313,7 @@ den geprüften Verträgen.
 | Dienste ohne Datenbank | 4 | 228 → 229 | Verifikations- und Reset-Einstiege sind benannt. Konfigurationszuordnungen werden einmal geprüft. Queuefehler vor dem Versand und bei der Adminmeldung behalten eigene Fälle. |
 | Persistenz und Transaktionen | 3 | 71 → 70 | Die gemeinsame Löschprüfung deckt abgelaufene Sitzungen, Kontodaten und die tatsächliche Bestätigungsmail ab. Adresswechsel, gesperrter Nachversand, Rollback und Rechteentzug bleiben eigenständig geprüft. |
 | Sicherheit und Sitzungen | 3 | 52 → 52 | Fehlende Anmeldung und unzulässige Anmeldedaten sind getrennt. CSRF- und Sitzungsrotation bleiben für drei Einstiege geprüft. Zwei gleichzeitige Anmeldungen erhalten in Summe genau einen Platz. |
+| Grundlagen | 3 | 107 → 99 | Eingaberegeln werden zentral an Grenzfällen geprüft. Die UI-Prüfung bestätigt die gemeinsame Regelverwendung. Docker-Zuordnungen für Dienstname und Basis-URL stehen als benannte Eingaben in der Falltabelle. |
 
 - [ ] Die Pakete nach Freigabe umsetzen. Je Paket die betroffenen Klassen vorher
   und nachher gezielt ausführen. Im Review die erhaltenen fachlichen Prüfungen,

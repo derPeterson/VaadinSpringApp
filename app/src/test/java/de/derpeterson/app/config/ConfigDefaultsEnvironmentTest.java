@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import java.io.IOException;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.support.ResourcePropertySource;
 import org.springframework.mock.env.MockEnvironment;
 
@@ -35,15 +35,19 @@ class ConfigDefaultsEnvironmentTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"service.name", "base.url"})
-  void dockerUsesTheSameEnvironmentMapping(String key) throws IOException {
-    MockEnvironment environment = environment(true);
-    environment.setProperty("APP_CFG_SERVICE_NAME", "Own Docker fixture");
-    environment.setProperty("APP_CFG_BASE_URL", "https://example.test/");
+  @CsvSource({
+    "service.name,APP_CFG_SERVICE_NAME,Own Docker fixture",
+    "base.url,APP_CFG_BASE_URL,https://example.test/"
+  })
+  void dockerUsesTheSameEnvironmentMapping(
+      String configurationKey, String environmentVariable, String configuredValue)
+      throws IOException {
+    MockEnvironment dockerEnvironment = environment(true);
+    dockerEnvironment.setProperty(environmentVariable, configuredValue);
 
     assertEquals(
-        "service.name".equals(key) ? "Own Docker fixture" : "https://example.test/",
-        environment.getRequiredProperty("app.config.defaults." + key));
+        configuredValue,
+        dockerEnvironment.getRequiredProperty("app.config.defaults." + configurationKey));
   }
 
   private MockEnvironment environment(boolean docker) throws IOException {

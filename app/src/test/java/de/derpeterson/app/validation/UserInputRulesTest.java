@@ -7,56 +7,72 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.data.validator.EmailValidator;
-import de.derpeterson.app.helper.ui.ValidationHelper;
 import java.time.Duration;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class UserInputRulesTest {
   @Test
-  void passwordAndBirthDateRulesRemainUnchanged() {
-    assertEquals("^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$", UserInputRules.PASSWORD_REGEX);
+  void passwordNeedsEightTrimmedCharactersAnUppercaseLetterAndASpecialCharacter() {
     assertTrue(UserInputRules.isPasswordSecure(" Password! "));
+    assertTrue(UserInputRules.isPasswordSecure("Abcdefg!"));
+    assertTrue(UserInputRules.isPasswordSecure("ABCDEF!G"));
+    assertTrue(UserInputRules.isPasswordSecure("Abc defg"));
+    assertFalse(UserInputRules.isPasswordSecure(" Abcdef! "));
     assertFalse(UserInputRules.isPasswordSecure("password!"));
+    assertFalse(UserInputRules.isPasswordSecure("Password1"));
+  }
+
+  @Test
+  void theCallerDecidesWhetherLeavingThePasswordBlankIsAllowed() {
     assertTrue(UserInputRules.isPasswordSecure(null, true));
     assertFalse(UserInputRules.isPasswordSecure(null, false));
-    assertTrue(UserInputRules.isBirthDateValid(LocalDate.now().minusDays(1)));
-    assertFalse(UserInputRules.isBirthDateValid(LocalDate.now()));
+    assertTrue(UserInputRules.isPasswordSecure("", true));
+    assertFalse(UserInputRules.isPasswordSecure("", false));
+    assertTrue(UserInputRules.isPasswordSecure("  ", true));
+    assertFalse(UserInputRules.isPasswordSecure("  ", false));
+    assertFalse(UserInputRules.isPasswordSecure("Abcdef!", true));
+    assertTrue(UserInputRules.isPasswordSecure(" Abcdefg! ", true));
+  }
+
+  @Test
+  void birthdayMayBeOmittedAndMustOtherwiseBeInThePast() {
+    LocalDate today = LocalDate.now();
+
+    assertTrue(UserInputRules.isBirthDateValid(today.minusDays(1)));
+    assertFalse(UserInputRules.isBirthDateValid(today));
+    assertFalse(UserInputRules.isBirthDateValid(today.plusDays(1)));
     assertTrue(UserInputRules.isBirthDateValid(null));
   }
 
-  @ParameterizedTest
-  @NullAndEmptySource
-  @ValueSource(
-      strings = {
-        " ",
-        "\t",
-        "Test",
-        " Test ",
-        "USER+tag@example.com",
-        " User@example.com ",
-        "invalid",
-        "a@b.c",
-        "a_b@some-domain.co"
-      })
-  void uiDelegatesPreserveExactlyThePureRules(String value) {
-    assertEquals(
-        UserInputRules.isRequiredTextValid(value), ValidationHelper.isRequiredTextValid(value));
-    assertEquals(UserInputRules.isEmailValid(value), ValidationHelper.isEmailValid(value));
-    // Vergleicht die zentrale Regel mit der bestehenden Flow-E-Mail-Regex; definiert keine zweite
-    // Passwortregel.
-    assertEquals(
-        value != null && !value.isBlank() && value.trim().matches(EmailValidator.PATTERN),
-        UserInputRules.isEmailValid(value));
-    assertEquals(UserInputRules.isPasswordSecure(value), ValidationHelper.isPasswordSecure(value));
-    assertEquals(UserInputRules.normalize(value), ValidationHelper.normalize(value));
+  @Test
+  void requiredTextMustContainANonWhitespaceCharacter() {
+    assertTrue(UserInputRules.isRequiredTextValid("  Hello  "));
+    assertTrue(UserInputRules.isRequiredTextValid("a"));
+    assertFalse(UserInputRules.isRequiredTextValid(null));
+    assertFalse(UserInputRules.isRequiredTextValid(""));
+    assertFalse(UserInputRules.isRequiredTextValid("  "));
+    assertFalse(UserInputRules.isRequiredTextValid("\t\n"));
+  }
+
+  @Test
+  void normalizationTrimsLowercasesAndUsesAnEmptyStringForMissingValues() {
+    assertEquals("", UserInputRules.normalize(null));
+    assertEquals("", UserInputRules.normalize(""));
+    assertEquals("", UserInputRules.normalize("  "));
+    assertEquals("hello", UserInputRules.normalize("Hello"));
+    assertEquals("hello world", UserInputRules.normalize("  Hello World  "));
+    assertEquals("test@example.com", UserInputRules.normalize("TEST@EXAMPLE.COM"));
   }
 
   @Test
   void shortEmailAddressesKeepTheExistingFlowPolicy() {
+    assertFalse(UserInputRules.isEmailValid(null));
+    assertFalse(UserInputRules.isEmailValid(""));
+    assertFalse(UserInputRules.isEmailValid("   "));
+    assertFalse(UserInputRules.isEmailValid("missing.example.test"));
     String[] localParts = {
       "a", "A_1.+-", "a.b", ".a", "a.", ".a.", "a..b", "ümlaut", "a b", "a@b", "a!b", "a\tb", ""
     };
