@@ -338,8 +338,9 @@ weiter. Der Katalog brauchte keinen zusätzlichen Fall.
 
 Der erste Durchgang hat die deutschen und englischen Oberflächentexte und ihre
 Aufrufer sowie vorhandene Tooltips und deaktivierte Aktionen im Java-Code
-untersucht. Die folgende Auswertung liefert Vorschläge je Ansicht. Die Wirkung
-in der laufenden Anwendung wird beim Vorher-Nachher-Vergleich beurteilt.
+untersucht. Die Filterhilfe „Aktiv seit“, der Sperrhinweis zum Passwort-Reset
+bei ausstehender E-Mail-Bestätigung und die Absätze in „Passwort geändert“ sind
+visuell abgenommen. Die folgenden Tabellen enthalten die weiteren Vorschläge.
 
 Bei einem Themenwechsel einen Absatz oder kurzen Zeilenumbruch erwägen, etwa
 zwischen Zustand, Auswirkung und nächstem Schritt. Zusammengehörige Sätze als
@@ -358,8 +359,8 @@ Touch-Lösung bleibt ein eigener [TODO-Punkt](../../TODO.md#künftige-anwendungs
 
 | Ansicht und Stelle | Kandidaten für Absätze oder kürzere Texte | Tooltip oder Hinweis mit Mehrwert |
 | --- | --- | --- |
-| Benutzerverwaltung → Filter „Aktiv seit“ | Die Hilfe erklärt die Filtergrenze und das Zurücksetzen in zwei Absätzen. Die Änderung ist bereit zur Sichtung. | Der Tooltip öffnet am Datums- und Uhrzeitfeld. Der Uhrzeit-Picker wird erst bei gültigem Datum aktiv. Bei Bedarf den Schritt „Zuerst Datum wählen“ am Feld erklären. |
-| Benutzerverwaltung → Editor und Tabellenaktionen | „Passwort leer lassen“ von den Regeln für ein neues Passwort trennen (`admin.users.password.helper.edit`). Die ausstehende E-Mail-Bestätigung wird beim Passwort-Reset als konkreter Sperrgrund angezeigt. | Bearbeiten und Löschen haben bereits Aktionsnamen. Bei gesperrtem Löschen zwischen eigenem Konto und fehlender Berechtigung für ein Superadmin-Konto unterscheiden. Weitere Sperrgründe für Mailaktionen sichten, etwa eine bereits bestätigte Adresse oder ein fehlendes Portalpasswort. |
+| Benutzerverwaltung → Filter „Aktiv seit“ | — | Der Uhrzeit-Picker wird erst bei gültigem Datum aktiv. Bei Bedarf den Schritt „Zuerst Datum wählen“ am Feld erklären. |
+| Benutzerverwaltung → Editor und Tabellenaktionen | „Passwort leer lassen“ von den Regeln für ein neues Passwort trennen (`admin.users.password.helper.edit`). | Bearbeiten und Löschen haben bereits Aktionsnamen. Bei gesperrtem Löschen zwischen eigenem Konto und fehlender Berechtigung für ein Superadmin-Konto unterscheiden. Weitere Sperrgründe für Mailaktionen sichten, etwa eine bereits bestätigte Adresse oder ein fehlendes Portalpasswort. |
 | Konfiguration → Allgemein, Anmeldung und Sitzungen | Wartungsmodus nach normaler Nutzung, Adminzugang und Auswirkungen auf Registrierung/Reset gliedern. Beim Anmeldeversuchslimit Definition und Sperrverhalten trennen. Bei der Sitzungsgrenze die Erklärung zu gemeinsam genutzten Tabs absetzen. Schlüssel `adminView.config.entry.maintenance_mode.tooltip`, `login_attempts_limit.tooltip` und `max_sessions_per_user.tooltip` aus demselben Bereich. | Die Feldhilfe ist bereits vorhanden. Diese Hinweise gehören in die vorhandene Hilfe. |
 | Konfiguration → Mail, Token und Aufbewahrung | Bei Tokenfristen Aufbewahrung und Linkgültigkeit trennen. Bei Inbox- und Historienaufbewahrung Einheit und Bedeutung eines Leerwerts gruppieren. Beim Mailqueue-Retry Wiederholungsregel und unklaren Versand trennen (`email_queue_max_retry.tooltip`). | Bestehende Feldhilfe nutzen. Bei deaktivierter Frist für automatische Queue-Bereinigung auf den zugehörigen Schalter verweisen, falls die Abhängigkeit am Feld schwer erkennbar ist. |
 | Konfiguration → Anmeldeanbieter | Freigabe für neue Anmeldungen, Auswirkung auf laufende Sitzungen und Voraussetzungen für betroffene Nutzer gliedern (`admin.providers.hint`, `enableHelp`). In der Feldhilfe für Client-Secret Fundort, Ersetzen und Anzeige gespeicherter Werte trennen. | „Anbieter aktivieren“ ist ohne die benötigten Zugangsdaten gesperrt. Prüfen, ob die derzeitige Feldhilfe dort bereits deutlich genug erklärt, welcher Wert fehlt. |
@@ -372,7 +373,7 @@ Touch-Lösung bleibt ein eigener [TODO-Punkt](../../TODO.md#künftige-anwendungs
 
 | Ansicht und Stelle | Kandidaten für Absätze oder kürzere Texte | Tooltip oder Hinweis mit Mehrwert |
 | --- | --- | --- |
-| Postfach und Glockenvorschau | „Passwort geändert“ zeigt Ereignis, Folgen für Sitzungen und nötige Reaktion in getrennten Absätzen. Dieselbe Gliederung für weitere Systemmeldungen prüfen (`passwordResetBody`, `emailChangedBody`, `rolesChangedBody`). Lesbarkeit in Vorschau und Detail gemeinsam beurteilen. | Die Glocke hat einen zugänglichen Namen mit Zähler. Ein kurzer Tooltip kann die reine Icon-Aktion sichtbarer erklären. Für „Alle als gelesen“ und „Gelesene entfernen“ gibt es bereits Tooltips. Nur bei unklarer Sperre einen Zustandsgrund ergänzen. |
+| Postfach und Glockenvorschau | Für weitere Systemmeldungen prüfen, ob sich Ereignis, Folgen und nötige Reaktion trennen lassen (`passwordResetBody`, `emailChangedBody`, `rolesChangedBody`). Lesbarkeit in Vorschau und Detail gemeinsam beurteilen. | Die Glocke hat einen zugänglichen Namen mit Zähler. Ein kurzer Tooltip kann die reine Icon-Aktion sichtbarer erklären. Für „Alle als gelesen“ und „Gelesene entfernen“ gibt es bereits Tooltips. Nur bei unklarer Sperre einen Zustandsgrund ergänzen. |
 | Persönliche Daten → Profil speichern und Profilbild | In `accountSettings.save.failed` Ergebnis und nächsten Schritt trennen. Im Profilbilddialog Initialenmodus, neuen Zuschnitt und Zeitpunkt des Ersetzens gliedern (`account.avatar.keep.hint`). | Die laufende Speicherung sperrt mehrere Aktionen gemeinsam. Ein Status am Dialog genügt, falls eine Rückmeldung fehlt. Für sichtbare Schließen-Symbole die gemeinsame Entscheidung aus dem Testbedarf verwenden. |
 | Kontosicherheit → E-Mail und Passwort ändern | E-Mail-Dialog nach Gültigkeit bis zur Bestätigung und Folgen danach gliedern. Im Passwortdialog aktuelle und andere Sitzungen gegenüberstellen. Erfolgsmeldungen bei Bedarf in Änderung und Sicherheitsfolgen gliedern (`accountSettings.email.dialog.hint`, `accountSettings.password.dialog.hint`, `account.security.password.success`). | Bei ausgeschaltetem Mailversand zuerst prüfen, ob die vorhandene Erklärung für Entwicklungskonten am deaktivierten E-Mail-Button auch erreichbar ist. |
 | Kontosicherheit → Anmeldeanbieter und Authenticator | In `external.disconnect.hint` Auswirkungen auf Portalsitzungen von der Aussage zum Anbieterkonto trennen. `mfa.disable.hint` in Folgen des Entfernens und mögliche Sperre durch die 2FA-Regel gliedern. | Der letzte Anmeldeweg hat bereits einen sichtbaren Grund. Beim gesperrten „Authenticator entfernen“ prüfen, ob die jeweilige Ursache eindeutig und per Tastatur oder Touch erreichbar ist. Am Button gibt es bereits Tooltip-Texte. |
@@ -391,21 +392,6 @@ Touch-Lösung bleibt ein eigener [TODO-Punkt](../../TODO.md#künftige-anwendungs
 | Wartung und ausstehende Konto-Reaktivierung | Auf der Wartungsseite Status und erlaubten Adminzugang trennen. Beim deaktivierten Konto den Reaktivierungsschritt mit Datum vom Hinweis auf die endgültige Löschung absetzen (`account.reactivationPending.instructions`). | Gesperrte Mailaktionen nur dann mit einer Zusatzhilfe versehen, wenn der Grund im vorhandenen sichtbaren Text fehlt. |
 
 ### Umsetzung und Abnahme
-
-#### Bereit zur Sichtung
-
-- Der **Tooltip beim Filter „Aktiv seit“ in der Benutzerverwaltung** erscheint
-  beim Tastaturfokus oberhalb des Feldes. Die drei Vorher-Nachher-Paare je Sprache
-  liegen im konfigurierten Ablageordner unter `tooltip-aktiv-seit-20261122-0532/vergleich.html`.
-- Der **Sperrhinweis zum Passwort-Reset in der Benutzerverwaltung** nennt die
-  ausstehende E-Mail-Bestätigung direkt unter den Mailaktionen. Die Vergleiche
-  liegen unter `mailhilfe-passwort-reset-20261122-0555/vergleich.html`.
-- Die **Systemmeldung „Passwort geändert“** gliedert Ergebnis, Sitzungsfolgen
-  und Sicherheitshinweis. Suchphrasen über Absatzgrenzen bleiben auffindbar.
-  Die Vergleiche samt mobiler Glockenvorschau liegen unter
-  `passwortmeldung-20261122-0610/vergleich.html`.
-
-#### Offene Schritte
 
 - [ ] Weitere Vorschläge nach Mehrwert umsetzen. Pro geändertem Text oder neuem bzw.
   geändertem Tooltip einen eigenen deutschen Commit erstellen. DE und EN für

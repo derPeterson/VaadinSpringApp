@@ -20,6 +20,9 @@ Direkteinstiege zu den wichtigsten Bereichen.
 - Benachrichtigungen, Kontoeinstellungen und „Was ist neu?“ sind direkt von der
   Portal-Startseite erreichbar.
 - Aktuelle und frühere Release-Notizen lassen sich nacheinander aus derselben Ansicht herunterladen.
+- In der Benutzerverwaltung ist die Hilfe zum Aktivitätsfilter per Tastatur
+  erreichbar. Ein Hinweis erklärt, wenn die ausstehende E-Mail-Bestätigung
+  den Versand eines Passwort-Reset-Links sperrt.
 
 #### Technische Änderungen
 
@@ -45,6 +48,9 @@ shortcuts to key areas.
 - Open notifications, account settings, and What's New directly from the
   portal home page.
 - Download current and earlier release notes consecutively from the same view.
+- In user management, the activity filter help is accessible from the keyboard.
+  A message explains when pending email verification prevents sending a password
+  reset link.
 
 #### Technical changes
 

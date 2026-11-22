@@ -35,9 +35,11 @@ Die Checkbox „Verifikation“ ist standardmäßig ausgewählt und erklärt den
 mit einem Hilfetext. Nur Superadmins können sie bei der Anlage abwählen und das
 Konto ausdrücklich ohne E-Mail-Nachweis bereitstellen. In den Benutzerdetails stehen Anlageweg und E-Mail-Nachweis
 getrennt. Berechtigte Admins können dort Bestätigungsmails und für geeignete Konten
-Passwortresetmails an die gespeicherte Adresse anfordern. Beim Speichern einer
-geänderten Adresse fordert die Benutzerverwaltung automatisch einen neuen
-Verifikationslink an. Konten mit „Nicht geprüft“ behalten ihre Ausnahme und erhalten
+Passwortresetmails an die gespeicherte Adresse anfordern. Bei ausstehender
+E-Mail-Bestätigung erklärt ein Hinweis unter den Mailaktionen, warum sich kein
+Passwort-Reset-Link senden lässt. Beim Speichern einer geänderten Adresse fordert
+die Benutzerverwaltung automatisch einen neuen Verifikationslink an. Konten mit
+„Nicht geprüft“ behalten ihre Ausnahme und erhalten
 keine Verifikationsmail; administrative Sperren bleiben wirksam. Unveränderte Adressen
 lösen keinen Versand aus. Der manuelle Button verwendet weiterhin die gespeicherte
 Adresse. Ein Mailauftrag ist keine Zustellbestätigung.
@@ -318,6 +320,9 @@ Suche nach Name/E-Mail, Zugangsstatus, Rollen, Anwesenheit und Aktivitätsgrenze
 einen Entwurf. Erst **Anwenden** übernimmt ihn; **Zurücksetzen** leert nur den Entwurf,
 Abbrechen und Escape erhalten die bisherigen Kriterien. Der Zähler nennt ausgewählte
 Filtergruppen. Datum und Uhrzeit bilden eine Gruppe; Uhrzeit ist ohne gültiges Datum deaktiviert.
+Der Tooltip zu „Letzte Aktivität ab“ erklärt, welche Aktivitäten der Filter
+einschließt und wie er aufgehoben wird. Er erscheint auch beim Tastaturfokus auf
+das Datumsfeld oder das aktivierte Uhrzeitfeld.
 
 Unter „Wann gilt die Änderung?“ erklärt jede Feldhilfe in der Konfiguration den
 Zeitpunkt und relevante Folgen für bestehende Sitzungen, Einträge oder laufende
