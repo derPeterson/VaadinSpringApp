@@ -2,10 +2,8 @@
 
 ## Ziel
 
-Allgemeine Optimierungspunkte im Portal und im Entwicklungsablauf sammeln.
-Jeder Punkt hält das beobachtete Verhalten, den erwarteten Nutzen, den Aufwand
-und eine passende Prüfung fest. Die Umsetzung einzelner Punkte wird nach der
-Sichtung gemeinsam festgelegt.
+Die optimierten Browserläufe in einer Vollrunde bestätigen, die Anwendungs-JUnit-
+Tests paketweise überarbeiten und anschließend den offenen Testbedarf abschließen.
 
 ## Vorrangig: Browserläufe wieder alltagstauglich machen
 
@@ -285,21 +283,61 @@ erhalten. Alle 124 Ausführungen vor und 127 nach dem Umbau waren erfolgreich.
 | `EmailQueueCleanupPersistenceTest` (32) | `roleRevocationBeforeTheFirstBatchFailsTheQueuedRunWithoutChangingClaims` und `revokedPendingActorFailsInsteadOfUsingTheWorkersMissingPrincipal` prüfen beide widerrufene Rechte vor der Verarbeitung. Der verzögerte Fall kann auch den einzelnen gespeicherten Lauf absichern. Die realen Datenbankprüfungen zu Kontozuständen und Rollback behalten. |
 | `AccountLifecycleServicePersistenceTest` (19) | Die beiden Löschtests wiederholen Teile des Aufbaus für Mail, Benachrichtigung und Sitzungen. Der breite Test für eigene, administrative und abgelaufene Löschung kann die noch eigenständigen Erwartungen zum abgelaufenen Sitzungsdatensatz und zur Queueaufnahme übernehmen. SQL-Fixtures nach Fachzweck benennen und Rollback separat prüfen. |
 
-- [ ] Auf Grundlage des abgenommenen Piloten entscheiden, welche weiteren
-  Fundstellen überarbeitet werden.
+### Geplante Arbeitspakete
 
-## Erste Prüfpunkte
+Der abgenommene Pilot liefert die Kriterien für die vollständige Sichtung der
+JUnit-Tests im Anwendungsmodul. Jede reguläre Testklasse einem Paket zuordnen und
+klassenweise prüfen. Bereits klare, fachlich eigenständige Fälle bleiben bestehen.
+Bei Doppelungen vor dem Streichen prüfen, welcher Test dieselbe Erwartung und
+dieselben relevanten Fehlergrenzen abdeckt. Die Anzahl der Tests ergibt sich aus
+den geprüften Verträgen.
 
-| Bereich | Ausgangspunkt | Zu prüfen |
-| --- | --- | --- |
-| Entwicklungsstart | Eine alte lokale Vorschau-Einstellung hat in IntelliJ die Build-Version der Release-Notizen überschrieben. | Prüfen, ob sich die wirksame Build-Version und die Herkunft einer abweichenden Einstellung bei der Diagnose schneller erkennen lassen. |
-| Mobile Bedienung | Für Auswahlaufhebung und Hilfetexte auf Touch-Geräten gibt es bereits [offene Punkte](../../TODO.md#künftige-anwendungsfunktionen). | An konkreten Dialogen und Listen prüfen, welche Aktionen auf schmalen Geräten schwer erreichbar sind und welche bestehenden Komponenten helfen. |
-| Ladezeiten | Ticketliste und Benachrichtigungseingang sind mögliche Messpunkte. | Zeiten mit isolierten Testdaten messen und erst anhand der Ergebnisse mögliche Engpässe bewerten. |
+1. **Oberflächen und Komponenten.** In `views` und `ui` mit Kontoeinstellungen
+   und Portalneuigkeiten beginnen. Meldungen, Aktionen, Fokus und Sprachwechsel
+   dort prüfen, wo sie zum Ablauf gehören. Exakte Designwerte der visuellen
+   Abnahme überlassen. Bestehende Hilfen für die Komponentensuche wiederverwenden.
+2. **Dienste ohne Datenbank.** Mit Mailwarteschlange, Verifikation und
+   Konfigurationskatalog beginnen. Benannte Eingaben und erwartete Ergebnisse
+   sichtbar halten. Identische Teilprüfungen aus Varianten herauslösen. Fachlich
+   unterschiedliche Grenzwerte, Vorlagen und Fehlerreaktionen erhalten.
+3. **Persistenz und Transaktionen.** Mit Kontoverifikation, Queuebereinigung und
+   Kontolebenszyklus beginnen. Gemeinsam genutzte Testdaten verständlich benennen.
+   Zusammenlegungen anhand der tatsächlichen Datenbankwirkungen prüfen. Rollback,
+   Sperren, Konkurrenz und Zustandswechsel als eigene Verträge erhalten.
+4. **Sicherheit und Sitzungen.** Anmeldung, Rollen, Zwei-Faktor-Schutz und CSRF
+   nach ihren erlaubten und abgelehnten Abläufen prüfen. Technische Koordination
+   bündeln und die fachliche Erwartung im Test sichtbar lassen. Neustart, Widerruf,
+   Sitzungsrotation und parallele Anmeldungen jeweils absichern.
+5. **Grundlagen und übrige Klassen.** Konfiguration, Textkatalog, Hilfsklassen,
+   Datenmodell und übrige reguläre Anwendungstests vervollständigen. Einfache
+   passende Prüfungen (etwa `LogSafetyTest`) als Beispiele beibehalten.
 
-Bestätigte Fehler kommen mit ihrem Nachtest in [BUGS.md](../../BUGS.md).
-Offene automatisierte Prüfungen bleiben im [Testbedarf](../testbedarf.md).
+- [ ] Die Pakete nach Freigabe umsetzen. Je Paket die betroffenen Klassen vorher
+  und nachher gezielt ausführen. Im Review die erhaltenen fachlichen Prüfungen,
+  entfernte Doppelungen und Änderungen der Fallzahl gegenüberstellen.
+- [ ] Zum Abschluss die reguläre Anwendungs-JUnit-Suite ausführen und das
+  Ergebnis gegen die gesichteten Klassen abgleichen. Browserläufe und echter
+  Mailversand gehören zu ihren eigenen Prüfaufträgen.
 
-## Offene Arbeit
+## Offenen Testbedarf abschließen
 
-- [ ] Prüfpunkte mit konkreten Beobachtungen ergänzen und nach Nutzen und Aufwand einordnen.
-- [ ] Die Ergebnisse gemeinsam sichten und die ersten Umsetzungspunkte auswählen.
+- [ ] Nach dem JUnit-Umbau alle Einträge im [Testbedarf](../testbedarf.md),
+  einschließlich wartender Punkte, mit der aktuellen Anwendung und vorhandenen
+  Abdeckung abgleichen. Alle sinnvollen und nach den Projektvorgaben umsetzbaren
+  Prüfungen abschließen. Ziel ist eine leere Liste, sobald die konkreten
+  Hindernisse für weiterhin notwendige Prüfungen geklärt sind.
+
+  - **Automatisieren:** Relevante Lücken auf der passenden Testebene schließen.
+    Vorhandene Fälle bevorzugt erweitern und gezielt nachprüfen. Browserfälle in
+    DE und EN auf demselben Anwendungsstand prüfen.
+  - **Begründet streichen:** Bereits abgedeckte, überholte oder praktisch
+    folgenlose Prüfungen aus der Liste nehmen. Im Abschlussreview kurz belegen,
+    welche bestehende Prüfung den Ablauf abdeckt oder warum der Eintrag keinen
+    ausreichenden Mehrwert bringt.
+  - **Gezielt manuell ergänzen:** Einen relevanten Ablauf nur dann in den
+    [manuellen Katalog](../manual-tests/README.md) übernehmen, wenn er sich von
+    Hand sinnvoller prüfen lässt. Zuerst einen vorhandenen Prüffall ergänzen.
+    Einen eigenen Fall nur für einen eigenständigen, wichtigen Prüfzweck anlegen.
+  - **Offen lassen:** Wichtige Prüfungen mit konkretem Hindernis im zentralen
+    Testbedarf belassen und den Grund sowie die Voraussetzung für die Fortsetzung
+    festhalten.
