@@ -372,7 +372,7 @@ Touch-Lösung bleibt ein eigener [TODO-Punkt](../../TODO.md#künftige-anwendungs
 
 | Ansicht und Stelle | Kandidaten für Absätze oder kürzere Texte | Tooltip oder Hinweis mit Mehrwert |
 | --- | --- | --- |
-| Postfach und Glockenvorschau | In den Systemmeldungen zu Passwort, E-Mail und Rollen Ereignis, Auswirkungen auf Sitzungen bzw. Oberfläche und nötige Reaktion trennen (`notifications.passwordChangedBody`, `passwordResetBody`, `emailChangedBody`, `rolesChangedBody`). Lesbarkeit in Vorschau und Detail gemeinsam beurteilen. | Die Glocke hat einen zugänglichen Namen mit Zähler. Ein kurzer Tooltip kann die reine Icon-Aktion sichtbarer erklären. Für „Alle als gelesen“ und „Gelesene entfernen“ gibt es bereits Tooltips. Nur bei unklarer Sperre einen Zustandsgrund ergänzen. |
+| Postfach und Glockenvorschau | „Passwort geändert“ zeigt Ereignis, Folgen für Sitzungen und nötige Reaktion in getrennten Absätzen. Dieselbe Gliederung für weitere Systemmeldungen prüfen (`passwordResetBody`, `emailChangedBody`, `rolesChangedBody`). Lesbarkeit in Vorschau und Detail gemeinsam beurteilen. | Die Glocke hat einen zugänglichen Namen mit Zähler. Ein kurzer Tooltip kann die reine Icon-Aktion sichtbarer erklären. Für „Alle als gelesen“ und „Gelesene entfernen“ gibt es bereits Tooltips. Nur bei unklarer Sperre einen Zustandsgrund ergänzen. |
 | Persönliche Daten → Profil speichern und Profilbild | In `accountSettings.save.failed` Ergebnis und nächsten Schritt trennen. Im Profilbilddialog Initialenmodus, neuen Zuschnitt und Zeitpunkt des Ersetzens gliedern (`account.avatar.keep.hint`). | Die laufende Speicherung sperrt mehrere Aktionen gemeinsam. Ein Status am Dialog genügt, falls eine Rückmeldung fehlt. Für sichtbare Schließen-Symbole die gemeinsame Entscheidung aus dem Testbedarf verwenden. |
 | Kontosicherheit → E-Mail und Passwort ändern | E-Mail-Dialog nach Gültigkeit bis zur Bestätigung und Folgen danach gliedern. Im Passwortdialog aktuelle und andere Sitzungen gegenüberstellen. Erfolgsmeldungen bei Bedarf in Änderung und Sicherheitsfolgen gliedern (`accountSettings.email.dialog.hint`, `accountSettings.password.dialog.hint`, `account.security.password.success`). | Bei ausgeschaltetem Mailversand zuerst prüfen, ob die vorhandene Erklärung für Entwicklungskonten am deaktivierten E-Mail-Button auch erreichbar ist. |
 | Kontosicherheit → Anmeldeanbieter und Authenticator | In `external.disconnect.hint` Auswirkungen auf Portalsitzungen von der Aussage zum Anbieterkonto trennen. `mfa.disable.hint` in Folgen des Entfernens und mögliche Sperre durch die 2FA-Regel gliedern. | Der letzte Anmeldeweg hat bereits einen sichtbaren Grund. Beim gesperrten „Authenticator entfernen“ prüfen, ob die jeweilige Ursache eindeutig und per Tastatur oder Touch erreichbar ist. Am Button gibt es bereits Tooltip-Texte. |
@@ -400,11 +400,14 @@ Touch-Lösung bleibt ein eigener [TODO-Punkt](../../TODO.md#künftige-anwendungs
 - Der **Sperrhinweis zum Passwort-Reset in der Benutzerverwaltung** nennt die
   ausstehende E-Mail-Bestätigung direkt unter den Mailaktionen. Die Vergleiche
   liegen unter `mailhilfe-passwort-reset-20261122-0555/vergleich.html`.
+- Die **Systemmeldung „Passwort geändert“** gliedert Ergebnis, Sitzungsfolgen
+  und Sicherheitshinweis. Suchphrasen über Absatzgrenzen bleiben auffindbar.
+  Die Vergleiche samt mobiler Glockenvorschau liegen unter
+  `passwortmeldung-20261122-0610/vergleich.html`.
 
 #### Offene Schritte
 
-- [ ] Gesperrte Mailaktionen in der Benutzerverwaltung und Sicherheitsmeldungen
-  im Postfach zuerst sichten. Pro geändertem Text oder neuem bzw.
+- [ ] Weitere Vorschläge nach Mehrwert umsetzen. Pro geändertem Text oder neuem bzw.
   geändertem Tooltip einen eigenen deutschen Commit erstellen. DE und EN für
   dieselbe Stelle gemeinsam committen.
 - [ ] Je Änderung sechs Aufnahmen erstellen: vorher und nachher jeweils auf

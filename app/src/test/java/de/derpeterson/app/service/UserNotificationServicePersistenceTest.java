@@ -1237,7 +1237,12 @@ class UserNotificationServicePersistenceTest {
         userNotificationService
             .searchInbox(userSession, ReadFilter.ALL, title, types, 0, 20)
             .getTotalElements());
-    String body = messageProperties.getNotificationsPasswordChangedBody().substring(0, 25);
+    // Ein Treffer bleibt auch bei einer Suchphrase über die Absatzgrenze erhalten.
+    String body =
+        messageProperties
+            .getNotificationsPasswordChangedBody()
+            .replace("\n\n", " ")
+            .substring(0, 60);
     types =
         de.derpeterson.app.i18n.UserNotificationTexts.findMatchingNotificationTypes(
             messageProperties, body);

@@ -88,7 +88,7 @@ public final class UserNotificationTexts {
         visibleNotificationText =
             getNotificationTitleText(messageProperties, notificationItem)
                 + " "
-                + getNotificationBodyText(messageProperties, notificationItem)
+                + getNotificationBodyText(messageProperties, notificationItem).replace("\n\n", " ")
                 + " "
                 + messageProperties.getNotificationsSourceSystem();
       }
