@@ -152,8 +152,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
             .getUI()
             .ifPresent(ui ->
                 ui.getPage()
-                    .setLocation(
-                        downloadButton.getElement().getAttribute(DOWNLOAD_URL_ATTRIBUTE))));
+                    .open(downloadButton.getElement().getAttribute(DOWNLOAD_URL_ATTRIBUTE))));
     return downloadButton;
   }
 

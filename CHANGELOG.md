@@ -19,6 +19,7 @@ Direkteinstiege zu den wichtigsten Bereichen.
 
 - Benachrichtigungen, Kontoeinstellungen und „Was ist neu?“ sind direkt von der
   Portal-Startseite erreichbar.
+- Aktuelle und frühere Release-Notizen lassen sich nacheinander aus derselben Ansicht herunterladen.
 
 #### Technische Änderungen
 
@@ -43,6 +44,7 @@ shortcuts to key areas.
 
 - Open notifications, account settings, and What's New directly from the
   portal home page.
+- Download current and earlier release notes consecutively from the same view.
 
 #### Technical changes
 

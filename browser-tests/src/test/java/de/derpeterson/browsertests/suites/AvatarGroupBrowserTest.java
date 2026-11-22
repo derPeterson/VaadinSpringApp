@@ -91,6 +91,9 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
       if (recipientCount == 7) {
         overflowAvatarLocator.click();
         verifyRecipientPopover(recipientEmails.getFirst());
+        verifyScrollableRecipientSelection(recipientEmails.getFirst(), recipientEmails.getLast());
+        assertThat(composePage.root().locator(".cosmos-notification-compose-recipient-summary"))
+            .hasText(uiTexts.getNotificationsSelectedUsers(recipientCount));
         Locator closeButton =
             browserPage.locator("#admin-notifications-preview-recipients .cosmos-overlay-close");
         assertThat(closeButton).hasAccessibleName(uiTexts.getNotificationsClose());
@@ -142,6 +145,27 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     assertThat(secondRow).hasAttribute("aria-pressed", "true");
     secondRow.click(new Locator.ClickOptions().setModifiers(List.of(KeyboardModifier.CONTROL)));
     assertThat(secondRow).hasAttribute("aria-pressed", "false");
+  }
+
+  private void verifyScrollableRecipientSelection(String firstEmail, String lastEmail) {
+    Locator recipientList = browserPage.locator("#admin-notifications-recipient-list");
+    Locator recipientButtons = recipientList.locator(".cosmos-recipient-button");
+    Locator firstRecipient =
+        recipientButtons.filter(new Locator.FilterOptions().setHasText(firstEmail));
+    Locator lastRecipient =
+        recipientButtons.filter(new Locator.FilterOptions().setHasText(lastEmail));
+    firstRecipient.click();
+    assertThat(firstRecipient).hasAttribute("aria-pressed", "true");
+
+    lastRecipient.scrollIntoViewIfNeeded();
+
+    assertTrue((Boolean) recipientList.evaluate("list => list.scrollTop > 0"));
+    assertThat(firstRecipient).hasAttribute("aria-pressed", "true");
+    lastRecipient.click(new Locator.ClickOptions().setModifiers(List.of(KeyboardModifier.CONTROL)));
+    assertThat(lastRecipient).hasAttribute("aria-pressed", "true");
+    firstRecipient.scrollIntoViewIfNeeded();
+    assertThat(firstRecipient).hasAttribute("aria-pressed", "false");
+    assertThat(lastRecipient).hasAttribute("aria-pressed", "true");
   }
 
   private void verifyRecipientPopover(String emailAddress) {

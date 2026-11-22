@@ -103,6 +103,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.User;
@@ -332,6 +333,83 @@ class TwoFactorFlowViewTest {
         messageProperties.getSupportMessageTooLong(SupportTicketService.MESSAGE_LIMIT));
     verify(ticketService, never())
         .replyToTicket(any(), anyLong(), anyLong(), anyString(), anyBoolean(), anyBoolean());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
+  void aBlankRecoveryRequestIsRejectedOnSubmitAndClearsOnCorrection(String language) {
+    openTwoFactorPage(language, false);
+    SupportTicketService ticketService = mock(SupportTicketService.class);
+    when(ticketService.listTicketsForViewer(mockHttpRequest, false)).thenReturn(List.of());
+    SupportTicketsComponent ticketsComponent =
+        new SupportTicketsComponent(messageProperties, ticketService, mockHttpRequest, false);
+    TextArea messageInput = (TextArea) find(ticketsComponent, "support-reply");
+    Button createRequestButton = (Button) find(ticketsComponent, "support-create");
+    assertTrue(createRequestButton.isVisible());
+    messageInput.setValue(" ");
+    assertFalse(messageInput.isInvalid());
+
+    createRequestButton.click();
+
+    assertTrue(messageInput.isInvalid());
+    assertTicketValidationMessage(messageProperties.getSupportRequestRequired());
+    verify(ticketService, never()).createRecovery(any(), anyString());
+
+    messageInput.setValue("Bitte um Unterstützung.");
+    assertFalse(messageInput.isInvalid());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "de,ACCESS_REVOKED", "en,ACCESS_REVOKED",
+    "de,TICKET_CLOSED", "en,TICKET_CLOSED",
+    "de,VERSION_CHANGED", "en,VERSION_CHANGED"
+  })
+  @SuppressWarnings("unchecked")
+  void aRejectedTicketReplyExplainsTheFailureAndKeepsItsDraft(
+      String language, ReplyRejection replyRejection) {
+    openTwoFactorPage(language, false);
+    SupportTicketService ticketService = mock(SupportTicketService.class);
+    Ticket ticket = filterTicket(1L, Status.IN_PROGRESS, 9L);
+    stubInbox(ticketService, List.of(ticket));
+    when(ticketService.administratorId(mockHttpRequest)).thenReturn(9L);
+    SupportTicketsComponent ticketsComponent =
+        new SupportTicketsComponent(messageProperties, ticketService, mockHttpRequest, true);
+    ((Grid<Ticket>) find(ticketsComponent, "support-ticket-grid"))
+        .asSingleSelect()
+        .setValue(ticket);
+    ticketsComponent.refreshTicketWorkspace();
+    TextArea messageInput = (TextArea) find(ticketsComponent, "support-reply");
+    Button sendReplyButton = (Button) find(ticketsComponent, "support-add-reply");
+    String draft = "Prepared reply";
+    messageInput.setValue(draft);
+    RuntimeException rejection =
+        switch (replyRejection) {
+          case ACCESS_REVOKED -> new AccessDeniedException("Role revoked");
+          case TICKET_CLOSED -> new IllegalStateException("Ticket has been closed");
+          case VERSION_CHANGED -> new OptimisticLockingFailureException("Ticket has changed");
+        };
+    when(ticketService.replyToTicket(
+            mockHttpRequest, ticket.id(), ticket.version(), draft, false, true))
+        .thenThrow(rejection);
+
+    sendReplyButton.click();
+
+    String expectedMessage =
+        replyRejection == ReplyRejection.VERSION_CHANGED
+            ? messageProperties.getSupportConflict()
+            : messageProperties.getSupportFailed();
+    assertTicketValidationMessage(expectedMessage);
+    assertEquals(draft, messageInput.getValue());
+    assertFalse(messageInput.isInvalid());
+    verify(ticketService)
+        .replyToTicket(mockHttpRequest, ticket.id(), ticket.version(), draft, false, true);
+  }
+
+  private enum ReplyRejection {
+    ACCESS_REVOKED,
+    TICKET_CLOSED,
+    VERSION_CHANGED
   }
 
   private void assertTicketValidationMessage(String expectedMessage) {

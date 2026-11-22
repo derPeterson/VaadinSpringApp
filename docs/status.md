@@ -69,6 +69,27 @@ Die regulären Anwendungstests meldeten 3288 bestandene Fälle und
 Die fünf gezielten Vorher-Nachher-Vergleiche stehen im
 [Optimierungsplan](planung/optimierung.md#paketprüfungen).
 
+## Gezielte Nachweise zum Testbedarf
+
+| Bereich | Nachweis |
+| --- | --- |
+| Portalneuigkeiten | `presentation` mit 6 bestandenen Fällen je Sprache. NEWS-01 prüft Seitennavigation am Desktop und das Menü bei 320 px, die anonyme Weiterleitung und Download-Sperre, das Öffnen des Archivs per Tastatur sowie Dateiname und UTF-8-Inhalt nach Sprachwechsel. Die Seite bleibt nach aufeinanderfolgenden Downloads bedienbar. |
+| Empfängervorschau | `avatar-group` mit 1 bestandenem Fall je Sprache. Der letzte Empfänger ist scrollbar erreichbar. Die Auswahl bleibt beim Scrollen erhalten, Strg+Klick auf eine andere Zeile wechselt die Anzeigeauswahl und lässt die Versandempfänger unverändert. |
+| Eigene Wiederherstellungsanfragen | `two-factor-instructions` mit 1 bestandenem Fall je Sprache. Drei echte Anfragen prüfen Enter, Leertaste, Mausklick, Strg+Klick und erhaltene Entwürfe. Die fünf sichtbaren Zeilen bei größeren Beständen sowie der Erhalt von Auswahlzuständen sind im Komponententest und in der bestehenden manuellen Abnahme belegt. |
+| Ticketvalidierung und Anleitung | `TwoFactorFlowViewTest` mit 91 bestandenen Fällen. Neu geprüft sind die leere Anfrage und abgelehnte Antworten bei Rechten, Status und Versionskonflikt. Fristgrenze, Mail-Sperre und Polling sind in den vorhandenen Dienst- und Komponententests belegt. Der Browserfall sendet eine Anleitung über den lokalen Testdienst. |
+| Konfiguration und Benutzerformular | `ConfigurationBrowserTest` und `UserManagementBrowserTest` prüfen repräsentative Fehler und Wiederholung. Die bestehenden JUnit-Fälle sichern unlesbare Zahlen und Geburtsdaten, Pflichtrollen, 2FA-Fristen und Übersetzung bei erhaltenem Entwurf ab. |
+| Native Löschaktionen | Das vorhandene Profilformular prüft das native X. Der erweiterte Ticketfall leert einen mehrzeiligen Entwurf per X und Escape und prüft den erhaltenen Entwurf nach Auswahlwechseln. |
+
+Je Browserpaar kam dasselbe App-Image zum Einsatz. Der Portalablauf und die Ticketprüfung liefen nach
+der Korrektur am neuen App-Image. Dazu kamen
+8 bestandene Fälle in `PortalReleaseNotesComponentTest`.
+
+Für zusätzliche Schließen-Tooltips und Links in globalen Meldungen gibt es
+derzeit keinen Anwendungsfall. Die vorhandenen zugänglichen Aktionsnamen
+bleiben abgedeckt. Links und Bilder in Portalnotizen benötigen bei tatsächlicher
+Verwendung eine passende Prüfung. Zusätzliche Varianten für native
+Browserzustände würden die hier geprüften fachlichen Abläufe wiederholen.
+
 ## Große Testrunde vom 20.11.2026
 
 Geprüft wurde der saubere Release-Kandidat `05814927` auf `main`.

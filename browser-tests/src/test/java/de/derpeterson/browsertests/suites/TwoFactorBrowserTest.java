@@ -10,6 +10,7 @@ import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
 import com.microsoft.playwright.options.ForcedColors;
+import com.microsoft.playwright.options.KeyboardModifier;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -2371,6 +2372,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(browserPage.locator("#support-request-count"))
           .hasText(uiTexts.getSupportRequestCount(2));
       UiActions.complete(browserPage, () -> browserPage.locator("#support-close").click());
+      verifyTicketSelectionKeepsReplyDraft(ticketNumber);
       new UserMenu(admin).signOut();
     }
     browserPage.navigate("/admin");
@@ -2382,6 +2384,64 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     browserPage.navigate("/admin?section=support&ticket=" + ticketNumber.substring(1));
 
     assertThat(browserPage.locator("#support-ticket-panel, #admin-nav-support")).hasCount(0);
+  }
+
+  private void verifyTicketSelectionKeepsReplyDraft(String oldestTicketNumber) {
+    Locator ticketList = browserPage.locator("#support-ticket-grid");
+    Locator createRequestButton = browserPage.locator("#support-create");
+    Locator replyInput = browserPage.locator("#support-reply textarea");
+    assertThat(createRequestButton).isVisible();
+    replyInput.fill("Dritte synthetische Wiederherstellungsanfrage");
+    UiActions.complete(browserPage, createRequestButton::click);
+    assertThat(browserPage.locator("#support-request-count"))
+        .hasText(uiTexts.getSupportRequestCount(3));
+
+    Locator selectedTicket = ticketList.locator(".support-user-ticket-button[aria-pressed=true]");
+    String newestTicketLabel = selectedTicket.getAttribute("aria-label");
+    Locator newestTicket =
+        ticketList.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(newestTicketLabel).setExact(true));
+    Locator oldestTicket =
+        ticketList
+            .locator(".support-user-ticket-button")
+            .filter(new Locator.FilterOptions().setHasText(oldestTicketNumber));
+    verifyNativeTicketReplyClears(replyInput);
+    String replyDraft = "Diese Antwort bleibt ein Entwurf.";
+    replyInput.fill(replyDraft);
+
+    ticketList.scrollIntoViewIfNeeded();
+    UiActions.complete(browserPage, () -> oldestTicket.press("Enter"));
+    assertThat(oldestTicket).hasAttribute("aria-pressed", "true");
+    UiActions.complete(browserPage, () -> newestTicket.press("Space"));
+
+    assertThat(newestTicket).hasAttribute("aria-pressed", "true");
+    assertThat(replyInput).hasValue(replyDraft);
+    UiActions.complete(
+        browserPage,
+        () ->
+            newestTicket.click(
+                new Locator.ClickOptions().setModifiers(List.of(KeyboardModifier.CONTROL))));
+    assertThat(newestTicket).hasAttribute("aria-pressed", "false");
+    UiActions.complete(browserPage, newestTicket::click);
+    assertThat(replyInput).hasValue(replyDraft);
+    UiActions.complete(browserPage, () -> browserPage.locator("#support-close").click());
+  }
+
+  private void verifyNativeTicketReplyClears(Locator replyInput) {
+    Locator replyField = browserPage.locator("#support-reply");
+    Locator clearReplyButton = replyField.locator("[part~=clear-button]");
+    String unsentMessage = "Erste Zeile\nZweite Zeile";
+    assertThat(clearReplyButton).not().isVisible();
+
+    replyInput.fill(unsentMessage);
+    clearReplyButton.click();
+    assertThat(replyInput).hasValue("");
+
+    replyInput.fill(unsentMessage);
+    replyInput.press("Escape");
+    assertThat(replyInput).hasValue("");
+    assertThat(clearReplyButton).not().isVisible();
   }
 
   private void verifyPublicAndInternalRecoveryReplies(Page admin, String assigneeName) {

@@ -4,13 +4,20 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static de.derpeterson.app.config.AppRouteConstants.ADMIN_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.HOME_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.LOGIN_ROUTE;
+import static de.derpeterson.app.config.AppRouteConstants.NEWS_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.Cookie;
 import de.derpeterson.browsertests.BrowserFixture;
@@ -26,7 +33,9 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import io.qameta.allure.playwright.AllurePlaywright;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -236,6 +245,100 @@ public class PresentationBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(urlPattern(ADMIN_ROUTE));
     new UserMenu(browserPage).selectTestLanguage();
     new LoginPage(browserPage).assertAdminSignedIn(BrowserTestAccounts.ADMIN_EMAIL);
+  }
+
+  @Test
+  @DisplayName("NEWS-01: Portalneuigkeiten und Markdown-Downloads sind auch mobil erreichbar")
+  @Story("Aktuelle und frühere Release-Notizen lesen")
+  void releaseNotesCanBeOpenedAndDownloadedInTheSelectedLanguage() throws IOException {
+    browserPage.navigate(path(NEWS_ROUTE));
+    assertThat(browserPage).hasURL(urlPattern(LOGIN_ROUTE));
+
+    LoginPage loginPage = new LoginPage(browserPage);
+    loginPage.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
+    UserMenu userMenu = new UserMenu(browserPage);
+    userMenu.selectTestLanguage();
+    browserPage.navigate(path(HOME_ROUTE));
+    UiActions.complete(
+        browserPage, () -> browserPage.locator("#account-nav-news [part=link]").click());
+    assertThat(browserPage).hasURL(urlPattern(NEWS_ROUTE));
+
+    browserPage.setViewportSize(320, 760);
+    browserPage.navigate(path(HOME_ROUTE));
+    UiActions.complete(
+        browserPage, () -> browserPage.locator("#account-navigation-toggle").click());
+    UiActions.complete(
+        browserPage, () -> browserPage.locator("#account-nav-news [part=link]").click());
+    assertThat(browserPage).hasURL(urlPattern(NEWS_ROUTE));
+    Locator releaseNotes = browserPage.locator("#portal-news-releases");
+    assertThat(releaseNotes).hasAttribute("lang", uiTexts.language());
+    assertTrue(
+        (Boolean)
+            browserPage.evaluate("document.documentElement.scrollWidth <= window.innerWidth"));
+
+    Locator latestRelease = releaseNotes.locator(".cosmos-news-release");
+    Locator latestDownload =
+        latestRelease.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getPortalNewsDownloadMarkdown()));
+    String displayedTitle = latestRelease.locator("h2").innerText();
+    assertReleaseDownload(latestRelease, latestDownload, displayedTitle, uiTexts.language());
+
+    Locator archiveEntry = releaseNotes.locator("vaadin-details").first();
+    Locator archiveDownload =
+        archiveEntry.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getPortalNewsDownloadMarkdown()));
+    assertThat(archiveDownload).not().isVisible();
+    archiveEntry.locator("vaadin-details-summary").press("Enter");
+    assertThat(archiveEntry).hasJSProperty("opened", true);
+    assertReleaseDownload(
+        archiveEntry,
+        archiveDownload,
+        archiveEntry.locator(".cosmos-news-archive-release-title").innerText(),
+        uiTexts.language());
+
+    UiTexts alternate = languages()[0];
+    userMenu.selectLanguage(alternate.language());
+    assertThat(releaseNotes).hasAttribute("lang", alternate.language());
+    String translatedTitle = latestRelease.locator("h2").innerText();
+    assertFalse(translatedTitle.equals(displayedTitle));
+    Locator translatedDownload =
+        latestRelease.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(alternate.getPortalNewsDownloadMarkdown()));
+    assertReleaseDownload(latestRelease, translatedDownload, translatedTitle, alternate.language());
+    assertThat(browserPage).hasURL(urlPattern(NEWS_ROUTE));
+
+    assertAnonymousRequestDoesNotDownload(translatedDownload.getAttribute("data-download-url"));
+  }
+
+  private void assertReleaseDownload(
+      Locator releaseRegion, Locator downloadButton, String displayedTitle, String language)
+      throws IOException {
+    String versionLabel = releaseRegion.locator("vaadin-badge").innerText();
+    String version = versionLabel.substring(versionLabel.lastIndexOf(' ') + 1);
+    String expectedFileName = "release-notes-%s-%s.md".formatted(version, language);
+
+    Download download = browserPage.waitForDownload(downloadButton::click);
+
+    assertNull(download.failure());
+    assertEquals(expectedFileName, download.suggestedFilename());
+    List<String> markdownLines = Files.readAllLines(download.path());
+    assertEquals("# " + displayedTitle, markdownLines.getFirst());
+    assertTrue(markdownLines.get(2).startsWith("Version " + version + " "));
+  }
+
+  private void assertAnonymousRequestDoesNotDownload(String downloadUrl) {
+    try (BrowserContext anonymous =
+        testBrowser.newContext(
+            new Browser.NewContextOptions()
+                .setBaseURL(System.getProperty("browser.tests.baseUrl")))) {
+      Page anonymousPage = anonymous.newPage();
+      Response response = anonymousPage.navigate(downloadUrl);
+      assertNull(response.headers().get("content-disposition"));
+      assertFalse(response.headers().getOrDefault("content-type", "").startsWith("text/markdown"));
+    }
   }
 
   private UiTexts[] languages() {

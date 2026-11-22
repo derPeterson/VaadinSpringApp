@@ -327,28 +327,12 @@ je Klasse gesichtet. 21 Klassen wurden geändert. Die gezielten Läufe kamen
 zusammen auf 680 → 672 bestandene Fälle. Der Anwendungs-Gesamtlauf ergab
 3288 bestandene Fälle und 2 optionale HTTPS-Skips.
 
-## Offenen Testbedarf abschließen
+## Offener Testbedarf – abgeschlossen
 
-- [ ] Nach dem JUnit-Umbau alle Einträge im [Testbedarf](../testbedarf.md),
-  einschließlich wartender Punkte, mit der aktuellen Anwendung und vorhandenen
-  Abdeckung abgleichen. Alle sinnvollen und nach den Projektvorgaben umsetzbaren
-  Prüfungen abschließen. Ziel ist eine leere Liste, sobald die konkreten
-  Hindernisse für weiterhin notwendige Prüfungen geklärt sind.
-
-  - **Automatisieren:** Relevante Lücken auf der passenden Testebene schließen.
-    Vorhandene Fälle bevorzugt erweitern und gezielt nachprüfen. Browserfälle in
-    DE und EN auf demselben Anwendungsstand prüfen.
-  - **Begründet streichen:** Bereits abgedeckte, überholte oder praktisch
-    folgenlose Prüfungen aus der Liste nehmen. Im Abschlussreview kurz belegen,
-    welche bestehende Prüfung den Ablauf abdeckt oder warum der Eintrag keinen
-    ausreichenden Mehrwert bringt.
-  - **Gezielt manuell ergänzen:** Einen relevanten Ablauf nur dann in den
-    [manuellen Katalog](../manual-tests/README.md) übernehmen, wenn er sich von
-    Hand sinnvoller prüfen lässt. Zuerst einen vorhandenen Prüffall ergänzen.
-    Einen eigenen Fall nur für einen eigenständigen, wichtigen Prüfzweck anlegen.
-  - **Offen lassen:** Wichtige Prüfungen mit konkretem Hindernis im zentralen
-    Testbedarf belassen und den Grund sowie die Voraussetzung für die Fortsetzung
-    festhalten.
+Die neue Abdeckung und die Gründe für entfallene Einträge stehen im
+[Prüfstand](../status.md#gezielte-nachweise-zum-testbedarf). Der
+[Testbedarf](../testbedarf.md) ist leer. Bestehende manuelle Prüffälle gelten
+weiter. Der Katalog brauchte keinen zusätzlichen Fall.
 
 ## Texte und Tooltips je Ansicht sichten
 
