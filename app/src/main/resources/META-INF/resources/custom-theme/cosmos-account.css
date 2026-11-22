@@ -690,7 +690,6 @@ vaadin-form-layout.account-profile-form {
     margin: 0;
     padding: 12px 24px;
     border-top: 1px solid var(--cosmos-border-color);
-    background: var(--cosmos-page-background);
     color: var(--cosmos-text-tertiary-color);
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
 }

@@ -533,6 +533,13 @@ behalten ihre freigegebenen Farben, einschließlich roter Löschwarnungen.
 bereit. Der Kopf bleibt oben; übriger Inhalt und Copyright scrollen im Dokument.
 `PortalSidebarPageLayout` ergänzt Identitätskarte und Kontonavigation.
 
+Öffentliche Seiten, Portal und Administration verwenden dieselben Hintergrundflächen
+für Servicekopf und Copyright. `cosmos-shell.css` setzt die gemeinsamen Werte aus
+`cosmos-tokens.css` ein. `--cosmos-frame-header-background` hat 92 % Deckkraft,
+`--cosmos-frame-footer-background` 76 %. Die Unschärfe des durchscheinenden
+Hintergrunds beträgt 8 px am Kopf und 5 px am Footer über die zugehörigen
+`--cosmos-frame-header-blur`- und `--cosmos-frame-footer-blur`-Werte.
+
 `PageNavigationComponent` nutzt `SideNav`/`SideNavItem`; die aktive Seite trägt
 `aria-current="page"`. `PageContentLayout` hält die Navigation bei den Inhalten der
 jeweiligen Portal- oder Adminseite. Auf schmalen Ansichten öffnet der Menübutton
@@ -550,8 +557,7 @@ Anbieter-Schnellzugänge: `cosmos-external-login.css`.
 
 - Gemeinsamer Servicekopf, DE-/EN-Auswahl, Inhaltsrahmen und Copyright.
 - Die öffentliche Startseite verwendet das Planetenmotiv und stellt drei Vorteile im
-  unteren Bereich der Einstiegskarte vor. Nur auf dieser Seite lassen Servicekopf
-  und Copyright den Hintergrund leicht durchscheinen.
+  unteren Bereich der Einstiegskarte vor.
 - „Login speichern“ ist ein nativer Switch, keine Checkbox.
 - Registrierung erlaubt Autovervollständigung beider E-Mail-Felder (`email`);
   beide Passwortfelder nutzen `new-password`. Passwortmanager können Hinweise übergehen.

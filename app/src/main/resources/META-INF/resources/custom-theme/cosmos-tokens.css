@@ -67,6 +67,10 @@ vaadin-menu-bar-submenu[theme~="cosmos"] {
     /* 1. SEMANTISCHE FARBEN / Rollen auf Basis der Cosmos-Palette (cosmos-palette.css).
      * 5pct/10pct/20pct sind transparente Kontrastflächen für Rahmen und Füllungen. */
     --cosmos-page-background: var(--cosmos-color-space);
+    --cosmos-frame-header-background: color-mix(in srgb, var(--cosmos-page-background) 92%, transparent);
+    --cosmos-frame-footer-background: color-mix(in srgb, var(--cosmos-page-background) 76%, transparent);
+    --cosmos-frame-header-blur: 8px;
+    --cosmos-frame-footer-blur: 5px;
     --cosmos-base-color: var(--cosmos-color-input);
     --cosmos-raised-background: var(--cosmos-color-raised);
     --cosmos-selection-background: var(--cosmos-color-selection);

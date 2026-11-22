@@ -11,16 +11,6 @@
     color: var(--cosmos-text-color);
     font: 400 var(--cosmos-font-size-m)/var(--cosmos-line-height-relaxed) var(--cosmos-font-family);
 }
-.cosmos-reference-public .public-header {
-    background: var(--cosmos-page-background);
-}
-.cosmos-reference-public[data-public-page="home"] > .cosmos-frame-header {
-    background: color-mix(in srgb, var(--cosmos-page-background) 92%, transparent);
-    backdrop-filter: blur(8px);
-}
-.cosmos-reference-public[data-public-page="home"] .public-header {
-    background: transparent;
-}
 .cosmos-reference-public .public-header-inner {
     display: flex;
     align-items: center;
@@ -386,14 +376,9 @@
     margin: 0;
     padding: 12px 24px;
     border-top: 1px solid var(--cosmos-border-color);
-    background: var(--cosmos-page-background);
     color: var(--cosmos-text-tertiary-color);
     font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
     text-align: center;
-}
-.cosmos-reference-portal.cosmos-reference-public[data-public-page="home"] > .cosmos-app-main > .cosmos-footer {
-    background: color-mix(in srgb, var(--cosmos-page-background) 76%, transparent);
-    backdrop-filter: blur(5px);
 }
 .cosmos-reference-public .public-panel .cosmos-panel-icon:has(> .cosmos-status-icon--warning) {
     color: var(--cosmos-warning-color);

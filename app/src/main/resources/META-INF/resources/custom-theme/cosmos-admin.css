@@ -611,7 +611,6 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-footer {
     margin: 0;
     padding: 12px 24px;
     border-top: 1px solid var(--cosmos-border-color);
-    background: var(--cosmos-page-background);
     text-align: center;
     font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
 }

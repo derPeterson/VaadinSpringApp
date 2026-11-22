@@ -18,8 +18,13 @@
     z-index: 40;
     flex: none;
     width: 100%;
-    background: var(--cosmos-page-background);
+    background: var(--cosmos-frame-header-background);
+    backdrop-filter: blur(var(--cosmos-frame-header-blur));
     border-bottom: 1px solid var(--cosmos-border-color);
+}
+.cosmos-page-frame > .cosmos-app-main > .cosmos-footer {
+    background: var(--cosmos-frame-footer-background);
+    backdrop-filter: blur(var(--cosmos-frame-footer-blur));
 }
 /* Gemeinsamer Inhaltsrahmen: Seitentitel, Navigation und Panels scrollen zusammen. */
 .cosmos-reference-portal .cosmos-app-main {
@@ -558,7 +563,8 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
     text-decoration: none;
 }
 .cosmos-reference-portal::part(navbar) {
-    background: var(--cosmos-page-background);
+    background: var(--cosmos-frame-header-background);
+    backdrop-filter: blur(var(--cosmos-frame-header-blur));
     border-bottom: 1px solid var(--cosmos-border-color);
 }
 .cosmos-reference-portal .cosmos-topbar {
@@ -570,7 +576,7 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
     padding: 0 32px;
     border: 0;
     box-shadow: none;
-    background: var(--cosmos-page-background);
+    background: transparent;
     gap: 16px;
 }
 .cosmos-reference-portal .cosmos-topbar-home {
