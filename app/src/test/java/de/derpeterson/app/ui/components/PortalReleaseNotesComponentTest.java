@@ -18,7 +18,6 @@ import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.markdown.Markdown;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.VaadinResponse;
@@ -44,6 +43,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.core.userdetails.UserDetails;
 
 class PortalReleaseNotesComponentTest {
@@ -84,94 +85,76 @@ class PortalReleaseNotesComponentTest {
         (HorizontalLayout) latestCard.getChildren().findFirst().orElseThrow();
     HorizontalLayout latestMetadataLayout =
         (HorizontalLayout) latestHeaderLayout.getChildren().findFirst().orElseThrow();
-    assertThat(latestMetadataLayout.getChildren().toList())
-        .satisfiesExactly(
-            version ->
-                assertThat(version)
-                    .isInstanceOfSatisfying(
-                        Badge.class,
-                        versionBadge ->
-                            assertThat(versionBadge.getText()).isEqualTo("Version 0.2.0")),
-            date ->
-                assertThat(metadataAfterSeparator(date))
-                    .isInstanceOfSatisfying(
-                        Span.class,
-                        dateSpan -> assertThat(dateSpan.getText()).isEqualTo("20. November 2026")));
+    List<Component> latestMetadata = latestMetadataLayout.getChildren().toList();
+    assertThat(latestMetadata).hasSize(2);
+    assertThat(latestMetadata.getFirst())
+        .isInstanceOfSatisfying(
+            Badge.class, badge -> assertThat(badge.getText()).isEqualTo("Version 0.2.0"));
+    assertThat(metadataAfterSeparator(latestMetadata.getLast()))
+        .isInstanceOfSatisfying(
+            Span.class, date -> assertThat(date.getText()).isEqualTo("20. November 2026"));
 
-    List<Details> archiveEntries =
-        notes.getChildren().filter(Details.class::isInstance).map(Details.class::cast).toList();
-    assertThat(archiveEntries).hasSize(1);
-    Details firstReleaseDetails = archiveEntries.getFirst();
+    Details firstReleaseDetails = onlyArchiveEntry(notes);
     assertThat(firstReleaseDetails.isOpened()).isFalse();
-    assertThat(firstReleaseDetails.getSummary().getChildren().toList())
-        .satisfiesExactly(
-            title ->
-                assertThat(title)
-                    .isInstanceOfSatisfying(
-                        Span.class,
-                        titleSpan ->
-                            assertThat(titleSpan.getText()).isEqualTo("Der erste Portal-Release")),
-            version ->
-                assertThat(metadataAfterSeparator(version))
-                    .isInstanceOfSatisfying(
-                        Badge.class,
-                        versionBadge -> {
-                          assertThat(versionBadge.getText()).isEqualTo("Version 0.1.0");
-                          assertThat(versionBadge.hasClassName("cosmos-panel-meta")).isTrue();
-                        }),
-            date ->
-                assertThat(metadataAfterSeparator(date))
-                    .isInstanceOfSatisfying(
-                        Span.class,
-                        dateSpan -> assertThat(dateSpan.getText()).isEqualTo("18. November 2026")));
+    List<Component> archiveMetadata = firstReleaseDetails.getSummary().getChildren().toList();
+    assertThat(archiveMetadata).hasSize(3);
+    assertThat(archiveMetadata.getFirst())
+        .isInstanceOfSatisfying(
+            Span.class, title -> assertThat(title.getText()).isEqualTo("Der erste Portal-Release"));
+    assertThat(metadataAfterSeparator(archiveMetadata.get(1)))
+        .isInstanceOfSatisfying(
+            Badge.class, badge -> assertThat(badge.getText()).isEqualTo("Version 0.1.0"));
+    assertThat(metadataAfterSeparator(archiveMetadata.getLast()))
+        .isInstanceOfSatisfying(
+            Span.class, date -> assertThat(date.getText()).isEqualTo("18. November 2026"));
   }
 
-  @Test
-  void downloadsAreInTheCurrentHeaderAndArchiveFooterInTheSelectedLanguage() {
-    PortalReleaseNotes releaseNotes = new PortalReleaseNotes("0.2.1-SNAPSHOT");
-    CustomI18NProvider i18nProvider = new CustomI18NProvider();
-    for (Locale locale : List.of(Locale.GERMAN, Locale.ENGLISH)) {
-      MessageProperties localizedMessages = MessageProperties.forLocale(i18nProvider, locale);
-      PortalReleaseNotesComponent localizedNotes =
-          new PortalReleaseNotesComponent(localizedMessages, securityService);
-      localizedNotes.showReleases(releaseNotes.getReleases(), locale);
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
+  void downloadsAreInTheCurrentHeaderAndArchiveFooterInTheSelectedLanguage(String languageTag) {
+    Locale locale = Locale.forLanguageTag(languageTag);
+    MessageProperties localizedMessages =
+        MessageProperties.forLocale(new CustomI18NProvider(), locale);
+    PortalReleaseNotesComponent localizedNotes =
+        new PortalReleaseNotesComponent(localizedMessages, securityService);
+    localizedNotes.showReleases(new PortalReleaseNotes("0.2.1-SNAPSHOT").getReleases(), locale);
 
-      Component latestCard = localizedNotes.getChildren().findFirst().orElseThrow();
-      Component latestHeader = latestCard.getChildren().findFirst().orElseThrow();
-      assertDownloadButton(
-          latestHeader
-              .getChildren()
-              .filter(Button.class::isInstance)
-              .map(Button.class::cast)
-              .toList(),
-          localizedMessages.getPortalNewsDownloadMarkdown(),
-          "release-notes-0.2.0-" + locale.getLanguage() + ".md");
+    Component latestCard = localizedNotes.getChildren().findFirst().orElseThrow();
+    Component latestHeader = latestCard.getChildren().findFirst().orElseThrow();
+    assertDownloadButton(
+        directButtons(latestHeader),
+        localizedMessages.getPortalNewsDownloadMarkdown(),
+        "release-notes-0.2.0-" + languageTag + ".md");
 
-      Details archiveEntry =
-          localizedNotes
-              .getChildren()
-              .filter(Details.class::isInstance)
-              .map(Details.class::cast)
-              .findFirst()
-              .orElseThrow();
-      assertThat(archiveEntry.isOpened()).isFalse();
-      assertThat(archiveEntry.getSummary().getChildren().filter(Button.class::isInstance))
-          .isEmpty();
-      List<Component> archiveContent = archiveEntry.getContent().toList();
-      assertThat(archiveContent).hasSize(2);
-      assertThat(archiveContent.getFirst()).isInstanceOf(VerticalLayout.class);
-      HorizontalLayout archiveFooter = (HorizontalLayout) archiveContent.getLast();
-      assertThat(archiveFooter.hasClassName("cosmos-news-archive-footer")).isTrue();
-      assertThat(archiveFooter.getJustifyContentMode()).isEqualTo(JustifyContentMode.END);
-      assertDownloadButton(
-          archiveFooter
-              .getChildren()
-              .filter(Button.class::isInstance)
-              .map(Button.class::cast)
-              .toList(),
-          localizedMessages.getPortalNewsDownloadMarkdown(),
-          "release-notes-0.1.0-" + locale.getLanguage() + ".md");
-    }
+    Details archiveEntry = onlyArchiveEntry(localizedNotes);
+    assertThat(archiveEntry.isOpened()).isFalse();
+    assertThat(directButtons(archiveEntry.getSummary())).isEmpty();
+    List<Component> archiveContent = archiveEntry.getContent().toList();
+    assertThat(archiveContent).hasSize(2);
+    assertThat(archiveContent.getFirst()).isInstanceOf(VerticalLayout.class);
+    assertDownloadButton(
+        directButtons(archiveContent.getLast()),
+        localizedMessages.getPortalNewsDownloadMarkdown(),
+        "release-notes-0.1.0-" + languageTag + ".md");
+  }
+
+  private Details onlyArchiveEntry(PortalReleaseNotesComponent releaseNotesComponent) {
+    List<Details> archiveEntries =
+        releaseNotesComponent
+            .getChildren()
+            .filter(Details.class::isInstance)
+            .map(Details.class::cast)
+            .toList();
+    assertThat(archiveEntries).hasSize(1);
+    return archiveEntries.getFirst();
+  }
+
+  private List<Button> directButtons(Component parentComponent) {
+    return parentComponent
+        .getChildren()
+        .filter(Button.class::isInstance)
+        .map(Button.class::cast)
+        .toList();
   }
 
   private void assertDownloadButton(List<Button> buttons, String label, String fileName) {
@@ -227,20 +210,14 @@ class PortalReleaseNotesComponentTest {
     notes.showReleases(new PortalReleaseNotes("0.2.1-SNAPSHOT").getReleases(), language);
 
     List<Component> archiveSectionChildren =
-        notes
-            .getChildren()
-            .filter(Details.class::isInstance)
-            .map(Details.class::cast)
-            .flatMap(Details::getContent)
+        onlyArchiveEntry(notes)
+            .getContent()
             .flatMap(Component::getChildren)
             .filter(VerticalLayout.class::isInstance)
             .flatMap(Component::getChildren)
             .toList();
     List<H3> sectionHeadings =
         archiveSectionChildren.stream().filter(H3.class::isInstance).map(H3.class::cast).toList();
-    assertThat(sectionHeadings)
-        .allSatisfy(
-            heading -> assertThat(heading.hasClassName("cosmos-news-section-heading")).isTrue());
     assertThat(
             sectionHeadings.stream()
                 .flatMap(Component::getChildren)

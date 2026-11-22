@@ -1,5 +1,6 @@
 package de.derpeterson.app.views;
 
+import static de.derpeterson.app.ComponentTestTree.streamComponentTree;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,7 +42,6 @@ import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.VaadinSession;
-import de.derpeterson.app.ComponentTestTree;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
 import de.derpeterson.app.helper.ui.NotificationHelper;
@@ -606,10 +606,6 @@ class AccountViewTest {
             .getElement()
             .getTextRecursively()
             .contains(messageProperties.getAccountSettingsTitle()));
-  }
-
-  private Stream<Component> streamComponentTree(Component rootComponent) {
-    return ComponentTestTree.streamComponentTree(rootComponent);
   }
 
   @ParameterizedTest

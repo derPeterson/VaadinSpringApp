@@ -305,6 +305,12 @@ den geprüften Verträgen.
    Datenmodell und übrige reguläre Anwendungstests vervollständigen. Einfache
    passende Prüfungen (etwa `LogSafetyTest`) als Beispiele beibehalten.
 
+### Paketprüfungen
+
+| Paket | Geänderte Klassen | Bestandene gezielte Fälle vorher → nachher | Im Review bestätigt |
+| --- | ---: | ---: | --- |
+| Oberflächen und Komponenten | 8 | 222 → 222 | Versionswechsel beim zweiten Profilspeichern, lokalisierte Downloads und Fehler beim Anlegen, Bearbeiten oder Löschen bleiben geprüft. Die Komponentensuche wird gemeinsam genutzt. Die feste Symbolzuordnung aus der Anbieteransicht entfällt. |
+
 - [ ] Die Pakete nach Freigabe umsetzen. Je Paket die betroffenen Klassen vorher
   und nachher gezielt ausführen. Im Review die erhaltenen fachlichen Prüfungen,
   entfernte Doppelungen und Änderungen der Fallzahl gegenüberstellen.

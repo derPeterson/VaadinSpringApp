@@ -1,5 +1,6 @@
 package de.derpeterson.app.ui.components;
 
+import static de.derpeterson.app.ComponentTestTree.streamComponentTree;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +18,7 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.server.VaadinSession;
+import de.derpeterson.app.ComponentTestTree;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -64,16 +66,11 @@ class AccountEmailChangeDialogTest {
     VaadinSession.setCurrent(null);
   }
 
-  private Stream<Component> streamComponentTree(Component rootComponent) {
-    return Stream.concat(
-        Stream.of(rootComponent), rootComponent.getChildren().flatMap(this::streamComponentTree));
-  }
-
   private Stream<Component> streamSlottedComponents(Element slotRootElement) {
     return slotRootElement
         .getChildren()
         .flatMap(childElement -> childElement.getComponent().stream())
-        .flatMap(this::streamComponentTree);
+        .flatMap(ComponentTestTree::streamComponentTree);
   }
 
   private Component findDialogComponentById(String componentId) {

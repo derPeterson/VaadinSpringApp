@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -51,6 +52,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.JsonNode;
@@ -101,32 +103,30 @@ class AccountSettingsComponentTest {
   }
 
   private Stream<Component> streamComponentTree(Component candidateComponent) {
-    if (candidateComponent instanceof TabSheet securityTabSheet) {
-      return Stream.concat(
-          Stream.of(securityTabSheet),
-          IntStream.range(0, securityTabSheet.getTabCount())
-              .mapToObj(securityTabSheet::getTabAt)
-              .flatMap(securityTab ->
-                  Stream.concat(
-                      streamComponentTree(securityTab),
-                      streamComponentTree(securityTabSheet.getComponent(securityTab)))));
-    }
-
-    Stream<Component> childComponents = ComponentTestTree.streamChildComponents(candidateComponent);
-    if (candidateComponent instanceof Dialog dialog) {
-      // Native Dialog-Footer gehören nicht zu Dialog.getChildren().
-      childComponents =
-          Stream.concat(
-              childComponents,
-              dialog
-                  .getFooter()
-                  .getElement()
-                  .getChildren()
-                  .flatMap(element -> element.getComponent().stream()));
-    }
-
     return Stream.concat(
-        Stream.of(candidateComponent), childComponents.flatMap(this::streamComponentTree));
+        Stream.of(candidateComponent),
+        streamAccountChildComponents(candidateComponent).flatMap(this::streamComponentTree));
+  }
+
+  private Stream<Component> streamAccountChildComponents(Component candidateComponent) {
+    if (candidateComponent instanceof TabSheet securityTabSheet) {
+      return IntStream.range(0, securityTabSheet.getTabCount())
+          .mapToObj(securityTabSheet::getTabAt)
+          .flatMap(
+              securityTab -> Stream.of(securityTab, securityTabSheet.getComponent(securityTab)));
+    }
+    Stream<Component> childComponents = ComponentTestTree.streamChildComponents(candidateComponent);
+    if (candidateComponent instanceof Dialog accountDialog) {
+      // Native Dialog-Footer gehören nicht zu Dialog.getChildren().
+      return Stream.concat(
+          childComponents,
+          accountDialog
+              .getFooter()
+              .getElement()
+              .getChildren()
+              .flatMap(element -> element.getComponent().stream()));
+    }
+    return childComponents;
   }
 
   private void selectAccountSection(AccountSection accountSection) {
@@ -456,25 +456,33 @@ class AccountSettingsComponentTest {
   @ValueSource(strings = {"de", "en"})
   void successUsesReturnedDataAndNewVersionForTheNextSave(String languageTag) {
     activeLocaleReference.set(Locale.forLanguageTag(languageTag));
-    ((TextField) findAccountComponentById("account-first-name")).setValue(" New ");
+    TextField firstNameTextField = (TextField) findAccountComponentById("account-first-name");
+    DatePicker birthDatePicker = (DatePicker) findAccountComponentById("account-birth-date");
+    ComboBox<?> languageComboBox = (ComboBox<?>) findAccountComponentById("account-language");
     LocalDate birthDate = LocalDate.of(1992, 3, 4);
-    ((DatePicker) findAccountComponentById("account-birth-date")).setValue(birthDate);
-    when(saveProfileFunction.apply(any()))
-        .thenReturn(new Profile(4L, "New", "Weber", birthDate, Locale.ENGLISH, Gender.OTHER));
+    firstNameTextField.setValue(" New ");
+    birthDatePicker.setValue(birthDate);
+    Profile savedProfile = new Profile(4L, "New", "Weber", birthDate, Locale.ENGLISH, Gender.OTHER);
+    when(saveProfileFunction.apply(any())).thenReturn(savedProfile);
+    InOrder saveOrder = inOrder(saveProfileFunction);
+
     clickSaveProfileButton();
 
-    verify(saveProfileFunction)
+    saveOrder
+        .verify(saveProfileFunction)
         .apply(new Changes(3L, " New ", "Weber", birthDate, Locale.GERMAN, Gender.OTHER));
     assertTrue(accountSettingsComponent.getElement().getTextRecursively().contains("New Weber"));
-    assertEquals("New", ((TextField) findAccountComponentById("account-first-name")).getValue());
-    assertEquals(
-        Locale.ENGLISH, ((ComboBox<?>) findAccountComponentById("account-language")).getValue());
+    assertEquals("New", firstNameTextField.getValue());
+    assertEquals(Locale.ENGLISH, languageComboBox.getValue());
     assertProfileSaveNotification(
         new MessageProperties(customI18NProvider).getAccountSettingsSaveSuccess(), false);
+
     clickSaveProfileButton();
 
-    verify(saveProfileFunction)
+    saveOrder
+        .verify(saveProfileFunction)
         .apply(new Changes(4L, "New", "Weber", birthDate, Locale.ENGLISH, Gender.OTHER));
+    saveOrder.verifyNoMoreInteractions();
     assertEquals("Alex", testUserEntity.getFirstName());
   }
 

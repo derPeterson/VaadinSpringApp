@@ -396,53 +396,61 @@ class AdminUserManagementSectionTest {
     verify(userService, times(2)).deleteUser(deletedUserEntity);
   }
 
-  private void submit(String operation, UserEntity testUserEntity) {
+  private void submit(UserMutation mutation, UserEntity testUserEntity) {
+    boolean deleting = mutation == UserMutation.DELETE;
     ReflectionTestUtils.invokeMethod(
-        userManagementSection,
-        operation.equals("delete") ? "deleteUser" : "openDialog",
-        testUserEntity);
-    Component dialog = operation.equals("delete") ? confirmationDialog() : dialog();
-    if (operation.equals("create")) {
-      descendants(dialog)
+        userManagementSection, deleting ? "deleteUser" : "openDialog", testUserEntity);
+    Component mutationDialog = deleting ? confirmationDialog() : dialog();
+    if (mutation == UserMutation.CREATE) {
+      descendants(mutationDialog)
           .filter(PasswordField.class::isInstance)
           .map(PasswordField.class::cast)
-          .forEach(field -> field.setValue("Password!"));
+          .forEach(passwordField -> passwordField.setValue("Password!"));
     }
-    String label =
-        operation.equals("delete")
+    String submitLabel =
+        deleting
             ? messageProperties.getPortalDeleteAction()
             : messageProperties.getAdminUsersSave();
     Button submitButton =
-        descendants(dialog)
+        descendants(mutationDialog)
             .filter(Button.class::isInstance)
             .map(Button.class::cast)
-            .filter(button -> button.getText().equals(label))
+            .filter(button -> button.getText().equals(submitLabel))
             .findFirst()
             .orElseThrow();
     click(submitButton);
   }
 
-  static Stream<Arguments> failures() {
-    return Stream.of(false, true)
-        .flatMap(german ->
-            Stream.of("create", "edit", "delete")
-                .flatMap(operation ->
-                    Stream.of(
-                            "version",
-                            "email",
-                            "admin",
-                            "argument",
-                            "unknown-argument",
-                            "unknown",
-                            "integrity",
-                            "null-message")
-                        .map(kind -> Arguments.of(german, operation, kind))));
+  private enum UserMutation {
+    CREATE,
+    EDIT,
+    DELETE
   }
 
-  private RuntimeException failure(String kind) {
-    return switch (kind) {
-      case "version" -> new OptimisticLockingFailureException("secret SELECT password FROM users");
-      case "email" ->
+  private enum MutationFailure {
+    VERSION,
+    DUPLICATE_EMAIL,
+    LAST_SUPERADMIN,
+    INVALID_FIELDS,
+    UNRECOGNIZED_ARGUMENT,
+    UNKNOWN_FAILURE,
+    UNKNOWN_CONSTRAINT,
+    NO_MESSAGE
+  }
+
+  static Stream<Arguments> mutationFailures() {
+    return Stream.of(Locale.ENGLISH, Locale.GERMAN)
+        .flatMap(locale ->
+            Stream.of(UserMutation.values())
+                .flatMap(mutation ->
+                    Stream.of(MutationFailure.values())
+                        .map(failure -> Arguments.of(locale, mutation, failure))));
+  }
+
+  private RuntimeException failure(MutationFailure failure) {
+    return switch (failure) {
+      case VERSION -> new OptimisticLockingFailureException("secret SELECT password FROM users");
+      case DUPLICATE_EMAIL ->
           new DataIntegrityViolationException(
               "secret SQL",
               new ConstraintViolationException(
@@ -450,11 +458,11 @@ class AdminUserManagementSectionTest {
                   new SQLException("secret SQL", "23505"),
                   "INSERT secret SQL",
                   "uk_users_email"));
-      case "admin" ->
+      case LAST_SUPERADMIN ->
           new IllegalStateException("Der letzte aktive Superadmin muss erhalten bleiben.");
-      case "argument" -> new IllegalArgumentException("Invalid password");
-      case "unknown-argument" -> new IllegalArgumentException("secret configuration argument");
-      case "integrity" ->
+      case INVALID_FIELDS -> new IllegalArgumentException("Invalid password");
+      case UNRECOGNIZED_ARGUMENT -> new IllegalArgumentException("secret configuration argument");
+      case UNKNOWN_CONSTRAINT ->
           new DataIntegrityViolationException(
               "secret FK SQL",
               new ConstraintViolationException(
@@ -462,90 +470,73 @@ class AdminUserManagementSectionTest {
                   new SQLException("secret FK SQL", "23503"),
                   "DELETE secret SQL",
                   "unknown_fk"));
-      case "null-message" -> new RuntimeException();
-      default -> new IllegalStateException("secret SQL configuration failure");
+      case NO_MESSAGE -> new RuntimeException();
+      case UNKNOWN_FAILURE -> new IllegalStateException("secret SQL configuration failure");
     };
   }
 
-  @ParameterizedTest
-  @MethodSource("failures")
+  @ParameterizedTest(name = "{1}: {2} ({0})")
+  @MethodSource("mutationFailures")
   void mutationCallbacksMapErrorsLogDetailsAndTranslateTheSameVisibleNotification(
-      boolean german, String operation, String kind) {
-    LanguageChangeEvent.fire(testUi, german ? Locale.GERMAN : Locale.ENGLISH);
-    RuntimeException failure = failure(kind);
-    if (operation.equals("delete")) {
-      doThrow(failure).when(userService).deleteUser(any());
-    } else if (operation.equals("create")) {
-      doThrow(failure).when(userService).createAdminUser(any(), any());
-    } else {
-      doThrow(failure).when(userService).updateAdminUser(any(), any(), any());
+      Locale initialLocale, UserMutation mutation, MutationFailure mutationFailure) {
+    LanguageChangeEvent.fire(testUi, initialLocale);
+    RuntimeException failure = failure(mutationFailure);
+    switch (mutation) {
+      case CREATE -> doThrow(failure).when(userService).createAdminUser(any(), any());
+      case EDIT -> doThrow(failure).when(userService).updateAdminUser(any(), any(), any());
+      case DELETE -> doThrow(failure).when(userService).deleteUser(any());
     }
-    submit(operation, user(operation.equals("create")));
-    String expected =
-        switch (kind) {
-          case "version" -> messageProperties.getBaseUserUpdateConflict();
-          case "email" ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteFailed()
-                  : messageProperties.getBaseValidationEmailExistsMessage();
-          case "admin" ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteLastSuperadmin()
-                  : messageProperties.getAdminUsersErrorLastActiveSuperadmin();
-          case "argument" ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteFailed()
-                  : messageProperties.getAdminUsersValidationCheckFields();
-          default ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteFailed()
-                  : messageProperties.getAdminUsersErrorSaveFailed();
-        };
-    Object notification =
-        ReflectionTestUtils.getField(NotificationHelper.getInstance(), "currentNotification");
-    assertNotification(expected);
 
+    submit(mutation, user(mutation == UserMutation.CREATE));
+
+    String initialMessage = expectedMutationMessage(mutation, mutationFailure);
+    Object visibleNotification =
+        ReflectionTestUtils.getField(NotificationHelper.getInstance(), "currentNotification");
+    assertNotification(initialMessage);
     assertTrue(
         logs.list.stream()
             .anyMatch(event ->
                 event.getThrowableProxy() != null
                     && Objects.equals(
                         event.getThrowableProxy().getMessage(), failure.getClass().getName())));
-    LanguageChangeEvent.fire(testUi, german ? Locale.ENGLISH : Locale.GERMAN);
 
+    Locale otherLocale = Locale.GERMAN.equals(initialLocale) ? Locale.ENGLISH : Locale.GERMAN;
+    LanguageChangeEvent.fire(testUi, otherLocale);
+
+    String translatedMessage = expectedMutationMessage(mutation, mutationFailure);
     assertSame(
-        notification,
+        visibleNotification,
         ReflectionTestUtils.getField(NotificationHelper.getInstance(), "currentNotification"));
-    String translated =
-        switch (kind) {
-          case "version" -> messageProperties.getBaseUserUpdateConflict();
-          case "email" ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteFailed()
-                  : messageProperties.getBaseValidationEmailExistsMessage();
-          case "admin" ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteLastSuperadmin()
-                  : messageProperties.getAdminUsersErrorLastActiveSuperadmin();
-          case "argument" ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteFailed()
-                  : messageProperties.getAdminUsersValidationCheckFields();
-          default ->
-              operation.equals("delete")
-                  ? messageProperties.getAdminUsersErrorDeleteFailed()
-                  : messageProperties.getAdminUsersErrorSaveFailed();
-        };
-
-    assertNotEquals(expected, translated);
-    assertNotification(translated);
-    if (operation.equals("delete")) {
-      verify(userService).deleteUser(any());
-    } else if (operation.equals("create")) {
-      verify(userService).createAdminUser(any(), any());
-    } else {
-      verify(userService).updateAdminUser(any(), eq(3L), any());
+    assertNotEquals(initialMessage, translatedMessage);
+    assertNotification(translatedMessage);
+    switch (mutation) {
+      case CREATE -> verify(userService).createAdminUser(any(), any());
+      case EDIT -> verify(userService).updateAdminUser(any(), eq(3L), any());
+      case DELETE -> verify(userService).deleteUser(any());
     }
+  }
+
+  private String expectedMutationMessage(UserMutation mutation, MutationFailure mutationFailure) {
+    boolean deleting = mutation == UserMutation.DELETE;
+    return switch (mutationFailure) {
+      case VERSION -> messageProperties.getBaseUserUpdateConflict();
+      case DUPLICATE_EMAIL ->
+          deleting
+              ? messageProperties.getAdminUsersErrorDeleteFailed()
+              : messageProperties.getBaseValidationEmailExistsMessage();
+      case LAST_SUPERADMIN ->
+          deleting
+              ? messageProperties.getAdminUsersErrorDeleteLastSuperadmin()
+              : messageProperties.getAdminUsersErrorLastActiveSuperadmin();
+      case INVALID_FIELDS ->
+          deleting
+              ? messageProperties.getAdminUsersErrorDeleteFailed()
+              : messageProperties.getAdminUsersValidationCheckFields();
+      case UNRECOGNIZED_ARGUMENT, UNKNOWN_FAILURE, UNKNOWN_CONSTRAINT, NO_MESSAGE ->
+          deleting
+              ? messageProperties.getAdminUsersErrorDeleteFailed()
+              : messageProperties.getAdminUsersErrorSaveFailed();
+    };
   }
 
   private void assertNotification(String expected) {
@@ -655,7 +646,7 @@ class AdminUserManagementSectionTest {
     if (guard.endsWith("delete")) {
       ReflectionTestUtils.invokeMethod(userManagementSection, "deleteUser", testUserEntity);
     } else {
-      submit("edit", testUserEntity);
+      submit(UserMutation.EDIT, testUserEntity);
     }
     String expected = guardText(guard);
     assertNotification(expected);
@@ -739,7 +730,7 @@ class AdminUserManagementSectionTest {
     } else {
       when(userService.wouldRemoveLastEnabledSuperadmin(any(), anyBoolean(), any()))
           .thenThrow(failure);
-      submit("edit", user(false));
+      submit(UserMutation.EDIT, user(false));
     }
     assertNotification(
         deleting

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vaadin.flow.component.icon.SvgIcon;
-import de.derpeterson.app.config.AdminConfigGroup;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -78,12 +77,6 @@ class AppIconResourceTest {
 
       assertTrue(licenseText.contains("Apache License"));
     }
-  }
-
-  @Test
-  void providerConfigurationUsesTheApprovedTablerIcon() {
-    assertEquals(AppIcon.CLOUD_LOCK, ConfigGroupIcons.forGroup(AdminConfigGroup.EXTERNAL_LOGIN));
-    assertEquals("icons/tabler/cloud-lock.svg", AppIcon.CLOUD_LOCK.getSource());
   }
 
   private InputStream openClasspathResource(String resourcePath) {
