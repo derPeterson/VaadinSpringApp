@@ -286,6 +286,7 @@ vaadin-dialog.admin-user-dialog::part(header-content) {
 }
 
 .admin-user-dialog .admin-user-password-hint {
+    white-space: pre-line;
     font-weight: var(--cosmos-font-weight-regular);
 }
 
