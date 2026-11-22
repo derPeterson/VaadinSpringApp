@@ -4,6 +4,11 @@
 
 ### DE
 
+#### Direkter Einstieg von der Portal-Startseite
+
+Die Portal-Startseite bietet direkten Zugriff auf Benachrichtigungen,
+Kontoeinstellungen und die Release-Notizen unter „Was ist neu?“.
+
 #### Technische Änderungen
 
 - Browser-Test-Suite deutlich gestrafft. Doppelte Abläufe zusammengeführt,
@@ -11,6 +16,11 @@
   gespeicherten Diagnosebelege erfolgreicher Tests reduziert.
 
 ### EN
+
+#### Quick access from the portal home page
+
+The portal home page offers direct access to notifications, account settings,
+and the release notes in What's New.
 
 #### Technical changes
 

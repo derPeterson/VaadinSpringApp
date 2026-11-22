@@ -148,9 +148,9 @@ public class AdminDashboardSection extends VerticalLayout {
                         AdminView.class,
                         QueryParameters.simple(Map.of("section", targetSectionKey))));
     textRefreshActions.add(() -> {
-      openSectionButton.setText(messageProperties.getAdminDashboardOpen());
-      openSectionButton.setAriaLabel(
-          shortcutNameSupplier.get() + ": " + messageProperties.getAdminDashboardOpen());
+      String openButtonText = messageProperties.getBaseOpenButton();
+      openSectionButton.setText(openButtonText);
+      openSectionButton.setAriaLabel(shortcutNameSupplier.get() + ": " + openButtonText);
     });
 
     Div shortcutCardDiv = new Div(shortcutIconDiv, shortcutTextDiv, openSectionButton);

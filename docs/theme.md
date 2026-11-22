@@ -546,8 +546,18 @@ jeweiligen Portal- oder Adminseite. Auf schmalen Ansichten öffnet der Menübutt
 die Navigation über dem Inhalt. Seitenwahl, Außenklick und Escape schließen sie.
 Beim Schließen kehrt der Fokus zum Menübutton zurück. Dialoge behalten ihr eigenes
 Escape-Verhalten.
-Startseite/Dashboard bieten echte Navigation, keine Beispielstatistiken.
+Die angemeldete Startseite zeigt das Planetenmotiv, Direkteinstiege zu
+Benachrichtigungen und Konto sowie eine eigene Vaadin-Karte für „Was ist neu?“.
+Die Karte verwendet den Sekundärbutton „Öffnen“ mit dem Symbol aus dem
+Admin-Dashboard. Die Anordnung steht in `cosmos-shell.css`.
 Leere Benachrichtigungslisten und Ladefehler bleiben unterschiedliche Zustände.
+
+Die Willkommenskarten der öffentlichen und angemeldeten Startseite verwenden die
+gemeinsamen Klassen für die blaue Zeile (`portal-home-kicker`, 12 px), die
+Hauptüberschrift (`portal-home-copy h2`, 30 bis 38 px) und den Fließtext
+(`portal-home-description`, 13 px). In `cosmos-shell.css` folgen sie den
+Abständen Space S (8 px) zur Hauptüberschrift, Space L (16 px) zum Fließtext
+und Space 2XL (24 px) zu den Buttons.
 
 ### Besucherportal in Vaadin
 

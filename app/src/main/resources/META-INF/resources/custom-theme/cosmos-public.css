@@ -417,27 +417,11 @@
     min-height: 0;
     padding: 40px 40px 24px;
 }
-.cosmos-reference-public .public-home .portal-home-copy {
-    font: 400 var(--cosmos-font-size-2xl)/var(--cosmos-line-height-l) var(--cosmos-font-family);
-}
-.cosmos-reference-public .public-home .portal-home-kicker {
-    margin: 0;
-    font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
-    letter-spacing: 0.05em;
-}
 .cosmos-reference-public .public-home .portal-home-copy h2 {
     max-width: 17ch;
-    margin: var(--cosmos-space-m) 0 var(--cosmos-space-l);
-    color: var(--cosmos-heading-color);
-    font: 700 clamp(var(--cosmos-font-size-display), 4vw, 54px)/var(--cosmos-line-height-tight)
-        var(--cosmos-font-family);
-    letter-spacing: -0.035em;
-    text-wrap: balance;
 }
 .cosmos-reference-public .public-home .portal-home-description {
     max-width: 460px;
-    margin: 0;
-    font: 400 var(--cosmos-font-size-m)/var(--cosmos-line-height-relaxed) var(--cosmos-font-family);
 }
 .cosmos-reference-public .public-home .portal-home-actions {
     display: grid;
@@ -445,7 +429,6 @@
     align-items: stretch;
     width: max-content;
     max-width: 100%;
-    margin-top: 22px;
     gap: 8px;
 }
 .cosmos-reference-public .public-home .portal-home-actions > vaadin-button {
@@ -552,9 +535,6 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 12px;
         padding: 24px;
-    }
-    .cosmos-reference-public .public-home .portal-home-copy h2 {
-        font-size: var(--cosmos-font-size-3xl);
     }
     .cosmos-reference-public .public-home .portal-home-art {
         grid-row: 1;

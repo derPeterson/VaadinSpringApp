@@ -773,8 +773,12 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
     box-shadow: none;
 }
 
-/* Angemeldete Startseite: dieselbe Illustration und Anordnung wie in der festen Referenz. */
-/* Startseitenversuch: Inhalt aus Stitch, ausschließlich im eigenen Bereich. */
+/* Startseiten: gemeinsames Planetenmotiv und eigener Einstieg zu den Release-Notizen. */
+
+.portal-home-content {
+    display: grid;
+    gap: var(--cosmos-space-l);
+}
 
 .portal-home-card {
     position: relative;
@@ -806,21 +810,28 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
     padding: 38px 32px;
     min-height: 380px;
 }
+.portal-home-content .portal-home-layout {
+    gap: var(--cosmos-space-2xl);
+    padding: var(--cosmos-space-xl) var(--cosmos-space-3xl);
+    min-height: 344px;
+}
 .portal-home-copy {
     min-width: 0;
 }
 .portal-home-kicker {
-    margin: 0 0 18px;
+    display: block;
+    margin: 0 0 var(--cosmos-space-s);
     color: var(--cosmos-primary-text-color);
-    font: 600 var(--cosmos-font-size-2xs)/var(--cosmos-line-height-copy) var(--cosmos-font-family);
-    letter-spacing: 0.16em;
+    font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
+    letter-spacing: 0.05em;
 }
 .portal-home-copy h2 {
-    margin: 0 0 18px;
+    margin: 0 0 var(--cosmos-space-l);
     color: var(--cosmos-heading-color);
-    font: 700 clamp(26px, 3vw, 38px)/1.17 var(--cosmos-font-family);
+    font: 700 clamp(var(--cosmos-font-size-heading-l), 3vw, 38px)/1.17 var(--cosmos-font-family);
     letter-spacing: -0.04em;
-    max-width: 13ch;
+    max-width: 18ch;
+    text-wrap: balance;
 }
 .portal-home-dot {
     color: var(--cosmos-color-primary);
@@ -836,7 +847,7 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 26px;
+    margin-top: var(--cosmos-space-2xl);
 }
 .portal-home-actions .portal-button {
     height: 36px;
@@ -886,19 +897,35 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
     max-width: 320px;
     height: auto;
 }
-.portal-home-note {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 15px 24px;
-    border-top: 1px solid var(--cosmos-border-color);
-    color: var(--cosmos-text-secondary-color);
-    font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-relaxed) var(--cosmos-font-family);
-    text-align: center;
+.portal-home-content .portal-home-art {
+    width: 100%;
+    max-width: 320px;
+    justify-self: center;
 }
-.portal-home-note > span:first-child {
-    color: var(--cosmos-primary-text-color);
+.portal-home-news-card {
+    --vaadin-card-background: var(--cosmos-card-background);
+    --vaadin-card-border-color: var(--cosmos-card-border);
+    --vaadin-card-border-width: var(--cosmos-border-width);
+    --vaadin-card-border-radius: var(--cosmos-card-radius);
+    --vaadin-card-padding: 0px;
+    min-width: 0;
+}
+.portal-home-news-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--cosmos-space-l);
+    padding: var(--cosmos-space-l) var(--cosmos-space-3xl);
+}
+.portal-home-news-content h2 {
+    margin: 0;
+    color: var(--cosmos-heading-color);
+    font: 700 var(--cosmos-font-size-2xl)/var(--cosmos-line-height-tight) var(--cosmos-font-family);
+}
+.portal-home-news-content p {
+    margin: var(--cosmos-space-xs) 0 0;
+    color: var(--cosmos-text-secondary-color);
+    font: 400 var(--cosmos-font-size-l)/var(--cosmos-line-height-copy) var(--cosmos-font-family);
 }
 @media (max-width: 1050px) and (min-width: 640px) {
     .portal-home-layout {
@@ -911,8 +938,8 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
         width: 100%;
         justify-self: center;
     }
-    .portal-home-copy h2 {
-        max-width: 20ch;
+    .portal-home-content .portal-home-art {
+        max-width: 260px;
     }
 }
 @media (max-width: 639px) {
@@ -922,20 +949,8 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
         gap: 0;
         min-height: 0;
     }
-    .portal-home-copy h2 {
-        font-size: var(--cosmos-font-size-heading-l);
-        max-width: 14ch;
-    }
-    .portal-home-description {
-        font-size: var(--cosmos-font-size-s);
-    }
-    .portal-home-kicker {
-        font-size: var(--cosmos-font-size-2xs);
-        margin-bottom: 16px;
-    }
     .portal-home-actions {
         gap: 8px;
-        margin-top: 22px;
     }
     .portal-home-actions .portal-button {
         font-size: var(--cosmos-font-size-xs);
@@ -945,9 +960,24 @@ vaadin-select[theme~="cosmos-status"] vaadin-select-list-box > vaadin-select-ite
         max-width: 250px;
         justify-self: center;
     }
-    .portal-home-note {
-        padding: 14px 18px;
-        font-size: var(--cosmos-font-size-2xs);
+    .portal-home-content .portal-home-layout {
+        gap: var(--cosmos-space-s);
+        padding: var(--cosmos-space-m) var(--cosmos-space-xl) var(--cosmos-space-2xl);
+        min-height: 0;
+    }
+    .portal-home-content .portal-home-art {
+        grid-row: 1;
+        max-width: 216px;
+    }
+    .portal-home-news-content {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: var(--cosmos-space-s) var(--cosmos-space-l);
+        padding-inline: var(--cosmos-space-xl);
+    }
+    .portal-home-news-content > vaadin-button {
+        grid-column: 2;
+        justify-self: start;
     }
 }
 @media (prefers-reduced-motion: reduce) {

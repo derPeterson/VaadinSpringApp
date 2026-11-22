@@ -1390,8 +1390,8 @@ public class MessageTexts {
     return getTranslation("portal.home.description");
   }
 
-  public String getPortalHomeNotice() {
-    return getTranslation("portal.home.notice");
+  public String getPortalHomeNewsDescription() {
+    return getTranslation("portal.home.news.description");
   }
 
   public String getHomeOverview() {
@@ -1635,6 +1635,10 @@ public class MessageTexts {
     return getTranslation("base.button.details");
   }
 
+  public String getBaseOpenButton() {
+    return getTranslation("base.button.open");
+  }
+
   public String getBaseLoginButton() {
     return getTranslation("base.login_button");
   }
@@ -1859,10 +1863,6 @@ public class MessageTexts {
 
   public String getAdminDashboardShortcutsHint() {
     return getTranslation("adminView.dashboard.shortcuts_hint");
-  }
-
-  public String getAdminDashboardOpen() {
-    return getTranslation("adminView.dashboard.open");
   }
 
   public String getAdminDashboardTitle() {
