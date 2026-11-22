@@ -178,19 +178,21 @@ eine entsprechend erreichbare Aktion.
 
 ## Tooltips auf Smartphones analysieren
 
-- Recherchieren, wie größere Webanwendungen und mobile Apps mit Tooltips
-  umgehen. An konkreten Beispielen vergleichen, wie Hilfe auf Touch-Geräten
-  erreichbar wird und ob sie dieselbe Oberfläche nutzen oder anders darstellen.
-- Wenige geeignete Möglichkeiten für unsere bestehende Vaadin-Oberfläche
-  gegenüberstellen. Dabei prüfen, welche Hinweise für die Bedienung nötig sind,
-  wie gut sich die Hilfe auf Touch-Geräten finden lässt und welcher Pflegeaufwand
-  entsteht. Grundlage bleibt eine gemeinsame Oberfläche für alle Geräte.
-- Die sinnvollste Möglichkeit an einer bestehenden Stelle veranschaulichen,
-  zum Beispiel am Datums- und Zeitfilter in der Benutzerverwaltung. Eine
-  kleine Vorschau für die gemeinsame Entscheidung vorbereiten.
+| Muster | Bewertung für dieselbe Vaadin-Oberfläche |
+| --- | --- |
+| Sichtbare Feldhilfe | Für notwendige Erklärungen am Feld oder bei einer gesperrten Aktion. Kein zusätzlicher Klick. [Atlassian Design](https://atlassian.design/components/tooltip/usage) |
+| Aufklappbare Hilfe | Für längere ergänzende Informationen. Ein beschriftetes `Details` lässt sich mit Touch und Tastatur öffnen. [GOV.UK Design System](https://design-system.service.gov.uk/components/details/) |
+| Antippbarer Info-Button | Für einzelne kompakte Stellen mit wenig Platz. Vaadin bietet dafür einen manuell auslösbaren Tooltip. Ein sprechender Name und eine erkennbare Hilfeaktion bleiben nötig. [Vaadin Tooltip](https://vaadin.com/docs/latest/components/tooltip#triggering-manually) |
+| Nativer Tooltip | Weiter für ergänzende Kurzinfos und erkennbare Icon-Aktionen. GitHubs Primer weist auf die eingeschränkte Auffindbarkeit bei Touch hin. [GitHub Primer](https://primer.style/product/components/tooltip/accessibility/) |
+| Langes Drücken | Android Compose bietet es für native Tooltips an. Für die Webanwendung wäre die versteckte Geste als einziger Zugang zu Feldhilfe schlecht auffindbar. [Android Developers](https://developer.android.com/develop/ui/compose/components/tooltip) |
 
-Recherche und Vorschau beginnen nach dem Startschuss. Die Entscheidung über
-eine Änderung an der Anwendung folgt nach der gemeinsamen Sichtung.
+**Vorschlag:** Wichtige Hinweise als kurzen sichtbaren Text an Feld oder Aktion
+setzen. Längere Ergänzungen bei Bedarf aufklappbar machen. Für den vorhandenen
+Aktivitätsfilter gibt es eine klickbare Vorschau mit sichtbarer Feldhilfe und
+einer zweiten Variante zum Aufklappen. Die sichtbare Feldhilfe ist hier der
+Favorit, weil beide Sätze beim Anwenden oder Aufheben des Filters helfen.
+Zur gemeinsamen Sichtung steht aus, welche Variante in die Anwendung übernommen
+wird. Grundlage bleibt eine gemeinsame Anwendung für alle Geräte.
 
 ## Verlauf der Mailqueue-Bereinigung als Prototyp anzeigen
 
