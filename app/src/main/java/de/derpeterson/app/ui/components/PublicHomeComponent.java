@@ -55,7 +55,7 @@ public class PublicHomeComponent extends Div {
             authenticationActionsDiv);
     welcomeContentDiv.addClassName("portal-home-copy");
 
-    Image planetImage = new Image("icons/portal-home.svg", "");
+    Image planetImage = new Image("icons/portal-home-public.svg", "");
     planetImage.addClassName("portal-home-planet");
     Div planetArtDiv = new Div(planetImage);
     planetArtDiv.addClassName("portal-home-art");
