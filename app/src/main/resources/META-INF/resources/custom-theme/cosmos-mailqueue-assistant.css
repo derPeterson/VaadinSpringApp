@@ -1,5 +1,8 @@
 /* Lokale Anordnung aus der freigegebenen Mailqueue-Skizze; Controls bleiben Cosmos. */
 /* Header, Reiter und Footer schließen in der Queue ohne äußere Zwischenräume an. */
+#admin-mail-queue-resolution .cosmos-security-warning > span {
+    white-space: pre-line;
+}
 .cosmos-config-form:has(> #admin-queue-tabs:not([hidden])) {
     gap: 0;
 }
