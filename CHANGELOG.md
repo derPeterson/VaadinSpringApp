@@ -4,7 +4,19 @@
 
 ### DE
 
+##### Weitere Verbesserungen
+
+- Im Profilmenü und in der Profilkarte der Seitennavigation bleiben lange Namen
+  und E-Mail-Adressen vollständig lesbar. Bei wenig Platz erscheinen die Angaben
+  unter dem Profilbild.
+
 ### EN
+
+##### Further improvements
+
+- Long names and email addresses remain fully readable in the profile menu and
+  the sidebar profile card. When space is limited, the details appear below the
+  profile picture.
 
 ## [0.3.0] - 2026-11-23
 

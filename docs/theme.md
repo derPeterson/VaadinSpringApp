@@ -949,10 +949,14 @@ zeigen solche Hinweise bei Bedarf in der nativen Card-Fußzeile mit
 erklärt eine Notification das Ergebnis direkt nach der Aktion. Tooltips können
 die Erklärung für Maus und Tastatur ergänzen.
 
-Name/E-Mail im Header, in Profilkarte, Benutzermenü und Löschbestätigung werden nach
-verfügbarer Breite begrenzt. Normal ist eine Zeile mit Ellipse; im mobilen Löschdialog
-höchstens zwei Zeilen je Angabe. Gespeicherte Werte werden nicht gekürzt. Tooltips zeigen
-vollständige Werte bei Hover oder Tastaturfokus.
+Name und E-Mail erscheinen im Header einzeilig mit Ellipse bei Überlauf.
+Im geöffneten Benutzermenü und in der Profilkarte der Seitennavigation misst
+`CosmosProfileIdentityLayout`, ob beide Angaben neben dem Avatar Platz haben.
+Bei Überlauf stehen Avatar, vollständiger Name, E-Mail und Statusbadge zentriert
+untereinander. Das gilt unabhängig von der Bildschirmgröße. Gestaltungsregeln
+stehen in `cosmos-shell.css`. Im mobilen Löschdialog sind es höchstens zwei
+Zeilen je Angabe. Tooltips zeigen die vollständigen Werte bei Hover oder
+Tastaturfokus.
 Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger vor.
 
 ### Formatierte Textfelder

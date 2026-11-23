@@ -127,7 +127,7 @@ public class UserPopoverMenu {
     return userMenuPopover;
   }
 
-  private Div createIdentity() {
+  private CosmosProfileIdentityLayout createIdentity() {
     overlayIcon =
         new OverlayUserIcon(messageProperties, currentUser, currentStatus, IconSize.PIXEL_96, true);
     overlayIcon.addClassNames("user-popover-avatar", "portal-menu-avatar");
@@ -147,12 +147,11 @@ public class UserPopoverMenu {
 
     Div accountBadgesDiv = new Div(menuPresenceBadge);
     accountBadgesDiv.addClassName("portal-menu-badges");
-    Div accountIdentityDiv = new Div(profileNameSpan, accountEmailSpan, accountBadgesDiv);
-    accountIdentityDiv.addClassName("portal-menu-identity-copy");
-
-    Div identityHeaderDiv = new Div(overlayIcon, accountIdentityDiv);
-    identityHeaderDiv.addClassName("portal-menu-identity");
-    return identityHeaderDiv;
+    CosmosProfileIdentityLayout identityLayout =
+        new CosmosProfileIdentityLayout(
+            overlayIcon, profileNameSpan, accountEmailSpan, accountBadgesDiv);
+    identityLayout.addClassName("portal-menu-identity");
+    return identityLayout;
   }
 
   private VerticalLayout createStatusOptions() {

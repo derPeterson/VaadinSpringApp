@@ -40,16 +40,20 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
     AdminUsersPage usersPage = new AdminUsersPage(browserPage);
     String firstName = "Alexandermatthias".repeat(3);
     String lastName = "Langnamennachname".repeat(3);
+    String accountId = UUID.randomUUID().toString();
+    // Mit der kurzen Adresse kann die Desktop-Ansicht nach der Namensänderung zurückwechseln.
     String accountEmailAddress =
-        "identity-"
-            + UUID.randomUUID()
-            + "@"
-            + "d".repeat(60)
-            + "."
-            + "e".repeat(60)
-            + "."
-            + "f".repeat(60)
-            + ".test";
+        viewportWidth == 1280
+            ? "id-" + accountId.substring(0, 8) + "@x.test"
+            : "identity-"
+                + accountId
+                + "@"
+                + "d".repeat(60)
+                + "."
+                + "e".repeat(60)
+                + "."
+                + "f".repeat(60)
+                + ".test";
     usersPage.createActiveUser(accountEmailAddress, BrowserTestAccounts.USER_PASSWORD);
     AdminUserDialog editUserDialog = usersPage.openEdit(accountEmailAddress);
     editUserDialog.firstName().fill(firstName);
@@ -87,29 +91,19 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
       UserMenu accountUserMenu = new UserMenu(accountBrowserPage);
       accountUserMenu.open();
       assertThat(accountBrowserPage.locator("vaadin-popover.portal-user-menu-popover")).isFocused();
-      assertIdentityText(
+      assertStackedIdentity(
           accountBrowserPage,
-          accountBrowserPage.locator(".portal-menu-name"),
+          accountBrowserPage.locator(".portal-menu-identity"),
           firstName + " " + lastName,
-          1);
-      assertIdentityText(
-          accountBrowserPage,
-          accountBrowserPage.locator(".portal-menu-email"),
-          accountEmailAddress,
-          1);
+          accountEmailAddress);
       accountUserMenu.close();
 
       setMobileSidebarOpened(accountBrowserPage, true);
-      assertIdentityText(
+      assertStackedIdentity(
           accountBrowserPage,
-          accountBrowserPage.locator(".account-summary-name"),
+          accountBrowserPage.locator(".account-summary-row"),
           firstName + " " + lastName,
-          1);
-      assertIdentityText(
-          accountBrowserPage,
-          accountBrowserPage.locator(".account-summary-email"),
-          accountEmailAddress,
-          1);
+          accountEmailAddress);
       setMobileSidebarOpened(accountBrowserPage, false);
       assertNativeIdentityTooltip(
           accountBrowserPage,
@@ -120,7 +114,7 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
           (boolean)
               accountBrowserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
       if (viewportWidth == 1280) {
-        assertProfileNameRefreshesIdentityTooltips(
+        assertShorterNameRestoresCompactIdentity(
             accountBrowserPage, firstName, lastName, accountEmailAddress);
       }
       accountUserMenu.signOut();
@@ -144,23 +138,41 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
     }
   }
 
-  private void assertProfileNameRefreshesIdentityTooltips(
+  private void assertStackedIdentity(
+      Page accountBrowserPage, Locator identityLayout, String fullName, String emailAddress) {
+    assertThat(identityLayout).hasAttribute("data-stacked", "");
+    Locator identityLines = identityLayout.locator(".cosmos-profile-identity-line");
+    assertThat(identityLines).hasText(new String[] {fullName, emailAddress});
+    for (Locator identityLine : identityLines.all()) {
+      assertTrue(
+          (boolean) identityLine.evaluate("line => line.scrollWidth <= line.clientWidth"),
+          "Die vollständige Angabe muss in die verfügbare Breite passen.");
+    }
+    assertNativeIdentityTooltip(accountBrowserPage, identityLines.first(), fullName, true);
+    assertNativeIdentityTooltip(accountBrowserPage, identityLines.last(), emailAddress, true);
+  }
+
+  private void assertShorterNameRestoresCompactIdentity(
       Page accountBrowserPage, String firstName, String lastName, String accountEmailAddress) {
     AccountPage accountPage = new AccountPage(accountBrowserPage);
     accountPage.input("account-first-name").fill("Updated");
+    accountPage.input("account-last-name").fill("Profile");
     accountPage.save();
+    assertThat(accountBrowserPage.locator(".account-summary-row"))
+        .not()
+        .hasAttribute("data-stacked", "");
     assertIdentityText(
         accountBrowserPage,
         accountBrowserPage.locator(".account-summary-name"),
-        "Updated " + lastName,
+        "Updated Profile",
         1);
     UserMenu accountUserMenu = new UserMenu(accountBrowserPage);
     accountUserMenu.open();
+    assertThat(accountBrowserPage.locator(".portal-menu-identity"))
+        .not()
+        .hasAttribute("data-stacked", "");
     assertIdentityText(
-        accountBrowserPage,
-        accountBrowserPage.locator(".portal-menu-name"),
-        "Updated " + lastName,
-        1);
+        accountBrowserPage, accountBrowserPage.locator(".portal-menu-name"), "Updated Profile", 1);
     // Ohne Fokuswechsel würde Escape zunächst nur den nativen Tooltip schließen.
     accountBrowserPage.locator(".portal-menu-primary").focus();
     assertThat(accountBrowserPage.getByRole(AriaRole.TOOLTIP)).not().isVisible();
@@ -168,9 +180,10 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
     assertNativeIdentityTooltip(
         accountBrowserPage,
         accountBrowserPage.locator(".tracked-user-button"),
-        "Updated " + lastName + "\n" + accountEmailAddress,
+        "Updated Profile\n" + accountEmailAddress,
         true);
     accountPage.input("account-first-name").fill(firstName);
+    accountPage.input("account-last-name").fill(lastName);
     accountPage.save();
     assertThat(accountBrowserPage.locator(".cosmos-header-identity > span").first())
         .hasText(firstName + " " + lastName);

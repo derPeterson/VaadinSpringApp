@@ -17,11 +17,8 @@ steht in der Anwendungsdokumentation.
 
 ## Tooltip-Vorschläge gemeinsam sichten
 
-Die aktualisierte Bestandsaufnahme bewertet 49 Stellen nach Ansicht und
-enthält für drei Empfehlungen echte Smartphone-Screenshots mit Vorschau:
+Für diese Empfehlungen liegen Smartphone-Screenshots und Vorschauen vor:
 
-- **7. Profilmenü:** Lange Namen und E-Mail-Adressen im geöffneten Menü
-  umbrechen lassen, damit die angemeldete Identität vollständig lesbar ist.
 - **35. Benutzerkonten:** Den relativen Aktivitätswert antippbar machen, damit
   sich Datum und Uhrzeit mit dem Aktivitätsfilter abgleichen lassen.
 - **40. Mailtest:** Den aktuellen SMTP-Status beim Antippen des Badges als

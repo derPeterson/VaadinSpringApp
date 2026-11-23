@@ -1403,12 +1403,32 @@ vaadin-select[theme~="cosmos-reference"] vaadin-select-item[selected] {
     border-bottom: 1px solid var(--cosmos-border-color);
 }
 
-.portal-menu-identity-copy {
+.cosmos-profile-identity-copy {
     min-width: 0;
     flex: 1;
 }
 
-.portal-menu-identity-copy .portal-menu-name {
+cosmos-profile-identity[data-stacked] {
+    flex-direction: column;
+    gap: var(--cosmos-space-m);
+    text-align: center;
+}
+
+cosmos-profile-identity[data-stacked] > .cosmos-profile-identity-copy {
+    width: 100%;
+}
+
+cosmos-profile-identity[data-stacked] .cosmos-profile-identity-line {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+cosmos-profile-identity[data-stacked] .cosmos-profile-identity-badges {
+    justify-content: center;
+}
+
+.portal-menu-identity .portal-menu-name {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1417,7 +1437,7 @@ vaadin-select[theme~="cosmos-reference"] vaadin-select-item[selected] {
     font: 600 var(--cosmos-font-size-l)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }
 
-.portal-menu-identity-copy .portal-menu-email {
+.portal-menu-identity .portal-menu-email {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;

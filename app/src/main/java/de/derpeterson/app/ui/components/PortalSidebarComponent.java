@@ -65,10 +65,10 @@ public class PortalSidebarComponent extends Div {
 
     Div accountBadgesDiv = new Div(presenceBadge);
     accountBadgesDiv.addClassName("account-summary-badges");
-    Div accountIdentityDiv = new Div(accountNameLabel, accountEmailSpan, accountBadgesDiv);
-    accountIdentityDiv.addClassName("account-summary-details");
-    Div accountIdentityRowDiv = new Div(accountAvatar, accountIdentityDiv);
-    accountIdentityRowDiv.addClassName("account-summary-row");
+    CosmosProfileIdentityLayout accountIdentityLayout =
+        new CosmosProfileIdentityLayout(
+            accountAvatar, accountNameLabel, accountEmailSpan, accountBadgesDiv);
+    accountIdentityLayout.addClassName("account-summary-row");
 
     Button editAvatarButton =
         createLocalizedActionButton(
@@ -76,7 +76,7 @@ public class PortalSidebarComponent extends Div {
     editAvatarButton.setId("account-avatar-edit");
 
     CosmosCardComponent accountSummaryCard =
-        new CosmosCardComponent(accountIdentityRowDiv, editAvatarButton);
+        new CosmosCardComponent(accountIdentityLayout, editAvatarButton);
     accountSummaryCard.addClassName("account-summary");
 
     Span portalGroupSpan = createLocalizedLabelSpan(messageProperties::getAccountNavigationPortal);

@@ -579,10 +579,6 @@ vaadin-dialog.account-change-dialog:is(.external-identity-dialog, .account-avata
     width: 100%;
     gap: 12px;
 }
-.account-summary-details {
-    min-width: 0;
-    flex: 1;
-}
 .account-summary-name {
     display: block;
     overflow: hidden;
