@@ -25,7 +25,6 @@ import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -69,7 +68,6 @@ public class AdminMailTestSection extends VerticalLayout {
   private final transient SmtpHealthService smtpHealthService;
   private final VerticalLayout mailCardContentLayout;
   private final Badge deliveryStatusBadge = new Badge();
-  private final Tooltip deliveryTooltip = Tooltip.forComponent(deliveryStatusBadge);
   private transient Registration maintenancePollRegistration;
   private int previousPollInterval;
   private int installedPollInterval;
@@ -118,7 +116,6 @@ public class AdminMailTestSection extends VerticalLayout {
     mailCardDescriptionSpan.addClassName(PANEL_DESCRIPTION);
     deliveryStatusBadge.addClassNames("cosmos-panel-meta", "cosmos-mail-delivery");
     deliveryStatusBadge.setAriaRole("status");
-    deliveryStatusBadge.getElement().setAttribute("tabindex", "0");
     mailSendHintSpan = new Span();
 
     mailTestDescriptionSpan = new Span();
@@ -249,21 +246,19 @@ public class AdminMailTestSection extends VerticalLayout {
     deliveryStatusBadge
         .getElement()
         .setAttribute("data-smtp-state", smtpStatus.name().toLowerCase(Locale.ROOT));
-    String badgeLabel = messageProperties.getAdminMailCardBadge();
-    String statusHint = smtpStatusText(messageProperties, smtpStatus);
-    deliveryStatusBadge.setText(badgeLabel);
-    deliveryStatusBadge.getElement().setAttribute(ARIA_LABEL, badgeLabel + ": " + statusHint);
-    deliveryTooltip.setText(statusHint);
+    deliveryStatusBadge.setText(smtpStatusText(messageProperties, smtpStatus));
   }
 
   static String smtpStatusText(MessageProperties messages, Status smtpStatus) {
-    return switch (smtpStatus) {
-      case PENDING -> messages.getAdminSmtpCheckPending();
-      case REACHABLE -> messages.getAdminSmtpCheckReachable();
-      case FAILED -> messages.getAdminSmtpCheckFailed();
-      case PAUSED -> messages.getMaintenanceStatusActive();
-      case UNAVAILABLE -> messages.getMaintenanceStatusUnavailable();
-    };
+    String statusText =
+        switch (smtpStatus) {
+          case PENDING -> messages.getAdminSmtpCheckPending();
+          case REACHABLE -> messages.getAdminSmtpCheckReachable();
+          case FAILED -> messages.getAdminSmtpCheckFailed();
+          case PAUSED -> messages.getMaintenanceStatusActive();
+          case UNAVAILABLE -> messages.getMaintenanceStatusUnavailable();
+        };
+    return messages.getAdminSmtpStatusLabel(statusText);
   }
 
   private VerticalLayout buildMailCardContentLayout() {

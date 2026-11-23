@@ -48,9 +48,9 @@ aussagekräftigen deutschen Nachricht committen.
   geöffnetem Popover.
 - [x] Das Aktivitäts-Popover ist auf Desktop und Smartphone abgenommen.
   Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
-- [ ] Bei **Punkt 40** den aktuellen SMTP-Status im Mailtest beim Antippen
-  des Badges als Klartext anzeigen, damit er unabhängig von Farbe und Hover
-  lesbar ist.
+- [x] Bei **Punkt 40** zeigen das SMTP-Badge im Mailtest und die Karte im
+  Dashboard den gleichen Status direkt an. Die bisherigen Statusfarben bleiben.
+- [ ] Die SMTP-Anzeige in Mailtest und Dashboard gemeinsam sichten.
 
 Die Empfehlungen gemeinsam anhand der Screenshots sichten. Freigegebene
 Änderungen mit Vorher-Nachher-Bildern prüfen.

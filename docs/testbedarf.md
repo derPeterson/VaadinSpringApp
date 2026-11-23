@@ -15,6 +15,9 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Zeitwert bleibt auf schmalen Bildschirmen vollständig lesbar und öffnet das
   Popover per Tipp oder Tastatur. Der Desktop-Tooltip zeigt dieselbe Überschrift
   und Zeitangabe wie das Popover und verschwindet beim Öffnen.
+- **Offen · SMTP-Status:** `maintenance` auf DE und EN ausführen. Das
+  Mailtest-Badge zeigt den aktuellen Status im Normalbetrieb und während der
+  Wartung direkt als Text.
 
 ## JUnit-Tests
 

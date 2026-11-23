@@ -365,8 +365,8 @@ das. Nach einer Änderung nennt die Speichermeldung die betroffenen Felder.
 Die automatische SMTP-Prüfung läuft unmittelbar nach dem Anwendungsstart und
 danach alle fünf Minuten. Geänderte SMTP-Einstellungen lösen direkt nach dem
 Speichern eine zusätzliche Prüfung aus. Bis zu diesem Ergebnis erscheint der
-Status neutral. Das Dashboard und der Tooltip am SMTP-Badge im Mailtest zeigen
-denselben Statustext. Während der Wartung pausiert die Prüfung.
+Status neutral. Das Dashboard und das SMTP-Badge im Mailtest zeigen denselben
+Statustext direkt in der Oberfläche. Während der Wartung pausiert die Prüfung.
 Der manuelle Mailtest sendet eine Testmail. In der lokalen Docker-Umgebung
 fängt Mailpit sie ab. [Mailqueue](mailqueue.md) und [Docker](docker/README.md).
 

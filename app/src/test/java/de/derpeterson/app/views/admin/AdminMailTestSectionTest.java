@@ -19,7 +19,6 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -229,32 +228,32 @@ class AdminMailTestSectionTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void smtpResultChangesTheBadgeStateAndHintWithoutRenamingIt(String language) {
+  void smtpResultChangesTheBadgeStateAndVisibleText(String language) {
     localeReference.set(Locale.forLanguageTag(language));
     SmtpHealthService healthService = mock(SmtpHealthService.class);
     when(healthService.status(State.OPEN)).thenReturn(Status.PENDING);
     AdminMailTestSection section = section(healthService);
     Badge badge = field(section, "deliveryStatusBadge");
-    Tooltip tooltip = field(section, "deliveryTooltip");
-    String badgeLabel = messageProperties.getAdminMailCardBadge();
-
-    assertEquals(badgeLabel, badge.getText());
     assertEquals("pending", badge.getElement().getAttribute("data-smtp-state"));
-    assertEquals(messageProperties.getAdminSmtpCheckPending(), tooltip.getText());
+    assertEquals(
+        messageProperties.getAdminSmtpStatusLabel(messageProperties.getAdminSmtpCheckPending()),
+        badge.getText());
 
     when(healthService.status(State.OPEN)).thenReturn(Status.REACHABLE);
     section.refreshDeliveryState();
 
-    assertEquals(badgeLabel, badge.getText());
     assertEquals("reachable", badge.getElement().getAttribute("data-smtp-state"));
-    assertEquals(messageProperties.getAdminSmtpCheckReachable(), tooltip.getText());
+    assertEquals(
+        messageProperties.getAdminSmtpStatusLabel(messageProperties.getAdminSmtpCheckReachable()),
+        badge.getText());
 
     when(healthService.status(State.OPEN)).thenReturn(Status.FAILED);
     section.refreshDeliveryState();
 
-    assertEquals(badgeLabel, badge.getText());
     assertEquals("failed", badge.getElement().getAttribute("data-smtp-state"));
-    assertEquals(messageProperties.getAdminSmtpCheckFailed(), tooltip.getText());
+    assertEquals(
+        messageProperties.getAdminSmtpStatusLabel(messageProperties.getAdminSmtpCheckFailed()),
+        badge.getText());
   }
 
   @ParameterizedTest
@@ -272,10 +271,9 @@ class AdminMailTestSectionTest {
 
     assertTrue(panel.isEnabled());
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
-    Tooltip statusHint = field(section, "deliveryTooltip");
-
-    assertEquals(messageProperties.getAdminSmtpCheckPending(), statusHint.getText());
-    assertEquals(messageProperties.getAdminMailCardBadge(), deliveryStatusBadge.getText());
+    String pendingSmtpStatusText =
+        messageProperties.getAdminSmtpStatusLabel(messageProperties.getAdminSmtpCheckPending());
+    assertEquals(pendingSmtpStatusText, deliveryStatusBadge.getText());
     when(configService.getBoolean(ConfigEntry.MAINTENANCE_MODE)).thenReturn(true);
     section.refreshDeliveryState();
 
@@ -291,12 +289,9 @@ class AdminMailTestSectionTest {
             .map(ConfigInfoButton.class::cast)
             .noneMatch(ConfigInfoButton::isEnabled));
     assertEquals("active", deliveryStatusBadge.getElement().getAttribute("data-state"));
-    assertTrue(
-        deliveryStatusBadge
-            .getElement()
-            .getAttribute("aria-label")
-            .contains(messageProperties.getMaintenanceStatusActive()));
-    assertEquals(messageProperties.getMaintenanceStatusActive(), statusHint.getText());
+    assertEquals(
+        messageProperties.getAdminSmtpStatusLabel(messageProperties.getMaintenanceStatusActive()),
+        deliveryStatusBadge.getText());
     assertTrue(section.isEnabled());
     when(configService.getBoolean(ConfigEntry.MAINTENANCE_MODE)).thenReturn(false);
     section.refreshDeliveryState();
@@ -307,7 +302,7 @@ class AdminMailTestSectionTest {
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
     assertEquals("Draft subject", subject.getValue());
     assertEquals("Draft body", body.getValue());
-    assertEquals(messageProperties.getAdminSmtpCheckPending(), statusHint.getText());
+    assertEquals(pendingSmtpStatusText, deliveryStatusBadge.getText());
     send.click();
 
     verify(emailService).sendAdminEmail("admin@example.test", "Draft subject", "Draft body");

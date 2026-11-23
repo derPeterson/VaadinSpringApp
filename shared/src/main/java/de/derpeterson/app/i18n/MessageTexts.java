@@ -1954,8 +1954,8 @@ public class MessageTexts {
     return getTranslation("adminView.mail.card_description");
   }
 
-  public String getAdminMailCardBadge() {
-    return getTranslation("adminView.mail.card_badge");
+  public String getAdminSmtpStatusLabel(String statusText) {
+    return getFormattedTranslation("adminView.mail.smtp_status_label", statusText);
   }
 
   public String getAdminSmtpCheckPending() {

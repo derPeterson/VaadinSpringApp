@@ -205,9 +205,7 @@ public class MaintenanceBrowserTest extends BrowserFixture {
       assertThat(deliveryStatus).hasAttribute("data-state", "active");
       assertThat(deliveryStatus).hasAttribute("data-smtp-state", "paused");
       assertThat(deliveryStatus)
-          .hasAttribute(
-              "aria-label",
-              uiTexts.getAdminMailCardBadge() + ": " + uiTexts.getMaintenanceStatusActive());
+          .hasText(uiTexts.getAdminSmtpStatusLabel(uiTexts.getMaintenanceStatusActive()));
       mode(false);
       mail.open();
 
@@ -219,8 +217,7 @@ public class MaintenanceBrowserTest extends BrowserFixture {
             case "reachable" -> uiTexts.getAdminSmtpCheckReachable();
             case String state -> throw new AssertionError("Unerwarteter SMTP-Status: " + state);
           };
-      assertThat(deliveryStatus)
-          .hasAttribute("aria-label", uiTexts.getAdminMailCardBadge() + ": " + smtpStatusText);
+      assertThat(deliveryStatus).hasText(uiTexts.getAdminSmtpStatusLabel(smtpStatusText));
       browserActor.browserPage.navigate(path(HOME_ROUTE));
       new UserMenu(browserActor.browserPage).assertUserSignedInWithoutAdminAction(account);
     }
