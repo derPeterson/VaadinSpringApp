@@ -1942,18 +1942,6 @@ public class MessageTexts {
     return getTranslation("adminView.mail.smtp_failed");
   }
 
-  public String getAdminSmtpTooltipPending() {
-    return getTranslation("adminView.mail.smtp_tooltip_pending");
-  }
-
-  public String getAdminSmtpTooltipReachable() {
-    return getTranslation("adminView.mail.smtp_tooltip_reachable");
-  }
-
-  public String getAdminSmtpTooltipFailed() {
-    return getTranslation("adminView.mail.smtp_tooltip_failed");
-  }
-
   public String getAdminMailSendHint() {
     return getTranslation("adminView.mail.send_hint");
   }

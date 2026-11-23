@@ -250,13 +250,7 @@ public class AdminMailTestSection extends VerticalLayout {
         .getElement()
         .setAttribute("data-smtp-state", smtpStatus.name().toLowerCase(Locale.ROOT));
     String badgeLabel = messageProperties.getAdminMailCardBadge();
-    String statusHint =
-        switch (smtpStatus) {
-          case PENDING -> messageProperties.getAdminSmtpTooltipPending();
-          case REACHABLE -> messageProperties.getAdminSmtpTooltipReachable();
-          case FAILED -> messageProperties.getAdminSmtpTooltipFailed();
-          case PAUSED, UNAVAILABLE -> smtpStatusText(messageProperties, smtpStatus);
-        };
+    String statusHint = smtpStatusText(messageProperties, smtpStatus);
     deliveryStatusBadge.setText(badgeLabel);
     deliveryStatusBadge.getElement().setAttribute(ARIA_LABEL, badgeLabel + ": " + statusHint);
     deliveryTooltip.setText(statusHint);

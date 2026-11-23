@@ -240,21 +240,21 @@ class AdminMailTestSectionTest {
 
     assertEquals(badgeLabel, badge.getText());
     assertEquals("pending", badge.getElement().getAttribute("data-smtp-state"));
-    assertEquals(messageProperties.getAdminSmtpTooltipPending(), tooltip.getText());
+    assertEquals(messageProperties.getAdminSmtpCheckPending(), tooltip.getText());
 
     when(healthService.status(State.OPEN)).thenReturn(Status.REACHABLE);
     section.refreshDeliveryState();
 
     assertEquals(badgeLabel, badge.getText());
     assertEquals("reachable", badge.getElement().getAttribute("data-smtp-state"));
-    assertEquals(messageProperties.getAdminSmtpTooltipReachable(), tooltip.getText());
+    assertEquals(messageProperties.getAdminSmtpCheckReachable(), tooltip.getText());
 
     when(healthService.status(State.OPEN)).thenReturn(Status.FAILED);
     section.refreshDeliveryState();
 
     assertEquals(badgeLabel, badge.getText());
     assertEquals("failed", badge.getElement().getAttribute("data-smtp-state"));
-    assertEquals(messageProperties.getAdminSmtpTooltipFailed(), tooltip.getText());
+    assertEquals(messageProperties.getAdminSmtpCheckFailed(), tooltip.getText());
   }
 
   @ParameterizedTest
@@ -274,7 +274,7 @@ class AdminMailTestSectionTest {
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
     Tooltip statusHint = field(section, "deliveryTooltip");
 
-    assertEquals(messageProperties.getAdminSmtpTooltipPending(), statusHint.getText());
+    assertEquals(messageProperties.getAdminSmtpCheckPending(), statusHint.getText());
     assertEquals(messageProperties.getAdminMailCardBadge(), deliveryStatusBadge.getText());
     when(configService.getBoolean(ConfigEntry.MAINTENANCE_MODE)).thenReturn(true);
     section.refreshDeliveryState();
@@ -307,7 +307,7 @@ class AdminMailTestSectionTest {
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
     assertEquals("Draft subject", subject.getValue());
     assertEquals("Draft body", body.getValue());
-    assertEquals(messageProperties.getAdminSmtpTooltipPending(), statusHint.getText());
+    assertEquals(messageProperties.getAdminSmtpCheckPending(), statusHint.getText());
     send.click();
 
     verify(emailService).sendAdminEmail("admin@example.test", "Draft subject", "Draft body");
