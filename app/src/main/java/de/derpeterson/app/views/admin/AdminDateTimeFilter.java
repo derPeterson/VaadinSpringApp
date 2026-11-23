@@ -34,13 +34,15 @@ class AdminDateTimeFilter extends CustomField<LocalDateTime> {
   }
 
   AdminDateTimeFilter(Clock placeholderClock, ZoneId placeholderZone, LocalTime defaultTime) {
-    super(null, true);
     if (!(placeholderClock instanceof Serializable serializableClock)) {
       throw new IllegalArgumentException("The date filter clock must be serializable");
     }
+    Objects.requireNonNull(placeholderZone);
+    Objects.requireNonNull(defaultTime);
+    super(null, true);
     this.placeholderClock = serializableClock;
-    this.placeholderZone = Objects.requireNonNull(placeholderZone);
-    this.defaultTime = Objects.requireNonNull(defaultTime);
+    this.placeholderZone = placeholderZone;
+    this.defaultTime = defaultTime;
     addClassName("admin-filter-date-time");
 
     datePicker.setAutoOpen(false);
