@@ -4131,6 +4131,26 @@ public class MessageTexts {
     return getTranslation("richEditor.ticketHelp");
   }
 
+  public String getRichEditorFormatHelpTitle() {
+    return getTranslation("richEditor.formatHelp.title");
+  }
+
+  public String getRichEditorFormatHelpIntro() {
+    return getTranslation("richEditor.formatHelp.intro");
+  }
+
+  public String getRichEditorFormatHelpSpace() {
+    return getTranslation("richEditor.formatHelp.space");
+  }
+
+  public String getRichEditorFormatHelpLinks() {
+    return getTranslation("richEditor.formatHelp.links");
+  }
+
+  public String getRichEditorFormatHelpTools() {
+    return getTranslation("richEditor.formatHelp.tools");
+  }
+
   public String getNotificationsPreview() {
     return getTranslation("notifications.preview");
   }

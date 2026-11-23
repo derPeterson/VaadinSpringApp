@@ -37,6 +37,13 @@ aussagekräftigen deutschen Nachricht committen.
   insbesondere Werkzeugleiste und Eingabefelder des Linkdialogs auf dem Smartphone.
 - [ ] Entwurf mit grauen Werkzeug-Icons und blauem Hover-/Aktivzustand sichten.
   Die beiden Werkzeugreihen bleiben wie in Variante B angeordnet.
+- [x] Werkzeugfarben umgesetzt. Das Info-Symbol rechts oben öffnet die
+  Formatierungshilfe mit Beispielen und Tastenkürzeln auf DE und EN.
+- [x] Links mit eigener Beschriftung lassen sich mit `[Text](#10001)` oder
+  `[Text](https://example.org)` eingeben. Unter dem Feld stehen beide Wege zum
+  Ticketverweis, Linkdialog und `[#10001]`.
+- [ ] Feldhilfe, Kurzschreibweisen und die zusätzlichen Editorwerkzeuge gemeinsam
+  auf den bestehenden Formularen sichten.
 - [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
   `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen

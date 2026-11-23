@@ -983,9 +983,11 @@ Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger 
 
 Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
 HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
-äußeren Fokusrahmen. Die Werkzeuge behalten einen sichtbaren Tastaturfokus.
+äußeren Fokusrahmen. Werkzeug-Icons sind grau und beim Überfahren, bei
+Tastaturfokus oder aktiver Formatierung blau. Der Tastaturfokus bleibt sichtbar.
 Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
-bei wenig Platz. Die Schreibfläche und die Leiste mit dem Ziehgriff wechseln
+bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
+Formatierungshilfe im eingebauten HugeRTE-Dialog. Die Schreibfläche und die Leiste mit dem Ziehgriff wechseln
 beim Überfahren gemeinsam zur Hover-Farbe der TextArea. Das graue X zum Leeren
 wird beim Überfahren heller und steht bei vorhandenem Text am
 rechten Rand der Schreibfläche. Mit Ankerpositionierung folgt es deren oberer
@@ -1003,7 +1005,9 @@ verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
 `cosmos-link-dialog.js` ergänzt lokalisierte Platzhalter und feldweise Löschaktionen
 im eingebauten Dialog. HugeRTE verwaltet die Linkwerte und speichert den Link.
 Die Kurzschreibweise `[#10001]` wird beim Tippen der schließenden Klammer zu einem
-Ticketverweis. Nach dem Einfügen kann der Text hinter dem Link fortgesetzt werden.
+Ticketverweis. `[Text](#10001)` und `[Text](https://example.org)` setzen beim
+Tippen der schließenden runden Klammer einen Link mit eigener Beschriftung.
+Nach dem Einfügen kann der Text hinter dem Link fortgesetzt werden.
 
 Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen- und
 Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt

@@ -83,6 +83,10 @@
     border-color: var(--cosmos-border-color);
 }
 
+.cosmos-rich-editor .tox.tox-hugerte .tox-toolbar__group:has([data-mce-name="cosmosformathelp"]) {
+    margin-inline-start: auto;
+}
+
 .cosmos-rich-editor .tox.tox-hugerte .tox-tbtn,
 body .tox.tox-hugerte-aux .tox-tbtn {
     background: transparent;
@@ -91,7 +95,18 @@ body .tox.tox-hugerte-aux .tox-tbtn {
     font-family: var(--cosmos-font-family);
 }
 
-.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn svg,
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn svg {
+    fill: var(--cosmos-text-secondary-color);
+}
+
+.cosmos-rich-editor
+    .tox.tox-hugerte
+    .tox-tbtn:is(:hover, :focus-visible, .tox-tbtn--enabled, [aria-pressed="true"]):not(
+        :disabled,
+        [aria-disabled="true"],
+        .tox-tbtn--disabled
+    )
+    svg,
 body .tox.tox-hugerte-aux .tox-tbtn svg {
     fill: var(--cosmos-primary-text-color);
 }
@@ -266,6 +281,41 @@ body .tox.tox-hugerte-aux .tox-dialog__title {
     color: var(--cosmos-heading-color);
     font: var(--cosmos-font-weight-semibold) var(--cosmos-font-size-title)/var(--cosmos-line-height-s)
         var(--cosmos-font-family);
+}
+
+.tox.tox-hugerte-aux .cosmos-editor-format-help {
+    display: grid;
+    gap: var(--cosmos-space-m);
+    color: var(--cosmos-text-color);
+    font: var(--cosmos-font-weight-regular) var(--cosmos-font-size-s)/var(--cosmos-line-height-m)
+        var(--cosmos-font-family);
+    overflow-wrap: anywhere;
+}
+
+.tox.tox-hugerte-aux .cosmos-editor-format-help :is(p, dl, dd) {
+    margin: 0;
+}
+
+.tox.tox-hugerte-aux .cosmos-editor-format-help ul {
+    margin: var(--cosmos-space-xs) 0 0;
+    padding-inline-start: var(--cosmos-space-l);
+}
+
+.tox.tox-hugerte-aux .cosmos-editor-format-help dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--cosmos-space-s);
+    padding-block: var(--cosmos-space-xs);
+    border-bottom: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
+
+.tox.tox-hugerte-aux .cosmos-editor-format-help :is(dt, strong) {
+    color: var(--cosmos-heading-color);
+    font-weight: var(--cosmos-font-weight-semibold);
+}
+
+.tox.tox-hugerte-aux .cosmos-editor-format-help :is(code, kbd) {
+    color: var(--cosmos-primary-text-color);
 }
 
 @media (max-width: 767px) {

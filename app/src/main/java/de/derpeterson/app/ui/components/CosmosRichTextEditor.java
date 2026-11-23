@@ -16,13 +16,13 @@ import java.io.Serializable;
 import java.util.Locale;
 import org.vaadin.hugerte.HugeRte;
 import org.vaadin.hugerte.Language;
-import org.vaadin.hugerte.Plugin;
 import org.vaadin.hugerte.ResizeDirection;
 import org.vaadin.hugerte.ValueChangeMode;
 
 /** Vaadin-Feld für formatierten Benutzereingabetext mit austauschbarer Sprache. */
 @StyleSheet("custom-theme/cosmos-rich-text.css")
 @JsModule("./cosmos-link-dialog.js")
+@JsModule("./cosmos-editor-help.js")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
   private static final String TICKET_LINK_EXAMPLE = "[#10001]";
@@ -73,6 +73,21 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         .getElement()
         .setAttribute("data-link-clear-label", messageProperties.getRichEditorClear());
     editorSurface.getElement().setAttribute("data-link-clear-icon", AppIcon.CLOSE.getSource());
+    editorSurface
+        .getElement()
+        .setAttribute("data-format-help-title", messageProperties.getRichEditorFormatHelpTitle());
+    editorSurface
+        .getElement()
+        .setAttribute("data-format-help-intro", messageProperties.getRichEditorFormatHelpIntro());
+    editorSurface
+        .getElement()
+        .setAttribute("data-format-help-space", messageProperties.getRichEditorFormatHelpSpace());
+    editorSurface
+        .getElement()
+        .setAttribute("data-format-help-links", messageProperties.getRichEditorFormatHelpLinks());
+    editorSurface
+        .getElement()
+        .setAttribute("data-format-help-tools", messageProperties.getRichEditorFormatHelpTools());
 
     EditorTexts texts = new EditorTexts(locale.getLanguage(), label, prompt);
     if (!texts.equals(editorTexts)) {
@@ -155,17 +170,22 @@ public final class CosmosRichTextEditor extends CustomField<String> {
       editorSurface.remove(editor);
     }
     editor = new HugeRte();
-    editor.setRawConfig("{init_instance_callback: window.cosmosConfigureEditorLinks}");
+    editor.setRawConfig(
+        """
+        { text_patterns: window.cosmosEditorTextPatterns,
+          init_instance_callback: window.cosmosConfigureEditorLinks }
+        """);
     editor.setWidthFull();
     editor.setHeight("auto");
     editor.configureMenubar(false);
     editor.configureStatusbar(true);
     editor.configure("elementpath", false);
     editor.configureResize(ResizeDirection.VERTICALLY);
-    editor.configurePlugins(Plugin.LISTS, Plugin.LINK, Plugin.TABLE);
+    // Der Bindestrich kennzeichnet ein bereits lokal registriertes HugeRTE-Plugin.
+    editor.configure("plugins", "lists", "link", "table", "-cosmosformathelp");
     editor.configure(
         "toolbar",
-        "undo redo | blocks | bold italic underline strikethrough | removeformat",
+        "undo redo | blocks | bold italic underline strikethrough | removeformat | cosmosformathelp",
         "bullist numlist | alignleft aligncenter alignright | link table");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");

@@ -39,7 +39,9 @@ function editorFixture() {
     nodeChanged() {},
     dom: {
       getParent: node => node === selectedLink ? selectedLink : null,
-      createRng: () => ({ setStartAfter(link) { this.after = link; }, collapse() {} })
+      createRng: () => ({ setStartAfter(link) { this.after = link; }, collapse() {} }),
+      encode: value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+      createHTML: (tag, { href }, value) => `<${tag} href="${href}">${value}</${tag}>`
     },
     selection: {
       getRng: () => selectedRange,
@@ -51,7 +53,7 @@ function editorFixture() {
     insertContent: html => contents.push(html),
     undoManager: { transact: callback => callback() }
   };
-  const context = { window: {}, Node: { TEXT_NODE: 3 }, setTimeout: callback => deferred.push(callback) };
+  const context = { window: {}, Node: { TEXT_NODE: 3 }, URL, setTimeout: callback => deferred.push(callback) };
   vm.runInNewContext(source, context);
   context.window.cosmosConfigureEditorLinks(editor);
   return { callbacks, deferred, contents, selectedRange, selectedLink, changedRanges };
@@ -79,6 +81,31 @@ test('Ungültige, maskierte und bereits verlinkte Angaben bleiben Text', () => {
   fixture.selectedRange.startContainer.parentElement = { closest: () => fixture.selectedLink };
   fixture.selectedRange.startOffset = '[#10001]'.length;
   fixture.callbacks.get('input')({ inputType: 'insertText', data: ']' });
+
+  assert.deepEqual(fixture.contents, []);
+});
+
+test('Markdown-Links verwenden eine eigene Beschriftung für Tickets und externe URLs', () => {
+  const fixture = editorFixture();
+  for (const value of ['[<Details>](#10001)', '[Website](https://example.org)']) {
+    fixture.selectedRange.startContainer.data = value;
+    fixture.selectedRange.startOffset = value.length;
+    fixture.callbacks.get('input')({ inputType: 'insertText', data: ')' });
+  }
+
+  assert.deepEqual(fixture.contents, [
+    '<a href="#10001">&lt;Details&gt;</a>', '<a href="https://example.org">Website</a>'
+  ]);
+});
+
+test('Fehlerhafte, maskierte und nicht unterstützte Markdown-Links bleiben Text', () => {
+  const fixture = editorFixture();
+  for (const value of ['[Link](#0)', '[Link](example.org)', '[Link](https://)',
+    '\\[Link](#10001)', '![Bild](https://example.org)', '[ ](#10001)']) {
+    fixture.selectedRange.startContainer.data = value;
+    fixture.selectedRange.startOffset = value.length;
+    fixture.callbacks.get('input')({ inputType: 'insertText', data: ')' });
+  }
 
   assert.deepEqual(fixture.contents, []);
 });

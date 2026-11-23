@@ -62,23 +62,42 @@ function moveAfterLinkDialogSave(editor, dialogApi) {
   editor.on('CloseWindow', stopAfterDialog);
 }
 
-function convertTicketShortcut(editor, event) {
-  if (event.isComposing || event.inputType !== 'insertText' || !event.data?.endsWith(']')) return;
+function findTypedLink(text, closingCharacter) {
+  if (closingCharacter === ']') {
+    // Die Kurzform besteht aus Raute und derselben positiven Ticketnummer wie auf dem Server.
+    const ticket = /(?<!\\)\[(#[1-9][0-9]{0,18})\]$/.exec(text);
+    return ticket && { offset: ticket.index, label: ticket[1], target: ticket[1] };
+  }
+
+  // Ein einfacher Markdown-Link hat eine Beschriftung und ein Ziel ohne Leerzeichen oder Klammern.
+  const link = /(?<![\\!])\[([^\[\]\r\n]+)\]\(([^\s()<>]+)\)$/.exec(text);
+  if (!link || !link[1].trim()) return null;
+
+  const [, label, target] = link;
+  // Erlaubt sind positive Ticketnummern oder dieselben externen Protokolle wie auf dem Server.
+  if (!/^#[1-9][0-9]{0,18}$/.test(target) && !/^(?:https?:\/\/|mailto:)/i.test(target)) return null;
+  if (!target.startsWith('#') && !URL.canParse(target)) return null;
+
+  return { offset: link.index, label, target };
+}
+
+function convertTypedLink(editor, event) {
+  const closingCharacter = event.data?.at(-1);
+  if (event.isComposing || event.inputType !== 'insertText' ||
+    (closingCharacter !== ']' && closingCharacter !== ')')) return;
 
   const range = editor.selection.getRng();
   const text = range.startContainer;
   if (!range.collapsed || text.nodeType !== Node.TEXT_NODE || text.parentElement?.closest('a')) return;
 
-  // Die Klammern müssen eine Raute und dieselbe positive Ticketnummer wie der Server enthalten.
-  const match = /(?<!\\)\[#([1-9][0-9]{0,18})\]$/.exec(text.data.slice(0, range.startOffset));
-  if (!match) return;
+  const link = findTypedLink(text.data.slice(0, range.startOffset), closingCharacter);
+  if (!link) return;
 
-  const [, number] = match;
   editor.undoManager.transact(() => {
     const replacement = range.cloneRange();
-    replacement.setStart(text, match.index);
+    replacement.setStart(text, link.offset);
     editor.selection.setRng(replacement);
-    editor.insertContent(`<a href="#${number}">#${number}</a>`);
+    editor.insertContent(editor.dom.createHTML('a', { href: link.target }, editor.dom.encode(link.label)));
     moveAfterSelectedLink(editor);
   });
 }
@@ -88,7 +107,7 @@ window.cosmosConfigureEditorLinks = function (editor) {
   const editorSurface = editor.getElement().closest('.cosmos-rich-editor-control');
   if (!editorSurface) return;
 
-  editor.on('input', event => convertTicketShortcut(editor, event));
+  editor.on('input', event => convertTypedLink(editor, event));
   editor.on('OpenWindow', ({ dialog: dialogApi }) => {
     const values = dialogApi.getData?.();
     if (typeof values?.url?.value !== 'string') return;

@@ -23,8 +23,10 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Werkzeuge und Löschaktion bleiben bei schmaler Breite erreichbar. Der
   Linkdialog zeigt lokalisierte Platzhalter. Das Lösch-X leert nur das
   zugehörige Feld.
-  Nach Linkdialog und Eingabe von `[#10001]` lässt sich normal weiterschreiben.
-  Die Kurzschreibweise erstellt einen Ticketverweis und verlinkt Folgetext nicht mit.
+  Nach Linkdialog sowie nach getippter Ticket-Kurzform und Markdown-Link mit
+  eigener Beschriftung lässt sich normal weiterschreiben. Das Info-Symbol öffnet
+  die lokalisierte Formatierungshilfe per Tipp und per Tastatur. Die dokumentierten
+  Kurzformen funktionieren im Editor und bleiben in der Vorschau formatiert.
   Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
   sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
 - **Offen · Postfachabläufe:** `NOTIFY-03` und `NOTIFY-04` auf DE und EN
