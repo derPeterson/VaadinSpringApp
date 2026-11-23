@@ -81,26 +81,11 @@ wie die Browser-Testoptimierung gehören in „Technische Änderungen“ und
 
 ## Ticketauswahl in der Wiederherstellungsanfrage aufheben
 
-Die Rückkehr zur Liste und das Verhalten beim Browser-Reload sind fachlich
-abgenommen. Die Aktionsleiste hat jetzt den kompakten Zurück-Pfeil und kann
-bei wenig Platz umbrechen. Beim nächsten Browserlauf prüfen, ob alle
-Aktionen vollständig erreichbar sind.
-
-Die Liste der eigenen Anfragen öffnet den Ticketverlauf und bei einem
-antwortfähigen Ticket den Antworteditor. Strg+Klick auf die ausgewählte Zeile
-hebt die Auswahl auf und erhält den Antwortentwurf.
-
-- Wie im Admin-Ticketsystem nur den Zurück-Pfeil anzeigen. „Zur Vorgangsliste“
-  als zugängliche Beschriftung für Screenreader und als Tooltip verwenden.
-- Bei der Abnahme prüfen, dass die Aktion mit Touch und Tastatur erreichbar
-  ist, der Fokus zur Liste zurückkehrt und der Entwurf beim erneuten Öffnen
-  erhalten bleibt. Nach der Abwahl bleibt die Liste beim Aktualisieren über
-  „Aktualisieren“ in derselben Ansicht geöffnet. Bei einem kompletten
-  Browser-Reload wird die Ansicht neu aufgebaut und die Standardauswahl
-  greift wieder. Strg+Klick bleibt als Desktop-Kürzel verfügbar.
-- Die Empfängervorschau für diesen Punkt ausklammern. Die Auswahl markiert
-  dort nur eine Zeile. Sie öffnet kein Detail und ändert keine Versandempfänger.
-  Ob die Markierung selbst entfallen soll, bleibt eine separate Entscheidung.
+Die Rückkehr zur Liste und die Darstellung der Footer-Buttons auf dem
+Smartphone sind fachlich abgenommen. Bedienung und Layout sind im
+[Theme](../theme.md#zwei-faktor-bereiche) beschrieben. Für die kompakte
+Aktionsleiste im Nachrichtenverlauf steht noch der gezielte Browsernachtest
+auf Deutsch und Englisch aus. [Testbedarf](../testbedarf.md#browser-tests)
 
 ## Tooltips auf Smartphones analysieren
 

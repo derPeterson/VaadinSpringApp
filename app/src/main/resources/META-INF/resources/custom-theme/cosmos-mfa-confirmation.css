@@ -998,21 +998,29 @@ vaadin-badge.support-instruction-number {
     .support-recovery-help #support-panel > .cosmos-panel-footer {
         padding-inline: 20px;
     }
+    :is(.support-recovery-help .support-user-footer, .two-factor-restore .two-factor-footer) {
+        flex-direction: column;
+        gap: var(--cosmos-space-s);
+    }
+    :is(.support-recovery-help .support-user-footer, .two-factor-restore .two-factor-footer)
+        > :is(.support-back-actions, .two-factor-footer-navigation, .cosmos-dialog-actions) {
+        width: 100%;
+    }
+    :is(.support-recovery-help .support-user-footer, .two-factor-restore .two-factor-footer) > .cosmos-dialog-actions {
+        grid-auto-flow: row;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    :is(.support-recovery-help .support-user-footer, .two-factor-restore .two-factor-footer)
+        > :is(.support-back-actions, .two-factor-footer-navigation, .cosmos-dialog-actions)
+        > vaadin-button {
+        width: 100%;
+        min-width: 0;
+    }
+    .support-recovery-help .support-user-footer > .cosmos-dialog-actions:not(:has(> vaadin-button:not([hidden]))) {
+        display: none;
+    }
 }
 @media (max-width: 480px) {
-    .support-recovery-help .support-user-footer {
-        gap: 8px;
-    }
-    .support-recovery-help .support-back-actions {
-        width: 100%;
-    }
-    .support-recovery-help
-        .support-user-footer
-        > .cosmos-dialog-actions:has(vaadin-button[theme~="primary"]:not([hidden])):not(
-            :has(#support-sign-out:not([hidden]))
-        ) {
-        width: 100%;
-    }
     .two-factor-footer-navigation {
         width: 100%;
     }
@@ -1020,11 +1028,6 @@ vaadin-badge.support-instruction-number {
         grid-auto-flow: row;
         grid-template-columns: minmax(0, 1fr);
         width: 100%;
-    }
-}
-@media (max-width: 400px) {
-    .support-recovery-help .support-user-footer > .cosmos-dialog-actions {
-        grid-auto-flow: row;
     }
 }
 

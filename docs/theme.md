@@ -736,6 +736,11 @@ Pfeilen – mobil und auf schmalem Desktop. Kein Zusammendrücken oder mehrzeili
 `cosmos-mfa*.css` kapselt 2FA, Wiederherstellung und Tickets. Panels, Eingaben,
 Buttons und Statusfarben verwenden die gemeinsamen Bausteine.
 
+Bis 639 px Fensterbreite steht jede sichtbare Footer-Aktion der eigenen
+Wiederherstellungsanfragen und der Authenticator-Wiederherstellung in einer
+eigenen Zeile über die volle Breite. Die Aktionen am Nachrichtenverlauf bleiben
+kompakt. Die Regeln stehen in `cosmos-mfa-confirmation.css`.
+
 #### Einrichtung und Ersatzcodes
 
 - Der reduzierte Header zeigt Initialenavatar und Identität, kein Profilbild,
