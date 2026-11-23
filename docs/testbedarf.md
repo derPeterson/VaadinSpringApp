@@ -17,11 +17,13 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Zurück-Pfeil, „Anfrage schließen“ und „Aktualisieren“ bei einem offenen
   Ticket vollständig sichtbar und ohne horizontales Scrollen bedienbar sind.
   Der Zurück-Pfeil hebt die Auswahl auf, setzt den Fokus in die Liste und
-  erhält den Antwortentwurf. Offen bis zur gezielten DE-/EN-Browserprüfung.
+  erhält den Antwortentwurf. Der vorhandene Ablauf ist um 320 px ergänzt
+  und kompiliert. Der gezielte DE-/EN-Lauf steht aus.
 - **Mailqueue-Bereinigungsverlauf:** Gezielt in DE und EN prüfen, dass nur
-  Superadmins die Historie erreichen und sich Zeitraum, Ergebnis-Checkboxen
-  und Trefferfilter kombinieren lassen. Abbrechen erhält die bisherige Auswahl.
-  Offen bis zur Abnahme des Prototyps und zur gezielten Browserprüfung.
+  Superadmins die Historie aufklappen und sich der genaue Von-bis-Zeitraum,
+  mehrere Ergebnisse und der Treffer-Switch kombinieren lassen. Abbrechen
+  erhält die bisherige Auswahl. Auch bei null Treffern bleiben Tabellenkopf
+  und Filter bedienbar. Offen bis zur gezielten Browserprüfung.
 
 ## JUnit-Tests
 

@@ -11,6 +11,7 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
 import com.microsoft.playwright.options.ForcedColors;
 import com.microsoft.playwright.options.KeyboardModifier;
+import com.microsoft.playwright.options.ViewportSize;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -2434,7 +2435,45 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(newestTicket).hasAttribute("aria-pressed", "false");
     UiActions.complete(browserPage, newestTicket::click);
     assertThat(replyInput).hasValue(replyDraft);
-    UiActions.complete(browserPage, () -> browserPage.locator("#support-close").click());
+    verifyOwnTicketActionsOnNarrowScreen(newestTicket, replyInput, replyDraft);
+  }
+
+  private void verifyOwnTicketActionsOnNarrowScreen(
+      Locator ticket, Locator replyInput, String replyDraft) {
+    ViewportSize viewport = browserPage.viewportSize();
+    browserPage.setViewportSize(320, 760);
+    try {
+      Locator actions = browserPage.locator(".support-conversation-actions");
+      actions.scrollIntoViewIfNeeded();
+      Locator header =
+          browserPage
+              .locator(".support-section-header")
+              .filter(new Locator.FilterOptions().setHas(actions));
+      BoundingBox headerBounds = header.boundingBox();
+      for (Locator action : actions.getByRole(AriaRole.BUTTON).all()) {
+        assertThat(action).isVisible();
+        BoundingBox bounds = action.boundingBox();
+        assertTrue(bounds.x >= headerBounds.x - 1);
+        assertTrue(bounds.x + bounds.width <= headerBounds.x + headerBounds.width + 1);
+      }
+
+      Locator refreshButton = browserPage.locator("#support-reload");
+      UiActions.complete(browserPage, refreshButton::click);
+      assertThat(replyInput).hasValue(replyDraft);
+
+      Locator backButton = actions.locator("#support-return-to-own-list");
+      UiActions.complete(browserPage, backButton::click);
+      assertThat(ticket).hasAttribute("aria-pressed", "false");
+      assertThat(refreshButton).isFocused();
+      UiActions.complete(browserPage, refreshButton::click);
+      assertThat(ticket).hasAttribute("aria-pressed", "false");
+
+      UiActions.complete(browserPage, ticket::click);
+      assertThat(replyInput).hasValue(replyDraft);
+      UiActions.complete(browserPage, () -> actions.locator("#support-close").click());
+    } finally {
+      browserPage.setViewportSize(viewport.width, viewport.height);
+    }
   }
 
   private void verifyNativeTicketReplyClears(Locator replyInput) {

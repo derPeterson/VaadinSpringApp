@@ -4,7 +4,33 @@
 
 ### DE
 
+##### Weitere Verbesserungen
+
+- In eigenen Wiederherstellungsanfragen führt ein Zurück-Pfeil zur Vorgangsliste.
+  Ein Antwortentwurf bleibt beim erneuten Öffnen erhalten.
+- Das Admin-Dashboard hebt ungeklärte Mailaufträge hervor. <!-- audience: admin -->
+  „Eingegangene Tickets“ öffnet direkt das Ticketsystem.
+
+##### Hinweise zum Betrieb
+
+- Die SMTP-Verbindung wird beim Start, alle fünf Minuten und nach geänderten
+  Einstellungen geprüft. Das Dashboard und der Mail-Test zeigen den Status.
+  Die Prüfung sendet keine E-Mail.
+
 ### EN
+
+##### Further improvements
+
+- A back arrow returns to the list of your recovery requests.
+  Unsent replies remain available when you reopen the request.
+- The admin dashboard highlights unresolved mail jobs. <!-- audience: admin -->
+  The incoming tickets card links directly to the ticket system.
+
+##### Operational notes
+
+- The application checks the SMTP connection at startup, every five minutes,
+  and after settings change. The dashboard and Mail Test show the status.
+  The check sends no email.
 
 ## [0.2.3] - 2026-11-22
 

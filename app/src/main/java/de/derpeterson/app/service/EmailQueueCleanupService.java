@@ -83,7 +83,11 @@ public class EmailQueueCleanupService {
   }
 
   public record HistoryFilter(
-      HistoryPeriod period, Set<EmailQueueCleanupStatus> results, boolean changedOnly)
+      HistoryPeriod period,
+      Set<EmailQueueCleanupStatus> results,
+      boolean changedOnly,
+      LocalDateTime from,
+      LocalDateTime through)
       implements Serializable {
     public static final List<EmailQueueCleanupStatus> COMPLETED_RESULTS =
         List.of(
@@ -97,6 +101,14 @@ public class EmailQueueCleanupService {
       if (!COMPLETED_RESULTS.containsAll(results)) {
         throw new IllegalArgumentException("History filters require terminal cleanup results");
       }
+      if (from != null && through != null && from.isAfter(through)) {
+        throw new IllegalArgumentException("History start must not be after the end");
+      }
+    }
+
+    public HistoryFilter(
+        HistoryPeriod period, Set<EmailQueueCleanupStatus> results, boolean changedOnly) {
+      this(period, results, changedOnly, null, null);
     }
   }
 
@@ -171,21 +183,34 @@ public class EmailQueueCleanupService {
   @Transactional(readOnly = true)
   public Page<CleanupResult> history(HistoryFilter filter, int page, int pageSize) {
     adminRolePolicy.requireSuperadmin();
-    Instant now = cleanupClock.instant();
-    LocalDateTime finishedSince =
-        switch (filter.period()) {
-          case LAST_DAY ->
-              LocalDateTime.ofInstant(now.minus(Duration.ofDays(1)), cleanupClock.getZone());
-          case LAST_TEN_DAYS ->
-              LocalDateTime.ofInstant(now.minus(Duration.ofDays(10)), cleanupClock.getZone());
-          case ALL -> null;
-        };
+    LocalDateTime finishedSince = filter.from();
+    if (finishedSince == null && filter.through() == null) {
+      finishedSince = historyPeriodStart(filter.period());
+    }
+    // Das Bis-Feld hat Minutengenauigkeit und schließt die gewählte Minute ein.
+    LocalDateTime finishedBefore =
+        filter.through() == null ? null : filter.through().plusMinutes(1);
     Set<EmailQueueCleanupStatus> results =
         filter.results().isEmpty() ? Set.copyOf(HistoryFilter.COMPLETED_RESULTS) : filter.results();
     return cleanupRunRepository
         .findHistory(
-            finishedSince, results, filter.changedOnly() ? 1 : 0, PageRequest.of(page, pageSize))
+            finishedSince,
+            finishedBefore,
+            results,
+            filter.changedOnly() ? 1 : 0,
+            PageRequest.of(page, pageSize))
         .map(this::resultOf);
+  }
+
+  private LocalDateTime historyPeriodStart(HistoryPeriod period) {
+    Instant now = cleanupClock.instant();
+    return switch (period) {
+      case LAST_DAY ->
+          LocalDateTime.ofInstant(now.minus(Duration.ofDays(1)), cleanupClock.getZone());
+      case LAST_TEN_DAYS ->
+          LocalDateTime.ofInstant(now.minus(Duration.ofDays(10)), cleanupClock.getZone());
+      case ALL -> null;
+    };
   }
 
   /** Der bestätigte Auftrag ist vor der Hintergrundübergabe bereits dauerhaft gespeichert. */

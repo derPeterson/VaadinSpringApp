@@ -15,6 +15,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -26,7 +27,8 @@ class UserNotificationPolicyTest {
           configRepository,
           mock(PlatformTransactionManager.class),
           environment,
-          mock(AdminRolePolicy.class));
+          mock(AdminRolePolicy.class),
+          mock(ApplicationEventPublisher.class));
   final UserNotificationPolicy policy = new UserNotificationPolicy(configService);
 
   @Test

@@ -38,6 +38,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.env.MockEnvironment;
@@ -59,7 +60,8 @@ class ConfigServiceTest {
             configRepository,
             transactionManager,
             new MockEnvironment(),
-            mock(AdminRolePolicy.class));
+            mock(AdminRolePolicy.class),
+            mock(ApplicationEventPublisher.class));
   }
 
   @Test
@@ -67,7 +69,12 @@ class ConfigServiceTest {
     AdminRolePolicy rolePolicy = mock(AdminRolePolicy.class);
     doThrow(new AccessDeniedException("Denied")).when(rolePolicy).requireSuperadmin();
     ConfigService protectedConfigService =
-        new ConfigService(configRepository, transactionManager, new MockEnvironment(), rolePolicy);
+        new ConfigService(
+            configRepository,
+            transactionManager,
+            new MockEnvironment(),
+            rolePolicy,
+            mock(ApplicationEventPublisher.class));
     for (ConfigEntry configEntry :
         List.of(
             ConfigEntry.EMAIL_QUEUE_CLEANUP_ENABLED,

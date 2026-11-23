@@ -3,6 +3,7 @@ package de.derpeterson.app.views.admin;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_ICON;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.card.Card;
@@ -17,6 +18,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.function.SerializableSupplier;
 import com.vaadin.flow.router.QueryParameters;
+import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.helper.logging.LogSafety;
 import de.derpeterson.app.i18n.CustomI18NProvider;
@@ -27,6 +29,8 @@ import de.derpeterson.app.service.AdminDashboardService.ActivityBucket;
 import de.derpeterson.app.service.AdminDashboardService.Current;
 import de.derpeterson.app.service.AdminDashboardService.Overview;
 import de.derpeterson.app.service.AdminDashboardService.Period;
+import de.derpeterson.app.service.SmtpHealthService;
+import de.derpeterson.app.service.SmtpHealthService.Status;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.ConfigGroupIcons;
 import de.derpeterson.app.ui.components.CosmosBreadcrumbsComponent.ParentPath;
@@ -34,9 +38,12 @@ import de.derpeterson.app.ui.components.CosmosSectionHeaderComponent;
 import de.derpeterson.app.ui.components.CosmosSegmentedTabs;
 import de.derpeterson.app.views.AdminView;
 import jakarta.servlet.http.HttpServletRequest;
+import java.text.AttributedCharacterIterator;
+import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -55,6 +62,7 @@ public class AdminDashboardSection extends VerticalLayout {
 
   private final MessageProperties messageProperties;
   private final transient AdminDashboardService dashboardService;
+  private final transient SmtpHealthService smtpHealthService;
   private final transient HttpServletRequest request;
   private final List<SerializableRunnable> textRefreshActions = new ArrayList<>();
   private final CosmosSegmentedTabs<Period> activityPeriodTabs = new CosmosSegmentedTabs<>();
@@ -66,6 +74,11 @@ public class AdminDashboardSection extends VerticalLayout {
   private final Span ticketStatusSpan = new Span();
   private final Span queueStatusSpan = new Span();
   private final Span unknownEmailSpan = new Span();
+  private final Span smtpStatusSpan = new Span();
+  private Card queueCard;
+  private Card mailTestCard;
+  private transient Registration smtpPollRegistration;
+  private int previousPollInterval;
 
   private final Span incomingTicketValueSpan = createValueSpan();
   private final Span sentMessageValueSpan = createValueSpan();
@@ -80,9 +93,11 @@ public class AdminDashboardSection extends VerticalLayout {
   public AdminDashboardSection(
       MessageProperties messageProperties,
       AdminDashboardService dashboardService,
+      SmtpHealthService smtpHealthService,
       HttpServletRequest request) {
     this.messageProperties = messageProperties;
     this.dashboardService = dashboardService;
+    this.smtpHealthService = smtpHealthService;
     this.request = request;
 
     setPadding(false);
@@ -121,7 +136,28 @@ public class AdminDashboardSection extends VerticalLayout {
         buildCurrentSectionDiv(),
         buildActivitySectionDiv(),
         buildShortcutsSectionDiv());
+    addAttachListener(event -> startSmtpPolling(event.getUI()));
+    addDetachListener(event -> stopSmtpPolling(event.getUI()));
     refreshTexts();
+  }
+
+  private void startSmtpPolling(UI ui) {
+    refreshSmtpHealth();
+    previousPollInterval = ui.getPollInterval();
+    if (previousPollInterval <= 0 || previousPollInterval > 30_000) {
+      ui.setPollInterval(30_000);
+    }
+    smtpPollRegistration = ui.addPollListener(_ -> refreshSmtpHealth());
+  }
+
+  private void stopSmtpPolling(UI ui) {
+    if (smtpPollRegistration != null) {
+      smtpPollRegistration.remove();
+      smtpPollRegistration = null;
+    }
+    if (ui.getPollInterval() == 30_000 && previousPollInterval != 30_000) {
+      ui.setPollInterval(previousPollInterval);
+    }
   }
 
   public void activate() {
@@ -138,6 +174,7 @@ public class AdminDashboardSection extends VerticalLayout {
     }
     refreshCurrentMetrics();
     refreshActivityCharts();
+    refreshSmtpHealth();
   }
 
   private Div buildCurrentSectionDiv() {
@@ -164,7 +201,7 @@ public class AdminDashboardSection extends VerticalLayout {
             createOpenButton(
                 messageProperties::getSupportTitle, Map.of(SECTION_QUERY_PARAMETER, "support"))));
 
-    Card queueCard =
+    queueCard =
         buildCurrentCard(
             ConfigGroupIcons.forGroup(AdminConfigGroup.QUEUE),
             messageProperties::getAdminConfigGroupQueue,
@@ -205,6 +242,10 @@ public class AdminDashboardSection extends VerticalLayout {
             messageProperties::getAdminDashboardTicketsReceived,
             incomingTicketValueSpan,
             incomingTicketChartList);
+    incomingTicketsCard.addToFooter(
+        createCardFooterDiv(
+            createOpenButton(
+                messageProperties::getSupportTitle, Map.of(SECTION_QUERY_PARAMETER, "support"))));
     Div activityGridDiv = new Div(incomingTicketsCard, sentMessagesCard);
     activityGridDiv.addClassNames(DASHBOARD_GRID_CLASS, "admin-dashboard-activity");
     return buildSectionDiv(
@@ -215,8 +256,11 @@ public class AdminDashboardSection extends VerticalLayout {
     Card configurationCard =
         buildShortcutCard(
             AppIcon.COGS, messageProperties::getAdminNavConfiguration, "configuration");
-    Card mailTestCard =
-        buildShortcutCard(AppIcon.ENVELOPE, messageProperties::getAdminMailTitle, "mail_test");
+    smtpStatusSpan.addClassName("admin-dashboard-caption");
+    smtpStatusSpan.getElement().setAttribute("aria-live", "polite");
+    mailTestCard =
+        buildShortcutCard(
+            AppIcon.ENVELOPE, messageProperties::getAdminMailTitle, "mail_test", smtpStatusSpan);
     Div shortcutsGridDiv = new Div(configurationCard, mailTestCard);
     shortcutsGridDiv.addClassNames(DASHBOARD_GRID_CLASS, "admin-dashboard-shortcuts");
     return buildSectionDiv(messageProperties::getAdminDashboardShortcuts, shortcutsGridDiv);
@@ -263,10 +307,13 @@ public class AdminDashboardSection extends VerticalLayout {
   }
 
   private Card buildShortcutCard(
-      AppIcon appIcon, SerializableSupplier<String> titleSupplier, String section) {
+      AppIcon appIcon,
+      SerializableSupplier<String> titleSupplier,
+      String section,
+      Component... details) {
     Div shortcutDiv =
         new Div(
-            createCardTitleDiv(appIcon, titleSupplier),
+            createCardTitleDiv(appIcon, titleSupplier, details),
             createOpenButton(titleSupplier, Map.of(SECTION_QUERY_PARAMETER, section)));
     shortcutDiv.addClassName("admin-dashboard-shortcut");
     return createCard(shortcutDiv);
@@ -351,34 +398,74 @@ public class AdminDashboardSection extends VerticalLayout {
   }
 
   private void refreshCurrentMetrics() {
+    queueCard.setClassName(
+        "admin-dashboard-card-warning", current != null && current.unknownEmailCount() > 0);
     if (current == null) {
       accountValueSpan.setText(NO_VALUE);
       ticketValueSpan.setText(NO_VALUE);
       queueValueSpan.setText(NO_VALUE);
-      pendingVerificationSpan.setText("");
-      ticketStatusSpan.setText("");
-      queueStatusSpan.setText("");
+      pendingVerificationSpan.removeAll();
+      ticketStatusSpan.removeAll();
+      queueStatusSpan.removeAll();
       unknownEmailSpan.setVisible(false);
       return;
     }
 
     accountValueSpan.setText(formatCount(current.userCount()));
-    pendingVerificationSpan.setText(
-        messageProperties.getAdminDashboardPendingVerification(
-            formatCount(current.pendingVerificationCount())));
+    renderStatusCaption(
+        pendingVerificationSpan,
+        messageProperties.getAdminDashboardPendingVerificationPattern(),
+        current.pendingVerificationCount());
     ticketValueSpan.setText(
         formatCount(current.openTicketCount() + current.inProgressTicketCount()));
-    ticketStatusSpan.setText(
-        messageProperties.getAdminDashboardTicketState(
-            formatCount(current.openTicketCount()), formatCount(current.inProgressTicketCount())));
+    renderStatusCaption(
+        ticketStatusSpan,
+        messageProperties.getAdminDashboardTicketStatePattern(),
+        current.openTicketCount(),
+        current.inProgressTicketCount());
     queueValueSpan.setText(
         formatCount(current.waitingEmailCount() + current.inProgressEmailCount()));
-    queueStatusSpan.setText(
-        messageProperties.getAdminDashboardQueueState(
-            formatCount(current.waitingEmailCount()), formatCount(current.inProgressEmailCount())));
+    renderStatusCaption(
+        queueStatusSpan,
+        messageProperties.getAdminDashboardQueueStatePattern(),
+        current.waitingEmailCount(),
+        current.inProgressEmailCount());
     unknownEmailSpan.setVisible(current.unknownEmailCount() > 0);
     unknownEmailSpan.setText(
         messageProperties.getAdminDashboardUnknownEmail(formatCount(current.unknownEmailCount())));
+  }
+
+  private void renderStatusCaption(Span caption, String pattern, long... counts) {
+    caption.removeAll();
+
+    Object[] countTexts = Arrays.stream(counts).mapToObj(this::formatCount).toArray();
+    MessageFormat localizedCaption =
+        new MessageFormat(pattern, CustomI18NProvider.getCurrentLocale());
+    AttributedCharacterIterator textParts = localizedCaption.formatToCharacterIterator(countTexts);
+    while (textParts.getIndex() < textParts.getEndIndex()) {
+      boolean isCount = textParts.getAttribute(MessageFormat.Field.ARGUMENT) != null;
+      int partEnd = textParts.getRunLimit(MessageFormat.Field.ARGUMENT);
+      StringBuilder part = new StringBuilder();
+      while (textParts.getIndex() < partEnd) {
+        part.append(textParts.current());
+        textParts.next();
+      }
+
+      if (isCount) {
+        Span countSpan = new Span(part.toString());
+        countSpan.addClassName("admin-dashboard-caption-count");
+        caption.add(countSpan);
+      } else {
+        caption.add(new Text(part.toString()));
+      }
+    }
+  }
+
+  public void refreshSmtpHealth() {
+    Status smtpStatus = smtpHealthService.status();
+    smtpStatusSpan.setText(AdminMailTestSection.smtpStatusText(messageProperties, smtpStatus));
+    mailTestCard.setClassName("admin-dashboard-card-success", smtpStatus == Status.REACHABLE);
+    mailTestCard.setClassName("admin-dashboard-card-error", smtpStatus == Status.FAILED);
   }
 
   private void refreshActivityCharts() {
@@ -471,5 +558,6 @@ public class AdminDashboardSection extends VerticalLayout {
     loadFailureParagraph.setText(messageProperties.getAdminDashboardLoadFailure());
     refreshCurrentMetrics();
     refreshActivityCharts();
+    refreshSmtpHealth();
   }
 }

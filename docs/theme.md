@@ -307,12 +307,20 @@ rahmenlose Tabellenanzeigen und der Aktivitätspunkt haben eigene Maße.
 Grids teilen Header-, Zeilen-, Wechsel-, Hover- und Auswahlfarben aus den gemeinsamen
 `--cosmos-table-*`-Tokens. Keine zweite Tabellenpalette pro View einführen.
 Sortierung, Tastaturfokus und vorhandene responsive Regeln bleiben erhalten.
+Benutzerverwaltung und Bereinigungsverlauf verwenden `cosmos-admin-grid` aus
+`admin-users.css` für Zeilenmaße, Kopfzeilen und Sortierindikatoren. Spaltenbreiten
+und fachlich bedingte Zellabstände werden an der jeweiligen Tabelle festgelegt.
 
 ### Native Kartenhüllen für bestehende Ansichten
 
 `CosmosCardComponent` und `CosmosContentCardComponent` verwenden native Cards.
 Die Fachklassen bestimmen Rahmen, Fläche und Anordnung. `cosmos-cards.css`
 neutralisiert zusätzliche native Innenabstände; Kopf und Footer nutzen öffentliche Slots.
+
+Die Panel-Köpfe im Portal, in der Administration und in öffentlichen Formularen
+verwenden die gemeinsame Typografie aus `cosmos-cards.css`. Der Titel nutzt
+`--cosmos-heading-color` in 18 px und halbfett. Die Beschreibung steht im
+Sekundärtext-Stil in 12 px mit 2 px Abstand zum Titel.
 
 - Sichtbare Überschriften als zugängliche Card-Beschriftung anbinden.
 - Keine zusätzlichen Kartenrahmen um Tabellenzeilen oder illustrative Kompositionen legen.
@@ -598,6 +606,10 @@ Panelköpfe verwenden dieselbe `ConfigGroupIcons`-Zuordnung.
 und `Button`-Komponenten. `CosmosSegmentedTabs` wählt den Zeitraum.
 `cosmos-admin.css` ordnet die Karten responsiv an und gestaltet die kleinen
 CSS-Balkendiagramme. Jedes Intervall enthält Datum und Wert als Text.
+Die drei Abschnittstitel verwenden `heading-s`. Die Kartenabstände nutzen
+Space XL, Kennzahlen- und Diagrammkarten dieselbe eingerückte Fußzeile.
+Die kleinen Statuszahlen sind fett in der Labelfarbe gesetzt. Gesendete
+Mitteilungen verwenden die Systemfarbe. Die Aktion „Öffnen“ steht rechts.
 
 **Benutzerverwaltung:** natives Grid, Werkzeugleiste und Pagination. Filter sind
 Entwürfe: Anwenden übernimmt, Zurücksetzen ändert den Entwurf, Abbrechen verwirft ihn.
@@ -689,9 +701,12 @@ Laden/Speichern bleiben im äußeren Footer. Gestaltung: `cosmos-mailqueue-assis
 - Laufzeitpunkt und bereinigte Gesamtzahl stehen in getrennten Monospace-Zeilen.
 - Während aktiver Aufträge ist die Startaktion deaktiviert. Vorübergehendes Polling
   stellt danach den vorherigen Abstand wieder her.
-- Der Bereinigungsverlauf kombiniert ein natives Grid mit Cosmos-Pagination
-  und der segmentierten Zeitraumauswahl. Das Filter-Seitenpanel übernimmt
-  Checkboxen sowie Anwenden, Zurücksetzen und Abbrechen aus der Benutzerverwaltung.
+- Der Bereinigungsverlauf öffnet über natives `Details`. Filter und Schnellzeiträume
+  stehen oberhalb des gemeinsamen Admin-Grids links beziehungsweise rechts.
+  Das Grid zeigt auch bei null Treffern den Tabellenkopf und den zentrierten
+  Leerzustand. Das Seitenpanel übernimmt Ergebniswahl, aktiven Filterzähler und
+  Aktionen aus der Benutzerverwaltung. Hinzu kommen zwei Datum-Uhrzeit-Felder
+  und der Switch für Läufe mit Bereinigungen.
 
 Umfang, Paketgrenzen und Historie: [Mailqueue](mailqueue.md).
 
@@ -764,11 +779,12 @@ Die eigene Ticketliste in der öffentlichen Wiederherstellungsanfrage verwendet
 sie; ohne Tickets erscheint der vorhandene Leerzustand. Die Dienstgrenze von
 höchstens 20 eigenen Tickets bleibt erhalten. Native Buttons öffnen den jeweiligen
 Verlauf per Klick oder Tastatur und kennzeichnen die aktuelle Auswahl über
-`aria-pressed`. „Zur Vorgangsliste“ schließt den Verlauf, hebt die Auswahl auf
+`aria-pressed`. Der Zurück-Pfeil „Zur Vorgangsliste“ schließt den Verlauf, hebt die Auswahl auf
 und setzt den Fokus auf „Aktualisieren“ am Kopf der eigenen Anfrageliste.
 Strg+Klick auf das ausgewählte Ticket hebt die Auswahl ebenfalls auf.
-Der Antwortentwurf bleibt beim erneuten Öffnen erhalten. Nachladen und
-Live-Aktualisierungen lassen eine bewusst aufgehobene Auswahl leer.
+Der Antwortentwurf bleibt beim erneuten Öffnen erhalten. Aktualisieren innerhalb
+der Ansicht lässt eine bewusst aufgehobene Auswahl leer. Beim kompletten
+Browser-Reload greift wieder die Standardauswahl.
 Stabile Ticket-IDs und ein aktualisierbarer Renderer erhalten die
 Buttonidentität bei Datenänderungen. Die Liste verwendet die gemeinsamen
 Scrollleistenregeln und die bisherigen Ticketfarben.

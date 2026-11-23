@@ -187,13 +187,15 @@ mindestens einen ganzen Tag, Vorgabe 30 Tage. Täglich um 03:15 Uhr Serverzeit w
 Automatikschalter. Der aktuelle Anzeigeeintrag und aktive Aufträge bleiben erhalten.
 Änderungen gelten ohne Neustart für den nächsten Löschlauf.
 
-Der Bereinigungsverlauf im Reiter **Assistenten** zeigt Superadmins die
-gespeicherten abgeschlossenen Läufe. Die jüngsten Abschlüsse stehen oben.
-Die Zeitraumauswahl bietet 24 Stunden, 10 Tage (Vorgabe) und den gesamten
-gespeicherten Verlauf. Über **Filter** lassen sich mehrere Ergebnisse und
-**Nur Läufe mit Bereinigungen** kombinieren. Abgeschlossene Läufe mit null
-Treffern sind in der Standardansicht sichtbar. Aktive Läufe stehen weiterhin
-in der Statusanzeige der Bereinigung.
+Superadmins können den **Bereinigungsverlauf** im Reiter **Assistenten**
+aufklappen. Die jüngsten Abschlüsse stehen oben. Die Schnellzeiträume sind
+24 Stunden, 10 Tage (Vorgabe) und der gesamte gespeicherte Verlauf.
+**Filter** bietet zusätzlich **Von** und **Bis** mit Datum und Uhrzeit.
+Eine eingegebene Zeitgrenze ersetzt den Schnellzeitraum. Ein Klick auf einen
+Schnellzeitraum übernimmt dessen Grenzen wieder. Ergebnis-Mehrfachauswahl und
+der Switch **Nur Läufe mit Bereinigungen** lassen sich mit beiden
+Zeitauswahlen kombinieren. Die Standardansicht enthält auch abgeschlossene
+Läufe mit null bereinigten Aufträgen. Aktive Läufe stehen in der Statusanzeige.
 
 Die Sperrdatei liegt neben der H2-Datei (`*.email-dispatch.lock`); sie nicht bei
 laufenden Instanzen löschen. Das Betriebssystem gibt die Sperre bei Prozessende frei.

@@ -39,6 +39,7 @@ import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
 import de.derpeterson.app.service.ExternalIdentityService;
 import de.derpeterson.app.service.RoleService;
+import de.derpeterson.app.service.SmtpHealthService;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.UserAvatarService;
 import de.derpeterson.app.service.UserNotificationService;
@@ -146,7 +147,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
       UserStatusBroadcaster userStatusBroadcaster,
       UserAvatarService userAvatarService,
       ExternalIdentityService externalIdentityService,
-      AdminDashboardService adminDashboardService) {
+      AdminDashboardService adminDashboardService,
+      SmtpHealthService smtpHealthService) {
     super(
         messageProperties,
         securityService,
@@ -179,7 +181,9 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
     adminSectionContentLayout.setSpacing(false);
     adminSectionContentLayout.addClassName("cosmos-admin-sections");
 
-    dashboardSection = new AdminDashboardSection(messageProperties, adminDashboardService, request);
+    dashboardSection =
+        new AdminDashboardSection(
+            messageProperties, adminDashboardService, smtpHealthService, request);
     configurationSection =
         new AdminConfigurationSection(
             messageProperties, configService, this::refreshConfigurationState);
@@ -187,7 +191,11 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
     addAttachListener(event -> updateQueueTabLocation(configurationSection.getSelectedQueueTab()));
     mailTestSection =
         new AdminMailTestSection(
-            messageProperties, emailService, maintenanceService, authenticatedUser);
+            messageProperties,
+            emailService,
+            maintenanceService,
+            smtpHealthService,
+            authenticatedUser);
     userManagementSection =
         new AdminUserManagementSection(
             messageProperties, userService, roleService, securityService);
@@ -427,6 +435,7 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
 
   private void refreshConfigurationState() {
     refreshServiceName();
+    dashboardSection.refreshSmtpHealth();
     mailTestSection.refreshDeliveryState();
     if (notificationsSection != null) {
       notificationsSection.refreshDeliveryState();

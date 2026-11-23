@@ -986,7 +986,10 @@ class TwoFactorFlowViewTest {
     assertEquals("Meine noch nicht gesendete Antwort.", replyDraft.getValue());
 
     Button backToList = (Button) find(ticketComponent, "support-return-to-own-list");
-    assertEquals(messageProperties.getSupportReturnToTicketList(), backToList.getText());
+    assertEquals("", backToList.getText());
+    assertEquals(
+        messageProperties.getSupportReturnToTicketList(),
+        backToList.getElement().getAttribute("aria-label"));
     backToList.click();
     ticketRenderer.updateComponent(ticketButton, activeTicket);
     assertEquals("false", ticketButton.getElement().getAttribute("aria-pressed"));

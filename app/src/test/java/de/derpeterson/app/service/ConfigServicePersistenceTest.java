@@ -12,6 +12,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.derpeterson.app.events.SmtpSettingsChanged;
 import de.derpeterson.app.model.ConfigEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.model.enums.RoleType;
@@ -40,6 +41,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -75,7 +77,8 @@ class ConfigServicePersistenceTest {
             configRepository,
             transactionManager,
             new MockEnvironment(),
-            new AdminRolePolicy(securityUserRepository));
+            new AdminRolePolicy(securityUserRepository),
+            mock(ApplicationEventPublisher.class));
     securedConfigService.initializeIfMissing(ConfigEntry.SELF_DEACTIVATION_RETENTION_DAYS, "30");
     securedConfigService.initializeIfMissing(ConfigEntry.SELF_DEACTIVATION_RETENTION_DAYS, "999");
     assertEquals(30, securedConfigService.getInteger(ConfigEntry.SELF_DEACTIVATION_RETENTION_DAYS));
@@ -141,7 +144,36 @@ class ConfigServicePersistenceTest {
             configRepository,
             transactionManager,
             new MockEnvironment(),
-            mock(AdminRolePolicy.class));
+            mock(AdminRolePolicy.class),
+            mock(ApplicationEventPublisher.class));
+  }
+
+  @Test
+  void publishesOneEventWithTheCompleteSavedSmtpSettings() {
+    ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
+    ConfigService mailSettings =
+        new ConfigService(
+            configRepository,
+            transactionManager,
+            new MockEnvironment(),
+            mock(AdminRolePolicy.class),
+            publisher);
+    doAnswer(
+            invocation -> {
+              assertEquals("mail.example.test", mailSettings.getString(ConfigEntry.MAIL_HOST));
+              assertEquals(1025, mailSettings.getInteger(ConfigEntry.MAIL_PORT));
+              return null;
+            })
+        .when(publisher)
+        .publishEvent(any(SmtpSettingsChanged.class));
+    Map<ConfigEntry, String> smtpConfig =
+        Map.of(ConfigEntry.MAIL_HOST, "mail.example.test", ConfigEntry.MAIL_PORT, "1025");
+
+    mailSettings.saveSmtpSettings(smtpConfig);
+    mailSettings.saveSmtpSettings(smtpConfig);
+
+    verify(publisher).publishEvent(new SmtpSettingsChanged(1L));
+    assertEquals(1L, mailSettings.smtpRevision());
   }
 
   @Test
@@ -244,10 +276,18 @@ class ConfigServicePersistenceTest {
     // Distinct service instances: no JVM-local lock can hide the DB race.
     ConfigService first =
         new ConfigService(
-            coordinated, transactionManager, new MockEnvironment(), mock(AdminRolePolicy.class));
+            coordinated,
+            transactionManager,
+            new MockEnvironment(),
+            mock(AdminRolePolicy.class),
+            mock(ApplicationEventPublisher.class));
     ConfigService second =
         new ConfigService(
-            coordinated, transactionManager, new MockEnvironment(), mock(AdminRolePolicy.class));
+            coordinated,
+            transactionManager,
+            new MockEnvironment(),
+            mock(AdminRolePolicy.class),
+            mock(ApplicationEventPublisher.class));
     ExecutorService executorService = Executors.newFixedThreadPool(2);
     try {
       Future<?> firstWrite =

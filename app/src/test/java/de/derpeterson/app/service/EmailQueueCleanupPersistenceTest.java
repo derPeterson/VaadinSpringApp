@@ -332,6 +332,15 @@ class EmailQueueCleanupPersistenceTest {
         emailQueueCleanupService.history(entireHistory, 0, 10).stream()
             .map(CleanupResult::runId)
             .toList());
+
+    HistoryFilter exactRange =
+        new HistoryFilter(
+            HistoryPeriod.LAST_DAY, outcomes, true, now.minusDays(20), now.minusDays(5));
+    assertEquals(
+        List.of(partialId, olderId),
+        emailQueueCleanupService.history(exactRange, 0, 10).stream()
+            .map(CleanupResult::runId)
+            .toList());
   }
 
   private Long saveHistoryRun(EmailQueueCleanupStatus status, LocalDateTime time, long resolved) {

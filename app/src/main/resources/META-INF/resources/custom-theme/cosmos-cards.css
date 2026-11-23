@@ -19,6 +19,26 @@ vaadin-card.cosmos-native-card::part(header) {
     margin: 0;
 }
 
+/* Gemeinsame Typografie der Panel-Köpfe in Portal, Admin und öffentlichen Formularen. */
+.cosmos-panel-title,
+.cosmos-config-group-title,
+.cosmos-panel-heading > .cosmos-headline {
+    margin: 0;
+    color: var(--cosmos-heading-color);
+    font: var(--cosmos-font-weight-semibold) var(--cosmos-font-size-title) / var(--cosmos-line-height-xl)
+        var(--cosmos-font-family);
+    letter-spacing: -0.025em;
+}
+
+:is(.cosmos-panel-heading, .cosmos-config-group-heading)
+    > :is(.cosmos-panel-description, .cosmos-config-group-description) {
+    display: block;
+    margin: 2px 0 0;
+    color: var(--cosmos-text-secondary-color);
+    font: var(--cosmos-font-weight-regular) var(--cosmos-font-size-s) / var(--cosmos-line-height-m)
+        var(--cosmos-font-family);
+}
+
 /* Kleine Karten übernehmen vorhandene fachliche Raster statt zusätzlicher Card-Abstände. */
 :where(vaadin-card.cosmos-content-card) {
     --vaadin-card-padding: 0;

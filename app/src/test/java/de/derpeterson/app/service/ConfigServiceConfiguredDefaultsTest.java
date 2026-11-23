@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -39,7 +40,11 @@ class ConfigServiceConfiguredDefaultsTest {
     environment = new MockEnvironment();
     configService =
         new ConfigService(
-            configRepository, transactionManager, environment, mock(AdminRolePolicy.class));
+            configRepository,
+            transactionManager,
+            environment,
+            mock(AdminRolePolicy.class),
+            mock(ApplicationEventPublisher.class));
   }
 
   @Test

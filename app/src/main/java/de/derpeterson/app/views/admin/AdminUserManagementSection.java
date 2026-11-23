@@ -500,7 +500,7 @@ public class AdminUserManagementSection extends VerticalLayout {
           .setWidth(widths.get(index))
           .setFlexGrow(index == 1 ? 1 : 0);
     }
-    userGrid.addClassName("admin-users-grid");
+    userGrid.addClassNames("admin-users-grid", CosmosCssClasses.ADMIN_GRID);
     userGrid.addThemeVariants(GridVariant.ROW_STRIPES);
   }
 

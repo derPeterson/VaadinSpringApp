@@ -222,17 +222,7 @@
     flex: 1;
 }
 .cosmos-reference-public .public-panel .cosmos-headline {
-    margin: 0;
-    font: 600 var(--cosmos-font-size-title)/var(--cosmos-line-height-xl) var(--cosmos-font-family);
-    letter-spacing: -0.025em;
-    text-align: left;
-    color: var(--cosmos-text-color);
-}
-.cosmos-reference-public .public-panel .cosmos-panel-description {
-    display: block;
-    margin-top: 4px;
-    font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
-    color: var(--cosmos-text-secondary-color);
+    text-align: start;
 }
 .public-email-outcome .cosmos-reference-public .public-panel .cosmos-panel-description {
     display: none;

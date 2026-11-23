@@ -667,14 +667,19 @@ vaadin-dialog.cosmos-notification-dialog::part(overlay) {
     gap: var(--cosmos-space-s);
 }
 
-vaadin-app-layout.cosmos-reference-admin
-    vaadin-badge:is(.cosmos-notification-delivery, .cosmos-mail-delivery)[data-state="open"] {
+vaadin-app-layout.cosmos-reference-admin vaadin-badge.cosmos-notification-delivery[data-state="open"],
+vaadin-app-layout.cosmos-reference-admin vaadin-badge.cosmos-mail-delivery[data-smtp-state="reachable"] {
     color: var(--cosmos-success-color);
 }
 
-vaadin-app-layout.cosmos-reference-admin
-    vaadin-badge:is(.cosmos-notification-delivery, .cosmos-mail-delivery):not([data-state="open"]) {
+vaadin-app-layout.cosmos-reference-admin vaadin-badge.cosmos-notification-delivery:not([data-state="open"]),
+vaadin-app-layout.cosmos-reference-admin vaadin-badge.cosmos-mail-delivery[data-smtp-state="failed"] {
     color: var(--cosmos-error-color);
+}
+
+vaadin-app-layout.cosmos-reference-admin
+    vaadin-badge.cosmos-mail-delivery:is([data-smtp-state="paused"], [data-smtp-state="unavailable"]) {
+    color: var(--cosmos-warning-color);
 }
 
 /* Gleich breite Versandaktionen; auf sehr schmalen Ansichten untereinander. */
@@ -1356,16 +1361,6 @@ vaadin-app-layout.cosmos-reference-admin
     align-items: flex-start;
     gap: 14px;
     min-width: 0;
-}
-
-.cosmos-reference-portal #notifications-inbox .cosmos-panel-title {
-    margin: 0;
-    font: 600 var(--cosmos-font-size-title)/var(--cosmos-line-height-xl) var(--cosmos-font-family);
-}
-
-.cosmos-reference-portal #notifications-inbox .cosmos-panel-description {
-    margin: 2px 0 0;
-    font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }
 
 .cosmos-reference-portal #notifications-inbox .cosmos-notification-inbox-counts {

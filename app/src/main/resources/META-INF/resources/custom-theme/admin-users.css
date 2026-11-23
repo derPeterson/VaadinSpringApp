@@ -60,13 +60,13 @@
 
 /* 3. TABELLENKOPF UND BENUTZERDIALOG */
 
-.admin-users-grid::part(header-cell) {
+.cosmos-admin-grid::part(header-cell) {
     font-weight: var(--cosmos-font-weight-semibold);
 }
 
 /* Den Kopfzellen-Fokusrahmen nur bei Tastaturbedienung anzeigen. */
 
-.admin-users-grid::part(header-cell):not(:focus-visible)::before {
+.cosmos-admin-grid::part(header-cell):not(:focus-visible)::before {
     box-shadow: none;
 }
 
@@ -313,7 +313,7 @@ vaadin-dialog.admin-user-dialog::part(content) {
 
 /* 4. TABELLENINHALTE / Name, Rollen, Avatar und Sortierindikatoren */
 
-.admin-users-grid::part(body-cell) {
+.cosmos-admin-grid::part(body-cell) {
     color: var(--cosmos-table-body-color);
 }
 
@@ -349,18 +349,18 @@ vaadin-dialog.admin-user-dialog::part(content) {
 
 /* Text und Sortierpfeile mittig statt an der Schrift-Grundlinie ausrichten. */
 
-.admin-users-grid vaadin-grid-sorter {
+.cosmos-admin-grid vaadin-grid-sorter {
     width: 100%;
     align-items: center;
     line-height: 1;
 }
 
-.admin-users-grid vaadin-grid-sorter::part(content) {
+.cosmos-admin-grid vaadin-grid-sorter::part(content) {
     flex: 1;
     text-align: start;
 }
 
-.admin-users-grid vaadin-grid-sorter::part(indicators) {
+.cosmos-admin-grid vaadin-grid-sorter::part(indicators) {
     margin-inline-start: auto;
     margin-inline-end: 15px;
     transform: translateY(-2px);
@@ -472,8 +472,8 @@ vaadin-app-layout.cosmos-reference-admin
     letter-spacing: inherit;
     text-align: center;
 }
-/* Lokale Tabellenpalette und einmalige Zellabstände aus der freigegebenen Referenz. */
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid {
+/* Gemeinsame Gestaltung für Admin-Tabellen. */
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid {
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -486,10 +486,10 @@ vaadin-app-layout.cosmos-reference-admin .admin-users-grid {
     --cosmos-table-body-color: var(--cosmos-color-label);
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-s) var(--cosmos-font-family);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(cell) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(cell) {
     border-inline: 0;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(header-cell) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(header-cell) {
     box-sizing: border-box;
     min-height: 43px;
     padding: 0 12px;
@@ -501,26 +501,26 @@ vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(header-cell) {
     background: var(--cosmos-color-raised);
 }
 /* Ganze Zeilenflächen vermeiden dunkle Skalierungsfugen zwischen einzelnen Zellflächen. */
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(body-row) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(body-row) {
     background: var(--cosmos-table-row-background);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(odd-row) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(odd-row) {
     background:
         linear-gradient(var(--cosmos-table-alternate-row-background), var(--cosmos-table-alternate-row-background)),
         var(--cosmos-table-row-background);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(selected-row) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(selected-row) {
     background: var(--cosmos-table-highlight-background);
 }
 @media (any-hover: hover) {
-    vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(body-row):hover {
+    vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(body-row):hover {
         background: var(--cosmos-hover-background);
     }
-    vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(selected-row):hover {
+    vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(selected-row):hover {
         background: var(--cosmos-table-highlight-background);
     }
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(body-cell) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(body-cell) {
     min-height: 0;
     padding: 14px 12px;
     border-top: 0;
@@ -528,7 +528,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(body-cell) {
     background: transparent;
 }
 /* Den Abschluss zeichnet allein die Pagination, nicht zusätzlich die letzte Gridzeile. */
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(last-row-cell) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid::part(last-row-cell) {
     border-bottom: 0;
 }
 vaadin-app-layout.cosmos-reference-admin .cosmos-admin-users-content > .cosmos-panel-footer {
@@ -541,23 +541,23 @@ vaadin-app-layout.cosmos-reference-admin .admin-users-grid::part(last-column-cel
     border-right: 0;
     padding-right: 24px;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid vaadin-grid-sorter {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid vaadin-grid-sorter {
     min-width: 0;
     color: var(--cosmos-color-muted);
     font: 700 var(--cosmos-font-size-xs)/var(--cosmos-line-height-s) var(--cosmos-font-family);
     letter-spacing: 0.6px;
     gap: 4px;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid vaadin-grid-sorter:is(:hover, [direction]) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid vaadin-grid-sorter:is(:hover, [direction]) {
     color: var(--cosmos-color-white);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid vaadin-grid-sorter::part(indicators) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid vaadin-grid-sorter::part(indicators) {
     flex: none;
     color: var(--cosmos-color-slate-600);
     margin: 0 0 0 auto;
     transform: none;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid vaadin-grid-sorter[direction]::part(indicators) {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid vaadin-grid-sorter[direction]::part(indicators) {
     color: var(--cosmos-primary-text-color);
 }
 vaadin-app-layout.cosmos-reference-admin .admin-users-actions-header {
@@ -610,16 +610,16 @@ vaadin-app-layout.cosmos-reference-admin .admin-user-table-status > vaadin-icon 
     flex: 0 0 12px;
     margin: 0;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid [theme~="success"] {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid [theme~="success"] {
     color: var(--cosmos-success-color);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid [theme~="error"] {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid [theme~="error"] {
     color: var(--cosmos-error-color);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid [theme~="warning"] {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid [theme~="warning"] {
     color: var(--cosmos-warning-color);
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid [theme~="contrast"] {
+vaadin-app-layout.cosmos-reference-admin .cosmos-admin-grid [theme~="contrast"] {
     color: var(--cosmos-text-secondary-color);
 }
 vaadin-app-layout.cosmos-reference-admin .admin-user-self {
@@ -829,17 +829,23 @@ vaadin-dialog.cosmos-reference-overlay.admin-reference-drawer.admin-user-filter-
     border-radius: 9px;
     cursor: pointer;
 }
-.admin-reference-drawer.admin-user-filter-drawer .admin-filter-choices vaadin-checkbox:has([data-status="available"]) {
+.admin-reference-drawer.admin-user-filter-drawer
+    .admin-filter-choices
+    vaadin-checkbox:has([data-status="available"], [data-status="completed"]) {
     --filter-choice-color: var(--cosmos-success-color);
     --filter-choice-border: color-mix(in srgb, var(--cosmos-color-success) 40%, transparent);
     --filter-choice-background: color-mix(in srgb, var(--cosmos-color-success) 8%, transparent);
 }
-.admin-reference-drawer.admin-user-filter-drawer .admin-filter-choices vaadin-checkbox:has([data-status="employed"]) {
+.admin-reference-drawer.admin-user-filter-drawer
+    .admin-filter-choices
+    vaadin-checkbox:has([data-status="employed"], [data-status="failed"]) {
     --filter-choice-color: var(--cosmos-error-color);
     --filter-choice-border: color-mix(in srgb, var(--cosmos-color-danger) 40%, transparent);
     --filter-choice-background: color-mix(in srgb, var(--cosmos-color-danger) 8%, transparent);
 }
-.admin-reference-drawer.admin-user-filter-drawer .admin-filter-choices vaadin-checkbox:has([data-status="absent"]) {
+.admin-reference-drawer.admin-user-filter-drawer
+    .admin-filter-choices
+    vaadin-checkbox:has([data-status="absent"], [data-status="partial"]) {
     --filter-choice-color: var(--cosmos-warning-color);
     --filter-choice-border: color-mix(in srgb, var(--cosmos-color-warning) 40%, transparent);
     --filter-choice-background: color-mix(in srgb, var(--cosmos-color-warning) 8%, transparent);

@@ -320,7 +320,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     userConversationActions.setAlignItems(Alignment.CENTER);
     userConversationActions.addClassName("support-conversation-actions");
     returnToUserTicketListButton.setId("support-return-to-own-list");
-    returnToUserTicketListButton.addThemeVariants(ButtonVariant.SMALL);
+    returnToUserTicketListButton.addClassName(CosmosCssClasses.ICON_BUTTON);
     returnToUserTicketListButton.addClickListener(event -> returnToUserTicketList());
     userConversationActions.add(returnToUserTicketListButton, closeTicketButton);
     userConversationHeader.add(userConversationActions);
@@ -943,7 +943,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
       returnToTicketListButton.setTooltipText(returnToTicketListText);
     } else {
       userRequestsHeading.setText(messageProperties.getSupportExistingRequests());
-      returnToUserTicketListButton.setText(messageProperties.getSupportReturnToTicketList());
+      String returnToTicketListText = messageProperties.getSupportReturnToTicketList();
+      returnToUserTicketListButton.setAriaLabel(returnToTicketListText);
+      returnToUserTicketListButton.setTooltipText(returnToTicketListText);
       userTicketVirtualList
           .getElement()
           .setAttribute(ARIA_LABEL, messageProperties.getSupportExistingRequests());

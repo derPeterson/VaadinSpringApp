@@ -46,6 +46,7 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.startup.ApplicationRouteRegistry;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.AppRouteConstants;
+import de.derpeterson.app.config.MailConfig;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -68,6 +69,7 @@ import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
 import de.derpeterson.app.service.ExternalIdentityService;
 import de.derpeterson.app.service.RoleService;
+import de.derpeterson.app.service.SmtpHealthService;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.SupportTicketService.InstructionDelivery;
 import de.derpeterson.app.service.SupportTicketService.Ticket;
@@ -97,6 +99,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -178,7 +181,12 @@ class AdminViewNavigationTest {
             new UserStatusBroadcaster(),
             userAvatarService,
             mock(ExternalIdentityService.class),
-            adminDashboardService);
+            adminDashboardService,
+            new SmtpHealthService(
+                mock(MailConfig.class),
+                configService,
+                new MaintenanceService(configService),
+                mock(TaskScheduler.class)));
     externalProviderSettings = mock(ExternalProviderSettings.class);
     when(externalProviderSettings.load(any()))
         .thenAnswer(call ->

@@ -2,6 +2,7 @@ package de.derpeterson.app.service;
 
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
+import de.derpeterson.app.events.SmtpSettingsChanged;
 import de.derpeterson.app.model.ConfigEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.repository.ConfigRepository;
@@ -11,9 +12,11 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -37,6 +40,8 @@ public class ConfigService {
   private final PlatformTransactionManager transactionManager;
   private final Environment springEnvironment;
   private final AdminRolePolicy adminRolePolicy;
+  private final ApplicationEventPublisher eventPublisher;
+  private final AtomicLong smtpRevision = new AtomicLong();
 
   /**
    * UI-Zugriff auf geschützte Konfiguration; interne Laufzeitleser benötigen keine Benutzerrolle.
@@ -109,6 +114,7 @@ public class ConfigService {
     }
     TransactionTemplate configWriteTransaction = new TransactionTemplate(transactionManager);
     configWriteTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    boolean[] changed = {false};
     configWriteTransaction.executeWithoutResult(transactionStatus -> {
       for (Map.Entry<ConfigEntry, String> smtpSetting : smtpConfigValues.entrySet()) {
         String configKey = smtpSetting.getKey().getKey();
@@ -117,9 +123,23 @@ public class ConfigService {
             configRepository
                 .findByKey(configKey)
                 .orElseGet(() -> new ConfigEntity(null, configKey, configValue));
+        changed[0] |=
+            configEntity.getId() == null || !Objects.equals(configEntity.getValue(), configValue);
         persistConfigEntity(configEntity, configValue);
       }
     });
+    if (changed[0]) {
+      publishSmtpSettingsChanged();
+    }
+  }
+
+  private void publishSmtpSettingsChanged() {
+    eventPublisher.publishEvent(new SmtpSettingsChanged(smtpRevision.incrementAndGet()));
+  }
+
+  /** Stand der gespeicherten SMTP-Konfiguration für kurzlebige Prüfergebnisse. */
+  public long smtpRevision() {
+    return smtpRevision.get();
   }
 
   /** Backend-Standard aus app.config.defaults.*, unabhängig vom gespeicherten Wert. */
@@ -223,6 +243,9 @@ public class ConfigService {
       });
     }
     if (configValueChanged[0]) {
+      if (ConfigurationCatalog.group(configEntry) == AdminConfigGroup.SMTP) {
+        publishSmtpSettingsChanged();
+      }
       if (configEntry == ConfigEntry.MAINTENANCE_MODE
           && ("true".equalsIgnoreCase(configValue) || "false".equalsIgnoreCase(configValue))) {
         log.info(

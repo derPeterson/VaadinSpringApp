@@ -576,11 +576,18 @@ vaadin-badge:where(
     .cosmos-notification-preview-state,
     .cosmos-notification-compose-status,
     .cosmos-notification-sent-status,
+    .cosmos-table-status-badge,
     .cosmos-mail-delivery,
     .cosmos-notification-delivery
 ) {
     border: 1px solid var(--cosmos-status-badge-border);
     background-color: var(--cosmos-status-badge-surface);
+}
+
+vaadin-badge.cosmos-table-status-badge {
+    --vaadin-badge-border-radius: var(--cosmos-badge-radius);
+    --vaadin-badge-font-size: var(--cosmos-badge-font-size);
+    --vaadin-badge-font-weight: var(--cosmos-badge-font-weight);
 }
 
 /* Einheitliche Schrift für native Badges und unsere Rollen-/Statuschips.

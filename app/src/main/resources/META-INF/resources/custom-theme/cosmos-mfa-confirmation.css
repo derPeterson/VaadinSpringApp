@@ -274,8 +274,11 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
     margin-inline-start: auto;
 }
 .support-conversation-actions {
+    max-inline-size: 100%;
     margin-inline-start: auto;
-    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--cosmos-space-s);
 }
 :is(.support-user-requests .support-section-header, .support-conversation-actions) #support-reload {
     margin-inline-start: 0;

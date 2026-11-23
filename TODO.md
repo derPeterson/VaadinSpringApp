@@ -2,8 +2,8 @@
 
 ## Laufende Planung
 
-- [ ] [Dashboard-Verfeinerung](docs/planung/dashboard-verfeinerung.md) gemeinsam
-  sichten und den Umfang festlegen.
+- [ ] Die offenen Arbeitspakete im Plan zur
+  [Dashboard-Verfeinerung](docs/planung/dashboard-verfeinerung.md) abschließen.
 
 ## Zurückgestellte Planungen
 
@@ -16,29 +16,8 @@
 
 ## Künftige Anwendungsfunktionen
 
-- [ ] Für „Was ist neu?“ bei Bedarf eine Kennzeichnung administrativer Hinweise
-  im gemeinsamen Changelog und eine darauf basierende Anzeige nach Zielgruppe
-  bewerten. Umfang anhand konkreter Einträge gemeinsam entscheiden.
-
-- [ ] Eine Touch-Bedienung zum Aufheben der Auswahl in Ticket- und Empfängerlisten
-  gemeinsam festlegen. Desktop unterstützt dort Strg+Klick auf den ausgewählten
-  Eintrag. Im Admin-Ticketsystem ist das Abwählen bereits über das native Grid
-  möglich; zuerst prüfen, ob dessen vorhandene Smartphone-Bedienung als Vorlage
-  geeignet ist. Noch keine zusätzliche mobile Aktion einbauen.
-
-- [ ] Einheitlichen Umgang mit Tooltips auf Smartphones analysieren und gemeinsam
-  festlegen. Native Vaadin-Tooltips werden per Hover und Tastaturfokus geöffnet,
-  unterstützen aber kein langes Tippen, siehe
-  [Vaadin-Tooltip-Dokumentation](https://vaadin.com/docs/latest/components/tooltip).
-  Anwendungsweit prüfen, welche Inhalte
-  ergänzend und welche für die Bedienung nötig sind und wie diese auf
-  Touch-Geräten zugänglich sein sollen. Vorhandene native Feldhilfen und andere
-  passende Vaadin-Möglichkeiten berücksichtigen; keine pauschalen zusätzlichen
-  Info-Buttons einführen. Eigenständige spätere Aufgabe. Bei langen Benutzerangaben
-  bleiben vorerst Kürzung und normale Tooltips wie abgestimmt.
-
-- [ ] Den [Prototyp des Mailqueue-Bereinigungsverlaufs](docs/planung/dashboard-verfeinerung.md#verlauf-der-mailqueue-bereinigung-als-prototyp-anzeigen)
-  gemeinsam sichten und über die weitere Verfeinerung entscheiden.
+- [ ] Gemeinsam entscheiden, ob die reine Auswahlmarkierung in der
+  Empfängervorschau entfallen soll.
 
 - [ ] Nutzen und Aufwand der Rolle GUEST bei späteren Funktionserweiterungen
   erneut bewerten. Ursprünglich für „Als Gast anmelden“ gedacht, aktuell ohne

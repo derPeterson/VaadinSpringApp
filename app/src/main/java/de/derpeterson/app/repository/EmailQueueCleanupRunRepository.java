@@ -19,11 +19,13 @@ public interface EmailQueueCleanupRunRepository
       select r from EmailQueueCleanupRunEntity r
       where r.finishedAt is not null and r.status in :statuses
         and (:finishedSince is null or r.finishedAt >= :finishedSince)
+        and (:finishedBefore is null or r.finishedAt < :finishedBefore)
         and r.resolvedCount >= :minimumResolvedCount
       order by r.finishedAt desc, r.id desc
       """)
   Page<EmailQueueCleanupRunEntity> findHistory(
       @Param("finishedSince") @Nullable LocalDateTime finishedSince,
+      @Param("finishedBefore") @Nullable LocalDateTime finishedBefore,
       @Param("statuses") Set<EmailQueueCleanupStatus> statuses,
       @Param("minimumResolvedCount") long minimumResolvedCount,
       Pageable pageable);

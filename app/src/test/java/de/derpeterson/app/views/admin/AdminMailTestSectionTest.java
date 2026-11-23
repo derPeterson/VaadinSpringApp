@@ -19,6 +19,7 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -26,13 +27,17 @@ import com.vaadin.flow.function.DeploymentConfiguration;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.shared.Registration;
+import de.derpeterson.app.config.MailConfig;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.security.MaintenanceService;
+import de.derpeterson.app.security.MaintenanceService.State;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailService;
+import de.derpeterson.app.service.SmtpHealthService;
+import de.derpeterson.app.service.SmtpHealthService.Status;
 import de.derpeterson.app.ui.components.AdminSidePanelDialog;
 import de.derpeterson.app.ui.components.ConfigInfoButton;
 import java.util.Locale;
@@ -44,6 +49,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -139,11 +145,21 @@ class AdminMailTestSectionTest {
   }
 
   private AdminMailTestSection section() {
+    return section(
+        new SmtpHealthService(
+            mock(MailConfig.class),
+            configService,
+            new MaintenanceService(configService),
+            mock(TaskScheduler.class)));
+  }
+
+  private AdminMailTestSection section(SmtpHealthService healthService) {
     AdminMailTestSection section =
         new AdminMailTestSection(
             messageProperties,
             emailService,
             new MaintenanceService(configService),
+            healthService,
             User.withUsername("admin@example.test").password("unused").roles("ADMIN").build());
     section.refreshTexts();
     return section;
@@ -213,6 +229,36 @@ class AdminMailTestSectionTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
+  void smtpResultChangesTheBadgeStateAndHintWithoutRenamingIt(String language) {
+    localeReference.set(Locale.forLanguageTag(language));
+    SmtpHealthService healthService = mock(SmtpHealthService.class);
+    when(healthService.status(State.OPEN)).thenReturn(Status.PENDING);
+    AdminMailTestSection section = section(healthService);
+    Badge badge = field(section, "deliveryStatusBadge");
+    Tooltip tooltip = field(section, "deliveryTooltip");
+    String badgeLabel = messageProperties.getAdminMailCardBadge();
+
+    assertEquals(badgeLabel, badge.getText());
+    assertEquals("pending", badge.getElement().getAttribute("data-smtp-state"));
+    assertEquals(messageProperties.getAdminSmtpTooltipPending(), tooltip.getText());
+
+    when(healthService.status(State.OPEN)).thenReturn(Status.REACHABLE);
+    section.refreshDeliveryState();
+
+    assertEquals(badgeLabel, badge.getText());
+    assertEquals("reachable", badge.getElement().getAttribute("data-smtp-state"));
+    assertEquals(messageProperties.getAdminSmtpTooltipReachable(), tooltip.getText());
+
+    when(healthService.status(State.OPEN)).thenReturn(Status.FAILED);
+    section.refreshDeliveryState();
+
+    assertEquals(badgeLabel, badge.getText());
+    assertEquals("failed", badge.getElement().getAttribute("data-smtp-state"));
+    assertEquals(messageProperties.getAdminSmtpTooltipFailed(), tooltip.getText());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
   void maintenanceLocksEntirePanelAndReopeningPreservesDraft(String language) {
     localeReference.set(Locale.forLanguageTag(language));
     AdminMailTestSection section = section();
@@ -226,13 +272,9 @@ class AdminMailTestSectionTest {
 
     assertTrue(panel.isEnabled());
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
-    com.vaadin.flow.component.shared.Tooltip statusHint = field(section, "deliveryTooltip");
+    Tooltip statusHint = field(section, "deliveryTooltip");
 
-    assertEquals(
-        messageProperties.getAdminMailCardBadge()
-            + ": "
-            + messageProperties.getMaintenanceStatusAvailable(),
-        statusHint.getText());
+    assertEquals(messageProperties.getAdminSmtpTooltipPending(), statusHint.getText());
     assertEquals(messageProperties.getAdminMailCardBadge(), deliveryStatusBadge.getText());
     when(configService.getBoolean(ConfigEntry.MAINTENANCE_MODE)).thenReturn(true);
     section.refreshDeliveryState();
@@ -254,11 +296,7 @@ class AdminMailTestSectionTest {
             .getElement()
             .getAttribute("aria-label")
             .contains(messageProperties.getMaintenanceStatusActive()));
-    assertEquals(
-        messageProperties.getAdminMailCardBadge()
-            + ": "
-            + messageProperties.getMaintenanceStatusActive(),
-        statusHint.getText());
+    assertEquals(messageProperties.getMaintenanceStatusActive(), statusHint.getText());
     assertTrue(section.isEnabled());
     when(configService.getBoolean(ConfigEntry.MAINTENANCE_MODE)).thenReturn(false);
     section.refreshDeliveryState();
@@ -269,11 +307,7 @@ class AdminMailTestSectionTest {
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
     assertEquals("Draft subject", subject.getValue());
     assertEquals("Draft body", body.getValue());
-    assertEquals(
-        messageProperties.getAdminMailCardBadge()
-            + ": "
-            + messageProperties.getMaintenanceStatusAvailable(),
-        statusHint.getText());
+    assertEquals(messageProperties.getAdminSmtpTooltipPending(), statusHint.getText());
     send.click();
 
     verify(emailService).sendAdminEmail("admin@example.test", "Draft subject", "Draft body");

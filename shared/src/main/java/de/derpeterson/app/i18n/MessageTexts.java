@@ -1849,22 +1849,20 @@ public class MessageTexts {
     return getTranslation("adminView.dashboard.accounts");
   }
 
-  public String getAdminDashboardPendingVerification(String countText) {
-    return getFormattedTranslation("adminView.dashboard.pending_verification", countText);
+  public String getAdminDashboardPendingVerificationPattern() {
+    return getTranslation("adminView.dashboard.pending_verification");
   }
 
   public String getAdminDashboardActiveTickets() {
     return getTranslation("adminView.dashboard.active_tickets");
   }
 
-  public String getAdminDashboardTicketState(String openCountText, String inProgressCountText) {
-    return getFormattedTranslation(
-        "adminView.dashboard.ticket_state", openCountText, inProgressCountText);
+  public String getAdminDashboardTicketStatePattern() {
+    return getTranslation("adminView.dashboard.ticket_state");
   }
 
-  public String getAdminDashboardQueueState(String waitingCountText, String inProgressCountText) {
-    return getFormattedTranslation(
-        "adminView.dashboard.queue_state", waitingCountText, inProgressCountText);
+  public String getAdminDashboardQueueStatePattern() {
+    return getTranslation("adminView.dashboard.queue_state");
   }
 
   public String getAdminDashboardUnknownEmail(String countText) {
@@ -1930,6 +1928,30 @@ public class MessageTexts {
 
   public String getAdminMailCardBadge() {
     return getTranslation("adminView.mail.card_badge");
+  }
+
+  public String getAdminSmtpCheckPending() {
+    return getTranslation("adminView.mail.smtp_pending");
+  }
+
+  public String getAdminSmtpCheckReachable() {
+    return getTranslation("adminView.mail.smtp_reachable");
+  }
+
+  public String getAdminSmtpCheckFailed() {
+    return getTranslation("adminView.mail.smtp_failed");
+  }
+
+  public String getAdminSmtpTooltipPending() {
+    return getTranslation("adminView.mail.smtp_tooltip_pending");
+  }
+
+  public String getAdminSmtpTooltipReachable() {
+    return getTranslation("adminView.mail.smtp_tooltip_reachable");
+  }
+
+  public String getAdminSmtpTooltipFailed() {
+    return getTranslation("adminView.mail.smtp_tooltip_failed");
   }
 
   public String getAdminMailSendHint() {
@@ -4873,6 +4895,26 @@ public class MessageTexts {
 
   public String getAdminQueueHistoryEmpty() {
     return getTranslation("admin.queueHistory.empty");
+  }
+
+  public String getAdminQueueHistoryPeriodEmpty() {
+    return getTranslation("admin.queueHistory.periodEmpty");
+  }
+
+  public String getAdminQueueHistoryAdjustFilters() {
+    return getTranslation("admin.queueHistory.adjustFilters");
+  }
+
+  public String getAdminQueueHistoryFrom() {
+    return getTranslation("admin.queueHistory.from");
+  }
+
+  public String getAdminQueueHistoryUntil() {
+    return getTranslation("admin.queueHistory.until");
+  }
+
+  public String getAdminQueueHistoryInvalidRange() {
+    return getTranslation("admin.queueHistory.invalidRange");
   }
 
   public String getAdminQueueHistoryUnavailable() {

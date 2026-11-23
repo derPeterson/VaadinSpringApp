@@ -647,11 +647,7 @@ vaadin-dialog.account-change-dialog:is(.external-identity-dialog, .account-avata
     width: 20px;
     height: 20px;
 }
-.cosmos-reference-portal .cosmos-panel-title {
-    font: 600 var(--cosmos-font-size-title)/var(--cosmos-line-height-xl) var(--cosmos-font-family);
-    letter-spacing: -0.45px;
-}
-.cosmos-reference-portal .cosmos-panel-description {
+.cosmos-reference-portal .cosmos-panel-description:not(:where(.cosmos-panel-heading > .cosmos-panel-description)) {
     margin-top: 2px;
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }

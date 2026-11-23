@@ -75,14 +75,6 @@ vaadin-app-layout.cosmos-admin {
     gap: var(--cosmos-space-xl);
 }
 
-.cosmos-config-group-title,
-.cosmos-panel-title {
-    margin: 0;
-    color: var(--cosmos-heading-color);
-    font-size: var(--cosmos-font-size-title);
-    font-weight: var(--cosmos-font-weight-semibold);
-}
-
 /* Konfigurations-Card: gemeinsamer Rahmen für alle Gruppen; Felder bleiben unverändert. */
 
 /* 3. KONFIGURATION UND GEMEINSAME PANELBAUSTEINE */
@@ -125,8 +117,7 @@ vaadin-app-layout.cosmos-admin {
     overflow-wrap: anywhere;
 }
 
-.cosmos-config-group-description,
-.cosmos-panel-description {
+.cosmos-panel-description:not(:where(.cosmos-panel-heading > .cosmos-panel-description)) {
     display: block;
     margin-top: 5px;
     color: var(--cosmos-text-secondary-color);
@@ -676,14 +667,8 @@ vaadin-app-layout.cosmos-reference-admin :is(.cosmos-panel-heading, .cosmos-conf
     flex: 1;
     min-width: 0;
 }
-vaadin-app-layout.cosmos-reference-admin :is(.cosmos-panel-title, .cosmos-config-group-title) {
-    margin: 0;
-    font: 600 var(--cosmos-font-size-2xl)/var(--cosmos-line-height-l) var(--cosmos-font-family);
-    color: var(--cosmos-text-color);
-    letter-spacing: -0.025em;
-}
-vaadin-app-layout.cosmos-reference-admin :is(.cosmos-panel-description, .cosmos-config-group-description) {
-    display: block;
+vaadin-app-layout.cosmos-reference-admin
+    .cosmos-panel-description:not(:where(.cosmos-panel-heading > .cosmos-panel-description)) {
     margin: 4px 0 0;
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
     color: var(--cosmos-text-secondary-color);
@@ -1019,19 +1004,19 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     align-items: center;
     justify-content: space-between;
     gap: var(--cosmos-space-s) var(--cosmos-space-l);
-    margin-bottom: var(--cosmos-space-m);
+    margin-bottom: var(--cosmos-space-l);
 }
 .admin-dashboard-section-heading h2 {
     margin: 0;
     color: var(--cosmos-heading-color);
-    font: 700 var(--cosmos-font-size-2xl)/var(--cosmos-line-height-l) var(--cosmos-font-family);
+    font: 700 var(--cosmos-font-size-heading-s)/var(--cosmos-line-height-xl) var(--cosmos-font-family);
 }
 .admin-dashboard-section-heading > .cosmos-segmented-field {
     width: min(100%, 216px);
 }
 .admin-dashboard-grid {
     display: grid;
-    gap: var(--cosmos-space-l);
+    gap: var(--cosmos-space-xl);
 }
 .admin-dashboard-current {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
@@ -1043,6 +1028,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
 }
 .admin-dashboard-card {
+    --admin-dashboard-card-inset: var(--cosmos-space-xl);
     --vaadin-card-background: var(--cosmos-card-background);
     --vaadin-card-border-color: var(--cosmos-card-border);
     --vaadin-card-border-width: var(--cosmos-border-width);
@@ -1051,8 +1037,24 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     --vaadin-card-gap: 0px;
     min-width: 0;
 }
+.admin-dashboard-card.admin-dashboard-card-warning {
+    --vaadin-card-border-color: var(--cosmos-warning-color);
+}
+.admin-dashboard-card.admin-dashboard-card-success {
+    --vaadin-card-border-color: var(--cosmos-success-color);
+}
+.admin-dashboard-card-success .admin-dashboard-caption {
+    color: var(--cosmos-success-color);
+}
+.admin-dashboard-card.admin-dashboard-card-error {
+    --vaadin-card-border-color: var(--cosmos-error-color);
+}
+.admin-dashboard-card-error .admin-dashboard-caption {
+    color: var(--cosmos-error-color);
+}
 .admin-dashboard-card-body {
-    padding: var(--cosmos-space-l) var(--cosmos-space-xl) var(--cosmos-space-m);
+    padding-block: var(--cosmos-space-xl) var(--cosmos-space-l);
+    padding-inline: var(--admin-dashboard-card-inset);
 }
 .admin-dashboard-card-title {
     display: flex;
@@ -1070,7 +1072,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
 }
 .admin-dashboard-value {
     display: block;
-    margin-top: var(--cosmos-space-s);
+    margin-top: var(--cosmos-space-xl);
     color: var(--cosmos-heading-color);
     font: 700 var(--cosmos-font-size-display)/var(--cosmos-line-height-display) var(--cosmos-font-family);
     font-variant-numeric: tabular-nums;
@@ -1082,17 +1084,28 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     color: var(--cosmos-text-secondary-color);
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-s) var(--cosmos-font-family);
 }
+.admin-dashboard-current .admin-dashboard-caption {
+    margin-top: var(--cosmos-space-l);
+}
+.admin-dashboard-caption-count {
+    color: var(--cosmos-label-color);
+    font-weight: var(--cosmos-font-weight-bold);
+}
 .admin-dashboard-card-footer {
     display: flex;
+    flex: 1;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--cosmos-space-s);
     flex-wrap: wrap;
-    width: 100%;
-    padding: var(--cosmos-space-s) var(--cosmos-space-xl);
+    min-width: 0;
+    margin-inline: var(--admin-dashboard-card-inset);
+    padding-block: var(--cosmos-space-l) var(--cosmos-space-xl);
     border-top: var(--cosmos-border-width) solid var(--cosmos-border-color);
 }
-.admin-dashboard-card-footer > vaadin-button {
-    margin-inline-start: auto;
+.admin-dashboard-card-footer > .admin-dashboard-queue-warning,
+.admin-dashboard-shortcut > .admin-dashboard-card-title {
+    margin-inline-end: auto;
 }
 .admin-dashboard-queue-warning,
 .admin-dashboard-load-failure {
@@ -1106,7 +1119,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--cosmos-space-s);
+    gap: var(--cosmos-space-m);
 }
 .admin-dashboard-chart-heading .admin-dashboard-value {
     margin: 0;
@@ -1119,8 +1132,8 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    gap: var(--cosmos-space-s);
-    margin: var(--cosmos-space-m) 0 0;
+    gap: var(--cosmos-space-l);
+    margin: var(--cosmos-space-xl) 0 0;
     padding: 0;
     list-style: none;
     text-align: center;
@@ -1140,7 +1153,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     background: linear-gradient(to top, var(--cosmos-color-primary), var(--cosmos-primary-text-color));
 }
 .admin-dashboard-messages-card .admin-dashboard-bar {
-    background: linear-gradient(to top, var(--cosmos-color-slate-600), var(--cosmos-system-text));
+    background: linear-gradient(to top, var(--cosmos-system-accent), var(--cosmos-system-text));
 }
 .admin-dashboard-bar-value {
     position: absolute;
@@ -1158,20 +1171,17 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
 .admin-dashboard-shortcut {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: var(--cosmos-space-m);
-    padding: var(--cosmos-space-m) var(--cosmos-space-l);
+    padding: var(--cosmos-space-l);
 }
 @media (max-width: 639px) {
-    .admin-dashboard-grid {
-        gap: var(--cosmos-space-m);
-    }
-    .admin-dashboard-card-body,
-    .admin-dashboard-card-footer {
-        padding-inline: var(--cosmos-space-m);
+    .admin-dashboard-card {
+        --admin-dashboard-card-inset: var(--cosmos-space-l);
     }
     .admin-dashboard-chart {
-        gap: var(--cosmos-space-xs);
+        gap: var(--cosmos-space-s);
     }
 }
 vaadin-app-layout.cosmos-reference-admin .admin-notification-columns {
@@ -1760,10 +1770,6 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-mail-card .cosmos-admin-form {
 }
 vaadin-app-layout.cosmos-reference-admin .cosmos-mail-card .cosmos-panel-header {
     padding: 18px 22px;
-}
-vaadin-app-layout.cosmos-reference-admin .cosmos-mail-card .cosmos-panel-description {
-    margin-top: 4px;
-    line-height: var(--cosmos-line-height-m);
 }
 vaadin-app-layout.cosmos-reference-admin .cosmos-mail-card :is(vaadin-text-field, vaadin-text-area)::part(label) {
     line-height: var(--cosmos-line-height-s);

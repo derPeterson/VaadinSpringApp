@@ -301,8 +301,9 @@ zusätzliche Rechte pro Rolle, gemeinsame Kontofunktionen und geltende Ausnahmen
 
 Das Dashboard zeigt den aktuellen Kontobestand mit ausstehenden E-Mail-Bestätigungen,
 aktive Tickets und wartende oder laufende Mailaufträge. Ungeklärte Mailaufträge
-erscheinen separat. Die Karten führen zu den jeweiligen Verwaltungsbereichen.
-Konfiguration und Mailtest bleiben eigene Schnellzugriffe.
+erscheinen separat und heben den Rahmen ihrer Karte hervor. Die Karten führen
+zu den jeweiligen Verwaltungsbereichen. Der Schnellzugriff auf den Mailtest
+zeigt den aktuellen SMTP-Prüfstatus.
 
 Die Aktivität lässt sich für 7, 30 oder 90 Kalendertage einschließlich heute
 anzeigen. Sie zählt vorhandene Tickets nach Eingangsdatum. Superadmins sehen
@@ -329,8 +330,13 @@ Zeitpunkt und relevante Folgen für bestehende Sitzungen, Einträge oder laufend
 Vorgänge. Das gilt auch für Anmeldeanbieter und Zwei-Faktor-Regeln. Der Schlüssel
 für gespeicherte Anmeldungen braucht einen Neustart. Die gelbe Feldhilfe erklärt
 das. Nach einer Änderung nennt die Speichermeldung die betroffenen Felder.
-Der Mailtest sendet eine echte SMTP-Testmail; in der lokalen Docker-Umgebung fängt
-Mailpit sie ab. [Mailqueue](mailqueue.md) und [Docker](docker/README.md).
+Die automatische SMTP-Prüfung läuft unmittelbar nach dem Anwendungsstart und
+danach alle fünf Minuten. Geänderte SMTP-Einstellungen lösen direkt nach dem
+Speichern eine zusätzliche Prüfung aus. Bis zu diesem Ergebnis erscheint der
+Status neutral. Das Dashboard und der Tooltip am SMTP-Badge im Mailtest zeigen
+das Ergebnis. Während der Wartung pausiert die Prüfung.
+Der manuelle Mailtest sendet eine Testmail. In der lokalen Docker-Umgebung
+fängt Mailpit sie ab. [Mailqueue](mailqueue.md) und [Docker](docker/README.md).
 
 Adminbereiche stehen in der URL, z. B. `/admin?section=user_management` oder
 `/admin?section=configuration&group=security`. Refresh sowie Zurück/Vorwärts stellen

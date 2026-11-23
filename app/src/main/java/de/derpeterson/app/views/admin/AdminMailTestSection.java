@@ -37,6 +37,8 @@ import de.derpeterson.app.model.enums.AppRoute;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.MaintenanceService.State;
 import de.derpeterson.app.service.EmailService;
+import de.derpeterson.app.service.SmtpHealthService;
+import de.derpeterson.app.service.SmtpHealthService.Status;
 import de.derpeterson.app.ui.components.AdminSidePanelDialog;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.ConfigInfoButton;
@@ -64,6 +66,7 @@ public class AdminMailTestSection extends VerticalLayout {
   private final transient MessageProperties messageProperties;
   private final transient EmailService emailService;
   private final transient MaintenanceService maintenanceService;
+  private final transient SmtpHealthService smtpHealthService;
   private final VerticalLayout mailCardContentLayout;
   private final Badge deliveryStatusBadge = new Badge();
   private final Tooltip deliveryTooltip = Tooltip.forComponent(deliveryStatusBadge);
@@ -95,10 +98,12 @@ public class AdminMailTestSection extends VerticalLayout {
       MessageProperties messageProperties,
       EmailService emailService,
       MaintenanceService maintenanceService,
+      SmtpHealthService smtpHealthService,
       UserDetails authenticatedUser) {
     this.messageProperties = messageProperties;
     this.emailService = emailService;
     this.maintenanceService = maintenanceService;
+    this.smtpHealthService = smtpHealthService;
 
     setPadding(false);
     setSpacing(false);
@@ -113,6 +118,7 @@ public class AdminMailTestSection extends VerticalLayout {
     mailCardDescriptionSpan.addClassName(PANEL_DESCRIPTION);
     deliveryStatusBadge.addClassNames("cosmos-panel-meta", "cosmos-mail-delivery");
     deliveryStatusBadge.setAriaRole("status");
+    deliveryStatusBadge.getElement().setAttribute("tabindex", "0");
     mailSendHintSpan = new Span();
 
     mailTestDescriptionSpan = new Span();
@@ -239,17 +245,31 @@ public class AdminMailTestSection extends VerticalLayout {
         .getElement()
         .setAttribute("data-state", deliveryState.name().toLowerCase(Locale.ROOT));
 
-    String deliveryStatusText =
-        switch (deliveryState) {
-          case OPEN -> messageProperties.getMaintenanceStatusAvailable();
-          case ACTIVE -> messageProperties.getMaintenanceStatusActive();
-          case UNAVAILABLE -> messageProperties.getMaintenanceStatusUnavailable();
+    Status smtpStatus = smtpHealthService.status(deliveryState);
+    deliveryStatusBadge
+        .getElement()
+        .setAttribute("data-smtp-state", smtpStatus.name().toLowerCase(Locale.ROOT));
+    String badgeLabel = messageProperties.getAdminMailCardBadge();
+    String statusHint =
+        switch (smtpStatus) {
+          case PENDING -> messageProperties.getAdminSmtpTooltipPending();
+          case REACHABLE -> messageProperties.getAdminSmtpTooltipReachable();
+          case FAILED -> messageProperties.getAdminSmtpTooltipFailed();
+          case PAUSED, UNAVAILABLE -> smtpStatusText(messageProperties, smtpStatus);
         };
+    deliveryStatusBadge.setText(badgeLabel);
+    deliveryStatusBadge.getElement().setAttribute(ARIA_LABEL, badgeLabel + ": " + statusHint);
+    deliveryTooltip.setText(statusHint);
+  }
 
-    String deliveryDescriptionText =
-        messageProperties.getAdminMailCardBadge() + ": " + deliveryStatusText;
-    deliveryStatusBadge.getElement().setAttribute(ARIA_LABEL, deliveryDescriptionText);
-    deliveryTooltip.setText(deliveryDescriptionText);
+  static String smtpStatusText(MessageProperties messages, Status smtpStatus) {
+    return switch (smtpStatus) {
+      case PENDING -> messages.getAdminSmtpCheckPending();
+      case REACHABLE -> messages.getAdminSmtpCheckReachable();
+      case FAILED -> messages.getAdminSmtpCheckFailed();
+      case PAUSED -> messages.getMaintenanceStatusActive();
+      case UNAVAILABLE -> messages.getMaintenanceStatusUnavailable();
+    };
   }
 
   private VerticalLayout buildMailCardContentLayout() {
@@ -352,8 +372,6 @@ public class AdminMailTestSection extends VerticalLayout {
   public void refreshTexts() {
     mailCardTitleH2.setText(messageProperties.getAdminMailCardTitle());
     mailCardDescriptionSpan.setText(messageProperties.getAdminMailCardDescription());
-    deliveryStatusBadge.setText(messageProperties.getAdminMailCardBadge());
-
     refreshDeliveryState();
     mailSendHintSpan.setText(messageProperties.getAdminMailSendHint());
     smtpLinkCaptionSpan.setText(messageProperties.getAdminConfigGroupSmtp());

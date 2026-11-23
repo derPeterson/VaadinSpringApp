@@ -145,7 +145,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
     }
     if (!featuredRelease.operationsHeading().isEmpty()) {
       showLatestSection(
-          AppIcon.COGS,
+          AppIcon.WRENCH,
           featuredRelease.operationsHeading(),
           buildOperationsContent(featuredRelease));
     }
@@ -210,9 +210,6 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
         HorizontalLayout highlightHeaderLayout = new HorizontalLayout(highlightHeading);
         highlightHeaderLayout.addClassName("cosmos-news-highlight-header");
         highlightHeaderLayout.setAlignItems(Alignment.CENTER);
-        if (showAdministration) {
-          highlightHeaderLayout.add(buildAdministrationBadge());
-        }
         highlight
             .navigationIconName()
             .flatMap(PortalReleaseNotesComponent::findNavigationIcon)
@@ -225,10 +222,13 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
         highlightCard.setAriaLabelledBy(highlightHeading);
       }
 
-      if (showAdministration && highlight.title().isBlank()) {
-        highlightCard.add(buildAdministrationBadge());
+      if (showAdministration) {
+        Div descriptionDiv = new Div(descriptionMarkdown, buildAdministrationBadge());
+        descriptionDiv.addClassName("cosmos-news-highlight-description");
+        highlightCard.add(descriptionDiv);
+      } else {
+        highlightCard.add(descriptionMarkdown);
       }
-      highlightCard.add(descriptionMarkdown);
       highlightsGrid.add(highlightCard);
     }
     add(highlightsHeading, highlightsGrid);
@@ -284,11 +284,13 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
       ReleaseItem item = items.get(index);
       Span numberSpan = buildListNumberSpan(index + 1);
       Markdown markdown = new Markdown(item.markdown());
-      Component content =
-          mixedAudience && item.administrative()
-              ? new Div(buildAdministrationBadge(), markdown)
-              : markdown;
-      numberedList.add(new ListItem(numberSpan, content));
+      if (mixedAudience && item.administrative()) {
+        Div itemContent = new Div(markdown, buildAdministrationBadge());
+        itemContent.addClassName("cosmos-news-item-with-audience");
+        numberedList.add(new ListItem(numberSpan, itemContent));
+      } else {
+        numberedList.add(new ListItem(numberSpan, markdown));
+      }
     }
     return numberedList;
   }
@@ -382,7 +384,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
     if (!featuredRelease.operationsHeading().isEmpty()) {
       archiveContentLayout.add(
           buildArchiveSection(
-              buildSectionHeading(AppIcon.COGS, featuredRelease.operationsHeading()),
+              buildSectionHeading(AppIcon.WRENCH, featuredRelease.operationsHeading()),
               buildOperationsContent(featuredRelease)));
     }
     return archiveContentLayout;
