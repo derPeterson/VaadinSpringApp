@@ -1002,6 +1002,8 @@ Hintergrund, die Abstände, die Eingabefelder und die Typografie. Der Linkdialog
 verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
 `cosmos-link-dialog.js` ergänzt lokalisierte Platzhalter und feldweise Löschaktionen
 im eingebauten Dialog. HugeRTE verwaltet die Linkwerte und speichert den Link.
+Die Kurzschreibweise `[#10001]` wird beim Tippen der schließenden Klammer zu einem
+Ticketverweis. Nach dem Einfügen kann der Text hinter dem Link fortgesetzt werden.
 
 Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen- und
 Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt

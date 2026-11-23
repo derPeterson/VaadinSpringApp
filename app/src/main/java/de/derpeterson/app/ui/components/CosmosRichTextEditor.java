@@ -25,7 +25,7 @@ import org.vaadin.hugerte.ValueChangeMode;
 @JsModule("./cosmos-link-dialog.js")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
-  private static final String TICKET_LINK_EXAMPLE = "#10001";
+  private static final String TICKET_LINK_EXAMPLE = "[#10001]";
 
   private record EditorTexts(String language, String label, String prompt)
       implements Serializable {}
@@ -155,7 +155,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
       editorSurface.remove(editor);
     }
     editor = new HugeRte();
-    editor.setRawConfig("{init_instance_callback: window.cosmosCustomizeLinkDialog}");
+    editor.setRawConfig("{init_instance_callback: window.cosmosConfigureEditorLinks}");
     editor.setWidthFull();
     editor.setHeight("auto");
     editor.configureMenubar(false);

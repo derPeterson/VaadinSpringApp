@@ -23,6 +23,11 @@ body.mce-content-body[data-mce-placeholder]::before {
     color: var(--cosmos-input-placeholder-color);
 }
 
+/* Die Linkgrenze bleibt bedienbar. Die Hervorhebung übernimmt die normale Linkfarbe. */
+body.mce-content-body a[data-mce-selected="inline-boundary"] {
+    background-color: transparent;
+}
+
 .cosmos-formatted-text {
     min-width: 0;
     overflow-x: auto;

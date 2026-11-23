@@ -35,17 +35,67 @@ function addClearButton(input, fieldName, fieldLabel, placeholder, dialogApi, ed
   field.append(clearButton);
 }
 
-// Über HugeRTE geöffneten Linkdialog ergänzen. Speichern und Linkprüfung bleiben beim Add-on.
-window.cosmosCustomizeLinkDialog = function (editor) {
+function moveAfterSelectedLink(editor) {
+  const selection = editor.selection;
+  if (selection.isCollapsed()) return;
+  const link = editor.dom.getParent(selection.getNode(), 'a[href]', editor.getBody());
+  if (!link || selection.getContent({ format: 'text' }) !== link.textContent) {
+    return;
+  }
+
+  const caret = editor.dom.createRng();
+  caret.setStartAfter(link);
+  caret.collapse(true);
+  selection.setRng(caret);
+  editor.nodeChanged();
+}
+
+function moveAfterLinkDialogSave(editor, dialogApi) {
+  const moveCaret = () => moveAfterSelectedLink(editor);
+  const stopAfterDialog = ({ dialog }) => {
+    if (dialog !== dialogApi) return;
+    editor.off('CloseWindow', stopAfterDialog);
+    // HugeRTE übernimmt den gespeicherten Link asynchron nach dem Schließen.
+    setTimeout(() => editor.off('BeforeAddUndo', moveCaret), 0);
+  };
+  editor.on('BeforeAddUndo', moveCaret);
+  editor.on('CloseWindow', stopAfterDialog);
+}
+
+function convertTicketShortcut(editor, event) {
+  if (event.isComposing || event.inputType !== 'insertText' || !event.data?.endsWith(']')) return;
+
+  const range = editor.selection.getRng();
+  const text = range.startContainer;
+  if (!range.collapsed || text.nodeType !== Node.TEXT_NODE || text.parentElement?.closest('a')) return;
+
+  // Die Klammern müssen eine Raute und dieselbe positive Ticketnummer wie der Server enthalten.
+  const match = /(?<!\\)\[#([1-9][0-9]{0,18})\]$/.exec(text.data.slice(0, range.startOffset));
+  if (!match) return;
+
+  const [, number] = match;
+  editor.undoManager.transact(() => {
+    const replacement = range.cloneRange();
+    replacement.setStart(text, match.index);
+    editor.selection.setRng(replacement);
+    editor.insertContent(`<a href="#${number}">#${number}</a>`);
+    moveAfterSelectedLink(editor);
+  });
+}
+
+// Linkdialog und Ticket-Kurzschreibweise an den vorhandenen Editor anbinden.
+window.cosmosConfigureEditorLinks = function (editor) {
   const editorSurface = editor.getElement().closest('.cosmos-rich-editor-control');
   if (!editorSurface) return;
 
+  editor.on('input', event => convertTicketShortcut(editor, event));
   editor.on('OpenWindow', ({ dialog: dialogApi }) => {
     const values = dialogApi.getData?.();
     if (typeof values?.url?.value !== 'string') return;
 
     const dialog = findLinkDialog(editor, editorSurface);
     if (!dialog) return;
+    moveAfterLinkDialogSave(editor, dialogApi);
 
     const fields = {
       [editor.translate('URL')]: ['url', editorSurface.dataset.linkUrlPrompt],

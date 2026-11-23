@@ -102,7 +102,12 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     assertThat(compose.send()).isFocused();
     compose.editDraft().click();
-    compose.body().press("Control+k");
+    Locator message = compose.body();
+    message.fill("");
+    message.pressSequentially("[#10001] weiter");
+    assertThat(message.locator("a")).hasText("#10001");
+    assertThat(message).hasText("#10001 weiter");
+    message.press("Control+k");
     Locator linkDialog = browserPage.locator(".tox-hugerte-aux .tox-dialog");
     assertThat(linkDialog).isVisible();
     Locator linkUrl = linkDialog.locator("input[type='url']");

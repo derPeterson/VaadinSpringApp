@@ -35,6 +35,10 @@ aussagekräftigen deutschen Nachricht committen.
 
 - [ ] Bedienung und Gestaltung des **Cosmos-Editors** gemeinsam abnehmen,
   insbesondere Werkzeugleiste und Eingabefelder des Linkdialogs auf dem Smartphone.
+- [ ] Entwurf mit grauen Werkzeug-Icons und blauem Hover-/Aktivzustand sichten.
+  Die beiden Werkzeugreihen bleiben wie in Variante B angeordnet.
+- [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
+  `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen
   korrigiert. Werkzeughinweise, Scrollleiste, X zum Leeren und Linkhinweis angepasst.
 - [x] Das X in die Schreibfläche verschoben und den nativen Ziehgriff zur
