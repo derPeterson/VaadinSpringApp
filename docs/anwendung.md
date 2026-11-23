@@ -150,9 +150,13 @@ Neben der E-Mail-Adresse zeigt ein natives Badge ihren Nachweis: „Verifiziert�
 in Grün, „Bestätigung ausstehend“ in Gelb oder „Nicht geprüft“ in Grau. Der graue
 Zustand bezeichnet ausdrücklich ohne Nachweis bereitgestellte Konten und erklärt
 dies im Tooltip. Dieselben Angaben stehen in den administrativen Benutzerdetails.
+Bei Entwicklerkonten erklärt die Fußzeile der E-Mail-Karte, warum die Adresse
+nicht geändert werden kann.
 
 Im Tab **Portalzugang** lässt sich ein Authenticator einrichten, wechseln oder
-entfernen. Neue Ersatzcodes werden einmalig zum Kopieren und als druckbare PDF
+entfernen. Ist das Entfernen gesperrt, steht der Grund in der Fußzeile der Karte.
+Der Bestätigungsdialog erklärt die Folgen für Kontoschutz und Ersatzcodes.
+Neue Ersatzcodes werden einmalig zum Kopieren und als druckbare PDF
 angeboten. Eine verpflichtende Einrichtung bzw. Bestätigung erfolgt vor dem
 vollständigen Kontozugriff. Auch eine gespeicherte Anmeldung überspringt diesen
 Schritt nicht. Details: [Zwei-Faktor-Authentifizierung](zwei-faktor-authentifizierung.md).
@@ -275,6 +279,8 @@ serverseitig erneut geprüft.
 Vorschau, ausdrückliche Bestätigung und Vorgangsschlüssel sichern den Versand gegen
 unbeabsichtigte Wiederholung. Das Versandarchiv ist von der persönlichen Inbox getrennt.
 Interne Mitteilungen werden innerhalb der Anwendung versendet, nicht automatisch per E-Mail.
+Bei aktivem Wartungsmodus erklärt die Infobox unter „Mitteilung erstellen“
+die Versandpause.
 
 Passwortwechsel, Passwortreset, Rollenänderung und bestätigte E-Mail-Änderung können
 persönliche Systemhinweise erzeugen. Die Inhalte enthalten keine Kennwörter,
@@ -326,9 +332,8 @@ Suche nach Name/E-Mail, Zugangsstatus, Rollen, Anwesenheit und Aktivitätsgrenze
 einen Entwurf. Erst **Anwenden** übernimmt ihn; **Zurücksetzen** leert nur den Entwurf,
 Abbrechen und Escape erhalten die bisherigen Kriterien. Der Zähler nennt ausgewählte
 Filtergruppen. Datum und Uhrzeit bilden eine Gruppe; Uhrzeit ist ohne gültiges Datum deaktiviert.
-Der Tooltip zu „Letzte Aktivität ab“ erklärt, welche Aktivitäten der Filter
-einschließt und wie er aufgehoben wird. Er erscheint auch beim Tastaturfokus auf
-das Datumsfeld oder das aktivierte Uhrzeitfeld.
+Die Infobox unter „Letzte Aktivität ab“ erklärt, welche Aktivitäten der Filter
+einschließt. Sie ist als Beschreibung mit beiden Feldern verknüpft.
 
 Unter „Wann gilt die Änderung?“ erklärt jede Feldhilfe in der Konfiguration den
 Zeitpunkt und relevante Folgen für bestehende Sitzungen, Einträge oder laufende

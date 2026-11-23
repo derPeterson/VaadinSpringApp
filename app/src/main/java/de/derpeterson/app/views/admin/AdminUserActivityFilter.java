@@ -1,6 +1,6 @@
 package de.derpeterson.app.views.admin;
 
-import com.vaadin.flow.component.shared.Tooltip;
+import com.vaadin.flow.component.Component;
 import de.derpeterson.app.helper.time.UserActivityTime;
 import de.derpeterson.app.i18n.MessageProperties;
 import java.time.Clock;
@@ -24,14 +24,11 @@ final class AdminUserActivityFilter extends AdminDateTimeFilter {
         messageProperties.getAdminUsersFilterActiveSince(),
         messageProperties.getAdminUsersActivityTimeOptional());
     datePicker.setAriaLabel(messageProperties.getAdminUsersActivityDate());
+  }
 
-    String activityFilterHelp = messageProperties.getAdminUsersFilterActiveSinceHelp();
-    Tooltip.forComponent(datePicker)
-        .withPosition(Tooltip.TooltipPosition.TOP)
-        .setText(activityFilterHelp);
-    Tooltip.forComponent(timePicker)
-        .withPosition(Tooltip.TooltipPosition.TOP)
-        .setText(activityFilterHelp);
+  void describeFieldsWith(Component activityFilterHelpComponent) {
+    datePicker.setAriaDescribedBy(activityFilterHelpComponent);
+    timePicker.setAriaDescribedBy(activityFilterHelpComponent);
   }
 
   @Override

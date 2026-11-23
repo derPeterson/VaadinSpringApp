@@ -7,7 +7,11 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.function.SerializableRunnable;
+import com.vaadin.flow.function.SerializableSupplier;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.security.mfa.TwoFactorAction;
@@ -27,11 +31,15 @@ public final class TwoFactorActionDialog extends Dialog {
   private final transient HttpServletRequest httpRequest;
   private final TwoFactorCodeInput twoFactorCodeInput;
   private final H2 dialogTitleHeading = new H2();
+  private final Span actionNoticeSpan = new Span();
+  private final HorizontalLayout actionNoticeLayout =
+      new HorizontalLayout(AppIcon.INFO_CIRCLE.create(), actionNoticeSpan);
   private final Button cancelButton = new Button();
   private final Button confirmIdentityButton = new Button();
   private final Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create());
   private TwoFactorAction twoFactorAction;
   private SerializableRunnable protectedAction;
+  private SerializableSupplier<String> actionNoticeSupplier;
 
   public TwoFactorActionDialog(
       MessageProperties messageProperties,
@@ -64,7 +72,11 @@ public final class TwoFactorActionDialog extends Dialog {
             "two-factor-action",
             this::close);
 
-    Div dialogBodyDiv = new Div(twoFactorCodeInput);
+    actionNoticeLayout.setPadding(false);
+    actionNoticeLayout.setSpacing(false);
+    actionNoticeLayout.setAlignItems(Alignment.CENTER);
+    actionNoticeLayout.addClassName("cosmos-panel-hint");
+    Div dialogBodyDiv = new Div(actionNoticeLayout, twoFactorCodeInput);
     dialogBodyDiv.addClassNames("cosmos-dialog-form", "account-change-dialog-form");
     add(dialogBodyDiv);
     cancelButton.setPrefixComponent(AppIcon.CLOSE.create());
@@ -83,14 +95,24 @@ public final class TwoFactorActionDialog extends Dialog {
         twoFactorCodeInput.reset();
         twoFactorAction = null;
         protectedAction = null;
+        actionNoticeSupplier = null;
+        actionNoticeLayout.setVisible(false);
       }
     });
     refreshTexts();
   }
 
   public void open(TwoFactorAction twoFactorAction, SerializableRunnable protectedAction) {
+    open(twoFactorAction, protectedAction, null);
+  }
+
+  void open(
+      TwoFactorAction twoFactorAction,
+      SerializableRunnable protectedAction,
+      SerializableSupplier<String> actionNoticeSupplier) {
     this.twoFactorAction = Objects.requireNonNull(twoFactorAction);
     this.protectedAction = Objects.requireNonNull(protectedAction);
+    this.actionNoticeSupplier = actionNoticeSupplier;
     twoFactorCodeInput.reset();
     refreshTexts();
     super.open();
@@ -99,6 +121,10 @@ public final class TwoFactorActionDialog extends Dialog {
 
   public void refreshTexts() {
     dialogTitleHeading.setText(messageProperties.getExternalProof());
+    actionNoticeLayout.setVisible(actionNoticeSupplier != null);
+    if (actionNoticeSupplier != null) {
+      actionNoticeSpan.setText(actionNoticeSupplier.get());
+    }
     twoFactorCodeInput.refreshTexts();
     cancelButton.setText(messageProperties.getAdminUsersCancel());
     confirmIdentityButton.setText(messageProperties.getTwoFactorConfirm());

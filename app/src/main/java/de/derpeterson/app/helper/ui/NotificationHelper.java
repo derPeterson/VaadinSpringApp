@@ -97,13 +97,15 @@ public class NotificationHelper implements Serializable {
         titleSupplier, messageSupplier, DEFAULT_NOTIFICATION_DURATION, notificationType);
   }
 
-  public void showTextNotification(
+  /** Gibt die konkrete Meldung zurück, damit der Aufrufer sie gezielt schließen kann. */
+  public Notification showTextNotification(
       Supplier<String> titleSupplier,
       Supplier<String> messageSupplier,
       Integer displayDurationMillis,
       NotificationType notificationType) {
     openTextNotification(
         titleSupplier, messageSupplier, null, displayDurationMillis, notificationType, null);
+    return currentNotification;
   }
 
   public void showTextNotificationWithDetails(

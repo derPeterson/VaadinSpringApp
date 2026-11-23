@@ -24,6 +24,7 @@ import de.derpeterson.app.websocket.SupportTicketBroadcaster;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,7 @@ public class SupportTicketService {
   private static final String CREATED_AT = "createdAt";
   private static final String TICKET_UNAVAILABLE = "Ticket unavailable";
   public static final int MESSAGE_LIMIT = 2000;
+  public static final Duration INSTRUCTION_COOLDOWN = Duration.ofSeconds(60);
   private static final long TICKET_NUMBER_OFFSET = 10_000L;
 
   private final TwoFactorAuthorization twoFactorAuthorization;
@@ -819,7 +821,7 @@ public class SupportTicketService {
     Instant availableAt =
         ticket.getInstructionSentAt() == null
             ? null
-            : ticket.getInstructionSentAt().plusSeconds(60);
+            : ticket.getInstructionSentAt().plus(INSTRUCTION_COOLDOWN);
     boolean emailPending =
         !ticket.getOwner().isDevelopmentAccount()
             && emailQueueService.hasOpenEmail(ticket.getInstructionEmailQueueId());

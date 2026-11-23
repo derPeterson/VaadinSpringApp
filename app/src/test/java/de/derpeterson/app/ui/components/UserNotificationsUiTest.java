@@ -2802,12 +2802,15 @@ class UserNotificationsUiTest {
     assertEquals(messageProperties.getNotificationsInternal(), deliveryStatusBadge.getText());
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
     Tooltip deliveryTooltip = readComponentField(adminNotificationsSection, "deliveryTooltip");
+    Span deliveryInfoSpan = readComponentField(adminNotificationsSection, "deliveryInfoSpan");
+    String deliveryPausedText = messageProperties.getNotificationsDeliveryPaused();
 
     assertEquals(
         messageProperties.getNotificationsInternal()
             + ": "
             + messageProperties.getMaintenanceStatusAvailable(),
         deliveryTooltip.getText());
+    assertFalse(deliveryInfoSpan.getElement().getTextRecursively().contains(deliveryPausedText));
 
     when(userNotificationService.deliveryState()).thenReturn(MaintenanceService.State.ACTIVE);
     adminNotificationsSection.refreshDeliveryState();
@@ -2823,6 +2826,8 @@ class UserNotificationsUiTest {
             + ": "
             + messageProperties.getMaintenanceStatusActive(),
         deliveryTooltip.getText());
+    assertTrue(deliveryInfoSpan.isVisible());
+    assertTrue(deliveryInfoSpan.getElement().getTextRecursively().contains(deliveryPausedText));
     VerticalLayout notificationComposeLayout =
         readComponentField(adminNotificationsSection, "notificationComposeLayout");
 
@@ -2846,6 +2851,7 @@ class UserNotificationsUiTest {
 
     assertTrue(notificationComposeLayout.isEnabled());
     assertEquals("open", deliveryStatusBadge.getElement().getAttribute("data-state"));
+    assertFalse(deliveryInfoSpan.getElement().getTextRecursively().contains(deliveryPausedText));
     assertEquals(
         "Subject",
         ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))

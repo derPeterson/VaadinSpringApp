@@ -378,6 +378,11 @@ außer dem Absender eine interne Benachrichtigung mit der Vorgangsnummer aus.
 Sie verweist auf den Nachrichtenverlauf in der Administration. Interne Vermerke
 sind nur in der Administration lesbar und lösen keine Abo-Benachrichtigung aus.
 
+Nach dem Einschalten erklärt eine Info ohne Zeitlimit die Auswirkungen.
+Das Schließen der Info lässt die Beobachtung aktiv. Beim Ausschalten schließt
+sich die zugehörige Info, falls sie noch offen ist. Die Hilfe am Switch ist
+zusätzlich per Tooltip erreichbar.
+
 #### Direktlinks und URL-Zustand
 
 Ticketbezogene Benachrichtigungen speichern die öffentliche Vorgangsnummer.
@@ -412,8 +417,10 @@ Ein Sprachwechsel aktualisiert die bereits geöffnete Vorschau einschließlich W
 Nach Bestätigung wird die Anleitung in der gespeicherten Kontosprache des Empfängers
 als öffentliche Antwort hinterlegt. Für reguläre Konten wird zusätzlich eine E-Mail
 an die bestehende bestätigte Kontaktadresse in die Mailqueue aufgenommen.
-Die Erfolgsmeldung unterscheidet Ticketablage und Queueaufnahme. Queueaufnahme ist
-keine bestätigte Zustellung. Ein fehlgeschlagener Queueauftrag bleibt wiederholbar.
+Eine Info bleibt bis zu 60 Sekunden sichtbar. Sie bestätigt die Ticketablage
+bei Entwicklerkonten oder die Vormerkung zum Mailversand bei regulären Konten
+und erklärt, wann eine erneute Anforderung möglich ist. Die Vormerkung erfolgt
+vor der Zustellung. Ein fehlgeschlagener Queueauftrag bleibt wiederholbar.
 Eine Anleitung kann nach erneuter Vorschau und Bestätigung wiederholt werden.
 Für beide Kontotypen gilt eine feste Wartezeit von 60 Sekunden ab der letzten
 Beauftragung. Bei regulären Konten verhindert zusätzlich der eigene letzte

@@ -8,10 +8,10 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.function.SerializableRunnable;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.model.enums.UserStatus;
@@ -32,7 +32,7 @@ final class AdminUserFilterBar extends VerticalLayout {
   private final Button applyFiltersButton = new Button();
   private final Button cancelFilterChangesButton = new Button();
   private final Badge activeFilterCountBadge = new Badge();
-  private final Span filterHintSpan = new Span();
+  private final Div filterHintTextDiv = new Div();
   private final AdminSidePanelDialog filterSidePanel;
   private int activeFilterCount;
   private boolean wereFiltersApplied;
@@ -96,8 +96,9 @@ final class AdminUserFilterBar extends VerticalLayout {
             filterControls.role(),
             filterControls.activity());
     filterFieldsDiv.addClassName("admin-user-filters");
-    Div filterHintDiv = new Div(AppIcon.INFO_CIRCLE.create(), filterHintSpan);
+    Div filterHintDiv = new Div(AppIcon.INFO_CIRCLE.create(), filterHintTextDiv);
     filterHintDiv.addClassName("admin-filter-hint");
+    filterControls.activity().describeFieldsWith(filterHintTextDiv);
     filterSidePanel.add(filterToolsDiv, filterFieldsDiv, filterHintDiv);
 
     cancelFilterChangesButton.setPrefixComponent(AppIcon.CLOSE.create());
@@ -161,7 +162,11 @@ final class AdminUserFilterBar extends VerticalLayout {
         messageProperties.getAdminUsersActiveFilterCount(activeFilterCount));
     applyFiltersButton.setText(messageProperties.getAdminUsersApplyFilters());
     cancelFilterChangesButton.setText(messageProperties.getAdminUsersCancel());
-    filterHintSpan.setText(messageProperties.getAdminUsersFilterTimeHint());
+    CompactText.setText(
+        filterHintTextDiv,
+        messageProperties.getAdminUsersFilterTimeHint()
+            + "\n"
+            + messageProperties.getAdminUsersFilterActiveSinceHelp());
     clearFiltersButton.setText(messageProperties.getAdminUsersClearFilters());
     userSearchField.setLabel(messageProperties.getAdminUsersSearchLabel());
   }

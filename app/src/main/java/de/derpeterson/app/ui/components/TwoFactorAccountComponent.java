@@ -7,12 +7,15 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.security.TwoFactorFlow;
 import de.derpeterson.app.security.mfa.TwoFactorAction;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorManagement;
+import de.derpeterson.app.security.mfa.TwoFactorManagement.DisableProblem;
 import jakarta.servlet.http.HttpServletRequest;
 
 /** Eigener Authenticator im bestehenden Portalzugang, ohne Geheimnisse im Komponentenbaum. */
@@ -46,18 +49,46 @@ public final class TwoFactorAccountComponent extends Div {
 
   void refreshTwoFactorAccountSection() {
     twoFactorAccountCard.removeAll();
+    twoFactorAccountCard.remove(twoFactorAccountCard.getFooterComponents());
     TwoFactorAuthorization.State twoFactorState =
         twoFactorAuthorization.state(twoFactorAuthorization.owner(httpRequest));
+    DisableProblem authenticatorDisableProblem =
+        twoFactorState.enrolled()
+            ? twoFactorManagement.disableProblem(httpRequest)
+            : DisableProblem.NONE;
 
     Div twoFactorIconContainerDiv = new Div(AppIcon.SHIELD_KEYHOLE.create());
     twoFactorIconContainerDiv.addClassName(CosmosCssClasses.PANEL_ICON);
 
     Div twoFactorDescriptionDiv = createTwoFactorDescriptionDiv(twoFactorState.enrolled());
-    Div twoFactorActionsDiv = createTwoFactorActionsDiv(twoFactorState.enrolled());
+    Div twoFactorActionsDiv =
+        createTwoFactorActionsDiv(
+            twoFactorState.enrolled(), authenticatorDisableProblem == DisableProblem.NONE);
     twoFactorAccountCard.add(
         twoFactorIconContainerDiv, twoFactorDescriptionDiv, twoFactorActionsDiv);
     twoFactorAccountCard.addClassNames("account-entry", "two-factor-account-entry");
+    addAuthenticatorRemovalHint(authenticatorDisableProblem);
     twoFactorConfirmationActionDialog.refreshTexts();
+  }
+
+  private void addAuthenticatorRemovalHint(DisableProblem authenticatorDisableProblem) {
+    String hintText =
+        switch (authenticatorDisableProblem) {
+          case REQUIRED -> messageProperties.getTwoFactorDisableRequiredHint();
+          case NO_INDEPENDENT_ACCESS -> messageProperties.getTwoFactorIndependentAccessRequired();
+          case NONE -> null;
+        };
+    if (hintText == null) {
+      return;
+    }
+
+    HorizontalLayout hintLayout =
+        new HorizontalLayout(AppIcon.INFO_CIRCLE.create(), new Span(hintText));
+    hintLayout.setWidthFull();
+    hintLayout.setSpacing(false);
+    hintLayout.setAlignItems(Alignment.CENTER);
+    hintLayout.addClassNames("cosmos-panel-hint", "account-entry-info-footer");
+    twoFactorAccountCard.addToFooter(hintLayout);
   }
 
   private Div createTwoFactorDescriptionDiv(boolean authenticatorEnrolled) {
@@ -83,7 +114,8 @@ public final class TwoFactorAccountComponent extends Div {
     return twoFactorDescriptionDiv;
   }
 
-  private Div createTwoFactorActionsDiv(boolean authenticatorEnrolled) {
+  private Div createTwoFactorActionsDiv(
+      boolean authenticatorEnrolled, boolean authenticatorRemovalAllowed) {
     Div twoFactorActionsDiv = new Div();
     twoFactorActionsDiv.addClassName("two-factor-account-actions");
 
@@ -109,7 +141,8 @@ public final class TwoFactorAccountComponent extends Div {
           twoFactorConfirmationActionDialog.open(
               TwoFactorAction.MANAGE_FACTOR, this::beginAuthenticatorReplacement));
 
-      Button removeAuthenticatorButton = createRemoveAuthenticatorButton();
+      Button removeAuthenticatorButton =
+          createRemoveAuthenticatorButton(authenticatorRemovalAllowed);
       twoFactorActionsDiv.add(
           replaceAuthenticatorButton, regenerateRecoveryCodesButton, removeAuthenticatorButton);
     }
@@ -117,23 +150,18 @@ public final class TwoFactorAccountComponent extends Div {
     return twoFactorActionsDiv;
   }
 
-  private Button createRemoveAuthenticatorButton() {
+  private Button createRemoveAuthenticatorButton(boolean authenticatorRemovalAllowed) {
     Button removeAuthenticatorButton =
         new Button(messageProperties.getTwoFactorDisableAction(), AppIcon.TRASH.create());
     removeAuthenticatorButton.setId("account-two-factor-remove");
     removeAuthenticatorButton.addClassName(CosmosCssClasses.DELETE_BUTTON);
 
-    TwoFactorManagement.DisableProblem authenticatorDisableProblem =
-        twoFactorManagement.disableProblem(httpRequest);
-    removeAuthenticatorButton.setEnabled(
-        authenticatorDisableProblem == TwoFactorManagement.DisableProblem.NONE);
-    removeAuthenticatorButton.setTooltipText(
-        authenticatorDisableProblem == TwoFactorManagement.DisableProblem.NO_INDEPENDENT_ACCESS
-            ? messageProperties.getTwoFactorIndependentAccessRequired()
-            : messageProperties.getTwoFactorDisableHint());
+    removeAuthenticatorButton.setEnabled(authenticatorRemovalAllowed);
     removeAuthenticatorButton.addClickListener(event ->
         twoFactorConfirmationActionDialog.open(
-            TwoFactorAction.MANAGE_FACTOR, this::disableAuthenticator));
+            TwoFactorAction.MANAGE_FACTOR,
+            this::disableAuthenticator,
+            messageProperties::getTwoFactorDisableHint));
 
     return removeAuthenticatorButton;
   }

@@ -35,10 +35,15 @@ import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.Gender;
+import de.derpeterson.app.model.enums.RoleType;
+import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
+import de.derpeterson.app.security.mfa.TwoFactorManagement;
+import de.derpeterson.app.security.mfa.TwoFactorManagement.DisableProblem;
 import de.derpeterson.app.service.AccountProfileService.Changes;
 import de.derpeterson.app.service.AccountProfileService.Profile;
 import de.derpeterson.app.service.AccountSecurityService.PasswordChanged;
 import de.derpeterson.app.ui.components.AccountSettingsComponent.AccountSection;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -51,6 +56,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InOrder;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -220,7 +226,12 @@ class AccountSettingsComponentTest {
     assertFalse(
         securityHeadingText.contains(messageProperties.getAccountSettingsSecurityDescription()));
     Button changeEmailButton = (Button) findAccountComponentById("account-email-edit-security");
+    CosmosContentCardComponent emailSecurityCard =
+        assertInstanceOf(
+            CosmosContentCardComponent.class, changeEmailButton.getParent().orElseThrow());
 
+    assertTrue(changeEmailButton.isEnabled());
+    assertEquals(0, emailSecurityCard.getFooterComponents().length);
     assertEquals(messageProperties.getAccountSettingsChangeAction(), changeEmailButton.getText());
     assertEquals(
         messageProperties.getAccountSettingsChangeEmail(),
@@ -257,6 +268,106 @@ class AccountSettingsComponentTest {
             .contains(messageProperties.getAccountSecurityProvidersHint()));
     assertEquals("Alex", ((TextField) findAccountComponentById("account-first-name")).getValue());
     verifyNoInteractions(saveProfileFunction);
+  }
+
+  @Test
+  void developmentAccountExplainsWhyEmailChangeIsUnavailableAndRefreshesTheHint() {
+    testUserEntity.setDevelopmentAccount(true);
+    MessageProperties messageProperties = new MessageProperties(customI18NProvider);
+    accountSettingsComponent =
+        new AccountSettingsComponent(messageProperties, testUserEntity, saveProfileFunction, 7);
+    selectAccountSection(AccountSection.SECURITY);
+
+    Button changeEmailButton =
+        assertInstanceOf(Button.class, findAccountComponentById("account-email-edit-security"));
+    CosmosContentCardComponent emailSecurityCard =
+        assertInstanceOf(
+            CosmosContentCardComponent.class, changeEmailButton.getParent().orElseThrow());
+    Component[] emailFooterComponents = emailSecurityCard.getFooterComponents();
+    assertEquals(1, emailFooterComponents.length);
+
+    String germanHint = messageProperties.getAccountSettingsDevelopmentEmailChangeHint();
+    Span emailChangeHintSpan =
+        streamComponentTree(emailFooterComponents[0])
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .filter(span -> germanHint.equals(span.getText()))
+            .findFirst()
+            .orElseThrow();
+
+    assertFalse(changeEmailButton.isEnabled());
+    assertTrue(emailChangeHintSpan.isVisible());
+
+    activeLocaleReference.set(Locale.ENGLISH);
+    accountSettingsComponent.refreshTexts();
+
+    assertEquals(
+        messageProperties.getAccountSettingsDevelopmentEmailChangeHint(),
+        emailChangeHintSpan.getText());
+    assertFalse(germanHint.equals(emailChangeHintSpan.getText()));
+    assertFalse(changeEmailButton.isEnabled());
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = DisableProblem.class,
+      names = {"REQUIRED", "NO_INDEPENDENT_ACCESS"})
+  void authenticatorRemovalExplainsTheRestrictionUntilRemovalIsAllowed(DisableProblem problem) {
+    HttpServletRequest httpRequest = mock(HttpServletRequest.class);
+    TwoFactorAuthorization twoFactorAuthorization = mock(TwoFactorAuthorization.class);
+    TwoFactorAuthorization.Owner owner =
+        new TwoFactorAuthorization.Owner(
+            1L, testUserEntity.getEmail(), "current", true, true, List.of(RoleType.ROLE_USER));
+    when(twoFactorAuthorization.owner(httpRequest)).thenReturn(owner);
+    when(twoFactorAuthorization.state(owner))
+        .thenReturn(new TwoFactorAuthorization.State(true, true, false, null, null));
+    TwoFactorManagement twoFactorManagement = mock(TwoFactorManagement.class);
+    when(twoFactorManagement.disableProblem(httpRequest)).thenReturn(problem);
+    MessageProperties messageProperties = new MessageProperties(customI18NProvider);
+    TwoFactorAccountComponent twoFactorAccountComponent =
+        new TwoFactorAccountComponent(
+            messageProperties, twoFactorAuthorization, twoFactorManagement, httpRequest);
+    accountSettingsComponent.configureTwoFactor(twoFactorAccountComponent);
+    selectAccountSection(AccountSection.SECURITY);
+
+    CosmosContentCardComponent authenticatorCard =
+        twoFactorAccountComponent
+            .getChildren()
+            .filter(CosmosContentCardComponent.class::isInstance)
+            .map(CosmosContentCardComponent.class::cast)
+            .findFirst()
+            .orElseThrow();
+    String expectedHint =
+        problem == DisableProblem.REQUIRED
+            ? messageProperties.getTwoFactorDisableRequiredHint()
+            : messageProperties.getTwoFactorIndependentAccessRequired();
+    twoFactorAccountComponent.refreshTwoFactorAccountSection();
+    Component[] footerComponents = authenticatorCard.getFooterComponents();
+
+    assertFalse(
+        assertInstanceOf(Button.class, findAccountComponentById("account-two-factor-remove"))
+            .isEnabled());
+    assertEquals(1, footerComponents.length);
+    assertEquals(expectedHint, footerComponents[0].getElement().getTextRecursively());
+
+    when(twoFactorManagement.disableProblem(httpRequest)).thenReturn(DisableProblem.NONE);
+    twoFactorAccountComponent.refreshTwoFactorAccountSection();
+    Button removeAuthenticatorButton =
+        assertInstanceOf(Button.class, findAccountComponentById("account-two-factor-remove"));
+
+    assertTrue(removeAuthenticatorButton.isEnabled());
+    assertEquals(0, authenticatorCard.getFooterComponents().length);
+
+    removeAuthenticatorButton.click();
+    TwoFactorActionDialog confirmationDialog =
+        assertInstanceOf(
+            TwoFactorActionDialog.class, findAccountComponentById("two-factor-action-dialog"));
+    assertTrue(confirmationDialog.isOpened());
+    assertTrue(
+        confirmationDialog
+            .getElement()
+            .getTextRecursively()
+            .contains(messageProperties.getTwoFactorDisableHint()));
   }
 
   @Test

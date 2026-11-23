@@ -753,6 +753,12 @@ vaadin-form-layout.account-profile-form {
     margin: 0;
     color: var(--cosmos-primary-text-color);
 }
+.cosmos-reference-portal #account-panel-security .account-entry-info-footer {
+    grid-column: 1 / -1;
+    gap: var(--cosmos-info-box-gap);
+    padding: var(--cosmos-space-m) 0 0;
+    border-top: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
 .cosmos-reference-portal #account-panel-security .cosmos-panel-actions {
     display: none;
 }

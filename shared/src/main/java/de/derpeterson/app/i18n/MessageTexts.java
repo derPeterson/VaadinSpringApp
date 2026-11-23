@@ -320,6 +320,14 @@ public class MessageTexts {
     return getTranslation("support.subscriptionHint");
   }
 
+  public String getSupportSubscriptionEnabled() {
+    return getTranslation("support.subscriptionEnabled");
+  }
+
+  public String getSupportSubscriptionEnabledInfo() {
+    return getTranslation("support.subscriptionEnabledInfo");
+  }
+
   public String getSupportFocusTicket() {
     return getTranslation("support.focusTicket");
   }
@@ -466,6 +474,14 @@ public class MessageTexts {
 
   public String getSupportInstructionsRecorded() {
     return getTranslation("support.instructionsRecorded");
+  }
+
+  public String getSupportInstructionsRetryAfter(long cooldownSeconds) {
+    return getFormattedTranslation("support.instructionsRetryAfter", cooldownSeconds);
+  }
+
+  public String getSupportInstructionsMailRetryAfter(long cooldownSeconds) {
+    return getFormattedTranslation("support.instructionsMailRetryAfter", cooldownSeconds);
   }
 
   public String getSupportQueued() {
@@ -1153,6 +1169,10 @@ public class MessageTexts {
 
   public String getTwoFactorDisableHint() {
     return getTranslation("mfa.disable.hint");
+  }
+
+  public String getTwoFactorDisableRequiredHint() {
+    return getTranslation("mfa.disable.requiredHint");
   }
 
   public String getTwoFactorDisabled() {
@@ -3300,6 +3320,10 @@ public class MessageTexts {
 
   public String getAccountSettingsChangeEmail() {
     return getTranslation("accountSettings.change.email");
+  }
+
+  public String getAccountSettingsDevelopmentEmailChangeHint() {
+    return getTranslation("accountSettings.change.email.developmentHint");
   }
 
   public String getAccountSettingsChangePassword() {

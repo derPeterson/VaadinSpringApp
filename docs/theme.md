@@ -942,11 +942,17 @@ Native Tooltips verwenden eine dunkle Fläche ohne Pfeil, feinen Rahmen und klei
 helle Schrift. Tokens: `--cosmos-tooltip-*`; Gestaltung: `cosmos-theme.css`.
 Der `ConfigInfoButton` öffnet die rechte Feldhilfe im `AdminSidePanelDialog`.
 
+Erklärungen, die auch auf Touchscreens für die Bedienung nötig sind, stehen
+sichtbar beim Feld oder bei der gesperrten Aktion. Die Sicherheitskarten
+zeigen solche Hinweise bei Bedarf in der nativen Card-Fußzeile mit
+`account-entry-info-footer` aus `cosmos-account.css`. Bei Ticketaktionen
+erklärt eine Notification das Ergebnis direkt nach der Aktion. Tooltips können
+die Erklärung für Maus und Tastatur ergänzen.
+
 Name/E-Mail im Header, in Profilkarte, Benutzermenü und Löschbestätigung werden nach
 verfügbarer Breite begrenzt. Normal ist eine Zeile mit Ellipse; im mobilen Löschdialog
 höchstens zwei Zeilen je Angabe. Gespeicherte Werte werden nicht gekürzt. Tooltips zeigen
 vollständige Werte bei Hover oder Tastaturfokus.
-Eine allgemeine Touch-Lösung ist nicht eingebaut; die offene Entscheidung steht im [TODO](../TODO.md).
 Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger vor.
 
 ## CSS-Organisation

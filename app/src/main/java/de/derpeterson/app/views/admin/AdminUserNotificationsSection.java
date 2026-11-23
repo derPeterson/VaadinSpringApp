@@ -385,8 +385,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     }
     if (deliveryState != maintenanceState) {
       invalidatePreview();
+      maintenanceState = deliveryState;
+      refreshDeliveryInfo();
     }
-    maintenanceState = deliveryState;
 
     boolean isDeliveryAvailable = deliveryState == MaintenanceService.State.OPEN;
     notificationComposeLayout.setEnabled(isDeliveryAvailable);
@@ -408,6 +409,17 @@ public class AdminUserNotificationsSection extends VerticalLayout {
         messageProperties.getNotificationsInternal() + ": " + maintenanceStatusText;
     deliveryStatusBadge.getElement().setAttribute("aria-label", deliveryDescriptionText);
     deliveryTooltip.setText(deliveryDescriptionText);
+  }
+
+  private void refreshDeliveryInfo() {
+    String deliveryInfoText =
+        messageProperties.getNotificationsDeliveryInfo()
+            + "\n"
+            + messageProperties.getNotificationsRecheckHint();
+    if (maintenanceState == State.ACTIVE) {
+      deliveryInfoText += "\n" + messageProperties.getNotificationsDeliveryPaused();
+    }
+    CompactText.setText(deliveryInfoSpan, deliveryInfoText);
   }
 
   private boolean checkDeliveryAvailableForNotificationAction() {
@@ -870,11 +882,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     composeHeadingH2.setText(messageProperties.getNotificationsComposeTitle());
     deliveryStatusBadge.setText(messageProperties.getNotificationsInternal());
     refreshDeliveryState();
-    CompactText.setText(
-        deliveryInfoSpan,
-        messageProperties.getNotificationsDeliveryInfo()
-            + "\n"
-            + messageProperties.getNotificationsRecheckHint());
+    refreshDeliveryInfo();
     everyoneHintSpan.setText(messageProperties.getNotificationsEveryoneHint());
     refreshNotificationCharacterCounts();
     refreshRecipientSelectionControls();

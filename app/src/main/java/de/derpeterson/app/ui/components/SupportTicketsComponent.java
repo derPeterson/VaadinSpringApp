@@ -1,6 +1,7 @@
 package de.derpeterson.app.ui.components;
 
 import static de.derpeterson.app.helper.logging.LogSafety.safeFailure;
+import static de.derpeterson.app.service.SupportTicketService.INSTRUCTION_COOLDOWN;
 
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
@@ -20,6 +21,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.masterdetaillayout.MasterDetailLayout;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -96,6 +98,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   private record Draft(String text, boolean internal) implements Serializable {}
 
+  private record TicketWatchNotice(Long ticketId, Notification notification)
+      implements Serializable {}
+
   private static final DraftTarget NEW_REQUEST_DRAFT = new DraftTarget(null);
 
   private final transient MessageProperties messageProperties;
@@ -162,6 +167,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private final Tab internalNoteMode = new Tab(AppIcon.LOCK.create(), internalNoteLabelSpan);
   private final Tabs replyMode = new Tabs(publicReplyMode, internalNoteMode);
   private final Switch watchTicketSwitch = new Switch();
+  private TicketWatchNotice ticketWatchNotice;
   private final Button createRequestButton = new Button();
   private final Button claimTicketButton = new Button();
   private final Button sendReplyButton = new Button();
@@ -493,9 +499,12 @@ public final class SupportTicketsComponent extends VerticalLayout {
     watchTicketSwitch.setId("support-subscription");
     watchTicketSwitch.setVisible(false);
     watchTicketSwitch.addValueChangeListener(event -> {
-      if (event.isFromClient() && selectedTicket != null) {
+      Long ticketId = selectedTicketId();
+      if (event.isFromClient() && ticketId != null) {
         try {
-          supportTicketService.setSubscription(httpRequest, selectedTicket.id(), event.getValue());
+          boolean watching = event.getValue();
+          supportTicketService.setSubscription(httpRequest, ticketId, watching);
+          updateTicketWatchNotice(ticketId, watching);
           refreshTicketWorkspace();
         } catch (RuntimeException failure) {
           watchTicketSwitch.setValue(selectedTicket.subscribed());
@@ -503,6 +512,22 @@ public final class SupportTicketsComponent extends VerticalLayout {
         }
       }
     });
+  }
+
+  private void updateTicketWatchNotice(Long ticketId, boolean watching) {
+    if (watching) {
+      Notification notification =
+          NotificationHelper.getInstance()
+              .showTextNotification(
+                  messageProperties::getSupportSubscriptionEnabled,
+                  messageProperties::getSupportSubscriptionEnabledInfo,
+                  0,
+                  NotificationHelper.NotificationType.NORMAL);
+      ticketWatchNotice = new TicketWatchNotice(ticketId, notification);
+    } else if (ticketWatchNotice != null && ticketId.equals(ticketWatchNotice.ticketId())) {
+      ticketWatchNotice.notification().close();
+      ticketWatchNotice = null;
+    }
   }
 
   private boolean validateMessageInput(boolean creatingRequest) {
@@ -1975,12 +2000,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
                   supportTicketService.sendTicketRecoveryInstructions(
                       httpRequest, target.id(), target.version());
               refreshTicketWorkspace();
-              NotificationHelper.getInstance()
-                  .showTextNotification(
-                      updatedTicket.developmentAccount()
-                          ? messageProperties::getSupportInstructionsRecorded
-                          : messageProperties::getSupportQueued,
-                      NotificationHelper.NotificationType.SUCCESS);
+              showInstructionDeliveryInfo(updatedTicket.developmentAccount());
             } catch (RuntimeException failure) {
               handleActionFailure(failure);
             }
@@ -1988,6 +2008,23 @@ public final class SupportTicketsComponent extends VerticalLayout {
     } catch (RuntimeException failure) {
       handleActionFailure(failure);
     }
+  }
+
+  private void showInstructionDeliveryInfo(boolean developmentAccount) {
+    long cooldownSeconds = INSTRUCTION_COOLDOWN.toSeconds();
+    NotificationHelper.getInstance()
+        .showTextNotification(
+            null,
+            () ->
+                developmentAccount
+                    ? messageProperties.getSupportInstructionsRecorded()
+                        + "\n"
+                        + messageProperties.getSupportInstructionsRetryAfter(cooldownSeconds)
+                    : messageProperties.getSupportQueued()
+                        + "\n"
+                        + messageProperties.getSupportInstructionsMailRetryAfter(cooldownSeconds),
+            Math.toIntExact(INSTRUCTION_COOLDOWN.toMillis()),
+            NotificationHelper.NotificationType.NORMAL);
   }
 
   private Component createInstructionPreviewContext(

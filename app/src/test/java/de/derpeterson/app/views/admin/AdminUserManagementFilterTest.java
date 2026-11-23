@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -136,6 +137,18 @@ class AdminUserManagementFilterTest {
         messageProperties.getAdminUsersFilterRole(),
         ((com.vaadin.flow.component.checkbox.CheckboxGroup<?>) field("roleFilter")).getLabel());
     assertEquals(6, visibleUsers().size());
+
+    Component activityHintComponent =
+        descendants((Component) field("filterBar"))
+            .filter(
+                component -> component.getElement().getClassList().contains("admin-filter-hint"))
+            .findFirst()
+            .orElseThrow();
+    assertEquals(
+        messageProperties.getAdminUsersFilterTimeHint()
+            + "\n"
+            + messageProperties.getAdminUsersFilterActiveSinceHelp(),
+        activityHintComponent.getElement().getTextRecursively());
   }
 
   @ParameterizedTest

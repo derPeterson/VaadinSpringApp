@@ -233,11 +233,6 @@ public class AccountSettingsComponent extends PageContentLayout {
             AppIcon.EDIT, messageProperties::getAccountSettingsChangeAction, false);
     changeEmailButton.setId(changeEmailButtonId);
     changeEmailButton.setEnabled(!developmentAccount);
-    if (developmentAccount) {
-      localizedTextRefreshActions.add(() ->
-          changeEmailButton.setTooltipText(
-              messageProperties.getDevelopmentAccountMailUnavailable()));
-    }
 
     localizedTextRefreshActions.add(
         () -> changeEmailButton.setAriaLabel(messageProperties.getAccountSettingsChangeEmail()));
@@ -740,32 +735,47 @@ public class AccountSettingsComponent extends PageContentLayout {
                 messageProperties::getAccountSettingsPasswordHint,
                 createChangePasswordButton(),
                 createPasswordStatusBadge()),
-            createSecurityActionCard(
-                AppIcon.ENVELOPE,
-                messageProperties::getAccountEmailAddressLabel,
-                () -> accountUser == null ? "" : Objects.toString(accountUser.getEmail(), ""),
-                createChangeEmailButton("account-email-edit-security"),
-                withTextOnRefresh(
-                    new EmailVerificationBadge(
-                        messageProperties, accountUser.getEmailVerificationStatus()),
-                    () ->
-                        switch (accountUser.getEmailVerificationStatus()) {
-                          case VERIFIED -> messageProperties.getEmailVerified();
-                          case PENDING -> messageProperties.getEmailVerificationPending();
-                          case NOT_CHECKED -> messageProperties.getEmailNotChecked();
-                        })));
+            createEmailSecurityCard(accountUser));
     securityCardsDiv.addClassName("account-security-cards");
     portalSecurityCardsDiv = securityCardsDiv;
 
     HorizontalLayout securityHintLayout =
-        createSecurityHintLayout(messageProperties::getAccountSettingsAccountHint);
+        createSecurityHintLayout(
+            messageProperties::getAccountSettingsAccountHint, "account-security-hint");
 
     Div portalAccessDiv = new Div(securityCardsDiv, securityHintLayout);
     portalAccessDiv.setId("account-security-portal");
     return portalAccessDiv;
   }
 
-  private HorizontalLayout createSecurityHintLayout(Supplier<String> hintTextSupplier) {
+  private CosmosContentCardComponent createEmailSecurityCard(UserEntity accountUser) {
+    CosmosContentCardComponent emailSecurityCard =
+        createSecurityActionCard(
+            AppIcon.ENVELOPE,
+            messageProperties::getAccountEmailAddressLabel,
+            () -> accountUser == null ? "" : Objects.toString(accountUser.getEmail(), ""),
+            createChangeEmailButton("account-email-edit-security"),
+            withTextOnRefresh(
+                new EmailVerificationBadge(
+                    messageProperties, accountUser.getEmailVerificationStatus()),
+                () ->
+                    switch (accountUser.getEmailVerificationStatus()) {
+                      case VERIFIED -> messageProperties.getEmailVerified();
+                      case PENDING -> messageProperties.getEmailVerificationPending();
+                      case NOT_CHECKED -> messageProperties.getEmailNotChecked();
+                    }));
+
+    if (developmentAccount) {
+      emailSecurityCard.addToFooter(
+          createSecurityHintLayout(
+              messageProperties::getAccountSettingsDevelopmentEmailChangeHint,
+              "account-entry-info-footer"));
+    }
+    return emailSecurityCard;
+  }
+
+  private HorizontalLayout createSecurityHintLayout(
+      Supplier<String> hintTextSupplier, String hintCssClass) {
     HorizontalLayout securityHintLayout =
         new HorizontalLayout(
             AppIcon.INFO_CIRCLE.create(), withTextOnRefresh(new Span(), hintTextSupplier));
@@ -773,7 +783,7 @@ public class AccountSettingsComponent extends PageContentLayout {
     securityHintLayout.setPadding(false);
     securityHintLayout.setSpacing(false);
     securityHintLayout.setAlignItems(Alignment.CENTER);
-    securityHintLayout.addClassNames("cosmos-panel-hint", "account-security-hint");
+    securityHintLayout.addClassNames("cosmos-panel-hint", hintCssClass);
     return securityHintLayout;
   }
 
@@ -783,7 +793,8 @@ public class AccountSettingsComponent extends PageContentLayout {
         withTextOnRefresh(new Span(), messageProperties::getAccountSecurityNoProviders);
     providerUnavailableSpan.addClassNames("cosmos-panel-description", "account-security-empty");
     providerSecurityHintLayout =
-        createSecurityHintLayout(messageProperties::getAccountSecurityProvidersHint);
+        createSecurityHintLayout(
+            messageProperties::getAccountSecurityProvidersHint, "account-security-hint");
     providerAccessContentDiv.add(providerUnavailableSpan, providerSecurityHintLayout);
 
     Image portalLogoImage = new Image("icons/service-logo.svg", "");

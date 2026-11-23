@@ -1000,7 +1000,6 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     primaryActionsLayout.setAlignItems(Alignment.CENTER);
     if (notificationDestinationButton != null) {
       notificationDestinationButton.setAriaLabel(notificationDestinationButton.getText());
-      notificationDestinationButton.setTooltipText(notificationDestinationButton.getText());
       notificationDestinationButton.addThemeVariants(ButtonVariant.PRIMARY);
       notificationDestinationButton.addClassName("cosmos-notification-detail-destination");
       primaryActionsLayout.add(notificationDestinationButton);

@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.when;
 
 import com.flowingcode.vaadin.addons.otpfield.OtpCompleteEvent;
 import com.flowingcode.vaadin.addons.otpfield.OtpField;
+import com.vaadin.flow.component.AbstractField.ComponentValueChangeEvent;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
@@ -29,12 +31,14 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
+import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.masterdetaillayout.MasterDetailLayout;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
@@ -111,6 +115,105 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.test.util.ReflectionTestUtils;
 
 class TwoFactorFlowViewTest {
+  @ParameterizedTest
+  @CsvSource({"de,false", "en,false", "de,true", "en,true"})
+  void watchingShowsADismissibleNoticeAndSwitchingOffClosesOnlyThatNotice(
+      String language, boolean dismissBeforeSwitchingOff) {
+    openTwoFactorPage(language, false);
+    SupportTicketService ticketService = mock(SupportTicketService.class);
+    List<Ticket> visibleTickets = new ArrayList<>(List.of(watchableTicket(false)));
+    stubInbox(ticketService, visibleTickets);
+    when(ticketService.administratorId(mockHttpRequest)).thenReturn(9L);
+    doAnswer(
+            call -> {
+              visibleTickets.set(0, watchableTicket(call.getArgument(2)));
+              return null;
+            })
+        .when(ticketService)
+        .setSubscription(eq(mockHttpRequest), eq(1L), anyBoolean());
+    SupportTicketsComponent ticketsComponent =
+        new SupportTicketsComponent(messageProperties, ticketService, mockHttpRequest, true);
+    ticketsComponent.openTicket("10001");
+
+    Switch watchSwitch =
+        assertInstanceOf(Switch.class, find(ticketsComponent, "support-subscription"));
+    assertTrue(watchSwitch.isVisible());
+    NotificationHelper notificationHelper = NotificationHelper.getInstance();
+    changeWatchSwitchFromClient(watchSwitch, true);
+    Notification watchNotice =
+        assertInstanceOf(
+            Notification.class,
+            ReflectionTestUtils.getField(notificationHelper, "currentNotification"));
+
+    verify(ticketService).setSubscription(mockHttpRequest, 1L, true);
+    assertTrue(watchSwitch.getValue());
+    assertTrue(watchNotice.isOpened());
+    assertEquals(0, watchNotice.getDuration());
+    assertTrue(
+        watchNotice
+            .getElement()
+            .getTextRecursively()
+            .contains(messageProperties.getSupportSubscriptionEnabled()));
+    assertTicketValidationMessage(messageProperties.getSupportSubscriptionEnabledInfo());
+    assertEquals(
+        messageProperties.getSupportSubscriptionHint(),
+        Tooltip.forComponent(watchSwitch).getText());
+
+    Notification otherNotice = null;
+    if (dismissBeforeSwitchingOff) {
+      Button closeButton =
+          assertInstanceOf(
+              Button.class, ReflectionTestUtils.getField(notificationHelper, "closeButton"));
+      closeButton.click();
+
+      assertFalse(watchNotice.isOpened());
+      assertTrue(watchSwitch.getValue());
+      verify(ticketService, never()).setSubscription(mockHttpRequest, 1L, false);
+      otherNotice =
+          notificationHelper.showTextNotification(
+              null,
+              messageProperties::getSupportRefreshed,
+              0,
+              NotificationHelper.NotificationType.NORMAL);
+    }
+
+    changeWatchSwitchFromClient(watchSwitch, false);
+
+    verify(ticketService).setSubscription(mockHttpRequest, 1L, false);
+    assertFalse(watchSwitch.getValue());
+    assertFalse(watchNotice.isOpened());
+    if (otherNotice != null) {
+      assertTrue(otherNotice.isOpened());
+    }
+  }
+
+  private void changeWatchSwitchFromClient(Switch watchSwitch, boolean watching) {
+    boolean previouslyWatching = watchSwitch.getValue();
+    watchSwitch.setValue(watching);
+    ComponentUtil.fireEvent(
+        watchSwitch,
+        new ComponentValueChangeEvent<>(watchSwitch, watchSwitch, previouslyWatching, true));
+  }
+
+  private Ticket watchableTicket(boolean subscribed) {
+    return new Ticket(
+        1L,
+        0L,
+        "Request",
+        Type.RECOVERY,
+        Status.IN_PROGRESS,
+        Instant.EPOCH,
+        Instant.EPOCH,
+        9L,
+        new UserIdentity("Alex", "Beispiel", "alex@example.test"),
+        new InstructionDelivery(null, false),
+        false,
+        0,
+        subscribed,
+        true,
+        null);
+  }
+
   @ParameterizedTest
   @CsvSource({
     "de,false,false,false", "en,false,false,false",
@@ -226,7 +329,17 @@ class TwoFactorFlowViewTest {
       assertTicketValidationMessage(
           developmentAccount
               ? switchedTexts.getSupportInstructionsRecorded()
-              : switchedTexts.getSupportQueued());
+                  + "\n"
+                  + switchedTexts.getSupportInstructionsRetryAfter(60)
+              : switchedTexts.getSupportQueued()
+                  + "\n"
+                  + switchedTexts.getSupportInstructionsMailRetryAfter(60));
+      Notification deliveryNotification =
+          assertInstanceOf(
+              Notification.class,
+              ReflectionTestUtils.getField(
+                  NotificationHelper.getInstance(), "currentNotification"));
+      assertEquals(60_000, deliveryNotification.getDuration());
     }
   }
 
@@ -417,7 +530,8 @@ class TwoFactorFlowViewTest {
     assertEquals(
         expectedMessage,
         ((Paragraph) ReflectionTestUtils.getField(NotificationHelper.getInstance(), "messageText"))
-            .getText());
+            .getElement()
+            .getTextRecursively());
   }
 
   private final HttpServletRequest mockHttpRequest = mock(HttpServletRequest.class);
