@@ -29,13 +29,17 @@ aussagekräftigen deutschen Nachricht committen.
   liegen und welche Extras später möglich sind, etwa Zitate, Codeblöcke oder
   Anhänge.
 
-## Tooltips für die gemeinsame Sichtung vorbereiten
+## Tooltip-Vorschläge gemeinsam sichten
 
-Eine neue Bestandsaufnahme nach Ansicht erstellen. Je relevante Stelle auf
-einem Smartphone-Screenshot zeigen, welche Information fehlt oder schwer
-erreichbar ist. Pro Fund den konkreten Mehrwert für die Bedienung begründen,
-auf Touch und bei Bedarf auch am Desktop. Festhalten, welche Entscheidung
-oder Aktion der Hinweis erleichtert und ob ein vorhandener Hinweis dafür
-bereits ausreicht. Die Empfehlung an bekannten Mustern wie Footer-Hinweisen,
-Benachrichtigungen und ergänzenden Desktop-Tooltips ausrichten. Die Vorschläge
-gemeinsam sichten. Vorher-Nachher-Bilder folgen bei freigegebenen Änderungen.
+Die aktualisierte Bestandsaufnahme bewertet 49 Stellen nach Ansicht und
+enthält für drei Empfehlungen echte Smartphone-Screenshots mit Vorschau:
+
+- **7. Profilmenü:** Lange Namen und E-Mail-Adressen im geöffneten Menü
+  umbrechen lassen, damit die angemeldete Identität vollständig lesbar ist.
+- **35. Benutzerkonten:** Den relativen Aktivitätswert antippbar machen, damit
+  sich Datum und Uhrzeit mit dem Aktivitätsfilter abgleichen lassen.
+- **40. Mailtest:** Den aktuellen SMTP-Status beim Antippen des Badges als
+  Klartext anzeigen, damit er unabhängig von Farbe und Hover lesbar ist.
+
+Die Empfehlungen gemeinsam anhand der Screenshots sichten. Freigegebene
+Änderungen mit Vorher-Nachher-Bildern prüfen.
