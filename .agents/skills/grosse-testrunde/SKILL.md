@@ -52,6 +52,9 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
   Arbeit das Kontingent über die verfügbare Kontostatusfunktion prüfen, etwa
   `get_usage_limits`. Nicht nach jedem Werkzeugaufruf pollen. Alle relevanten
   Fenster beachten: `usedPercent` ist verbraucht, 100 bedeutet 0 Prozent Rest.
+
+### Unterbrechung und Fortsetzung
+
 - Bei ausgeschöpftem Kontingent den Zwischenstand sichern und substantive Arbeit
   beenden. Kein bewusster längerer Weiterbetrieb auf Credits; ein geringer Verbrauch
   bis zum Erkennen ist toleriert. Keine Credits kaufen, Resets einlösen oder zur
@@ -63,6 +66,9 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
 - Bei mehreren erschöpften Fenstern den späteren nötigen Reset berücksichtigen;
   beim Aufwachen Kontingent erneut prüfen. Zwischenstand, Repository, Branch,
   Befugnisse und nächste Schritte im Folgeauftrag eindeutig benennen.
+
+### Wiederanlauf und Stopp
+
 - Ein Folgeauftrag prüft zuerst Fertigstellung und laufende Prozesse. Nur offene
   Arbeit fortsetzen, keine erfolgreichen unveränderten Prüfungen duplizieren.
   Nach Abschluss den eigenen Folgeauftrag entfernen. Bei fehlender technischer
@@ -105,6 +111,9 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
   der Projektanleitung einsetzen; keinen doppelten Build für die zweite Sprache.
 - Keine Appimages während laufender Browser-/Neustartfälle bauen, umhängen oder
   entfernen. Quellstand und Image-ID der Belege festhalten.
+
+### Fehler und Nachtests
+
 - Fehler reproduzieren und Ursache unterscheiden: Anwendung, falsche Testannahme,
   Infrastruktur oder instabiler Test. Innerhalb der bestehenden Verträge korrigieren
   und passende Nachtests ausführen. Blockierte Teile klar benennen.
@@ -112,6 +121,9 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
   wiederholen. Für einen abschließend vollständig aktuellen Browsernachweis müssen
   beide Sprachen zum finalen Image passen. Erfolg aus einem früheren Image nicht
   stillschweigend übertragen; unveränderte passende Belege weiterverwenden.
+
+### Sonar-Nachweis
+
 - Sonar über eine verfügbare konfigurierte Anbindung mitprüfen. Ein freigegebener
   Upload läuft ausschließlich über `scripts/sonar/sonar.py scan` auf sauberem main:
   ein Reactor-Scan unter `vaadin-spring-app`, App und Shared als Anwendungscode,

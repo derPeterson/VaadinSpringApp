@@ -39,6 +39,9 @@ Ein Trocken-/Nur-Prüfauftrag und die Erstellung dieses Skills verändern keine 
   und Links aktualisieren. Offene Folgefunktionen nach TODO, unbestätigte Testaufgaben
   in `docs/testbedarf.md` erhalten. Unerledigte notwendige Anforderungen nicht durch
   Löschen des Plans verdecken. Bei bloßer Zwischenintegration aktive Pläne erhalten.
+
+### Bereinigung prüfen und committen
+
 - Entstehen Bereinigungsänderungen, diese auf der Quelle belassen, vorgeschriebene
   Stilprüfungen und passende gezielte Tests ausführen. Zusammenfassung und Commit-
   Message liefern, dann anhalten. Kein automatischer Bereinigungscommit und kein Merge.

@@ -45,6 +45,9 @@ keine fachliche Abnahme und erlaubt nicht automatisch die große Browserrunde.
    Bereits erfolgreiche unveränderte Belege nicht grundlos wiederholen. Falls eine
    Gesamt-QA nötig, aber nicht freigegeben ist, die fehlende Freigabe benennen.
    Keinen Ersatzrunner anlegen und keine Prüfungen aus einer bloßen Versionsfrage ableiten.
+
+### Artefakt, Tag und Snapshot
+
 5. `verify` prüft das ausführbare JAR auf Version, saubere Git-Revision und SHA-256.
    Den Nachweis gemäß [QA-Freigabe](../../../docs/releases.md#qa-freigabe)
    erst nach tatsächlich erfolgreichen Prüfungen eintragen.

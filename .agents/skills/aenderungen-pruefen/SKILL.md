@@ -39,6 +39,9 @@ hat Vorrang. Beim Anlegen oder Erklären dieses Skills keine rekursive Prüfung 
   Seiteneffekte, Fehlerfälle oder besondere Verträge erklären. Selbsterklärenden
   Code nicht mit formelhaften Kommentaren wiederholen. Keine starren Methoden-
   längen, künstlichen Hilfsmethoden oder allgemeinen Stilumbauten erzwingen.
+
+### Build, Regressionen und Dokumentation
+
 - Bei Modul-/Buildänderungen den Root-Reactor und betroffene Verbraucher prüfen:
   Anwendung/Frontend unter `app/`, Shared-JAR und Browser-Testcode unter ihren Modulen.
   Stilprüfung zentral mit `-N`; generierte `target/`-Verzeichnisse einschließlich
@@ -60,6 +63,9 @@ hat Vorrang. Beim Anlegen oder Erklären dieses Skills keine rekursive Prüfung 
 - Eine unbeantwortete größere Frage bleibt offen; unabhängige Teile können geprüft
   werden. Bekannte wesentliche Probleme vor dem Commit-Vorschlag nennen und den
   Zwischenstand nicht als bedenkenlos fertig ausgeben.
+
+### Prüfbelege und offener Testbedarf
+
 - Bereits erfolgreiche Prüfungen am unveränderten Stand berücksichtigen. Nach
   eigenen Korrekturen vorgeschriebene Formatierungs-/Stilschritte und erforderliche
   gezielte Regressionen ausführen. Keine vollständige QA nach jeder Commit-Anfrage.

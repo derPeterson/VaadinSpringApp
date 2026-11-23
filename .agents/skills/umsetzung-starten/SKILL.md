@@ -23,6 +23,9 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
 - Anforderungen anhand der Beschreibung, bestehender Fach-/Sicherheitsverträge und
   tatsächlicher Aufrufer prüfen. Sinnvolle Arbeitspakete nach Funktion und Abhängigkeit
   bilden; kleine Aufgaben nicht künstlich zerlegen. Annahmen und echte offene Fragen nennen.
+
+### Anforderungen festhalten
+
 - Einen befristeten Plan unter `docs/planung/<feature>.md` anlegen. Knapp festhalten:
   Ziel und Umfang, Branch/Basis, aktuelle freigegebene Arbeit, offene Pakete,
   relevante Entscheidungen, Test-/Abnahmekriterien und gegebenenfalls gemeinsame UI-Abnahme.
@@ -72,6 +75,9 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
   separates Shared-Install. Bei Coveragearbeiten das Profil `coverage`, das technische
   Berichtsmodul und den gemeinsamen Offline-Prüfer gemäß Entwicklungsanleitung
   verwenden; keinen parallelen Bericht oder künstlichen Anwendungscode aus Tests anlegen.
+
+### Prüfen und Testbedarf pflegen
+
 - Sinnvolle JUnit-/isolierte Regressionstests für das geänderte Verhalten ergänzen
   und passende vorhandene Tests ausführen. Vorgeschriebene Stil-/Formatierungsschritte
   gemäß `AGENTS.md` vor Tests und Abschluss beachten. Keine Implementationskopien als Tests.
@@ -105,6 +111,9 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
   Zwischencommits sind möglich; die Zahl bestimmt nicht den fachlichen Abschluss.
   Standardmäßig Commit-Messages liefern. Nur auf entsprechenden Auftrag committen;
   kein automatischer Commit/Merge/Push durch einen Umsetzungs- oder Abnahmeauftrag.
+
+### Changelog und Abschlussbereinigung
+
 - Bei fachlicher Benutzerabnahme `CHANGELOG.md` unter `Unreleased` auf Deutsch
   und Englisch nach den [Regeln für Release-Notizen](../../../docs/releases.md#notizen-und-artefakt)
   ergänzen. Daraus keinen automatischen Versionswechsel oder Releaseauftrag ableiten.

@@ -34,6 +34,9 @@ hat Vorrang. Das Anlegen oder Prüfen dieses Skills ist kein Sonar-Auftrag.
 - Der Hauptprojekt-Scan muss zum tatsächlichen main-Stand gehören. Community Build
   bietet dort keine getrennte Branchanalyse: Paket-Branches nicht als main ausgeben.
   Der Scan selbst braucht keinen Git-Push. Edition und Möglichkeiten bei Bedarf prüfen.
+
+### Scan und Servernachweis
+
 - Den geschützten Einstieg `scripts/sonar/sonar.py scan` verwenden: JDK 25,
   zentraler Stil mit `-N`, vollständiger optimierter Reactor-Install mit Profilen
   `production,coverage`, wirksames Maven-Modell und gemeinsamer Coverage-Prüfer vor
@@ -75,6 +78,9 @@ mit passenden Regressionen, nicht das Hinzufügen neuer Fachfunktionen.
   Bei ausbleibender Antwort nach etwa zehn Minuten den Teil mit Grund wartend belassen;
   weder aus Schweigen Zustimmung ableiten noch den gesamten Lauf unnötig blockieren.
   Ist nichts Unabhängiges mehr möglich, mit offenem Punkt abschließen statt lange warten.
+
+### Prüfungen und Wiederaufnahme
+
 - Sinnvolle JUnit-Regressionen ergänzen. Nicht bereits im Auftrag erfolgreich geprüften
   Browser-/anderen Testbedarf in `docs/testbedarf.md` zusammenführen: Funktion, Szenario,
   Erwartung, Testart und gegebenenfalls Wartegrund. Nicht nur im temporären Bericht nennen.

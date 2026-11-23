@@ -34,6 +34,9 @@ Keine echten Anwendungsprozesse, Entwicklerdatenbanken oder externen Maildienste
   Fantasie-Properties für Isolation erfinden. Reale Zustellung ausschließen.
 - Ist eine sichere Startfixture nicht verfügbar, den Startnachweis als blockiert
   melden. Nicht ersatzweise mit dem normalen Entwicklerprofil starten.
+
+### Prozessgrenzen, Fehler und Abbau
+
 - Eigenen Prozess/Container, Arbeitsverzeichnis, Ports und begrenzte Wartezeit
   eindeutig festhalten. Bereitschaft und passende lokale HTTP-Antwort prüfen;
   Portbelegung oder bloßes Prozessleben allein genügt nicht. Keine Playwright-Journeys

@@ -39,11 +39,3 @@ oder Aktion der Hinweis erleichtert und ob ein vorhandener Hinweis dafür
 bereits ausreicht. Die Empfehlung an bekannten Mustern wie Footer-Hinweisen,
 Benachrichtigungen und ergänzenden Desktop-Tooltips ausrichten. Die Vorschläge
 gemeinsam sichten. Vorher-Nachher-Bilder folgen bei freigegebenen Änderungen.
-
-## Agenten-Anleitungen lesbarer gliedern
-
-`AGENTS.md` und die Projekt-Skills unter `.agents/skills/` eigenständig
-durchgehen. Lange Abschnitte mit passenden Zwischenüberschriften, Listen und
-klaren Bedingungen gliedern. Im Review je Datei prüfen, dass die fachlichen
-Regeln, Freigaben und Prüfpflichten erhalten bleiben. Umfang sind die
-Agenten-Anleitungen und ihre skillinternen Referenzen.

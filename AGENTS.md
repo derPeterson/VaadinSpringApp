@@ -10,6 +10,9 @@
 - Aussagen der Dokumentation mit dem aktuellen Code abgleichen, soweit die Aufgabe
   davon abhängt. Abhängigkeiten (`node_modules/`), generierte Dateien, `data/` und
   `logs/` nicht pauschal durchsuchen.
+
+### Dokumentation, Diagnose und geschützte Daten
+
 - Für Spring- und andere Bibliotheksfragen Context7 gezielt als Dokumentationszugang
   nutzen und Quellen samt Version mit unseren Abhängigkeiten abgleichen. Die lokalen
   Spring Tools ergänzen bei Bedarf Projekt-, Bean- und Konfigurationsdiagnosen;
@@ -26,6 +29,9 @@
 - Datenmodell und aktuelles H2-Schema gemeinsam ändern; JPA validiert das Schema aus
   `app/src/main/resources/db/application-schema-h2.sql`. Änderungen mit frischen isolierten
   Testdaten prüfen. Alte Mechaniken nicht zur Unterstützung überholter Stände behalten.
+
+### Bestehende Verträge
+
 - Aktuelle Sicherheits-, Eingabe-, Rechte-, Widerrufs- und Konsistenzprüfungen bleiben
   erhalten und sind keine Altlasten.
 - Mit einer stabilen Version und tatsächlichem Livebetrieb Datenerhalt und Migrationen
@@ -38,12 +44,18 @@
 - Dokumentation beschreibt den aktuell gültigen Zustand und wesentliche Entscheidungen
   mit Vorteilen/Grenzen. Keine Triage-CSV, Nachscan-/Updatechroniken oder QA-Berichtsserien.
 - `TODO.md` enthält nur offene Arbeiten; erledigte Aufgaben entfernen.
+
+### Changelog und Abnahme
+
 - Bei fachlicher Abnahme die wesentlichen nutzbaren Änderungen in `CHANGELOG.md`
   unter `Unreleased` auf Deutsch und Englisch ergänzen. Größere abgeschlossene
   technische Arbeitspakete in den separaten Technikabschnitten dokumentieren.
   Reine Kosmetik und kleine Wartungsarbeiten bleiben in der Git-Historie. Ein
   Zwischencommit erstellt weder automatisch eine neue Version noch einen Release.
   Format und Sichtbarkeit: [Release-Notizen](docs/releases.md#notizen-und-artefakt).
+
+### Bugs, Testbedarf und offene Pläne
+
 - Vor der Planung neuer Arbeiten `BUGS.md` lesen. Die Datei enthält bestätigte offene
   Anwendungsfehler, kurz nach Dringlichkeit sortiert
   mit Verweis auf Fehlerdetails. Diese Bugs haben Vorrang vor allen anderen Aufgaben.
@@ -73,6 +85,9 @@
 - Bestehende Paketaufteilung, Konstruktorinjektion, Lombok- und Namenskonventionen
   beachten. Anwendungsquellen: `app/src/main/java/de/derpeterson/app/`.
   Paketübersicht und Zuständigkeiten: [Entwicklung](docs/entwicklung.md).
+
+### Fachlogik, Modulgrenzen und Änderungsumfang
+
 - Fachlogik und Berechtigungsprüfungen gehören in die zuständigen Dienste; sichtbare
   oder ausgeblendete UI-Aktionen ersetzen keine fachliche Zugriffskontrolle.
 - Shared bleibt ein unabhängiges Maven-Modul (`shared/pom.xml`) für gemeinsame Texte,
@@ -89,6 +104,9 @@
 - Bei jedem Änderungsreview alle geänderten Klassen einzeln auf Lesbarkeit prüfen.
   Namen, Methodenzuständigkeiten, Absätze und Kommentare mit dem Codestil abgleichen
   und Befunde im beauftragten Umfang vor dem Commit korrigieren.
+
+### Schreibprinzipien
+
 - Für Menschen schreiben: verständliche Namen, klar abgegrenzte Methodenaufgaben,
   wenig Verschachtelung und keine bedeutungslosen Hilfsmethoden oder starren Zeilenlimits.
 - Kontrollblöcke immer mit geschweiften Klammern; `try`/`catch`/`finally` übersichtlich
@@ -97,6 +115,9 @@
 - Kommentare/Javadoc erklären nötige Verträge, Gründe und Besonderheiten. Regex direkt
   auf Deutsch erläutern; vorhandene zentrale Validierungsregeln wiederverwenden.
 - Bestehende Transaktions-, Sperr- und Fehlergrenzen beim Gliedern erhalten.
+
+### Formatierung und Stilprüfungen
+
 - Java: Google Java Format mit zwei Leerzeichen. Nach jeder eigenen Java-Änderungsrunde
   vor Tests und Abschluss verbindlich `spotless:apply`, `spotless:check` und
   `checkstyle:check` über den Maven Wrapper mit `-N` im Projektroot ausführen;
@@ -122,6 +143,9 @@
   Getterkataloge anlegen. Sprachwechsel auch bei dynamischen UI-Meldungen berücksichtigen.
 - Gemeinsame typisierte Konfigurations-/Statusbezeichner verwenden; übersetzte Texte
   nicht als fachliche Identität benutzen.
+
+### Ressourcen und Builds
+
 - Serverseitige Ressourcen über Classpath-Streams laden. Sie müssen auch im gepackten
   JAR funktionieren; keine Abhängigkeit von lokalen `src/`-Dateipfaden einführen.
 - Generierte Frontenddateien, `vite.generated.ts` und Buildausgaben nicht manuell
@@ -136,6 +160,9 @@
 - Normalbetrieb INFO, DEBUG gezielt für hilfreiche Diagnose. Nur wichtige fachliche
   Ereignisse, behandelbare Störungen und Fehler protokollieren; keine Methoden-,
   Zweig-, Polling- oder Aktivitätsflut und keine mehrfachen Logs desselben Fehlers.
+
+### Daten und Transaktionen
+
 - Nur freigegebene Metadaten verwenden, keine sensiblen Inhalte. Fehler über
   `LogSafety.safeFailure` protokollieren; die Originalexception unverändert behandeln.
 - Transaktionalen Erfolg erst nach Commit über `AfterCommitLog` melden. Queueaufnahme,
@@ -154,6 +181,9 @@
   Modulaufrufe ohne Reactor benötigen zuvor installierte Abhängigkeiten.
 - Maven immer mit ausdrücklichem Ziel aufrufen. Root und Anwendungsmodul haben
   keinen automatischen Anwendungsstart als Defaultziel.
+
+### Fehleranalyse und API-Änderungen
+
 - Bei Fehlern den eigenen Diff und die erste relevante Ursache untersuchen, statt
   nur Folgefehler zu behandeln. Externe Blocker klar benennen.
 - Keine Funktionen entfernen und Java nicht herunterstufen, um Fehler zu umgehen.
@@ -172,6 +202,9 @@
 - Der ausdrückliche Auftrag „große Testrunde“ umfasst Browser DE/EN und die nötigen
   Testergänzungen gemäß dem Skill; dafür nicht erneut fragen. Automatische Skillwahl,
   Skill-Erstellung oder Trockenprüfung allein erlaubt keinen Browserlauf.
+
+### Isolierte Browserläufe und Ablage
+
 - Vor jedem Browserlauf `runs.directory` aus `browser-tests/local.properties`
   prüfen. Ein eingetragener Pfad ist verbindlich, auch bei gezielten Läufen und
   Nachtests. Abweichende Startparameter, System- oder Umgebungsvariablen dürfen den
@@ -186,6 +219,9 @@
 - Keine Anwendung starten, vorhandene Daten verändern oder echten Mailversand auslösen,
   sofern dies nicht vom Auftrag umfasst ist. Maven-Profil `it` startet/stoppt die
   Anwendung und benötigt eine entsprechende Freigabe.
+
+### Nachweise und Abschlussprüfung
+
 - Offenen automatisierten Testbedarf gemäß Punkt 3 zentral erhalten. Menschliche
   Sonderprüfungen bleiben im manuellen Katalog; Einzelheiten stehen in der Testanleitung.
 - Testergebnisse nur für tatsächlich ausgeführte Prüfungen melden. Browserbelege sind
@@ -204,6 +240,9 @@
   die Bitte um eine Commit-Message erteilt keine solche Freigabe.
 - Den Branch-, Commit- und Abschlussablauf des beauftragten Skills oder Befehls
   beachten. Keine zusätzlichen Git-Aktionen außerhalb seines Umfangs erfinden.
+
+### Aufräumen und Commit-Text
+
 - Aufräumen und Löschen nur, soweit der Benutzerauftrag oder der ausdrücklich
   beauftragte Skill dies umfasst. Keine eigenmächtigen destruktiven Aktionen wie
   `git reset --hard`, `git checkout --` oder `git clean`; fremde Änderungen erhalten.
@@ -236,6 +275,9 @@
   ihre [Einordnung und Grenzen](docs/codex-skills.md#vaadin-dokumentationszugang-und-offizielle-skills)
   beachten. Bei fehlendem MCP offizielle Versionsdokumentation oder lokale API-Quellen
   verwenden und die Einschränkung benennen, keine API aus dem Gedächtnis erfinden.
+
+### Layouts und Bedienelemente
+
 - Einfache Zeilen, Spalten und Formanordnungen bevorzugt mit passenden Vaadin-Layouts
   wie `HorizontalLayout`, `VerticalLayout` und `FormLayout` aufbauen, damit Anordnung,
   Abstände und Ausrichtung im Java-Code gut lesbar bleiben. Div-Container mit CSS
@@ -257,6 +299,9 @@
   notwendigen Ausnahme die konkrete Lücke erläutern und die Zustimmung abwarten.
   Designaufgaben gehen von der laufenden Vaadin-Ansicht aus. Für Stitch können
   daraus temporäre HTML-Abzüge mit synthetischen Daten erstellt werden.
+
+### Gemeinsamer Standard und Sichtprüfung
+
 - Abgestimmtes gemeinsames Design nur mit Zustimmung des Benutzers ändern. Eine lokale
   Anpassung erlaubt keine globalen Änderungen oder unbeabsichtigte Änderungen an Icons,
   Größen und anderen Ansichten.
