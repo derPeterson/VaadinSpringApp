@@ -197,8 +197,9 @@ class PortalReleaseNotesComponentTest {
   void directAdministrativeDownloadChecksTheCurrentRole() throws IOException {
     DownloadEvent event = mock(DownloadEvent.class);
     VaadinServletRequest request = mock(VaadinServletRequest.class);
+    VaadinResponse response = mock(VaadinResponse.class);
     when(event.getRequest()).thenReturn(request);
-    when(event.getResponse()).thenReturn(mock(VaadinResponse.class));
+    when(event.getResponse()).thenReturn(response);
     MarkdownDownload download = new MarkdownDownload("release-notes-0.2.3-de.md", "Admin", true);
 
     for (String role : List.of("ADMIN", "SUPERADMIN", "USER")) {

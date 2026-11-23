@@ -2,6 +2,7 @@ package de.derpeterson.app.ui.components;
 
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_CARD;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_ICON;
+import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_META;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.badge.Badge;
@@ -108,7 +109,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
       metadataLayout.add(dateSpan);
     } else {
       Badge versionBadge = new Badge(versionLabel);
-      versionBadge.addClassName("cosmos-panel-meta");
+      versionBadge.addClassName(PANEL_META);
       metadataLayout.add(versionBadge, buildSeparatedMetadataSpan(dateSpan));
     }
 
@@ -272,7 +273,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
 
   private Badge buildAdministrationBadge() {
     Badge badge = new Badge(messageProperties.getPortalNewsAdministrativeAudience());
-    badge.addClassNames("cosmos-panel-meta", "cosmos-news-administration-badge");
+    badge.addClassNames(PANEL_META, "cosmos-news-administration-badge");
     return badge;
   }
 
@@ -319,7 +320,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
       String versionLabel = messageProperties.getPortalNewsReleaseVersion(release.version());
       String dateLabel = release.releasedOn().format(dateFormatter);
       Badge versionBadge = new Badge(versionLabel);
-      versionBadge.addClassName("cosmos-panel-meta");
+      versionBadge.addClassName(PANEL_META);
       Span archiveDateSpan = new Span(dateLabel);
       archiveDateSpan.addClassName("cosmos-news-archive-meta");
       Span summarySpan = new Span();

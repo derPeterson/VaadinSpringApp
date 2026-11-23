@@ -223,13 +223,12 @@ class ExternalLoginFlowTest {
     mockHttpRequest.setParameter("state", "link-state");
     LinkUnavailable linkUnavailable = new LinkUnavailable();
     doThrow(linkUnavailable).when(externalIdentityService).link(eq(1L), any(), any());
+    OAuth2AuthenticationToken linkedIdentity = oidc(provider, "linked", Instant.now());
 
     AccessDeniedException rejection =
         assertThrows(
             AccessDeniedException.class,
-            () ->
-                externalLoginFlow.complete(
-                    mockHttpRequest, mockHttpResponse, oidc(provider, "linked", Instant.now())));
+            () -> externalLoginFlow.complete(mockHttpRequest, mockHttpResponse, linkedIdentity));
 
     if (provider.equals("google")) {
       assertEquals(

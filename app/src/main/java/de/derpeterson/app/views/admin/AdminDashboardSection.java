@@ -58,6 +58,7 @@ import org.springframework.transaction.TransactionException;
 public class AdminDashboardSection extends VerticalLayout {
   private static final String SECTION_QUERY_PARAMETER = "section";
   private static final String DASHBOARD_GRID_CLASS = "admin-dashboard-grid";
+  private static final String DASHBOARD_CAPTION_CLASS = "admin-dashboard-caption";
   private static final String NO_VALUE = "—";
 
   private final MessageProperties messageProperties;
@@ -107,7 +108,7 @@ public class AdminDashboardSection extends VerticalLayout {
 
     Span ownMessagesCaptionSpan =
         createTranslatedSpan(messageProperties::getAdminDashboardOwnMessages);
-    ownMessagesCaptionSpan.addClassName("admin-dashboard-caption");
+    ownMessagesCaptionSpan.addClassName(DASHBOARD_CAPTION_CLASS);
     sentMessagesCard =
         buildActivityCard(
             AppIcon.BELL,
@@ -256,7 +257,7 @@ public class AdminDashboardSection extends VerticalLayout {
     Card configurationCard =
         buildShortcutCard(
             AppIcon.COGS, messageProperties::getAdminNavConfiguration, "configuration");
-    smtpStatusSpan.addClassName("admin-dashboard-caption");
+    smtpStatusSpan.addClassName(DASHBOARD_CAPTION_CLASS);
     smtpStatusSpan.getElement().setAttribute("aria-live", "polite");
     mailTestCard =
         buildShortcutCard(
@@ -283,7 +284,7 @@ public class AdminDashboardSection extends VerticalLayout {
       SerializableSupplier<String> titleSupplier,
       Span valueSpan,
       Span captionSpan) {
-    captionSpan.addClassName("admin-dashboard-caption");
+    captionSpan.addClassName(DASHBOARD_CAPTION_CLASS);
     Div cardBodyDiv = new Div(createCardTitleDiv(appIcon, titleSupplier), valueSpan, captionSpan);
     cardBodyDiv.addClassName("admin-dashboard-card-body");
     return createCard(cardBodyDiv);

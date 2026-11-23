@@ -205,12 +205,13 @@ public class PortalReleaseNotes {
     do {
       String heading = headings.group();
       boolean operations = OPERATIONS_HEADING.matcher(heading).matches();
-      if (administrative || !operations) {
-        String sectionMarkdown = sectionBody(markdown, headings.end());
-        String visibleBody = administrative ? sectionMarkdown : selectPublicItems(sectionMarkdown);
-        if (!visibleBody.isBlank()) {
-          visibleSections.add(heading.stripTrailing() + "\n\n" + visibleBody);
-        }
+      if (operations && !administrative) {
+        continue;
+      }
+      String sectionMarkdown = sectionBody(markdown, headings.end());
+      String visibleBody = administrative ? sectionMarkdown : selectPublicItems(sectionMarkdown);
+      if (!visibleBody.isBlank()) {
+        visibleSections.add(heading.stripTrailing() + "\n\n" + visibleBody);
       }
     } while (headings.find());
     if (visibleSections.isEmpty()) {

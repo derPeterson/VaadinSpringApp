@@ -8,6 +8,7 @@ import com.vaadin.flow.component.timepicker.TimePicker;
 import de.derpeterson.app.helper.ui.CompactDateInput;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.ui.components.CompactTimePicker;
+import java.io.Serializable;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -21,7 +22,8 @@ import java.util.Objects;
 class AdminDateTimeFilter extends CustomField<LocalDateTime> {
   protected final DatePicker datePicker = new DatePicker();
   protected final TimePicker timePicker = new CompactTimePicker();
-  private final Clock placeholderClock;
+  // Vaadin serialisiert den Filter mit seiner Uhr. Clock selbst garantiert das nicht.
+  private final Serializable placeholderClock;
   private final ZoneId placeholderZone;
   private final LocalTime defaultTime;
   private boolean isUpdatingPresentation;
@@ -33,7 +35,10 @@ class AdminDateTimeFilter extends CustomField<LocalDateTime> {
 
   AdminDateTimeFilter(Clock placeholderClock, ZoneId placeholderZone, LocalTime defaultTime) {
     super(null, true);
-    this.placeholderClock = Objects.requireNonNull(placeholderClock);
+    if (!(placeholderClock instanceof Serializable serializableClock)) {
+      throw new IllegalArgumentException("The date filter clock must be serializable");
+    }
+    this.placeholderClock = serializableClock;
     this.placeholderZone = Objects.requireNonNull(placeholderZone);
     this.defaultTime = Objects.requireNonNull(defaultTime);
     addClassName("admin-filter-date-time");
@@ -93,7 +98,7 @@ class AdminDateTimeFilter extends CustomField<LocalDateTime> {
     Locale locale = datePicker.getLocale();
     boolean isGermanLocale = Locale.GERMAN.getLanguage().equals(locale.getLanguage());
     LocalDateTime currentLocalDateTime =
-        LocalDateTime.ofInstant(placeholderClock.instant(), placeholderZone);
+        LocalDateTime.ofInstant(((Clock) placeholderClock).instant(), placeholderZone);
     int stepMinutes = Math.toIntExact(timePicker.getStep().toMinutes());
     LocalTime roundedPlaceholderLocalTime =
         currentLocalDateTime
@@ -180,7 +185,7 @@ class AdminDateTimeFilter extends CustomField<LocalDateTime> {
   }
 
   protected boolean acceptsDateTime(LocalDateTime dateTime) {
-    return true;
+    return dateTime != null;
   }
 
   @Override

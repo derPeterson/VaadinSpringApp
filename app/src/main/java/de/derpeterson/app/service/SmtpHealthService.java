@@ -8,6 +8,7 @@ import de.derpeterson.app.security.MaintenanceService.State;
 import jakarta.mail.MessagingException;
 import java.time.Duration;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicReference;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -37,7 +38,8 @@ public class SmtpHealthService {
   private final ConfigService configService;
   private final MaintenanceService maintenanceService;
   private final TaskScheduler taskScheduler;
-  private volatile Check lastCheck = new Check(-1, Status.PENDING);
+  private final AtomicReference<Check> lastCheckReference =
+      new AtomicReference<>(new Check(-1, Status.PENDING));
 
   @EventListener(ApplicationReadyEvent.class)
   void startScheduledChecks() {
@@ -56,18 +58,19 @@ public class SmtpHealthService {
   }
 
   private synchronized void checkNewSettings(long revision) {
-    if (revision == configService.smtpRevision() && revision != lastCheck.configRevision()) {
+    if (revision == configService.smtpRevision()
+        && revision != lastCheckReference.get().configRevision()) {
       checkConnection();
     }
   }
 
   synchronized void checkConnection() {
     if (maintenanceService.state() != State.OPEN) {
-      lastCheck = new Check(-1, Status.PENDING);
+      lastCheckReference.set(new Check(-1, Status.PENDING));
       return;
     }
     long configRevision = configService.smtpRevision();
-    lastCheck = new Check(configRevision, probeConnection());
+    lastCheckReference.set(new Check(configRevision, probeConnection()));
   }
 
   public Status status() {
@@ -79,7 +82,7 @@ public class SmtpHealthService {
       case ACTIVE -> Status.PAUSED;
       case UNAVAILABLE -> Status.UNAVAILABLE;
       case OPEN -> {
-        Check check = lastCheck;
+        Check check = lastCheckReference.get();
         yield check.configRevision() == configService.smtpRevision()
             ? check.status()
             : Status.PENDING;
@@ -90,7 +93,8 @@ public class SmtpHealthService {
   private Status probeConnection() {
     try {
       ConnectionAwareJavaMailSender sender = mailConfig.createConfiguredMailSender();
-      if (sender.getHost() == null || sender.getHost().isBlank()) {
+      String host = sender.getHost();
+      if (host == null || host.isBlank()) {
         return Status.PENDING;
       }
       Properties options = sender.getJavaMailProperties();
