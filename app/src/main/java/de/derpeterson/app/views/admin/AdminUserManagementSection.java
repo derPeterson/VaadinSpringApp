@@ -39,6 +39,8 @@ import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.shared.HasAllowedCharPattern;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.Autocomplete;
@@ -134,7 +136,9 @@ public class AdminUserManagementSection extends VerticalLayout {
 
   private static final DateTimeFormatter LAST_ACTIVITY_FORMATTER =
       new DateTimeFormatterBuilder()
-          .appendLocalized(FormatStyle.MEDIUM, FormatStyle.MEDIUM)
+          .appendLocalized(FormatStyle.MEDIUM, null)
+          .appendLiteral(" · ")
+          .appendLocalized(null, FormatStyle.MEDIUM)
           .appendPattern(" XXX")
           .toFormatter()
           .withZone(UserActivityTime.DISPLAY_ZONE);
@@ -1906,25 +1910,60 @@ public class AdminUserManagementSection extends VerticalLayout {
 
   private Component createLastActivity(UserEntity userEntity) {
     Instant lastActivityInstant = userEntity.getLastActivity();
-    Instant currentInstant = userManagementClock.instant();
-    String lastActivityText =
-        lastActivityInstant != null && lastActivityInstant.isAfter(currentInstant)
-            ? formatDateTime(lastActivityInstant)
-            : AdminUserActivityText.format(lastActivityInstant, currentInstant, messageProperties);
-
-    Span lastActivitySpan = new Span(lastActivityText);
-    if (lastActivityInstant != null) {
-      lastActivitySpan.getElement().setAttribute("title", formatDateTime(lastActivityInstant));
+    if (lastActivityInstant == null) {
+      return new Span("-");
     }
 
-    return lastActivitySpan;
+    Instant currentInstant = userManagementClock.instant();
+    String exactActivityText = formatDateTime(lastActivityInstant);
+    if (lastActivityInstant.isAfter(currentInstant)) {
+      Span lastActivitySpan = new Span(exactActivityText);
+      lastActivitySpan.getElement().setAttribute("title", exactActivityText);
+      return lastActivitySpan;
+    }
+
+    String relativeActivityText =
+        AdminUserActivityText.format(lastActivityInstant, currentInstant, messageProperties);
+    return createLastActivityDetails(relativeActivityText, exactActivityText);
+  }
+
+  private Div createLastActivityDetails(String relativeActivityText, String exactActivityText) {
+    String activityHeading = messageProperties.getAdminUsersGridLastActivity();
+    Button activityButton = new Button(relativeActivityText);
+    activityButton.addThemeVariants(ButtonVariant.TERTIARY);
+    activityButton.addClassNames(CosmosCssClasses.INLINE_BUTTON, "admin-user-activity-trigger");
+    Tooltip activityTooltip =
+        Tooltip.forComponent(activityButton).withText(activityHeading + "\n" + exactActivityText);
+
+    Span activityLabelSpan = new Span(activityHeading);
+    activityLabelSpan.addClassName("admin-user-activity-label");
+    Span activityTimestampSpan = new Span(exactActivityText);
+    activityTimestampSpan.addClassName("admin-user-activity-timestamp");
+    VerticalLayout activityContentLayout =
+        new VerticalLayout(activityLabelSpan, activityTimestampSpan);
+    activityContentLayout.setPadding(false);
+    activityContentLayout.setSpacing(false);
+    activityContentLayout.addClassName("admin-user-activity-content");
+
+    Popover activityPopover = new Popover();
+    activityPopover.addClassName("admin-user-activity-popover");
+    activityPopover.getThemeNames().add("cosmos");
+    activityPopover.setTarget(activityButton);
+    activityPopover.setPosition(PopoverPosition.BOTTOM_END);
+    activityPopover.setAriaLabel(activityHeading);
+    activityPopover.setTabFocusEnabled(false);
+    activityPopover.add(activityContentLayout);
+    activityPopover.addOpenedChangeListener(event -> {
+      activityTooltip.setManual(event.isOpened());
+      if (event.isOpened()) {
+        activityTooltip.setOpened(false);
+      }
+    });
+
+    return new Div(activityButton, activityPopover);
   }
 
   private String formatDateTime(Instant dateTime) {
-    if (dateTime == null) {
-      return "-";
-    }
-
     Locale locale =
         VaadinSession.getCurrent() != null && VaadinSession.getCurrent().getLocale() != null
             ? VaadinSession.getCurrent().getLocale()

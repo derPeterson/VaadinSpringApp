@@ -1,6 +1,7 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
@@ -30,6 +31,10 @@ import org.junit.jupiter.api.Test;
 @Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Benutzerverwaltung: Filter")
 public class UserFiltersBrowserTest extends BrowserFixture {
+  private static final String ACTIVITY_BUTTON = "vaadin-button.admin-user-activity-trigger";
+  private static final String OPEN_ACTIVITY_POPOVER = "vaadin-popover-overlay[opened]";
+  private static final String ACTIVITY_TIMESTAMP = ".admin-user-activity-timestamp";
+
   @Test
   @Tag("component-follow-up")
   @DisplayName(
@@ -37,7 +42,7 @@ public class UserFiltersBrowserTest extends BrowserFixture {
   @Description(
       """
       1. Eigenes aktives Benutzerkonto und deaktiviertes Konto mit beiden Rollen anlegen.
-      2. Filterpanel öffnen, Freigabe wählen und anwenden; Ja/Nein liefern genau das passende Konto.
+      2. Genauen Aktivitätszeitpunkt per Klick öffnen und wieder schließen. Danach im Filterpanel Freigabe wählen und anwenden; Ja/Nein liefern genau das passende Konto.
       3. Offline und Rollenmitgliedschaft kombinieren; Rollenbadge am freien Rand ab-/anwählen. Administrator filtert das Mehrrollen-Konto.
       4. Letzte Aktivität nur mit Datum setzen: Zukunft liefert keinen Treffer, Vergangenheit beide.
       5. Uhrzeit ergänzen und wieder leeren; Datum bleibt wirksam. Alle zurücksetzen leert Suche, Zusatzfilter und aktive Badges.
@@ -53,6 +58,25 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.search(prefix);
 
     assertThat(users.emailCells(prefix)).hasCount(2);
+    Locator activityButton = users.grid().locator(ACTIVITY_BUTTON).first();
+    Locator exactTimestamp = browserPage.locator(OPEN_ACTIVITY_POPOVER).locator(ACTIVITY_TIMESTAMP);
+    Locator activityLabel = activityButton.locator("[part~='label']");
+    assertThat(activityLabel).isVisible();
+    assertTrue(
+        (boolean)
+            activityLabel.evaluate(
+                """
+                label => {
+                  const button = label.getRootNode().host;
+                  return label.scrollWidth <= label.clientWidth
+                    && label.getBoundingClientRect().width <= button.clientWidth;
+                }
+                """),
+        "Der relative Zeitwert muss im Button vollständig lesbar sein.");
+    activityButton.click();
+    assertThat(exactTimestamp).isVisible();
+    activityButton.click();
+    assertThat(exactTimestamp).not().isVisible();
     users.selectFilter(uiTexts.getAdminUsersGridEnabled(), uiTexts.getAdminUsersYes());
 
     assertThat(users.emailCells(prefix)).hasCount(1);
@@ -110,7 +134,7 @@ public class UserFiltersBrowserTest extends BrowserFixture {
   @Description(
       """
       1. Eigenes aktives Konto über das Adminformular anlegen und exakt suchen.
-      2. Heutiges Datum als lokalisierten Platzhalter prüfen; Feldklick öffnet keinen Kalender.
+      2. Aktivität per Tooltip und Tastatur-Popover prüfen. Heutiges Datum als lokalisierten Platzhalter prüfen; Feldklick öffnet keinen Kalender.
       3. Über das Icon morgen wählen: Konto verschwindet; Wiederöffnen markiert die Auswahl.
       4. Über den Kalender gestern wählen: Konto erscheint, Uhrzeit bleibt leer.
       5. Aktuellen Uhrzeitplatzhalter und optionalen Zeithinweis prüfen; Feldklick öffnet keine Zeitliste. Uhrzeit über Icon/Dropdown auswählen, zum Tagesende und zurück scrollen, dann leeren; Datum bleibt wirksam.
@@ -124,6 +148,7 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.search(email);
 
     assertThat(users.emailCells(email)).hasCount(1);
+    verifyActivityTooltipAndPopover(users);
     users.activityDateUsingCalendar(1);
 
     assertThat(users.emailCells(email)).hasCount(0);
@@ -147,6 +172,24 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.search(email);
 
     assertThat(users.emailCells(email)).hasCount(1);
+  }
+
+  private void verifyActivityTooltipAndPopover(AdminUsersPage users) {
+    Locator activityButton = users.grid().locator(ACTIVITY_BUTTON);
+    Locator activityTooltip = browserPage.getByRole(AriaRole.TOOLTIP);
+    Locator activityPopover = browserPage.locator(OPEN_ACTIVITY_POPOVER);
+    Locator activityHeading = activityPopover.locator(".admin-user-activity-label");
+    Locator exactTimestamp = activityPopover.locator(ACTIVITY_TIMESTAMP);
+    activityButton.hover();
+    assertThat(activityTooltip).isVisible();
+    String fullActivityText = activityTooltip.innerText();
+
+    activityButton.press("Enter");
+    assertThat(exactTimestamp).isVisible();
+    assertEquals(activityHeading.innerText() + "\n" + exactTimestamp.innerText(), fullActivityText);
+    assertThat(activityTooltip).not().isVisible();
+    browserPage.keyboard().press("Escape");
+    assertThat(exactTimestamp).not().isVisible();
   }
 
   @Test

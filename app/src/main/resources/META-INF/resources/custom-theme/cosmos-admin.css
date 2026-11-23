@@ -316,7 +316,7 @@ vaadin-app-layout.cosmos-admin {
     height: var(--cosmos-icon-size-em-m);
 }
 
-.cosmos-admin .admin-users-grid vaadin-button {
+.cosmos-admin .admin-users-grid .admin-user-table-actions > vaadin-button {
     min-width: var(--cosmos-table-action-size);
     min-height: var(--cosmos-table-action-size);
     width: var(--cosmos-table-action-size);
@@ -328,7 +328,7 @@ vaadin-app-layout.cosmos-admin {
 
 /* Aktionssymbole der Benutzertabelle: 16px innerhalb der 32px-Buttonfläche. */
 
-.cosmos-admin .admin-users-grid vaadin-button > vaadin-icon {
+.cosmos-admin .admin-users-grid .admin-user-table-actions > vaadin-button > vaadin-icon {
     width: var(--cosmos-table-action-icon-size);
     height: var(--cosmos-table-action-icon-size);
     padding: 0;

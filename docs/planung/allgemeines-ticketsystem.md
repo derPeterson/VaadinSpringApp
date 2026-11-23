@@ -43,9 +43,11 @@ aussagekräftigen deutschen Nachricht committen.
   Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
 - [x] In **„Was ist neu?“** steht das Administrationsbadge mit dem Abstand der
   Highlights in einer eigenen Zeile unter dem Eintrag.
-- [ ] Bei **Punkt 35** den relativen Aktivitätswert in der Benutzerverwaltung
-  antippbar machen, damit sich Datum und Uhrzeit mit dem Aktivitätsfilter
-  abgleichen lassen.
+- [x] Bei **Punkt 35** öffnet der relative Aktivitätswert ein Popover mit
+  Datum und Uhrzeit. Der Desktop-Tooltip zeigt denselben Text und pausiert bei
+  geöffnetem Popover.
+- [x] Das Aktivitäts-Popover ist auf Desktop und Smartphone abgenommen.
+  Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
 - [ ] Bei **Punkt 40** den aktuellen SMTP-Status im Mailtest beim Antippen
   des Badges als Klartext anzeigen, damit er unabhängig von Farbe und Hover
   lesbar ist.

@@ -1,6 +1,8 @@
 package de.derpeterson.app.views.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -11,7 +13,11 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.server.VaadinSession;
@@ -153,7 +159,7 @@ class AdminUserManagementFilterTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void repeatedAutumnHourHasDistinctTooltipsAndChronologicalSortingAndFiltering(String language) {
+  void repeatedAutumnHourHasDistinctDetailsAndChronologicalSortingAndFiltering(String language) {
     localeReference.set(Locale.forLanguageTag(language));
     Instant first = Instant.parse("2026-10-25T00:30:00Z");
     Instant second = Instant.parse("2026-10-25T01:30:00Z");
@@ -179,15 +185,8 @@ class AdminUserManagementFilterTest {
                     column, SortDirection.ASCENDING)));
 
     assertEquals(List.of(earlier, later), visibleUsers());
-    Span earlierLabel =
-        ReflectionTestUtils.invokeMethod(userManagementSection, "createLastActivity", earlier);
-    Span laterLabel =
-        ReflectionTestUtils.invokeMethod(userManagementSection, "createLastActivity", later);
-
-    assertEquals(messageProperties.getAdminUsersActivityHours(1), earlierLabel.getText());
-    assertEquals(messageProperties.getAdminUsersActivityMinutes(15), laterLabel.getText());
-    assertTrue(earlierLabel.getElement().getAttribute("title").endsWith("+02:00"));
-    assertTrue(laterLabel.getElement().getAttribute("title").endsWith("+01:00"));
+    assertLastActivityDetails(earlier, messageProperties.getAdminUsersActivityHours(1), "+02:00");
+    assertLastActivityDetails(later, messageProperties.getAdminUsersActivityMinutes(15), "+01:00");
     ((AdminUserActivityFilter) field("lastActivityFilter"))
         .setValue(LocalDateTime.of(2026, 10, 25, 2, 30));
     applyFilters();
@@ -207,6 +206,27 @@ class AdminUserManagementFilterTest {
 
     assertEquals(futureLabel.getElement().getAttribute("title"), futureLabel.getText());
     assertTrue(futureLabel.getText().endsWith("+01:00"));
+  }
+
+  private void assertLastActivityDetails(
+      UserEntity userEntity, String relativeActivityText, String utcOffset) {
+    Div activityCell =
+        ReflectionTestUtils.invokeMethod(userManagementSection, "createLastActivity", userEntity);
+    List<Component> cellComponents = activityCell.getChildren().toList();
+    Button activityButton = assertInstanceOf(Button.class, cellComponents.getFirst());
+    Popover activityPopover = assertInstanceOf(Popover.class, cellComponents.getLast());
+    VerticalLayout activityContentLayout =
+        assertInstanceOf(
+            VerticalLayout.class, activityPopover.getChildren().findFirst().orElseThrow());
+    List<Component> activityContent = activityContentLayout.getChildren().toList();
+    Span headingSpan = assertInstanceOf(Span.class, activityContent.getFirst());
+    Span timestampSpan = assertInstanceOf(Span.class, activityContent.getLast());
+    Tooltip activityTooltip = Tooltip.forComponent(activityButton);
+
+    assertEquals(relativeActivityText, activityButton.getText());
+    assertSame(activityButton, activityPopover.getTarget());
+    assertEquals(headingSpan.getText() + "\n" + timestampSpan.getText(), activityTooltip.getText());
+    assertTrue(timestampSpan.getText().endsWith(utcOffset));
   }
 
   @Test

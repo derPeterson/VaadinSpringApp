@@ -688,6 +688,7 @@ vaadin-notification-card[theme~="cosmos"] .cosmos-notification-message {
             .cosmos-topbar-shortcut,
             .tracked-user-button,
             .account-navigation-toggle,
+            .admin-user-activity-trigger,
             #account-sidebar > vaadin-button
         )
     ) {
@@ -1203,6 +1204,7 @@ vaadin-notification-card[theme~="cosmos-reference"] vaadin-button::part(label) {
         .cosmos-delete-button,
         .cosmos-warning-button,
         .tracked-user-button,
+        .admin-user-activity-trigger,
         .two-factor-details-toggle,
         .cosmos-notification-compose-details-toggle,
         .cosmos-notification-sent-toggle,
@@ -1221,6 +1223,7 @@ vaadin-notification-card[theme~="cosmos-reference"] vaadin-button::part(label) {
         .cosmos-delete-button,
         .cosmos-warning-button,
         .tracked-user-button,
+        .admin-user-activity-trigger,
         .two-factor-details-toggle,
         .cosmos-notification-compose-details-toggle,
         .cosmos-notification-sent-toggle,

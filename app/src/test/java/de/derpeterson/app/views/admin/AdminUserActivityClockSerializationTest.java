@@ -1,6 +1,7 @@
 package de.derpeterson.app.views.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -8,8 +9,10 @@ import static org.mockito.Mockito.when;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
-import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.i18n.CustomI18NProvider;
@@ -115,11 +118,13 @@ class AdminUserActivityClockSerializationTest {
     } else {
       UserEntity testUserEntity =
           UserEntity.builder().lastActivity(instant.minusSeconds(900)).build();
-      Span activity =
+      Div activityCell =
           ReflectionTestUtils.invokeMethod(rebuilt, "createLastActivity", testUserEntity);
+      Button activityButton =
+          assertInstanceOf(Button.class, activityCell.getChildren().findFirst().orElseThrow());
 
-      assertEquals(messageProperties.getAdminUsersActivityMinutes(15), activity.getText());
-      assertTrue(activity.getElement().getAttribute("title").endsWith("+01:00"));
+      assertEquals(messageProperties.getAdminUsersActivityMinutes(15), activityButton.getText());
+      assertTrue(Tooltip.forComponent(activityButton).getText().endsWith("+01:00"));
     }
   }
 

@@ -70,6 +70,50 @@
     box-shadow: none;
 }
 
+.cosmos-admin vaadin-button.admin-user-activity-trigger {
+    color: inherit;
+    font: inherit;
+}
+
+vaadin-button.admin-user-activity-trigger::part(label) {
+    text-decoration: underline dotted var(--cosmos-primary-text-color);
+    text-underline-offset: 0.2em;
+}
+
+.cosmos-admin vaadin-button.admin-user-activity-trigger:is(:focus-visible, [focus-ring]) {
+    outline: none;
+}
+
+vaadin-button.admin-user-activity-trigger:is(:focus-visible, [focus-ring])::part(label) {
+    text-decoration-thickness: var(--cosmos-focus-ring-width);
+}
+
+vaadin-button.admin-user-activity-trigger::before {
+    display: none;
+}
+
+vaadin-popover[theme~="cosmos"].admin-user-activity-popover::part(overlay) {
+    border-radius: var(--cosmos-control-radius);
+}
+
+.admin-user-activity-content {
+    gap: var(--cosmos-space-xs);
+    padding: var(--cosmos-space-m);
+}
+
+.admin-user-activity-label {
+    color: var(--cosmos-text-secondary-color);
+    font-size: var(--cosmos-font-size-xs);
+    line-height: var(--cosmos-line-height-xs);
+}
+
+.admin-user-activity-timestamp {
+    color: var(--cosmos-heading-color);
+    font-size: var(--cosmos-font-size-m);
+    font-weight: var(--cosmos-font-weight-semibold);
+    line-height: var(--cosmos-line-height-s);
+}
+
 vaadin-dialog[theme~="cosmos"].admin-user-dialog::part(header) {
     color: var(--cosmos-primary-contrast-color);
 }
@@ -565,7 +609,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-users-actions-header {
     font: 700 var(--cosmos-font-size-xs)/var(--cosmos-line-height-s) var(--cosmos-font-family);
     letter-spacing: 0.6px;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-users-grid vaadin-button {
+vaadin-app-layout.cosmos-reference-admin .admin-users-grid .admin-user-table-actions > vaadin-button {
     box-sizing: border-box;
     width: var(--cosmos-table-action-size);
     min-width: var(--cosmos-table-action-size);

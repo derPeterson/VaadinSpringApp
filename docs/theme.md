@@ -950,6 +950,14 @@ zeigen solche Hinweise bei Bedarf in der nativen Card-Fußzeile mit
 erklärt eine Notification das Ergebnis direkt nach der Aktion. Tooltips können
 die Erklärung für Maus und Tastatur ergänzen.
 
+In der Benutzerverwaltung öffnet der relative Wert in „Letzte Aktivität“ ein
+natives Popover mit Datum, Uhrzeit und UTC-Offset. Der Auslöser verwendet
+`cosmos-inline-button` mit gepunkteter Unterstreichung. Beim Tastaturfokus wird
+die Unterstreichung stärker. Tooltip und Popover zeigen dieselbe Überschrift
+und Zeitangabe. Der Tooltip pausiert, solange das Popover geöffnet ist. Der
+Fokus bleibt beim Öffnen am Zeitwert. Der Inhalt mit Space M Innenabstand ist
+in `admin-users.css` gestaltet.
+
 Name und E-Mail erscheinen im Header einzeilig mit Ellipse bei Überlauf.
 Im geöffneten Benutzermenü und in der Profilkarte der Seitennavigation misst
 `CosmosProfileIdentityLayout`, ob beide Angaben neben dem Avatar Platz haben.
