@@ -4,16 +4,26 @@
 
 ### DE
 
+#### Anfragen einfacher verfolgen
+
+Bei Wiederherstellungsanfragen und gesperrten Kontoaktionen hilft das Portal
+mit klareren Hinweisen und einem direkten Weg zurück zur Vorgangsliste.
+
+##### Highlights
+
+- **Schnell zurück zur Vorgangsliste** <!-- nav-icon: LOCK_QUESTION -->
+  In eigenen Wiederherstellungsanfragen führt ein Zurück-Pfeil zur Vorgangsliste.
+  Ein Antwortentwurf bleibt beim erneuten Öffnen erhalten.
+- **Bereinigungen der E-Mail-Queue nachvollziehen** <!-- nav-icon: BRUSH_CLEANING --> <!-- audience: admin -->
+  Superadmins können den Verlauf aufklappen und nach Zeitraum und Ergebnis filtern.
+  Ein Schalter zeigt bei Bedarf nur Läufe mit bereinigten Aufträgen.
+
 ##### Weitere Verbesserungen
 
-- In eigenen Wiederherstellungsanfragen führt ein Zurück-Pfeil zur Vorgangsliste.
-  Ein Antwortentwurf bleibt beim erneuten Öffnen erhalten.
 - Das Admin-Dashboard hebt ungeklärte Mailaufträge hervor. <!-- audience: admin -->
   „Eingegangene Tickets“ öffnet direkt das Ticketsystem.
 - Admins und Superadmins sehen in „Was ist neu?“ gekennzeichnete Änderungen für die Administration und Hinweise zum Betrieb. <!-- audience: admin -->
   Dieselbe Auswahl gilt im Archiv und im Markdown-Download.
-- Superadmins können den Bereinigungsverlauf der E-Mail-Queue aufklappen und nach Zeitraum und Ergebnis filtern. <!-- audience: admin -->
-  Ein Schalter zeigt bei Bedarf nur Läufe mit bereinigten Aufträgen.
 - Die Kontoeinstellungen erklären, warum die Änderung der E-Mail-Adresse oder das Entfernen des Authenticators gesperrt ist.
 - Die Benutzerverwaltung erklärt den Aktivitätsfilter direkt im Filterpanel. <!-- audience: admin -->
   Auch beim Beobachten von Tickets, bei der Beauftragung von Wiederherstellungsanleitungen und bei pausiertem Mitteilungsversand erscheinen sichtbare Hinweise.
@@ -26,16 +36,26 @@
 
 ### EN
 
+#### Follow your requests more easily
+
+The portal provides clearer guidance for recovery requests and unavailable
+account actions, plus a direct way back to the request list.
+
+##### Highlights
+
+- **Return to your request list** <!-- nav-icon: LOCK_QUESTION -->
+  A back arrow returns to the list of your recovery requests.
+  Unsent replies remain available when you reopen the request.
+- **Review email queue cleanup runs** <!-- nav-icon: BRUSH_CLEANING --> <!-- audience: admin -->
+  Superadmins can expand the history and filter it by date range and result.
+  A switch can show only runs that resolved mail jobs.
+
 ##### Further improvements
 
-- A back arrow returns to the list of your recovery requests.
-  Unsent replies remain available when you reopen the request.
 - The admin dashboard highlights unresolved mail jobs. <!-- audience: admin -->
   The incoming tickets card links directly to the ticket system.
 - Admins and superadmins see labeled administration changes and operational notes in What's New. <!-- audience: admin -->
   The archive and Markdown download show the same selection.
-- Superadmins can expand the email queue cleanup history and filter it by date range and result. <!-- audience: admin -->
-  A switch can show only runs that resolved mail jobs.
 - Account settings explain why changing an email address or removing an authenticator is blocked.
 - User management explains the activity filter directly in the filter panel. <!-- audience: admin -->
   Visible notices also explain ticket watching, recovery instruction requests, and paused notification delivery.
