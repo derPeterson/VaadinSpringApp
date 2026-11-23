@@ -1748,8 +1748,7 @@ class UserNotificationsUiTest {
     assertEquals(
         messageProperties.getNotificationsOpenAccount(),
         openAccountButton.getAriaLabel().orElseThrow());
-    assertEquals(
-        messageProperties.getNotificationsOpenAccount(), openAccountButton.getTooltip().getText());
+    assertNull(openAccountButton.getTooltip().getText());
     assertEquals("icons/lucide/lock-keyhole.svg", ((SvgIcon) openAccountButton.getIcon()).getSrc());
     assertTrue(
         openAccountButton
