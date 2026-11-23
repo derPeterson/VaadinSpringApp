@@ -987,7 +987,9 @@ HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
 Tastaturfokus oder aktiver Formatierung blau. Der Tastaturfokus bleibt sichtbar.
 Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
 bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
-Formatierungshilfe im eingebauten HugeRTE-Dialog. Die Schreibfläche und die Leiste mit dem Ziehgriff wechseln
+Formatierungshilfe im eingebauten HugeRTE-Dialog. Dort führt ein Button zur
+Tastaturhilfe, die auch per `Alt + 0` erreichbar ist. Die Schreibfläche und die
+Leiste mit dem Ziehgriff wechseln
 beim Überfahren gemeinsam zur Hover-Farbe der TextArea. Das graue X zum Leeren
 wird beim Überfahren heller und steht bei vorhandenem Text am
 rechten Rand der Schreibfläche. Mit Ankerpositionierung folgt es deren oberer

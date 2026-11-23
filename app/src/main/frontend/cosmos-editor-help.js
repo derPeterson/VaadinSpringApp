@@ -14,14 +14,22 @@ window.cosmosEditorTextPatterns = [
   { start: '>', cmd: 'mceBlockQuote', trigger: 'space' }
 ];
 
+function modifierKeys(editor) {
+  const isGerman = editor.options.get('language') === 'de';
+  const isMac = window.navigator.platform.startsWith('Mac');
+  return {
+    primary: isMac ? '⌘' : (isGerman ? 'Strg' : 'Ctrl'),
+    shift: isGerman ? 'Umschalt' : 'Shift',
+    alt: isMac ? '⌥' : 'Alt'
+  };
+}
+
 function openFormatHelp(editor, texts) {
   const translate = label => editor.translate(label);
   const encode = value => editor.dom.encode(value);
   const example = value => `<code>${encode(value)}</code>`;
-  const isGerman = editor.options.get('language') === 'de';
-  const modifier = editor.getWin().navigator.platform.startsWith('Mac') ? '⌘' : (isGerman ? 'Strg' : 'Ctrl');
-  const shift = isGerman ? 'Umschalt' : 'Shift';
-  const key = value => `<kbd>${encode(modifier)} + ${encode(value)}</kbd>`;
+  const { primary, shift } = modifierKeys(editor);
+  const key = value => `<kbd>${encode(primary)} + ${encode(value)}</kbd>`;
   const rows = [
     ['Bold', `${example('**Text**')} · ${key('B')}`],
     ['Italic', `${example('*Text*')} · ${key('I')}`],
@@ -63,12 +71,45 @@ function openFormatHelp(editor, texts) {
         </div>`
       }]
     },
-    buttons: [{ type: 'cancel', name: 'close', text: 'Close', primary: true }]
+    buttons: [
+      { type: 'custom', name: 'keyboard-help', text: texts.formatHelpKeyboard },
+      { type: 'cancel', name: 'close', text: 'Close', primary: true }
+    ],
+    onAction: (dialog, { name }) => {
+      if (name === 'keyboard-help') {
+        dialog.close();
+        editor.execCommand('mceHelp');
+      }
+    }
+  });
+}
+
+function registerKeyboardHelp(editor, title) {
+  const { primary, shift, alt } = modifierKeys(editor);
+  editor.plugins.help.addTab({
+    name: 'cosmosshortcuts',
+    title,
+    items: [{
+      type: 'table',
+      header: ['Action', 'Shortcut'],
+      cells: [
+        ['Bold', `${primary} + B`],
+        ['Italic', `${primary} + I`],
+        ['Underline', `${primary} + U`],
+        ['Select all', `${primary} + A`],
+        ['Undo', `${primary} + Z`],
+        ['Redo', `${primary} + ${shift} + Z`],
+        ['Insert/edit link', `${primary} + K`],
+        ['Focus to toolbar', `${alt} + F10`],
+        ['Open help dialog', `${alt} + 0`]
+      ]
+    }]
   });
 }
 
 window.hugerte.PluginManager.add('cosmosformathelp', editor => {
   const texts = editor.getElement().closest('.cosmos-rich-editor-control').dataset;
+  registerKeyboardHelp(editor, texts.formatHelpKeyboard);
   editor.ui.registry.addButton('cosmosformathelp', {
     icon: 'info',
     tooltip: texts.formatHelpTitle || editor.translate('Help'),

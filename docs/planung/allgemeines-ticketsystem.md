@@ -46,6 +46,8 @@ aussagekräftigen deutschen Nachricht committen.
   auf den bestehenden Formularen sichten.
 - [x] Zitatblöcke über die Werkzeugleiste und `>` mit Leerzeichen ergänzt. Zitate
   bleiben in der Vorschau und im gespeicherten Text formatiert.
+- [x] Die Tastaturhilfe ist aus der Formatierungshilfe und per `Alt + 0`
+  erreichbar. Sie zeigt die Kürzel des Editors für das verwendete System.
 - [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
   `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen

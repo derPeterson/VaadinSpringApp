@@ -88,6 +88,10 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editorSurface
         .getElement()
         .setAttribute("data-format-help-tools", messageProperties.getRichEditorFormatHelpTools());
+    editorSurface
+        .getElement()
+        .setAttribute(
+            "data-format-help-keyboard", messageProperties.getRichEditorFormatHelpKeyboard());
 
     EditorTexts texts = new EditorTexts(locale.getLanguage(), label, prompt);
     if (!texts.equals(editorTexts)) {
@@ -182,7 +186,8 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configure("elementpath", false);
     editor.configureResize(ResizeDirection.VERTICALLY);
     // Der Bindestrich kennzeichnet ein bereits lokal registriertes HugeRTE-Plugin.
-    editor.configure("plugins", "lists", "link", "table", "-cosmosformathelp");
+    editor.configure("plugins", "lists", "link", "table", "help", "-cosmosformathelp");
+    editor.configure("help_tabs", new String[] {"cosmosshortcuts"});
     editor.configure(
         "toolbar",
         "undo redo | blocks | bold italic underline strikethrough | removeformat | cosmosformathelp",

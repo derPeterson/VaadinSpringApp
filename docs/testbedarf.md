@@ -27,6 +27,7 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   eigener Beschriftung lässt sich normal weiterschreiben. Das Info-Symbol öffnet
   die lokalisierte Formatierungshilfe per Tipp und per Tastatur. Die dokumentierten
   Kurzformen funktionieren im Editor und bleiben in der Vorschau formatiert.
+  Die Tastaturhilfe ist aus dem Infodialog und über ihr Tastenkürzel erreichbar.
   Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
   sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
 - **Offen · Postfachabläufe:** `NOTIFY-03` und `NOTIFY-04` auf DE und EN

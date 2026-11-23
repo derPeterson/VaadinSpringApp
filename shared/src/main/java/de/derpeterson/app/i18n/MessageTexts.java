@@ -4151,6 +4151,10 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.tools");
   }
 
+  public String getRichEditorFormatHelpKeyboard() {
+    return getTranslation("richEditor.formatHelp.keyboard");
+  }
+
   public String getNotificationsPreview() {
     return getTranslation("notifications.preview");
   }
