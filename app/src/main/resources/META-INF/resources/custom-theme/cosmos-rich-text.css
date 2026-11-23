@@ -1,6 +1,7 @@
 /* Werkzeugleiste und Menüs des eingebetteten Editors übernehmen die Cosmos-Oberflächen. */
 .cosmos-rich-editor::part(input-fields) {
     width: 100%;
+    border-radius: var(--cosmos-control-radius);
 }
 
 .cosmos-rich-editor::part(helper-text) {
@@ -23,20 +24,37 @@
     position: relative;
     width: 100%;
     min-width: 0;
+    border-radius: var(--cosmos-control-radius);
 }
 
 .cosmos-rich-editor-control vaadin-huge-rte {
     min-width: 0;
 }
 
+/* Aura zeichnet sonst hinter HugeRTE eine zweite Eingabefläche. */
+.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-huge-rte::part(input-field) {
+    background: transparent;
+    box-shadow: none;
+    border-radius: var(--cosmos-control-radius);
+    outline: none;
+}
+
+.cosmos-rich-editor .cosmos-rich-editor-control:focus-within > vaadin-huge-rte::part(input-field),
+.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-huge-rte[focused]::part(input-field) {
+    outline: var(--cosmos-border-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: 0;
+}
+
+.cosmos-rich-editor:focus,
+.cosmos-rich-editor-control :is(vaadin-huge-rte, .hugerte-flow, .tox-hugerte, .tox-edit-area__iframe):focus {
+    outline: none;
+}
+
 .cosmos-rich-editor .tox.tox-hugerte {
     border: var(--cosmos-border-width) solid var(--cosmos-input-border);
     border-radius: var(--cosmos-control-radius);
     background: var(--cosmos-color-input);
-}
-
-.cosmos-rich-editor:focus-within .tox.tox-hugerte {
-    border-color: var(--cosmos-input-focus-border);
+    overflow: hidden;
 }
 
 .cosmos-rich-editor[invalid] .tox.tox-hugerte {
@@ -151,7 +169,6 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 
     .cosmos-rich-editor .tox.tox-hugerte {
         min-height: var(--cosmos-textarea-min-height-large);
-        overflow: hidden;
         resize: vertical;
     }
 
@@ -310,6 +327,55 @@ body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-textarea)::placeholder {
     opacity: 1;
 }
 
+body .tox.tox-hugerte-aux .cosmos-link-field {
+    position: relative;
+}
+
+body .tox.tox-hugerte-aux .cosmos-link-field .tox-textfield {
+    padding-inline-end: var(--cosmos-input-height);
+}
+
+body .tox.tox-hugerte-aux vaadin-button.cosmos-link-field-clear {
+    --vaadin-button-tertiary-background: transparent;
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: var(--cosmos-space-xs);
+    inline-size: var(--cosmos-control-height);
+    min-inline-size: 0;
+    block-size: var(--cosmos-input-height);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cosmos-text-secondary-color);
+    box-shadow: none;
+}
+
+body .tox.tox-hugerte-aux vaadin-button.cosmos-link-field-clear::before {
+    display: none;
+}
+
+body
+    .tox.tox-hugerte-aux
+    .cosmos-link-field:has(.tox-textfield:placeholder-shown)
+    > vaadin-button.cosmos-link-field-clear {
+    display: none;
+}
+
+body .tox.tox-hugerte-aux vaadin-button.cosmos-link-field-clear:hover {
+    color: var(--cosmos-heading-color);
+}
+
+body .tox.tox-hugerte-aux vaadin-button.cosmos-link-field-clear:focus-visible {
+    outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
+}
+
+body .tox.tox-hugerte-aux vaadin-button.cosmos-link-field-clear > vaadin-icon {
+    inline-size: var(--cosmos-icon-size-xs);
+    block-size: var(--cosmos-icon-size-xs);
+    color: inherit;
+}
+
 body .tox.tox-hugerte-aux .tox-button {
     border-radius: var(--cosmos-control-radius);
     font: 700 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
@@ -409,7 +475,9 @@ body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__s
     --vaadin-button-tertiary-background: transparent;
     position: absolute;
     inset-block-end: calc(var(--cosmos-rich-editor-resize-row-height) + var(--cosmos-space-xs));
-    inset-inline-end: calc(var(--cosmos-scrollbar-size) + var(--cosmos-space-xs));
+    inset-inline-end: var(--cosmos-scrollbar-size);
+    inline-size: var(--cosmos-space-2xl);
+    min-inline-size: var(--cosmos-space-2xl);
     block-size: var(--cosmos-control-height);
     z-index: 2;
     padding: 0;

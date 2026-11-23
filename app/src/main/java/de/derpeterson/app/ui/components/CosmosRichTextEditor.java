@@ -6,10 +6,12 @@ import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.customfield.CustomField;
+import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import de.derpeterson.app.helper.text.RichTextContent;
+import de.derpeterson.app.i18n.MessageProperties;
 import java.io.Serializable;
 import java.util.Locale;
 import org.vaadin.hugerte.HugeRte;
@@ -20,6 +22,7 @@ import org.vaadin.hugerte.ValueChangeMode;
 
 /** Vaadin-Feld für formatierten Benutzereingabetext mit austauschbarer Sprache. */
 @StyleSheet("custom-theme/cosmos-rich-text.css")
+@JsModule("./cosmos-link-dialog.js")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
   private static final String TICKET_LINK_EXAMPLE = "#10001";
@@ -49,10 +52,28 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     addValueChangeListener(_ -> clearDraftButton.setVisible(!isEmpty()));
   }
 
-  public void setTexts(Locale locale, String label, String prompt, String clearLabel, String help) {
+  public void setTexts(
+      Locale locale, String label, String prompt, MessageProperties messageProperties) {
     setLabel(label);
-    setHelperComponent(createTicketLinkHint(help));
-    clearDraftButton.setAriaLabel(clearLabel);
+    setHelperComponent(createTicketLinkHint(messageProperties.getRichEditorTicketHelp()));
+    clearDraftButton.setAriaLabel(messageProperties.getRichEditorClear());
+
+    editorSurface
+        .getElement()
+        .setAttribute("data-link-url-prompt", messageProperties.getRichEditorLinkUrlPlaceholder());
+    editorSurface
+        .getElement()
+        .setAttribute(
+            "data-link-text-prompt", messageProperties.getRichEditorLinkTextPlaceholder());
+    editorSurface
+        .getElement()
+        .setAttribute(
+            "data-link-title-prompt", messageProperties.getRichEditorLinkTitlePlaceholder());
+    editorSurface
+        .getElement()
+        .setAttribute("data-link-clear-label", messageProperties.getRichEditorClear());
+    editorSurface.getElement().setAttribute("data-link-clear-icon", AppIcon.CLOSE.getSource());
+
     EditorTexts texts = new EditorTexts(locale.getLanguage(), label, prompt);
     if (!texts.equals(editorTexts)) {
       installEditor(texts);
@@ -134,6 +155,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
       editorSurface.remove(editor);
     }
     editor = new HugeRte();
+    editor.setRawConfig("{init_instance_callback: window.cosmosCustomizeLinkDialog}");
     editor.setWidthFull();
     editor.setHeight("auto");
     editor.configureMenubar(false);

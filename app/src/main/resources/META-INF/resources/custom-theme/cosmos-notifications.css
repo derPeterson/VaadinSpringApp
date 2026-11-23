@@ -777,7 +777,7 @@ vaadin-app-layout.cosmos-reference-admin
 
 .cosmos-notification-compose vaadin-multi-select-combo-box {
     --vaadin-input-field-value-font-size: var(--cosmos-input-font-size);
-    --vaadin-input-field-value-font-weight: var(--cosmos-font-weight-bold);
+    --vaadin-input-field-value-font-weight: var(--cosmos-font-weight-regular);
     --vaadin-input-field-placeholder-color: var(--cosmos-input-placeholder-color);
     width: 100%;
     min-width: 0;
@@ -799,76 +799,68 @@ vaadin-app-layout.cosmos-reference-admin
     border-color: var(--cosmos-input-focus-border);
 }
 
-.cosmos-notification-compose vaadin-multi-select-combo-box:not([has-value]) {
-    --vaadin-input-field-value-font-weight: var(--cosmos-font-weight-regular);
+.admin-notification-everyone-chips {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    gap: var(--cosmos-space-xs);
 }
 
-.cosmos-notification-compose vaadin-multi-select-combo-box:not([has-value])::part(input-field) {
-    font-size: var(--cosmos-input-font-size);
-    font-weight: var(--cosmos-font-weight-regular);
+.admin-notification-everyone-chips > vaadin-badge {
+    min-inline-size: 0;
+    block-size: var(--cosmos-badge-height-s);
+    padding-inline: var(--cosmos-space-xs);
+    border: 0;
+    border-radius: var(--cosmos-badge-radius);
+    background: var(--cosmos-primary-background);
+    color: var(--cosmos-primary-contrast-color);
+    font-size: var(--cosmos-badge-font-size);
 }
 
-.cosmos-notification-compose vaadin-multi-select-combo-box > input:placeholder-shown,
-.cosmos-notification-compose vaadin-multi-select-combo-box > input::placeholder {
-    font-size: var(--cosmos-input-font-size);
-    font-weight: var(--cosmos-font-weight-regular);
-    color: var(--cosmos-input-placeholder-color);
-    opacity: 1;
-}
-
-/* Die native Auswahl bleibt filterbar; im Feld ersetzt die Anzahl die einzelnen Chips. */
-
-.cosmos-notification-compose-recipient-field {
+.admin-notification-everyone-chips > vaadin-badge[data-count] {
     position: relative;
-    width: 100%;
-    min-width: 0;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: var(--cosmos-badge-height-s);
+    block-size: auto;
+    min-block-size: var(--cosmos-badge-height-s);
+    aspect-ratio: 1;
 }
 
-.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box::part(chips),
-.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box > [slot="overflow"] {
-    display: none;
+.admin-notification-everyone-chips > vaadin-badge[data-count]:not([data-count="0"], [data-count="1"]) {
+    margin-inline-start: var(--cosmos-space-xs);
 }
 
-/* Das Suchfeld füllt die Höhe innerhalb des Feldrahmens. */
-.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box > input {
-    block-size: calc(var(--cosmos-input-height) - 2 * var(--cosmos-border-width));
+.admin-notification-everyone-chips
+    > vaadin-badge[data-count]:not([data-count="0"], [data-count="1"], [data-count="2"]) {
+    margin-inline-start: var(--cosmos-space-s);
 }
 
-/* !important: Außerhalb der Suche zeigt die Zusammenfassung den aktuellen Stand. */
-.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box:not([focused]) > input::placeholder {
-    color: transparent !important;
-}
-
-.cosmos-notification-compose-recipient-summary {
+.admin-notification-everyone-chips > vaadin-badge[data-count]::before,
+.admin-notification-everyone-chips > vaadin-badge[data-count]::after {
     position: absolute;
-    inset-inline-start: var(--cosmos-space-s);
-
-    /* Native Labelzeile: Schriftgröße plus 0.5em Abstand zum Feld. */
-    inset-block-start: calc(var(--cosmos-font-size-s) * 1.5);
-    display: flex;
-    align-items: center;
-    height: var(--cosmos-control-height);
-    max-width: calc(100% - var(--cosmos-control-height) * 2);
-    color: var(--cosmos-text-color);
-    font-size: var(--cosmos-input-font-size);
-    font-weight: var(--cosmos-font-weight-regular);
-    white-space: nowrap;
-    overflow: hidden;
+    inset-block: 0;
+    inset-inline-end: 0;
+    border-inline-start: 2px solid var(--cosmos-primary-color-50pct);
+    border-radius: inherit;
     pointer-events: none;
 }
 
-.cosmos-notification-compose-recipient-field:has(> vaadin-multi-select-combo-box[has-value])
-    > .cosmos-notification-compose-recipient-summary {
-    font-weight: var(--cosmos-font-weight-bold);
+.admin-notification-everyone-chips > vaadin-badge[data-count]:not([data-count="0"], [data-count="1"])::before {
+    content: "";
+    inset-inline-start: calc(-1 * var(--cosmos-space-xs));
 }
 
-/* Beim Suchen zeigt das Feld den nativen Platzhalter oder den eingegebenen Text. */
+.admin-notification-everyone-chips
+    > vaadin-badge[data-count]:not([data-count="0"], [data-count="1"], [data-count="2"])::after {
+    content: "";
+    inset-inline-start: calc(-1 * var(--cosmos-space-s));
+}
 
-.cosmos-notification-compose-recipient-field:has(> vaadin-multi-select-combo-box[focused])
-    > .cosmos-notification-compose-recipient-summary,
-.cosmos-notification-compose-recipient-field:has(> vaadin-multi-select-combo-box > input:not(:placeholder-shown))
-    > .cosmos-notification-compose-recipient-summary {
-    display: none;
+.admin-notification-everyone-chips > vaadin-badge::part(label) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Feld und Zähler teilen eine Rasterzelle; beide beginnen auf der Beschriftungszeile.
@@ -917,16 +909,12 @@ vaadin-app-layout.cosmos-reference-admin
     background: var(--cosmos-primary-color-10pct);
 }
 
-.cosmos-notification-compose-preview-header,
-.cosmos-notification-compose-recipients {
+.cosmos-notification-compose-preview-header {
     display: flex;
+    justify-content: space-between;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--cosmos-space-s);
-}
-
-.cosmos-notification-compose-preview-header {
-    justify-content: space-between;
 }
 
 /* Native Überlappung und Überlauf bleiben bei Vaadin; Farben und Schrift folgen den Kontoavataren. */

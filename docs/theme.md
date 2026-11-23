@@ -363,8 +363,12 @@ Titel mit Gewicht 500, Hinweis in kleiner sekundärer Schrift mit Gewicht 400. E
 die nächste Vorschau; die Freigabe zum Senden entsteht weiterhin erst durch Prüfung.
 Auf Desktop und Tablet steht der Switch links vom Empfängerfeld. Auf Smartphones
 stehen beide untereinander. Die Anordnung steht in `cosmos-notifications.css`.
-Bei Fokus zeigt das Empfängerfeld die Suche, außerhalb davon die Anzahl der
-ausgewählten Konten.
+Die Klasse `cosmos-compact-multi-select` in `cosmos-theme.css` gestaltet die native
+Empfänger- und Rollenauswahl. Sie zeigt höchstens einen Namenschip und fasst die
+übrige Auswahl in einem quadratischen Vaadin-Überlaufchip zusammen. Der Name nutzt
+den Platz vor der Suche. Die native Löschaktion leert die Auswahl. Bei „Alle Benutzer“
+zeigt das deaktivierte Empfängerfeld die gestapelte Gesamtzahl und nutzt die restliche
+Breite für den letzten Namen.
 
 **Zentrales Switch-Grundstyling:** `cosmos-theme.css` gestaltet alle nativen
 `vaadin-switch` direkt, auch in ausgelagerten Overlays. Eine zusätzliche Klasse
@@ -906,7 +910,9 @@ Menü, Tabelle und Tickets nutzen denselben Kern mit lokalen Größen.
 Bis sechs Empfänger alle anzeigen; ab sieben fünf Avatare plus „+N“. Früherer Überlauf
 bei Platzmangel bleibt nativ. Rahmen/Farben entsprechen Cosmos, die Namen-Tooltips bleiben.
 Die gesamte Reihe öffnet per Klick, Enter oder Leertaste die vollständige Liste,
-auch ohne „+N“. `NotificationRecipientPopover` setzt diese aus nativem Popover,
+auch ohne „+N“. In der Mitteilungsvorschau stehen Empfängerzahl und Öffnungshinweis
+unter der Nachricht. Auf breiten Ansichten stehen die Avatare rechts davon,
+auf Smartphones direkt darunter. `NotificationRecipientPopover` setzt die Liste aus nativem Popover,
 Suchfeld und VirtualList zusammen: Name, darunter sekundäre E-Mail; Suche über beide Werte,
 keine Zeilenauswahl. Der Kopf verwendet Personen-Icon und Schließen-Button im
 gemeinsamen Dialogstil. Unter „Empfänger“ steht der übersetzte Untertitel
@@ -994,6 +1000,8 @@ Die Gestaltung steht in `cosmos-rich-text.css`.
 Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
 Hintergrund, die Abstände, die Eingabefelder und die Typografie. Der Linkdialog
 verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
+`cosmos-link-dialog.js` ergänzt lokalisierte Platzhalter und feldweise Löschaktionen
+im eingebauten Dialog. HugeRTE verwaltet die Linkwerte und speichert den Link.
 
 Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen- und
 Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt

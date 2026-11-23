@@ -280,7 +280,7 @@ serverseitig erneut geprüft.
 Beim Schreiben nutzt der Entwurf die volle Breite. **Vorschau prüfen** klappt das
 Formular nach erfolgreicher Prüfung ein und zeigt die formatierte Mitteilung samt
 Empfängern und Versandaktion. Bei Eingabefehlern bleibt das Formular offen.
-**Weiter bearbeiten** steht unten links in der Vorschau und öffnet den erhaltenen
+**Zurück** steht unten links in der Vorschau und öffnet den erhaltenen
 Entwurf. Änderungen erfordern eine erneute Prüfung. Vorschau, ausdrückliche
 Bestätigung und Vorgangsschlüssel sichern
 den Versand gegen unbeabsichtigte Wiederholung. Das Versandarchiv ist von der

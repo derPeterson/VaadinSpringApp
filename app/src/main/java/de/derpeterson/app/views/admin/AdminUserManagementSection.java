@@ -841,7 +841,6 @@ public class AdminUserManagementSection extends VerticalLayout {
     private final Span developmentAccountCaptionSpan = new Span();
     private final Span developmentAccountHintSpan = new Span();
     private MultiSelectComboBox<RoleType> rolesComboBox;
-    private Span rolesSummarySpan;
     private Span technicalInfoSpan;
     private Div securityNoteDiv;
 
@@ -1023,7 +1022,9 @@ public class AdminUserManagementSection extends VerticalLayout {
 
       rolesComboBox = new MultiSelectComboBox<>(messageProperties.getAdminUsersFieldRoles());
       rolesComboBox.addClassName("admin-user-roles");
+      CosmosComboBoxStyling.styleCompactMultiSelect(rolesComboBox);
       rolesComboBox.setWidthFull();
+      rolesComboBox.setPlaceholder(messageProperties.getAdminUsersRolesPlaceholder());
       rolesComboBox
           .setItems(RoleType.values())
           .setFilter(roleType ->
@@ -1032,11 +1033,6 @@ public class AdminUserManagementSection extends VerticalLayout {
       rolesComboBox.setClassNameGenerator(roleType -> "admin-user-role-option");
       rolesComboBox.setRequiredIndicatorVisible(true);
       rolesComboBox.setHelperText(messageProperties.getAdminUsersRolesHelper());
-      rolesSummarySpan = new Span();
-      rolesSummarySpan.addClassName("admin-user-role-summary");
-      rolesSummarySpan.getElement().setAttribute(ARIA_HIDDEN, "true");
-      rolesComboBox.addValueChangeListener(event -> refreshRolesSummaryText());
-      refreshRolesSummaryText();
 
       technicalInfoSpan =
           new Span(
@@ -1237,15 +1233,13 @@ public class AdminUserManagementSection extends VerticalLayout {
       cancelUserEditButton.addClassName("cosmos-dialog-cancel");
       editorActionsLayout.add(cancelUserEditButton, saveUserButton);
 
-      Div roleSelectionDiv = new Div(rolesComboBox, rolesSummarySpan);
-      roleSelectionDiv.addClassName("admin-user-role-field");
       FormLayout editorFormLayout =
           new FormLayout(
               userNameFormLayout,
               emailField,
               passwordFieldsDiv,
               personalDetailsFormLayout,
-              createPairedEditorFormLayout(roleSelectionDiv, new Span()),
+              createPairedEditorFormLayout(rolesComboBox, new Span()),
               administrativelyBlockedSwitch);
       if (!editMode && userService.canManageSuperadmins()) {
         editorFormLayout.add(emailVerificationRequiredSwitch, developmentAccountSwitch);
@@ -1538,13 +1532,6 @@ public class AdminUserManagementSection extends VerticalLayout {
       }
     }
 
-    private void refreshRolesSummaryText() {
-      String selectedRolesSummaryText =
-          messageProperties.getAdminUsersSelectedRoles(rolesComboBox.getValue().size());
-      rolesSummarySpan.setText(selectedRolesSummaryText);
-      rolesComboBox.setPlaceholder(selectedRolesSummaryText);
-    }
-
     private void registerTextRefresh() {
       Runnable refreshEditorTextsAction = this::refreshEditorTexts;
       dialogTextRefreshActions.add(refreshEditorTextsAction);
@@ -1579,9 +1566,9 @@ public class AdminUserManagementSection extends VerticalLayout {
       cancelUserEditButton.setText(messageProperties.getAdminUsersCancel());
 
       rolesComboBox.setLabel(messageProperties.getAdminUsersFieldRoles());
+      rolesComboBox.setPlaceholder(messageProperties.getAdminUsersRolesPlaceholder());
       rolesComboBox.setHelperText(messageProperties.getAdminUsersRolesHelper());
       rolesComboBox.getDataProvider().refreshAll();
-      refreshRolesSummaryText();
 
       refreshSignInDetails();
       blockedCaptionSpan.setText(messageProperties.getAdminUsersFieldBlocked());

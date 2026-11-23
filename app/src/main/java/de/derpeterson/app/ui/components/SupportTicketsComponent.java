@@ -1044,11 +1044,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   private void applyComposerTexts(String label, String placeholder) {
     ticketMessageInput.setTexts(
-        CustomI18NProvider.getCurrentLocale(),
-        label,
-        placeholder,
-        messageProperties.getRichEditorClear(),
-        messageProperties.getRichEditorTicketHelp());
+        CustomI18NProvider.getCurrentLocale(), label, placeholder, messageProperties);
   }
 
   public void refreshTicketWorkspace() {

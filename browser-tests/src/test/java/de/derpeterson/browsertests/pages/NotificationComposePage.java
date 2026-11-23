@@ -45,7 +45,7 @@ public final class NotificationComposePage {
   }
 
   public Locator previewHeading() {
-    return browserPage.locator(".admin-notification-preview-card .cosmos-panel-title");
+    return browserPage.locator(".admin-notification-preview-card h2.cosmos-panel-title");
   }
 
   public Locator recipients() {
@@ -75,7 +75,8 @@ public final class NotificationComposePage {
 
   @Step("Bestimmten aktiven Empfänger im nativen Mehrfachauswahlmenü wählen")
   public void select(String email, int recipientCount) {
-    recipients().locator("input").fill(email);
+    Locator searchInput = recipients().locator("input");
+    searchInput.fill(email);
     Locator recipientOptionLocator =
         browserPage
             .getByRole(AriaRole.OPTION)
@@ -83,10 +84,17 @@ public final class NotificationComposePage {
 
     assertThat(recipientOptionLocator).hasCount(1);
     recipientOptionLocator.click();
-    recipients().locator("input").press("Escape");
+    if ("true".equals(searchInput.getAttribute("aria-expanded"))) {
+      searchInput.press("Escape");
+    }
 
-    assertThat(root().locator(".cosmos-notification-compose-recipient-summary"))
-        .hasText(uiTexts.getNotificationsSelectedUsers(recipientCount));
+    assertSelectedRecipients(recipientCount);
+  }
+
+  public void assertSelectedRecipients(int recipientCount) {
+    browserPage.waitForFunction(
+        "count => document.getElementById('admin-notifications-recipients')?.selectedItems?.length === count",
+        recipientCount);
   }
 
   @Step("Leere Felder erst bei der Vorschau markieren und den ersten Fehler melden")

@@ -1191,10 +1191,6 @@ vaadin-dialog.admin-user-dialog.admin-reference-dialog[theme~="cosmos-reference"
     min-width: 0;
     align-self: flex-start;
 }
-.admin-user-dialog .admin-user-role-field {
-    position: relative;
-    min-width: 0;
-}
 .admin-user-dialog .admin-user-roles::part(input-field) {
     padding: 0 14px;
     border: 1px solid var(--cosmos-border-color);
@@ -1203,40 +1199,9 @@ vaadin-dialog.admin-user-dialog.admin-reference-dialog[theme~="cosmos-reference"
 }
 .admin-user-dialog .admin-user-roles[focused]::part(input-field) {
     border-color: var(--cosmos-primary-text-color);
-    box-shadow: 0 0 0 1px var(--cosmos-primary-text-color);
 }
 .admin-user-dialog .admin-user-roles[invalid]::part(input-field) {
     border-color: var(--cosmos-error-color);
-}
-.admin-user-dialog .admin-user-roles::part(chips),
-.admin-user-dialog .admin-user-roles > [slot="overflow"] {
-    display: none;
-}
-/* !important: blendet den Platzhalter gegenüber der Aura-Platzhalterfarbe sicher aus. */
-.admin-user-dialog .admin-user-roles input::placeholder {
-    color: transparent !important;
-}
-.admin-user-dialog .admin-user-role-summary {
-    position: absolute;
-    inset-inline-start: 14px;
-    inset-block-start: 24px;
-    height: var(--cosmos-input-height);
-    max-width: calc(100% - 55px);
-    display: flex;
-    align-items: center;
-    pointer-events: none;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: var(--cosmos-text-tertiary-color);
-    font: 400 var(--cosmos-input-font-size)/var(--cosmos-line-height-m) var(--cosmos-font-family);
-}
-.admin-user-dialog .admin-user-role-field:has(.admin-user-roles[has-value]) > .admin-user-role-summary {
-    color: var(--cosmos-text-color);
-    font-weight: 600;
-}
-.admin-user-dialog .admin-user-role-field:has(input:not(:placeholder-shown)) > .admin-user-role-summary {
-    visibility: hidden;
 }
 .admin-user-dialog .admin-user-roles::part(helper-text) {
     margin: 0;

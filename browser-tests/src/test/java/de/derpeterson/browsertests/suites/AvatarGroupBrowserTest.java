@@ -49,8 +49,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
             .filter(new Locator.FilterOptions().setHasText(email))
             .click();
         composePage.recipients().locator("input").press("Escape");
-        assertThat(composePage.root().locator(".cosmos-notification-compose-recipient-summary"))
-            .hasText(uiTexts.getNotificationsSelectedUsers(selectedRecipientCount));
+        composePage.assertSelectedRecipients(selectedRecipientCount);
       }
       composePage.draft("Avatar Group", "Empfängervorschau / Recipient preview");
       Locator recipientAvatarGroupLocator =
@@ -101,8 +100,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
         assertRecipientPopoverClosed(composePage, recipientAvatarGroupLocator);
       }
       composePage.editDraft().click();
-      assertThat(composePage.root().locator(".cosmos-notification-compose-recipient-summary"))
-          .hasText(uiTexts.getNotificationsSelectedUsers(recipientCount));
+      composePage.assertSelectedRecipients(recipientCount);
     }
     assertThat(browserPage.locator(".cosmos-notification-sent-row"))
         .hasCount(sentRowCountBeforePreview);

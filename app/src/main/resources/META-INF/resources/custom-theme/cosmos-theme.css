@@ -330,6 +330,76 @@ vaadin-tooltip::part(content) {
     min-height: var(--cosmos-control-height);
 }
 
+/* Kompakte Mehrfachauswahl mit Platz zum Suchen neben dem nativen Überlauf. */
+vaadin-multi-select-combo-box.cosmos-compact-multi-select {
+    --vaadin-chip-background: var(--cosmos-primary-background);
+    --vaadin-chip-border-color: var(--cosmos-primary-color-50pct);
+    --vaadin-chip-border-radius: var(--cosmos-badge-radius);
+    --vaadin-chip-border-width: 0px;
+    --vaadin-chip-height: var(--cosmos-badge-height-s);
+    --vaadin-chip-font-size: var(--cosmos-badge-font-size);
+    --vaadin-chip-text-color: var(--cosmos-primary-contrast-color);
+    --vaadin-chip-remove-button-text-color: var(--cosmos-primary-contrast-color);
+    --vaadin-multi-select-combo-box-chips-gap: var(--cosmos-space-xs);
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select::part(input-field) {
+    box-sizing: border-box;
+    height: var(--cosmos-input-height);
+    min-height: var(--cosmos-input-height);
+    padding-block: 0;
+}
+
+.cosmos-theme vaadin-multi-select-combo-box.cosmos-compact-multi-select[focused]::part(input-field) {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--cosmos-border-width) var(--cosmos-input-focus-border);
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select > input[slot="input"] {
+    align-self: center;
+    height: calc(var(--cosmos-input-height) - 2 * var(--cosmos-border-width));
+    padding-block: 0;
+    font: var(--cosmos-font-weight-regular) var(--cosmos-input-font-size)/var(--cosmos-line-height-m)
+        var(--cosmos-font-family);
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select > input:placeholder-shown,
+vaadin-multi-select-combo-box.cosmos-compact-multi-select > input::placeholder {
+    color: var(--cosmos-input-placeholder-color);
+    opacity: 1;
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select::part(chips) {
+    align-self: center;
+}
+
+/* Vaadin misst die Chips beim Einfügen. Sobald es einen zweiten Namenschip
+ * misst, schiebt es ihn in den Überlauf. Ein einzelner Chip nutzt seine Textbreite. */
+vaadin-multi-select-combo-box.cosmos-compact-multi-select:has(> [slot="chip"] ~ [slot="chip"])::part(chips) {
+    min-inline-size: 100%;
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select > vaadin-multi-select-combo-box-chip {
+    align-self: center;
+    height: var(--cosmos-badge-height-s);
+    min-height: 0;
+    max-height: var(--cosmos-badge-height-s);
+    padding-block: 0;
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select > vaadin-multi-select-combo-box-chip[slot="chip"] {
+    justify-content: start;
+}
+
+vaadin-multi-select-combo-box.cosmos-compact-multi-select > vaadin-multi-select-combo-box-chip[slot="overflow"] {
+    inline-size: max-content;
+    min-inline-size: var(--cosmos-badge-height-s);
+    block-size: auto;
+    min-block-size: var(--cosmos-badge-height-s);
+    max-block-size: none;
+    aspect-ratio: 1;
+}
+
 /* Leere Felder und Platzhalter bleiben normal gewichtet und weich gefärbt.
  * Die Komponentenvariablen erreichen auch die internen Felder von Combo-/DatePicker. */
 

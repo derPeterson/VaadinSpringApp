@@ -34,23 +34,24 @@ aussagekräftigen deutschen Nachricht committen.
 ## Gemeinsame Sichtung und Folgearbeiten
 
 - [ ] Bedienung und Gestaltung des **Cosmos-Editors** gemeinsam abnehmen,
-  insbesondere Werkzeugleiste und Linkdialog auf dem Smartphone.
+  insbesondere Werkzeugleiste und Eingabefelder des Linkdialogs auf dem Smartphone.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen
   korrigiert. Werkzeughinweise, Scrollleiste, X zum Leeren und Linkhinweis angepasst.
 - [x] Das X in die Schreibfläche verschoben und den nativen Ziehgriff zur
   vertikalen Größenänderung aktiviert.
 - [x] Den Linkdialog an Cosmos angeglichen, einschließlich Hintergrund,
   Formularfeldern und Symbolen für Schließen, Abbrechen und Speichern.
+- [x] Die Buttons für Schließen, Abbrechen und Speichern im Dialog
+  „Link einfügen/bearbeiten“ wurden vom Benutzer gesichtet und abgenommen.
 - [x] Die Schreibfläche übernimmt die Hover-Farbe der TextArea. Das Lösch-X
   ist grau und wird beim Überfahren heller. Variante B zeigt die Werkzeugreihen
   direkt und liefert den Wortlaut für den Linkhinweis. In der leeren
   Mitteilungsnachricht steht ein Platzhalter.
   [Stitch-Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
-- [ ] Lösch-X für URL, Anzeigetext und Titel im Linkdialog bei Bedarf erneut
-  prüfen. Die JavaScript-Erweiterung der HugeRTE-Felder wurde zurückgestellt.
 - [x] Der Mitteilungsentwurf und die geprüfte Vorschau nutzen beide die volle
   Breite. Über „Weiter bearbeiten“ bleibt der Entwurf erhalten.
-- [ ] Den Wechsel zwischen Entwurf und Vorschau gemeinsam sichten.
+- [x] Den Wechsel zwischen Entwurf und Vorschau gesichtet und abgenommen.
+- [ ] Entwurfs- und Vorschauansicht nach den weiteren Rückmeldungen anpassen.
 - [ ] Mehrere offene **allgemeine Tickets** und die zugehörigen Zugriffsrechte
   gemeinsam durchgehen.
 - [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation
@@ -71,3 +72,39 @@ aussagekräftigen deutschen Nachricht committen.
 
 Die Empfehlungen gemeinsam anhand der Screenshots sichten. Freigegebene
 Änderungen mit Vorher-Nachher-Bildern prüfen.
+
+## Sammelticket: Editor und Mitteilungen
+
+Die Punkte sind umgesetzt. Die Abnahmen stehen bei den jeweiligen Punkten.
+
+1. **Lösch-X im Linkdialog.** URL, Anzeigetext und Titel zeigen bei Inhalt ein X
+   im Cosmos-Stil. Das X leert nur das zugehörige Feld. **Abgenommen.**
+2. **Platzhalter im Linkdialog.** URL, Anzeigetext und Titel haben DE- und
+   EN-Platzhalter. In DE lauten sie „https://… oder #10001“, „z. B. Ticketdetails“
+   und „Optionaler Hinweis zum Link“. Die Beschriftungen bleiben sichtbar. **Abgenommen.**
+3. **Titel-Platzhalter im Mitteilungsentwurf.** Das leere Feld „Titel“ zeigt
+   „z. B. Wartungsarbeiten am Freitag“ auf Deutsch und „e.g. Maintenance on Friday“
+   auf Englisch. Die Feldbeschriftung bleibt sichtbar. **Abgenommen.**
+4. **Empfängerauswahl mit Chips.** Ohne Auswahl steht im Feld der Platzhalter
+   „Benutzer auswählen“. Bei Auswahl bleibt höchstens der letzte Name sichtbar.
+   Der quadratische, gestapelte Vaadin-Überlaufchip zählt die ausgeblendeten Namen.
+   Der Namenschip nutzt die verfügbare Breite vor der Suche. Name und Zahl
+   sind in Primary gefüllt. Hinter den Chips bleibt Platz für die Suche nach Name
+   oder E-Mail-Adresse. Das X neben dem Pfeil leert die manuelle Auswahl. Das
+   Schließen der Liste setzt die Suche zurück. Bei „Alle Benutzer“ zeigt das
+   deaktivierte Feld die Gesamtzahl als quadratischen Stapel und nutzt die
+   übrige Breite für den letzten Namen. Beim
+   Ausschalten erscheint die manuelle Auswahl wieder. Die Rollenauswahl bei der
+   Benutzeranlage und -bearbeitung nutzt dieselbe Darstellung und Bedienung.
+5. **Runder Editorrahmen.** Der Aura-Hintergrund hinter HugeRTE ist transparent.
+   Der sichtbare Rahmen und der Fokusrahmen verwenden den Radius der Cosmos-Eingabefelder.
+   Das Lösch-X sitzt oben rechts in der Schreibfläche an der Position der normalen Textarea.
+6. **Rückaktion in der Vorschau.** Der vorhandene Pfeil und „Zurück“ (EN „Back“)
+   führen zum erhaltenen Entwurf. **Abgenommen.**
+7. **Empfänger und Prüfhinweis in der Vorschau zusammenführen.** Umgesetzt im
+   Inhaltsbereich direkt unter der Nachricht. Links stehen Empfängerzahl und
+   Hinweis zum Prüfen der Empfänger vor dem Senden, rechts die klickbare Avatargruppe. Auf
+   Smartphones stehen Text und Avatare untereinander. Die Fußzeile enthält
+   die beiden Aktionen. Die HTML-Skizze zeigt diese Anordnung.
+8. **Zähler der Versandhistorie.** Auf Smartphones passt das Badge seine Breite
+   an den Text an und steht rechtsbündig unter der Kopfzeile.

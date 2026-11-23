@@ -505,10 +505,10 @@ public class CosmosComponentsBrowserTest extends BrowserFixture {
   }
 
   @Test
-  @DisplayName("COMPONENT-01: Rollenfilter erhält Auswahl und Anzahl in Anlage und Bearbeitung")
+  @DisplayName("COMPONENT-01: Rollen suchen und die Auswahl gesammelt leeren")
   @Tag("form-details")
   @Description(
-      "Beim Anlegen und Bearbeiten am Smartphone bleiben zwei ausgewählte Rollen beim Suchen und Wiederöffnen sichtbar. Abbrechen verwirft die Auswahl.")
+      "Am Smartphone erhält die Rollensuche die Auswahl. Nach einem Suchbegriff ohne Treffer öffnet die vollständige Liste wieder. Die Löschaktion leert alle Rollen und Abbrechen verwirft die Änderungen.")
   void roleSearchPreservesSelectedRolesInBothDialogs() {
     browserPage.setViewportSize(390, 900);
     LoginPage loginPage = new LoginPage(browserPage);
@@ -526,10 +526,10 @@ public class CosmosComponentsBrowserTest extends BrowserFixture {
 
   private void assertRoleSearchPreservesSelection(AdminUserDialog adminUserDialog) {
     adminUserDialog.setRole(uiTexts.getRoleUser(), true);
-    Locator roleSearchInputLocator = adminUserDialog.root().locator(".admin-user-roles input");
-    Locator roleSummaryLocator = adminUserDialog.root().locator(".admin-user-role-summary");
+    Locator roles = adminUserDialog.root().locator(".admin-user-roles");
+    Locator roleSearchInputLocator = roles.locator("input");
+    Locator toggle = roles.locator("[part~='toggle-button']");
 
-    assertThat(roleSummaryLocator).hasText(uiTexts.getAdminUsersSelectedRoles(1));
     roleSearchInputLocator.fill(uiTexts.getRoleAdmin().substring(0, 4));
     Locator administratorOptionLocator =
         browserPage.getByRole(
@@ -539,22 +539,20 @@ public class CosmosComponentsBrowserTest extends BrowserFixture {
     assertThat(administratorOptionLocator).isVisible();
     administratorOptionLocator.click();
 
-    assertThat(roleSummaryLocator).hasText(uiTexts.getAdminUsersSelectedRoles(2));
     roleSearchInputLocator.fill("no-role-matches-this");
 
     assertThat(browserPage.locator("vaadin-multi-select-combo-box-item:visible")).hasCount(0);
-    assertThat(roleSummaryLocator).hasText(uiTexts.getAdminUsersSelectedRoles(2));
-    roleSearchInputLocator.fill("");
-
-    assertThat(adminUserDialog.role(uiTexts.getRoleUser())).hasAttribute("aria-selected", "true");
-    assertThat(administratorOptionLocator).hasAttribute("aria-selected", "true");
-    roleSearchInputLocator.press("Escape");
-    roleSearchInputLocator.click();
+    toggle.click();
+    assertThat(roleSearchInputLocator).hasValue("");
 
     Locator userOptionLocator = adminUserDialog.role(uiTexts.getRoleUser());
     assertThat(userOptionLocator).hasAttribute("aria-selected", "true");
     assertThat(administratorOptionLocator).hasAttribute("aria-selected", "true");
-    assertThat(roleSummaryLocator).hasText(uiTexts.getAdminUsersSelectedRoles(2));
+    toggle.click();
+    roles.locator("[part~='clear-button']").click();
+    assertThat(roles).not().hasAttribute("has-value", "");
+    assertThat(roleSearchInputLocator)
+        .hasAttribute("placeholder", uiTexts.getAdminUsersRolesPlaceholder());
 
     adminUserDialog.cancel();
   }

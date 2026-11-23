@@ -68,6 +68,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     admin();
     NotificationComposePage compose = new NotificationComposePage(browserPage);
     compose.open();
+    verifyRecipientSearchCanBeReset(compose);
     verifyPreviewReportsFirstInvalidField(compose);
     verifyEveryoneModeKeepsManualSelection(compose);
     compose.draft("Preview " + UUID.randomUUID(), "Original draft");
@@ -104,6 +105,17 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.body().press("Control+k");
     Locator linkDialog = browserPage.locator(".tox-hugerte-aux .tox-dialog");
     assertThat(linkDialog).isVisible();
+    Locator linkUrl = linkDialog.locator("input[type='url']");
+    Locator linkTitle = linkDialog.getByPlaceholder(uiTexts.getRichEditorLinkTitlePlaceholder());
+    assertThat(linkUrl).hasAttribute("placeholder", uiTexts.getRichEditorLinkUrlPlaceholder());
+    Locator clearUrlButton = linkDialog.locator(".tox-control-wrap .cosmos-link-field-clear");
+    assertThat(clearUrlButton).hasCount(1);
+    assertThat(clearUrlButton).isHidden();
+    linkTitle.fill("Ticket title");
+    linkUrl.fill("https://example.com/");
+    clearUrlButton.click();
+    assertThat(linkUrl).hasValue("");
+    assertThat(linkTitle).hasValue("Ticket title");
     captureEditor("Cosmos-Linkdialog am Smartphone", linkDialog);
   }
 
@@ -113,6 +125,34 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         "image/png",
         new ByteArrayInputStream(editor.screenshot()),
         AttachmentOptions.empty());
+  }
+
+  private void verifyRecipientSearchCanBeReset(NotificationComposePage compose) {
+    Locator recipientField = compose.recipients();
+    Locator searchInput = recipientField.locator("input");
+    compose.select(BrowserTestAccounts.ADMIN_EMAIL);
+    compose.select(BrowserTestAccounts.SUPERADMIN_EMAIL, 2);
+    searchInput.fill("no-recipient-matches-this");
+    assertThat(searchInput).hasAttribute("aria-expanded", "true");
+    assertThat(browserPage.locator("vaadin-multi-select-combo-box-item:visible")).hasCount(0);
+    Locator toggle = recipientField.locator("[part~='toggle-button']");
+    toggle.click();
+    assertThat(searchInput).hasValue("");
+    compose.assertSelectedRecipients(2);
+    toggle.click();
+    assertThat(
+            browserPage
+                .getByRole(AriaRole.OPTION)
+                .filter(new Locator.FilterOptions().setHasText(BrowserTestAccounts.ADMIN_EMAIL)))
+        .hasAttribute("aria-selected", "true");
+    searchInput.fill("no-recipient-matches-this-either");
+    recipientField.locator("[part~='clear-button']").click();
+    compose.assertSelectedRecipients(0);
+    assertThat(searchInput).hasValue("");
+    assertThat(searchInput).hasAttribute("placeholder", uiTexts.getNotificationsSelectRecipients());
+    if ("true".equals(searchInput.getAttribute("aria-expanded"))) {
+      toggle.click();
+    }
   }
 
   private void verifyPreviewReportsFirstInvalidField(NotificationComposePage compose) {
@@ -170,8 +210,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     compose.everyone().setChecked(false);
     assertThat(compose.recipients()).isVisible();
-    assertThat(compose.root().locator(".cosmos-notification-compose-recipient-summary"))
-        .hasText(uiTexts.getNotificationsSelectedUsers(1));
+    compose.assertSelectedRecipients(1);
     compose.everyone().setChecked(true);
   }
 

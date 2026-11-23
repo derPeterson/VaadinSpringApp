@@ -3297,7 +3297,7 @@ class UserNotificationsUiTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void recipientCountTracksSelectionRemovalAndLanguage(String languageTag) {
+  void recipientNamesAndEmptyPlaceholderStayAvailableAcrossLanguageSwitch(String languageTag) {
     activeLocaleReference.set(Locale.forLanguageTag(languageTag));
     List<Target> recipientTargets =
         List.of(
@@ -3311,37 +3311,24 @@ class UserNotificationsUiTest {
     adminNotificationsSection.activate();
     MultiSelectComboBox<Target> recipientMultiSelectComboBox =
         readComponentField(adminNotificationsSection, "recipientComboBox");
-    Span recipientSummarySpan =
-        readComponentField(adminNotificationsSection, "recipientSummarySpan");
-
     assertEquals(
-        messageProperties.getNotificationsSelectedUsers(0), recipientSummarySpan.getText());
-
-    recipientMultiSelectComboBox.setValue(Set.of(recipientTargets.getFirst()));
-
+        messageProperties.getNotificationsSelectRecipients(),
+        recipientMultiSelectComboBox.getPlaceholder());
     assertEquals(
-        messageProperties.getNotificationsSelectedUsers(1), recipientSummarySpan.getText());
+        "Own User",
+        recipientMultiSelectComboBox.getItemLabelGenerator().apply(recipientTargets.getFirst()));
 
     recipientMultiSelectComboBox.setValue(Set.copyOf(recipientTargets));
-
-    assertEquals(
-        messageProperties.getNotificationsSelectedUsers(2), recipientSummarySpan.getText());
-
     activeLocaleReference.set(languageTag.equals("de") ? Locale.ENGLISH : Locale.GERMAN);
     adminNotificationsSection.refreshTexts();
 
+    assertEquals(Set.copyOf(recipientTargets), recipientMultiSelectComboBox.getSelectedItems());
     assertEquals(
-        messageProperties.getNotificationsSelectedUsers(2), recipientSummarySpan.getText());
-
-    recipientMultiSelectComboBox.setValue(Set.of(recipientTargets.getLast()));
-
-    assertEquals(
-        messageProperties.getNotificationsSelectedUsers(1), recipientSummarySpan.getText());
-
+        messageProperties.getNotificationsSelectRecipients(),
+        recipientMultiSelectComboBox.getPlaceholder());
     recipientMultiSelectComboBox.clear();
 
-    assertEquals(
-        messageProperties.getNotificationsSelectedUsers(0), recipientSummarySpan.getText());
+    assertTrue(recipientMultiSelectComboBox.isEmpty());
     assertFalse(
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
@@ -3386,6 +3373,12 @@ class UserNotificationsUiTest {
         everyoneRecipientsTextField.getValue());
     assertEquals(
         messageProperties.getNotificationsRecipients(), everyoneRecipientsTextField.getLabel());
+    Badge everyoneRecipientCountBadge =
+        readComponentField(adminNotificationsSection, "everyoneRecipientCountBadge");
+    Badge everyoneLastRecipientBadge =
+        readComponentField(adminNotificationsSection, "everyoneLastRecipientBadge");
+    assertEquals("2", everyoneRecipientCountBadge.getText());
+    assertEquals("Second User", everyoneLastRecipientBadge.getText());
 
     activeLocaleReference.set(languageTag.equals("de") ? Locale.ENGLISH : Locale.GERMAN);
     adminNotificationsSection.refreshTexts();
@@ -3426,13 +3419,16 @@ class UserNotificationsUiTest {
         "10 / " + UserNotificationService.BODY_LIMIT,
         ((Span) readComponentField(adminNotificationsSection, "bodyCountSpan")).getText());
     assertEquals(UserNotificationService.TITLE_LIMIT, notificationTitleTextField.getMaxLength());
+    assertEquals(
+        messageProperties.getNotificationsSubjectPlaceholder(),
+        notificationTitleTextField.getPlaceholder());
     assertEquals(UserNotificationService.BODY_LIMIT, notificationBodyEditor.getMaxLength());
     MultiSelectComboBox<?> recipientMultiSelectComboBox =
         readComponentField(adminNotificationsSection, "recipientComboBox");
 
     assertFalse(recipientMultiSelectComboBox.isEnabled());
     assertEquals(
-        messageProperties.getNotificationsEveryonePlaceholder(4),
+        messageProperties.getNotificationsSelectRecipients(),
         recipientMultiSelectComboBox.getPlaceholder());
     ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
     Div notificationPreviewDiv =

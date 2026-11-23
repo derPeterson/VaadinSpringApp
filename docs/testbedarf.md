@@ -14,20 +14,20 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
 - **Offen · Letzte Aktivität:** `user-filters` auf DE und EN ausführen. Der
   Zeitwert bleibt auf schmalen Bildschirmen vollständig lesbar und öffnet das
   Popover per Tipp oder Tastatur. Der Desktop-Tooltip zeigt dieselbe Überschrift
-  und Zeitangabe wie das Popover und verschwindet beim Öffnen.
+  und Zeitangabe wie das Popover und verschwindet beim Öffnen. Im gezielten
+  DE-Lauf blieb das Popover in `USER-05B` geschlossen.
 - **Offen · SMTP-Status:** `maintenance` auf DE und EN ausführen. Das
   Mailtest-Badge zeigt den aktuellen Status im Normalbetrieb und während der
   Wartung direkt als Text.
-- **Offen · Editor:** Die Abläufe für formatierte Mitteilungen und
-  Ticketantworten auf DE und EN prüfen. Werkzeuge und Löschaktion bleiben bei
-  schmaler Breite erreichbar, der Linkdialog lässt sich weiterhin bedienen.
+- **Offen · Editor:** Formatierte Ticketantworten auf DE und EN prüfen.
+  Werkzeuge und Löschaktion bleiben bei schmaler Breite erreichbar. Der
+  Linkdialog zeigt lokalisierte Platzhalter. Das Lösch-X leert nur das
+  zugehörige Feld.
   Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
   sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
-- **Offen · Mitteilungsvorschau:** Den Wechsel zwischen Entwurf und Vorschau auf
-  DE und EN prüfen. Bei Eingabefehlern bleibt der Entwurf offen. Nach erfolgreicher
-  Prüfung ist der Versand erreichbar. Zurückwechseln erhält Text und Empfänger.
-  Die Empfängersuche mit bestehender Mehrfachauswahl bleibt auch auf einem
-  Smartphone nutzbar.
+- **Offen · Postfachabläufe:** `NOTIFY-03` und `NOTIFY-04` auf DE und EN
+  nachprüfen. Im DE-Vorlauf blockierte die offene Empfängerliste den Klick des
+  gemeinsamen Testhelfers auf das Titelfeld. Der Helfer schließt jetzt die Liste.
 
 ## JUnit-Tests
 

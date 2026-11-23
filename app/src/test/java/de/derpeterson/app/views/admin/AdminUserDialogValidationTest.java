@@ -573,15 +573,14 @@ class AdminUserDialogValidationTest {
     MultiSelectComboBox<RoleType> roleMultiSelectComboBox = findRoleMultiSelectComboBox();
     roleMultiSelectComboBox.setValue(Set.of(RoleType.ROLE_USER, RoleType.ROLE_GUEST));
 
-    assertEquals(
-        messageProperties.getAdminUsersSelectedRoles(2), roleMultiSelectComboBox.getPlaceholder());
+    assertEquals("Rolle auswählen", roleMultiSelectComboBox.getPlaceholder());
+    assertTrue(roleMultiSelectComboBox.isClearButtonVisible());
     localeReference.set(Locale.ENGLISH);
     userManagementSection.refreshTexts();
 
     assertEquals(
         Set.of(RoleType.ROLE_USER, RoleType.ROLE_GUEST), roleMultiSelectComboBox.getValue());
-    assertEquals(
-        messageProperties.getAdminUsersSelectedRoles(2), roleMultiSelectComboBox.getPlaceholder());
+    assertEquals("Select a role", roleMultiSelectComboBox.getPlaceholder());
     assertEquals(
         messageProperties.getRoleGuest(),
         roleMultiSelectComboBox.getItemLabelGenerator().apply(RoleType.ROLE_GUEST));

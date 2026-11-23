@@ -128,7 +128,7 @@ public final class AdminUserDialog {
       roleOptionLocator.click();
     }
     assertThat(roleOptionLocator).hasAttribute("aria-selected", Boolean.toString(selected));
-    rolesInput().press("Escape");
+    closeRoleOptions();
   }
 
   public Locator role(String translatedRole) {

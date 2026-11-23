@@ -49,6 +49,7 @@ import de.derpeterson.app.service.UserNotificationService.Target;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosBreadcrumbsComponent.ParentPath;
 import de.derpeterson.app.ui.components.CosmosCardComponent;
+import de.derpeterson.app.ui.components.CosmosComboBoxStyling;
 import de.derpeterson.app.ui.components.CosmosContentCardComponent;
 import de.derpeterson.app.ui.components.CosmosFormattedText;
 import de.derpeterson.app.ui.components.CosmosPagination;
@@ -99,7 +100,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final Switch sendToEveryoneSwitch = new Switch();
   private final MultiSelectComboBox<Target> recipientComboBox = new MultiSelectComboBox<>();
   private final TextField everyoneRecipientsTextField = new TextField();
-  private final Span recipientSummarySpan = new Span();
+  private final Badge everyoneRecipientCountBadge = new Badge();
+  private final Badge everyoneLastRecipientBadge = new Badge();
   private final TextField notificationTitleField = new TextField();
   private final CosmosRichTextEditor notificationBodyField =
       new CosmosRichTextEditor(UserNotificationService.BODY_LIMIT);
@@ -110,7 +112,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final CosmosContentCardComponent previewCard = new CosmosContentCardComponent();
   private final H2 previewTitleH2 = new H2();
   private final Span previewDescriptionSpan = new Span();
-  private final Span previewBeforeSendHintSpan = new Span();
   private final H2 historyTitleH2 = new H2();
   private final Span historyDescriptionSpan = new Span();
   private final Badge historyCountBadge = new Badge();
@@ -170,8 +171,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   }
 
   private void configureComposeInputs() {
-    recipientComboBox.setItemLabelGenerator(
-        recipientTarget -> recipientTarget.name() + " · " + recipientTarget.email());
+    recipientComboBox.setItemLabelGenerator(Target::name);
     recipientComboBox.setClassNameGenerator(
         recipientTarget -> "admin-notification-recipient-option");
     recipientComboBox.setRenderer(
@@ -183,6 +183,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
           return recipientLabelDiv;
         }));
     recipientComboBox.setWidthFull();
+    CosmosComboBoxStyling.styleCompactMultiSelect(recipientComboBox);
     recipientComboBox.setManualValidation(true);
     recipientComboBox.setRequiredIndicatorVisible(true);
     recipientComboBox.setId("admin-notifications-recipients");
@@ -194,6 +195,12 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     everyoneRecipientsTextField.setReadOnly(true);
     everyoneRecipientsTextField.setEnabled(false);
     everyoneRecipientsTextField.setWidthFull();
+    HorizontalLayout everyoneRecipientChipsLayout =
+        new HorizontalLayout(everyoneRecipientCountBadge, everyoneLastRecipientBadge);
+    everyoneRecipientChipsLayout.setSpacing(false);
+    everyoneRecipientChipsLayout.addClassName("admin-notification-everyone-chips");
+    everyoneRecipientChipsLayout.getElement().setAttribute(ARIA_HIDDEN, "true");
+    everyoneRecipientsTextField.setPrefixComponent(everyoneRecipientChipsLayout);
 
     notificationTitleField.setId("admin-notifications-title");
     notificationTitleField.setClearButtonVisible(true);
@@ -224,7 +231,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     });
     recipientComboBox.addValueChangeListener(_ -> {
       recipientComboBox.setInvalid(false);
-      refreshRecipientSummaryText();
       invalidatePreview();
     });
 
@@ -268,11 +274,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     sendToEveryoneSwitch.setLabelComponent(everyoneLabelLayout);
     sendToEveryoneSwitch.setAriaDescribedBy(everyoneHintSpan);
 
-    recipientSummarySpan.addClassName("cosmos-notification-compose-recipient-summary");
-    recipientSummarySpan.getElement().setAttribute(ARIA_HIDDEN, "true");
-    Div recipientFieldDiv = new Div(recipientComboBox, recipientSummarySpan);
-    recipientFieldDiv.addClassName("cosmos-notification-compose-recipient-field");
-    Div recipientInputsDiv = new Div(recipientFieldDiv, everyoneRecipientsTextField);
+    Div recipientInputsDiv = new Div(recipientComboBox, everyoneRecipientsTextField);
     Div recipientSelectionDiv = new Div(sendToEveryoneSwitch, recipientInputsDiv);
     recipientSelectionDiv.addClassName("cosmos-notification-compose-selection");
 
@@ -314,15 +316,12 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     Div previewHeaderDiv = new Div(previewIconDiv, previewHeadingDiv);
     previewHeaderDiv.addClassName(PANEL_HEADER);
 
-    Div sendHintDiv =
-        new Div(createDecorativeSvgIcon(AppIcon.INFO_CIRCLE), previewBeforeSendHintSpan);
-    sendHintDiv.addClassName("cosmos-panel-hint");
     HorizontalLayout previewActionsLayout =
         new HorizontalLayout(editDraftButton, sendNotificationButton);
     previewActionsLayout.setSpacing(false);
     previewActionsLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
     previewActionsLayout.addClassName("cosmos-panel-actions");
-    Div previewFooterDiv = new Div(sendHintDiv, previewActionsLayout);
+    Div previewFooterDiv = new Div(previewActionsLayout);
     previewFooterDiv.addClassName("cosmos-panel-footer");
 
     previewCard.setWidthFull();
@@ -456,7 +455,13 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     // Auch erneute Navigation und jede Serviceaktion prüfen die aktuellen Berechtigungen.
     eligibleTargets =
         List.copyOf(userNotificationService.targets(httpServletRequest.getSession(false)));
-    recipientComboBox.setItems(eligibleTargets);
+    recipientComboBox.setItems(
+        (recipientTarget, filterText) -> {
+          String searchText = filterText.toLowerCase(Locale.ROOT);
+          return recipientTarget.name().toLowerCase(Locale.ROOT).contains(searchText)
+              || recipientTarget.email().toLowerCase(Locale.ROOT).contains(searchText);
+        },
+        eligibleTargets);
     refreshRecipientSelectionControls();
 
     clearPreview();
@@ -570,7 +575,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       renderNotificationPreview();
       sendNotificationButton.setEnabled(true);
       setPreviewDisplayed(true);
-      previewTitleH2.getElement().callJsFunction("focus");
+      previewTitleH2.getElement().executeJs("requestAnimationFrame(() => this.focus())");
     } catch (RuntimeException failure) {
       invalidatePreview();
       if (failure instanceof Rejected rejected
@@ -613,25 +618,16 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     boolean isSendingToEveryone = Boolean.TRUE.equals(sendToEveryoneSwitch.getValue());
     recipientComboBox.setEnabled(!isSendingToEveryone);
     recipientComboBox.setVisible(!isSendingToEveryone);
-    recipientComboBox
-        .getParent()
-        .ifPresent(
-            recipientFieldContainer -> recipientFieldContainer.setVisible(!isSendingToEveryone));
-    refreshRecipientSummaryText();
-
     everyoneRecipientsTextField.setVisible(isSendingToEveryone);
     everyoneRecipientsTextField.setValue(
         messageProperties.getNotificationsEveryonePlaceholder(eligibleTargets.size()));
-    recipientComboBox.setPlaceholder(
-        isSendingToEveryone
-            ? messageProperties.getNotificationsEveryonePlaceholder(eligibleTargets.size())
-            : messageProperties.getNotificationsSelectRecipients());
-  }
-
-  private void refreshRecipientSummaryText() {
-    recipientSummarySpan.setText(
-        messageProperties.getNotificationsSelectedUsers(
-            recipientComboBox.getSelectedItems().size()));
+    String recipientCount = Integer.toString(eligibleTargets.size());
+    everyoneRecipientCountBadge.setText(recipientCount);
+    everyoneRecipientCountBadge.getElement().setAttribute("data-count", recipientCount);
+    everyoneLastRecipientBadge.setVisible(!eligibleTargets.isEmpty());
+    if (!eligibleTargets.isEmpty()) {
+      everyoneLastRecipientBadge.setText(eligibleTargets.getLast().name());
+    }
   }
 
   private void renderNotificationPreview() {
@@ -653,18 +649,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
             .filter(recipientTarget -> selectedRecipientIds.contains(recipientTarget.id()))
             .toList();
 
-    Span recipientLabelSpan =
-        new Span(
-            createDecorativeSvgIcon(AppIcon.USERS),
-            new Span(messageProperties.getNotificationsRecipients()));
-    recipientLabelSpan.addClassName("admin-notification-preview-recipient-label");
-    Div recipientAvatarsDiv = new Div(recipientLabelSpan);
-    recipientAvatarsDiv.addClassName("cosmos-notification-compose-recipients");
-    AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(selectedRecipientTargets);
-    NotificationRecipientPopover recipientPopover =
-        new NotificationRecipientPopover(
-            recipientAvatarGroup, selectedRecipientTargets, messageProperties);
-    recipientAvatarsDiv.add(recipientAvatarGroup, recipientPopover);
+    Div recipientReviewDiv = buildRecipientReviewDiv(selectedRecipientTargets);
 
     Badge previewSourceBadge = new Badge(messageProperties.getNotificationsSourceAdministration());
     previewSourceBadge.addClassNames(
@@ -684,12 +669,33 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     Div messagePreviewDiv = new Div(previewMetadataDiv, previewSubjectSpan, previewBodyDiv);
     messagePreviewDiv.addClassName("cosmos-notification-compose-preview-content");
 
-    notificationPreviewDiv.add(previewHeaderDiv, messagePreviewDiv, recipientAvatarsDiv);
+    notificationPreviewDiv.add(previewHeaderDiv, messagePreviewDiv, recipientReviewDiv);
     notificationPreviewDiv.setVisible(true);
     previewStatusBadge.setText(messageProperties.getNotificationsPreviewUpdated());
     previewStatusBadge.setIcon(createDecorativeSvgIcon(AppIcon.CHECK));
     previewStatusBadge.getElement().setAttribute(DATA_STATE, "success");
     previewStatusBadge.setVisible(true);
+  }
+
+  private Div buildRecipientReviewDiv(List<Target> recipientTargets) {
+    Span recipientCountSpan =
+        new Span(
+            createDecorativeSvgIcon(AppIcon.USERS),
+            new Span(messageProperties.getNotificationsHistoryRecipients(recipientTargets.size())));
+    recipientCountSpan.addClassName("admin-notification-preview-recipient-label");
+    Span recipientHintSpan = new Span(messageProperties.getNotificationsBeforeSendHint());
+    recipientHintSpan.addClassName(PANEL_DESCRIPTION);
+    Div recipientDescriptionDiv = new Div(recipientCountSpan, recipientHintSpan);
+
+    AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(recipientTargets);
+    NotificationRecipientPopover recipientPopover =
+        new NotificationRecipientPopover(recipientAvatarGroup, recipientTargets, messageProperties);
+    Div recipientAvatarsDiv = new Div(recipientAvatarGroup, recipientPopover);
+    recipientAvatarsDiv.addClassName("admin-notification-preview-recipient-avatars");
+
+    Div recipientReviewDiv = new Div(recipientDescriptionDiv, recipientAvatarsDiv);
+    recipientReviewDiv.addClassName("cosmos-notification-compose-recipients");
+    return recipientReviewDiv;
   }
 
   private AvatarGroup createRecipientAvatarGroup(List<Target> recipientTargets) {
@@ -896,7 +902,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     previewTitleH2.setText(messageProperties.getNotificationsPreviewTitle());
     previewDescriptionSpan.setText(messageProperties.getNotificationsReviewAgain());
-    previewBeforeSendHintSpan.setText(messageProperties.getNotificationsBeforeSendHint());
 
     composeHeadingH2.setText(messageProperties.getNotificationsComposeTitle());
     deliveryStatusBadge.setText(messageProperties.getNotificationsInternal());
@@ -908,16 +913,17 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     composeDescriptionSpan.setText(messageProperties.getNotificationsAdminDescription());
     everyoneCaptionSpan.setText(messageProperties.getNotificationsEveryone());
     recipientComboBox.setLabel(messageProperties.getNotificationsRecipients());
+    recipientComboBox.setPlaceholder(messageProperties.getNotificationsSelectRecipients());
     everyoneRecipientsTextField.setLabel(messageProperties.getNotificationsRecipients());
     notificationTitleField.setLabel(messageProperties.getNotificationsSubject());
+    notificationTitleField.setPlaceholder(messageProperties.getNotificationsSubjectPlaceholder());
     notificationBodyField.setTexts(
         CustomI18NProvider.getCurrentLocale(),
         messageProperties.getNotificationsBody(),
         messageProperties.getNotificationsBodyPlaceholder(),
-        messageProperties.getRichEditorClear(),
-        messageProperties.getRichEditorTicketHelp());
+        messageProperties);
     previewButton.setText(messageProperties.getNotificationsPreview());
-    editDraftButton.setText(messageProperties.getUnsavedChangesKeepEditing());
+    editDraftButton.setText(messageProperties.getNotificationsBackToDraft());
     sendNotificationButton.setText(messageProperties.getNotificationsSend());
 
     historyTitleH2.setText(messageProperties.getNotificationsSentHistory());

@@ -3125,12 +3125,8 @@ public class MessageTexts {
         "admin.users.password.validation.create", getBaseValidationPasswordInvalidMessage());
   }
 
-  public String getAdminUsersSelectedRoles(int selectedRoleCount) {
-    return getFormattedTranslation(
-        selectedRoleCount == 1
-            ? "admin.users.roles.selected.one"
-            : "admin.users.roles.selected.many",
-        selectedRoleCount);
+  public String getAdminUsersRolesPlaceholder() {
+    return getTranslation("admin.users.roles.placeholder");
   }
 
   public String getAdminUsersRolesHelper() {
@@ -4066,10 +4062,6 @@ public class MessageTexts {
     return getFormattedTranslation("notifications.everyonePlaceholder", eligibleUserCount);
   }
 
-  public String getNotificationsSelectedUsers(int selectedUserCount) {
-    return getFormattedTranslation("notifications.selectedUsers", selectedUserCount);
-  }
-
   public String getNotificationsPreviewNeedsReview() {
     return getTranslation("notifications.previewNeedsReview");
   }
@@ -4107,12 +4099,32 @@ public class MessageTexts {
     return getTranslation("notifications.body");
   }
 
+  public String getNotificationsSubjectPlaceholder() {
+    return getTranslation("notifications.subject.placeholder");
+  }
+
+  public String getNotificationsBackToDraft() {
+    return getTranslation("notifications.backToDraft");
+  }
+
   public String getNotificationsBodyPlaceholder() {
     return getTranslation("notifications.body.placeholder");
   }
 
   public String getRichEditorClear() {
     return getTranslation("richEditor.clear");
+  }
+
+  public String getRichEditorLinkUrlPlaceholder() {
+    return getTranslation("richEditor.linkUrl.placeholder");
+  }
+
+  public String getRichEditorLinkTextPlaceholder() {
+    return getTranslation("richEditor.linkText.placeholder");
+  }
+
+  public String getRichEditorLinkTitlePlaceholder() {
+    return getTranslation("richEditor.linkTitle.placeholder");
   }
 
   public String getRichEditorTicketHelp() {
