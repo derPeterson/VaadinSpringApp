@@ -4,6 +4,12 @@
 
 ### DE
 
+### EN
+
+## [0.3.0] - 2026-11-23
+
+### DE
+
 #### Anfragen einfacher verfolgen
 
 Bei Wiederherstellungsanfragen und gesperrten Kontoaktionen hilft das Portal
