@@ -2,7 +2,7 @@
 
 ## Laufende Planung
 
-- [ ] [Release 0.3.0 und Folgeumsetzung](docs/planung/nachtauftrag-0.3.0.md) abarbeiten.
+- [ ] [Allgemeines Ticketsystem und Folgearbeiten](docs/planung/allgemeines-ticketsystem.md) umsetzen.
 
 ## Zurückgestellte Planungen
 
@@ -26,12 +26,9 @@
   Beibehaltung, konkrete Nutzung oder Entfernung dann bewusst entscheiden.
   [Aktueller Rollenstand](docs/rollen.md#gast--guest). Keine Nachtaufgabe.
 
-- [ ] Allgemeine Supportanfragen für Benutzer ermöglichen, unabhängig von
-  Problemen mit der Zwei-Faktor-Authentifizierung. Beispielsweise Hilfe bei
-  fehlgeschlagener Kontodeaktivierung oder Kontolöschung anbieten. Den Zugang
-  auch für nicht mehr angemeldete Benutzer und nötige Missbrauchsgrenzen bei
-  einer späteren Planung klären. Gehört nicht zur laufenden Umsetzung oder
-  zu den gesammelten Nachtaufgaben.
+- [ ] Eine Oberfläche für allgemeine Supportanfragen auf dem geplanten Backend
+  aufbauen. Den Zugang für nicht mehr angemeldete Benutzer und die nötigen
+  Missbrauchsgrenzen in einem späteren Auftrag klären.
 
 ## Entwicklungsablauf
 

@@ -1,40 +1,13 @@
-# Nachtauftrag für Release 0.3.0 und allgemeines Ticketsystem
+# Allgemeines Ticketsystem
 
-Die lokal integrierte Dashboard-Verfeinerung wird als `0.3.0` freigegeben.
-Danach beginnt die Umsetzung „Allgemeines Ticketsystem“ auf Basis von
-`0.3.1-SNAPSHOT`.
+Die Umsetzung beginnt auf Basis von `0.3.1-SNAPSHOT` im Branch
+`feature/allgemeines-ticketsystem`. Das bestehende Ticketsystem für die
+2FA-Wiederherstellung bleibt erhalten.
 
-Nach jedem abgeschlossenen, prüfbaren Arbeitspaket den Diff reviewen und
-eigene Änderungen mit einer aussagekräftigen deutschen Nachricht committen.
-Die nötigen Zwischencommits sind Teil des Nachtauftrags. Vor jedem Commit
-den aktuellen Arbeitsstand prüfen und fremde Änderungen erhalten.
+Abgeschlossene Arbeitspakete reviewen, passend prüfen und mit einer
+aussagekräftigen deutschen Nachricht committen.
 
-## 1. Release 0.3.0 auf main erstellen
-
-1. Die fünf Projekt-POMs gemeinsam auf `0.3.0-SNAPSHOT` stellen und separat
-   committen. Vor `prepare` die DE-/EN-Notizen, gegebenenfalls Highlight-Icons,
-   Rollenkennzeichnungen und Hinweise zum Betrieb prüfen. `0.3.0` vorbereiten,
-   den Kandidaten-Diff reviewen und committen.
-2. Sonar auf dem Kandidaten ausführen. Berechtigte Findings beheben, gezielt
-   nachtesten und am finalen Kandidaten ein grünes Quality Gate nachweisen.
-3. Den Kandidaten vollständig prüfen. Dazu gehören JUnit, Frontend- und
-   Offline-Prüfungen, Coverage und vollständige Browserläufe auf DE und EN.
-   Beide Sprachläufe verwenden dasselbe Image mit isolierten Testdaten.
-   Vor jedem Browserlauf den Ablageort aus `browser-tests/local.properties`
-   lesen und `runs.directory` unverändert verwenden. Zusätzlich prüfen, dass
-   `0.3.0` im Kandidaten unter „Was ist neu?“ erscheint. Falls eine Korrektur
-   den Kandidaten ändert, müssen Sonar und Release-Prüfungen zum neuen Stand
-   passen. Geeignete unveränderte Nachweise weiterverwenden.
-4. Nach erfolgreicher [Release-Qualifikation](../releases.md#qa-freigabe)
-   das geprüfte JAR verifizieren, lokal archivieren und `v0.3.0` setzen.
-   Danach `main` separat auf `0.3.1-SNAPSHOT` weiterstellen und den tatsächlichen
-   Prüfstand dokumentieren. Der Release und der Merge bleiben lokal.
-
-## 2. Neue Umsetzung „Allgemeines Ticketsystem“
-
-Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
-
-### Cosmos-Hintergrund diagnostizieren
+## Cosmos-Hintergrund diagnostizieren
 
 - Die fehlenden Sternschnuppen und wandernden Lichtpunkte am Anmeldebildschirm
   in Chrome und Edge auf dem Rechner untersuchen. Browser-Einstellung für
@@ -50,7 +23,7 @@ Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
   für die gemeinsame Diagnose erhalten und mit dem nächsten Arbeitspaket
   weiterarbeiten.
 
-### Backend für allgemeine Tickets
+## Backend für allgemeine Tickets
 
 - `support_tickets`, `support_replies` und die vorhandene Lesestatus-Struktur
   für den Typ „Allgemeiner Support“ nutzen. Glockenhinweise bleiben im
@@ -63,7 +36,7 @@ Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
   gezielten Tests für parallele Tickets, Rechte und den Wiederherstellungsablauf.
   Die neue Oberfläche für allgemeine Tickets bleibt eine spätere Aufgabe.
 
-### Formatierte Mitteilungen und Tickettexte
+## Formatierte Mitteilungen und Tickettexte
 
 - Das kostenlose [HugeRTE for Flow](https://vaadin.com/directory/component/hugerte-for-flow)
   auf Kompatibilität mit Vaadin 25.3.5 prüfen. Bei nachgewiesener
@@ -85,7 +58,7 @@ Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
   liegen und welche Extras später möglich sind, etwa Zitate, Codeblöcke oder
   Anhänge.
 
-### Tooltips für die gemeinsame Sichtung vorbereiten
+## Tooltips für die gemeinsame Sichtung vorbereiten
 
 Eine neue Bestandsaufnahme nach Ansicht erstellen. Je relevante Stelle auf
 einem Smartphone-Screenshot zeigen, welche Information fehlt oder schwer
@@ -96,7 +69,7 @@ bereits ausreicht. Die Empfehlung an bekannten Mustern wie Footer-Hinweisen,
 Benachrichtigungen und ergänzenden Desktop-Tooltips ausrichten. Die Vorschläge
 gemeinsam sichten. Vorher-Nachher-Bilder folgen bei freigegebenen Änderungen.
 
-### Agenten-Anleitungen lesbarer gliedern
+## Agenten-Anleitungen lesbarer gliedern
 
 `AGENTS.md` und die Projekt-Skills unter `.agents/skills/` eigenständig
 durchgehen. Lange Abschnitte mit passenden Zwischenüberschriften, Listen und

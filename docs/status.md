@@ -1,53 +1,49 @@
 # Prüfstand
 
-## Große Testrunde für Release 0.2.3 vom 22.11.2026
+## Große Testrunde für Release 0.3.0 vom 23.11.2026
 
-Geprüft wurde der saubere Kandidat `edfc2b9c` auf `main`.
-Das geprüfte JAR enthält die deutschen und englischen Release-Notizen samt
-Dashboard-Highlight und der Portalversion `0.2.3`.
+Geprüft wurde der saubere Kandidat `6a025b6d` auf `main`.
+NEWS-01 bestätigt die Release-Notizen im Portal und den Markdown-Download
+auf Deutsch und Englisch. Die Version `0.3.0` ist bereits im Kandidaten sichtbar.
 
 | Prüfung | Ergebnis |
 | --- | --- |
 | Root-Reactor mit Produktionsbuild und Coverage | Bestanden |
-| Anwendungs-JUnit | 3.296 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
+| Anwendungs-JUnit | 3.324 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
 | Browser-Helfertests | 144 bestanden |
 | Frontend-Offlineprüfungen | 23 bestanden |
 | Offline-Tests der Coverage-, Sonar- und Release-Helfer | 18, 49 und 15 bestanden |
-| Lokale Zeilenabdeckung | Anwendung 86,21 %, Shared 100 %. Gemeinsame Coverage-Prüfung bestanden. |
+| Lokale Zeilenabdeckung | Anwendung 86,76 %, Shared 100 %. Gemeinsame Coverage-Prüfung bestanden. |
 | Stilprüfungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
-| Browser Deutsch und Englisch | Je 287 von 287 bestanden, keine Fehler oder Skips |
+| Browser Deutsch und Englisch | Je 288 von 288 bestanden, keine Fehler oder Skips |
 | Browser-Aufbau, -Abbau und HTML-Bericht | In beiden Sprachen bestanden |
 
 Die Browserläufe verwendeten je vier isolierte Worker, 48 Klassen und
-das unveränderte Image `sha256:3e3f18265e886e4cc22e0190c6c5ca4a35360764be310c8f169dd9f08e64ff93`.
-Der zusätzliche Fall NEWS-01 gegenüber der unten dokumentierten
-Optimierungsrunde prüft Portalneuigkeiten und Markdown-Downloads.
-Die Laufablage auf `D:` entsprach dem Eintrag in `runs.directory`.
+dasselbe Image `sha256:89aa06324a9d9a5b68d2663083ebab1fbe57640d0e95469d575da8671eee436b`.
+Im ersten deutschen Lauf bestanden 283 von 288 Fällen. Danach wurden die
+Browserprüfungen für das Archiv, den Bereinigungsverlauf, den SMTP-Status
+im Wartungsmodus, den Sitzungswiderruf und den SMTP-Verbindungsfehler korrigiert.
+Die Nachtests und beide Vollrunden auf dem korrigierten Stand sind grün.
 
-| Sprache | Fälle | Runner gesamt | Ohne Image-Bau und Vorbereitung / Optimierungsrunde | Fertiger Laufordner / Optimierungsrunde | Laufbaum-Spitze | C: Stichprobenspitze | D: Stichprobenspitze |
+| Sprache | Fälle | Runner gesamt | Bei 0.2.3 | Fertiger Laufordner | Bei 0.2.3 | C: Stichprobenspitze | D: Stichprobenspitze |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| DE | 287/287 | 51,0 min | 48,3 min / 45,9 min | 1921,9 / 1950,4 MiB | 1921,9 MiB | 2,44 GiB | 0,94 GiB |
-| EN | 287/287 | 48,3 min | 48,3 min / 46,3 min | 1840,9 / 1907,3 MiB | 1840,9 MiB | 2,16 GiB | 0,90 GiB |
+| DE | 288/288 | 51,5 min | 51,0 min | 1.971,4 MiB | 1.921,9 MiB | 2,33 GiB | 0,97 GiB |
+| EN | 288/288 | 47,5 min | 48,3 min | 1.893,1 MiB | 1.840,9 MiB | 2,20 GiB | 0,93 GiB |
 
-Der einmalige Image-Bau einschließlich der kurzen Vorbereitung bis zum Start
-der Worker dauerte 2,7 min und entfällt im englischen Lauf.
-Die Speicherwerte stammen aus Stichproben im Abstand von etwa 20 s. Für die
-Laufbaum-Spitze zählt auch der fertige Ordner. Die Laufwerksmessung enthält
-alle Prozesse, einschließlich temporärer Browserdaten und Docker. Kurze Spitzen
-zwischen zwei Stichproben können darin fehlen.
+Die Browserbelege liegen am in `runs.directory` eingestellten Ablageort auf D:.
+Image-Bau und Vorbereitung bis zum ersten Worker dauerten auf Deutsch
+2,8 min. Englisch verwendete das bereits gebaute Image.
+Die Laufwerkswerte wurden ungefähr alle 20 s gemessen. Sie enthalten temporäre
+Daten aller Prozesse einschließlich Docker. Kürzere Spitzen können darin fehlen.
 
 ## Sonar zum Release-Kandidaten
 
-Die Analyse `d88c2f31-b12a-4ce6-9985-faea2df7ace1` für `edfc2b9c`
-meldet Quality Gate OK, null offene Findings und null Sicherheits-Hotspots.
-Sonar weist 83,9 % Gesamtabdeckung, 86,9 % Zeilenabdeckung und 74,6 %
-Zweigabdeckung aus.
-
-Von 32 anfangs offenen Findings wurden 30 im Code behoben. Das bestätigt
-der Nachscan `eb628641-48b9-4fd3-8b3a-b85183fa183c` für `e7bc4b51`.
-Zwei Befunde zur gemeinsamen Vaadin-Basis und Konstruktorinjektion der
-Release-Ansicht wurden begründet akzeptiert. Insgesamt führt Sonar
-43 Ausnahmen.
+Die Analyse `795a1ced-21a4-4b07-8f83-2bbabc4c4563` für `6a025b6d`
+meldet ein grünes Quality Gate, null offene Findings und null Sicherheits-Hotspots.
+Sonar weist 84,3 % Gesamtabdeckung, 87,4 % Zeilenabdeckung und 75,0 % Zweigabdeckung aus.
+Die zuerst offenen zehn Findings wurden im Code behoben. Die Nachanalyse
+erkannte eine weitere Regel für Konstruktorargumente, die ebenfalls korrigiert wurde.
+Es wurden keine Findings manuell geschlossen.
 
 ## Browser-Vollrunde zur Optimierung vom 22.11.2026
 
