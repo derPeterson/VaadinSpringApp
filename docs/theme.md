@@ -874,8 +874,9 @@ zugängliche Namen und gegebenenfalls Tooltips.
   „Hinweise zum Betrieb“ verwendet `AppIcon.WRENCH`. Die Größen stehen in
   `cosmos-portal-news.css`.
 - In „Was ist neu?“ nutzt das Badge „Administration“ Größe S und System-Violett.
-  In gemischten Abschnitten folgt es auf den Listentext oder steht mit Space S
-  unter der Beschreibung einer Highlight-Karte.
+  In gemischten Abschnitten steht es linksbündig mit Space S unter dem Listentext
+  oder der Beschreibung einer Highlight-Karte. Das gilt für die aktuelle Ausgabe
+  und das Archiv.
 - SVGs und Lizenzen liegen unter `icons/lucide/` und `icons/tabler/`; kein CDN oder zusätzliches Icon-JavaScript.
 - Native Komponentenicons bleiben grundsätzlich erhalten. Der Dauerbaustein hat
   eigene freigegebene Lucide-Masken für Löschen und Schrittaktionen.
