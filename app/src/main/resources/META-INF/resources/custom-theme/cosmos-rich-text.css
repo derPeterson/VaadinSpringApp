@@ -3,7 +3,14 @@
     width: 100%;
 }
 
+.cosmos-rich-editor::part(helper-text) {
+    color: var(--cosmos-text-secondary-color);
+    font: var(--cosmos-font-weight-regular) var(--cosmos-font-size-xs)/var(--cosmos-line-height-m)
+        var(--cosmos-font-family);
+}
+
 .cosmos-rich-editor-control {
+    --cosmos-rich-editor-resize-row-height: var(--cosmos-space-2xl);
     position: relative;
     width: 100%;
     min-width: 0;
@@ -27,10 +34,14 @@
     border-color: var(--cosmos-input-error-border);
 }
 
+.cosmos-rich-editor .tox.tox-hugerte .tox-edit-area::before {
+    content: none;
+}
+
 .cosmos-rich-editor
     .tox.tox-hugerte
     :is(.tox-editor-header, .tox-toolbar, .tox-toolbar__primary, .tox-toolbar__overflow, .tox-toolbar-overlord) {
-    background: var(--cosmos-color-panel);
+    background: var(--cosmos-color-input);
     box-shadow: none;
 }
 
@@ -68,6 +79,11 @@ body .tox.tox-hugerte-aux .tox-tbtn:focus-visible {
     outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
 }
 
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:focus::after,
+body .tox.tox-hugerte-aux .tox-tbtn:focus::after {
+    content: none;
+}
+
 .cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabled) svg,
 body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabled) svg {
     fill: var(--cosmos-text-secondary-color);
@@ -77,16 +93,124 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     background: var(--cosmos-color-input);
 }
 
+.cosmos-rich-editor .tox.tox-hugerte .tox-statusbar {
+    justify-content: flex-end;
+    block-size: var(--cosmos-rich-editor-resize-row-height);
+    padding-inline: var(--cosmos-space-xs);
+    border-top: 0;
+    background: var(--cosmos-color-input);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-statusbar__resize-handle {
+    margin-inline: 0;
+    color: var(--cosmos-text-secondary-color);
+    cursor: ns-resize;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-statusbar__resize-handle:is(:hover, :focus-visible) {
+    color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-statusbar__resize-handle svg {
+    fill: currentColor;
+}
+
+@media (any-hover: none) {
+    /* Ohne Maus übernimmt wie bei der TextArea der Ziehgriff des Browsers. */
+    .cosmos-rich-editor-control {
+        --cosmos-rich-editor-resize-row-height: 0px;
+    }
+
+    .cosmos-rich-editor .tox.tox-hugerte {
+        min-height: var(--cosmos-textarea-min-height-large);
+        overflow: hidden;
+        resize: vertical;
+    }
+
+    .cosmos-rich-editor .tox.tox-hugerte .tox-statusbar {
+        display: none;
+    }
+}
+
 /* HugeRTE fügt Menüs und Dialoge außerhalb des Eingabefelds ein. */
-body
-    .tox.tox-hugerte-aux
-    :is(.tox-menu, .tox-dialog, .tox-dialog__header, .tox-dialog__footer, .tox-pop, .tox-pop__dialog) {
+body .tox.tox-hugerte-aux .tox-tooltip:has(.tox-tooltip__body:empty),
+body:has(.cosmos-rich-editor .tox-tbtn:focus:hover:not(:focus-visible)) .tox.tox-hugerte-aux .tox-tooltip {
+    display: none;
+}
+
+@media (hover: none) {
+    body .tox.tox-hugerte-aux .tox-tooltip {
+        display: none;
+    }
+}
+
+body .tox.tox-hugerte-aux :is(.tox-menu, .tox-pop, .tox-pop__dialog) {
     background: var(--cosmos-overlay-background);
     border-color: var(--cosmos-border-color);
     color: var(--cosmos-text-color);
 }
 
-body .tox.tox-hugerte-aux :is(.tox-collection__item, .tox-label, .tox-dialog__title, .tox-dialog__body-content) {
+body .tox.tox-hugerte-aux .tox-dialog-wrap__backdrop {
+    background: var(--cosmos-backdrop-color);
+    -webkit-backdrop-filter: blur(var(--cosmos-dialog-backdrop-blur));
+    backdrop-filter: blur(var(--cosmos-dialog-backdrop-blur));
+}
+
+body .tox.tox-hugerte-aux .tox-dialog {
+    border: var(--cosmos-border-width) solid var(--cosmos-dialog-border-color);
+    border-radius: var(--cosmos-overlay-radius);
+    background: var(--cosmos-dialog-background);
+    box-shadow: var(--cosmos-overlay-shadow);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog:not(.tox-dialog--width-md, .tox-dialog--width-lg, .tox-dialog--fullscreen) {
+    box-sizing: border-box;
+    max-width: var(--cosmos-dialog-width-account);
+    width: calc(100vw - 2 * var(--cosmos-space-l));
+    max-height: calc(100dvh - 2 * var(--cosmos-space-l));
+}
+
+body .tox.tox-hugerte-aux :is(.tox-dialog__header, .tox-dialog__footer) {
+    padding: var(--cosmos-dialog-chrome-padding);
+    color: var(--cosmos-heading-color);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__header {
+    gap: var(--cosmos-space-s);
+    border-bottom: var(--cosmos-border-width) solid var(--cosmos-dialog-border-color);
+    background: var(--cosmos-dialog-header-background);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer {
+    border-top: var(--cosmos-border-width) solid var(--cosmos-dialog-border-color);
+    background: var(--cosmos-dialog-footer-background);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__body-content {
+    padding: var(--cosmos-dialog-content-padding);
+    color: var(--cosmos-text-color);
+    font-family: var(--cosmos-font-family);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__title {
+    color: var(--cosmos-heading-color);
+    font: var(--cosmos-font-weight-semibold) var(--cosmos-font-size-title)/var(--cosmos-line-height-s)
+        var(--cosmos-font-family);
+}
+
+@media (max-width: 767px) {
+    body .tox.tox-hugerte-aux .tox-dialog:not(.tox-dialog--fullscreen) {
+        margin: var(--cosmos-space-l) auto;
+    }
+}
+
+@media (max-width: 480px) {
+    body .tox.tox-hugerte-aux :is(.tox-dialog__header, .tox-dialog__body-content, .tox-dialog__footer) {
+        padding: var(--cosmos-dialog-compact-padding);
+    }
+}
+
+body .tox.tox-hugerte-aux .tox-collection__item {
     color: var(--cosmos-text-color);
     font-family: var(--cosmos-font-family);
 }
@@ -96,15 +220,41 @@ body .tox.tox-hugerte-aux .tox-collection__item:is(.tox-collection__item--active
     color: var(--cosmos-heading-color);
 }
 
-body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-listboxfield .tox-listbox, .tox-selectfield select, .tox-textarea) {
-    border-color: var(--cosmos-input-border);
-    border-radius: var(--cosmos-control-radius);
-    background: var(--cosmos-color-input);
-    color: var(--cosmos-text-color);
+body .tox.tox-hugerte-aux .tox-dialog .tox-form {
+    gap: var(--cosmos-space-l);
 }
 
-body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-listbox, .tox-textarea):focus {
+body .tox.tox-hugerte-aux .tox-dialog .tox-form > .tox-form__group {
+    margin-block-end: 0;
+}
+
+body .tox.tox-hugerte-aux .tox-dialog .tox-label {
+    margin-block-end: var(--cosmos-space-xs);
+    color: var(--cosmos-label-color);
+    font: var(--cosmos-font-weight-label) var(--cosmos-font-size-s)/var(--cosmos-line-height-xs)
+        var(--cosmos-font-family);
+    white-space: normal;
+}
+
+body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-listboxfield .tox-listbox, .tox-selectfield select, .tox-textarea) {
+    min-height: var(--cosmos-input-height);
+    padding-inline: var(--cosmos-space-m);
+    border-color: var(--cosmos-input-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-base-color);
+    color: var(--cosmos-text-color);
+    font: var(--cosmos-font-weight-regular) var(--cosmos-input-font-size)/var(--cosmos-line-height-m)
+        var(--cosmos-font-family);
+}
+
+body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-listbox, .tox-selectfield select, .tox-textarea):focus {
     border-color: var(--cosmos-input-focus-border);
+    box-shadow: none;
+}
+
+body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-textarea)::placeholder {
+    color: var(--cosmos-input-placeholder-color);
+    opacity: 1;
 }
 
 body .tox.tox-hugerte-aux .tox-button {
@@ -113,6 +263,7 @@ body .tox.tox-hugerte-aux .tox-button {
 }
 
 body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button {
+    min-height: var(--cosmos-control-height);
     border-color: var(--cosmos-button-primary-border);
     background: var(--cosmos-primary-background);
     color: var(--cosmos-button-primary-color);
@@ -122,20 +273,70 @@ body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button:hover:not(:disab
     background: var(--cosmos-primary-hover-background);
 }
 
-body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button--secondary,
-body .tox.tox-hugerte-aux .tox-dialog__header button.tox-button {
+body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button--secondary {
     border-color: var(--cosmos-button-secondary-border);
     background: var(--cosmos-color-input);
     color: var(--cosmos-text-color);
 }
 
+body .tox.tox-hugerte-aux .tox-dialog__header button[data-mce-name="close"] {
+    flex: none;
+    width: var(--cosmos-control-height);
+    height: var(--cosmos-control-height);
+    margin: 0;
+    padding: 0;
+    border: var(--cosmos-border-width) solid var(--cosmos-control-border-color);
+    background: var(--cosmos-base-color);
+    color: var(--cosmos-primary-text-color);
+}
+
 body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button--secondary:hover:not(:disabled),
-body .tox.tox-hugerte-aux .tox-dialog__header button.tox-button:hover:not(:disabled) {
+body .tox.tox-hugerte-aux .tox-dialog__header button[data-mce-name="close"]:hover:not(:disabled) {
     background: var(--cosmos-hover-background);
 }
 
-body .tox.tox-hugerte-aux .tox-dialog__header .tox-button svg {
-    fill: var(--cosmos-primary-text-color);
+body .tox.tox-hugerte-aux .tox-dialog__header button[data-mce-name="close"] > .tox-icon {
+    display: none;
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__header button[data-mce-name="close"],
+body .tox.tox-hugerte-aux .tox-dialog__footer button:is([data-mce-name="Cancel"], [data-mce-name="Save"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cosmos-space-s);
+}
+
+/* HugeRTE verwendet ::before für den Fokusrahmen der Dialogbuttons. */
+body
+    .tox.tox-hugerte-aux
+    :is(
+        .tox-dialog__header button[data-mce-name="close"],
+        .tox-dialog__footer button:is([data-mce-name="Cancel"], [data-mce-name="Save"])
+    )::after {
+    content: "";
+    display: block;
+    flex: none;
+    order: -1;
+    width: var(--cosmos-icon-size-s);
+    height: var(--cosmos-icon-size-s);
+    background: currentColor;
+    mask: var(--cosmos-rich-dialog-action-icon) center / contain no-repeat;
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__header button[data-mce-name="close"]::after {
+    --cosmos-rich-dialog-action-icon: url("../icons/lucide/circle-x.svg");
+    width: var(--cosmos-close-icon-size);
+    height: var(--cosmos-close-icon-size);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer button[data-mce-name="Cancel"]::after {
+    --cosmos-rich-dialog-action-icon: url("../icons/lucide/x.svg");
+    color: var(--cosmos-primary-text-color);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer button[data-mce-name="Save"]::after {
+    --cosmos-rich-dialog-action-icon: url("../icons/lucide/check.svg");
 }
 
 body .tox.tox-hugerte-aux .tox-dialog button.tox-button:focus-visible {
@@ -151,8 +352,32 @@ body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__s
     border-color: var(--cosmos-primary-color-50pct);
 }
 
-.cosmos-rich-editor-clear {
+.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear {
     position: absolute;
-    inset-inline-end: var(--cosmos-space-s);
-    inset-block-end: var(--cosmos-space-s);
+    inset-block-end: calc(var(--cosmos-rich-editor-resize-row-height) + var(--cosmos-space-xs));
+    inset-inline-end: calc(var(--cosmos-scrollbar-size) + var(--cosmos-space-xs));
+    block-size: var(--cosmos-control-height);
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cosmos-text-secondary-color);
+    box-shadow: none;
+}
+
+/* Am oberen Rand der Schreibfläche bleiben, auch wenn sich weitere Werkzeuge einblenden. */
+@supports (anchor-scope: --cosmos-rich-editor-input) and (top: anchor(top)) {
+    .cosmos-rich-editor-control {
+        anchor-scope: --cosmos-rich-editor-input;
+    }
+
+    .cosmos-rich-editor .tox.tox-hugerte .tox-edit-area {
+        anchor-name: --cosmos-rich-editor-input;
+    }
+
+    .cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear {
+        position-anchor: --cosmos-rich-editor-input;
+        inset-block-start: calc(anchor(top) + var(--cosmos-space-xs));
+        inset-block-end: auto;
+    }
 }

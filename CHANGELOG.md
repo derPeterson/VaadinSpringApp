@@ -10,6 +10,7 @@
   und E-Mail-Adressen vollständig lesbar. Bei wenig Platz erscheinen die Angaben
   unter dem Profilbild.
 - In der Benutzerverwaltung lässt sich der genaue Zeitpunkt der letzten Aktivität per Klick oder Tipp anzeigen. <!-- audience: admin -->
+- Mailtest und Dashboard zeigen den Status der SMTP-Prüfung direkt an. <!-- audience: admin -->
 
 ### EN
 
@@ -19,6 +20,7 @@
   the sidebar profile card. When space is limited, the details appear below the
   profile picture.
 - In user management, clicking or tapping the last activity shows its exact date and time. <!-- audience: admin -->
+- Mail Test and the dashboard show the SMTP check status directly. <!-- audience: admin -->
 
 ## [0.3.0] - 2026-11-23
 

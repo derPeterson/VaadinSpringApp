@@ -35,6 +35,18 @@ aussagekräftigen deutschen Nachricht committen.
 
 - [ ] Bedienung und Gestaltung des **Cosmos-Editors** gemeinsam abnehmen,
   insbesondere Werkzeugleiste und Linkdialog auf dem Smartphone.
+- [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen
+  korrigiert. Werkzeughinweise, Scrollleiste, X zum Leeren und Linkhinweis angepasst.
+- [x] Das X in die Schreibfläche verschoben und den nativen Ziehgriff zur
+  vertikalen Größenänderung aktiviert.
+- [x] Den Linkdialog an Cosmos angeglichen, einschließlich Hintergrund,
+  Formularfeldern und Symbolen für Schließen, Abbrechen und Speichern.
+- [ ] Den Editor nach Freigabe der nächsten Runde anpassen. Die Schreibfläche
+  übernimmt die Hover-Farbe der TextArea. Das Lösch-X wird grau und beim
+  Überfahren heller. URL, Anzeigetext und Titel im Linkdialog erhalten je ein
+  Lösch-X. Die gewählte Variante B zeigt beide Werkzeugreihen direkt und hebt
+  die Beispielnummer im Linkhinweis hervor.
+  [Stitch-Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
 - [ ] Mehrere offene **allgemeine Tickets** und die zugehörigen Zugriffsrechte
   gemeinsam durchgehen.
 - [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation
@@ -50,7 +62,8 @@ aussagekräftigen deutschen Nachricht committen.
   Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
 - [x] Bei **Punkt 40** zeigen das SMTP-Badge im Mailtest und die Karte im
   Dashboard den gleichen Status direkt an. Die bisherigen Statusfarben bleiben.
-- [ ] Die SMTP-Anzeige in Mailtest und Dashboard gemeinsam sichten.
+- [x] Die SMTP-Anzeige in Mailtest und Dashboard ist abgenommen.
+  Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
 
 Die Empfehlungen gemeinsam anhand der Screenshots sichten. Freigegebene
 Änderungen mit Vorher-Nachher-Bildern prüfen.

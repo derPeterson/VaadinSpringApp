@@ -18,6 +18,11 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
 - **Offen · SMTP-Status:** `maintenance` auf DE und EN ausführen. Das
   Mailtest-Badge zeigt den aktuellen Status im Normalbetrieb und während der
   Wartung direkt als Text.
+- **Offen · Editor:** Die Abläufe für formatierte Mitteilungen und
+  Ticketantworten auf DE und EN prüfen. Werkzeuge und Löschaktion bleiben bei
+  schmaler Breite erreichbar, der Linkdialog lässt sich weiterhin bedienen.
+  Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
+  sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
 
 ## JUnit-Tests
 

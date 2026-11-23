@@ -9,7 +9,7 @@
 
 body.mce-content-body {
     margin: var(--cosmos-space-m);
-    padding-inline-end: var(--cosmos-space-3xl);
+    padding-inline-end: var(--cosmos-control-height);
     background: var(--cosmos-color-input);
     color: var(--cosmos-text-color);
 }

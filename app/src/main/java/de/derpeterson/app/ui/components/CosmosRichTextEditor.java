@@ -13,11 +13,14 @@ import java.util.Locale;
 import org.vaadin.hugerte.HugeRte;
 import org.vaadin.hugerte.Language;
 import org.vaadin.hugerte.Plugin;
+import org.vaadin.hugerte.ResizeDirection;
 import org.vaadin.hugerte.ValueChangeMode;
 
 /** Vaadin-Feld für formatierten Benutzereingabetext mit austauschbarer Sprache. */
 @StyleSheet("custom-theme/cosmos-rich-text.css")
 public final class CosmosRichTextEditor extends CustomField<String> {
+  private static final int MINIMUM_EDITOR_HEIGHT = 195;
+
   private record EditorTexts(String language, String label, String prompt)
       implements Serializable {}
 
@@ -115,7 +118,9 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.setWidthFull();
     editor.setHeight("auto");
     editor.configureMenubar(false);
-    editor.configureStatusbar(false);
+    editor.configureStatusbar(true);
+    editor.configure("elementpath", false);
+    editor.configureResize(ResizeDirection.VERTICALLY);
     editor.configurePlugins(Plugin.LISTS, Plugin.LINK, Plugin.TABLE);
     editor.configure(
         "toolbar",
@@ -126,7 +131,6 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configure("block_formats", "Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4");
     editor.configure("branding", false);
     editor.configure("promotion", false);
-    editor.configure("resize", false);
     editor.configure("convert_urls", false);
     editor.configure("link_assume_external_targets", false);
     editor.configure("link_target_list", false);
@@ -137,11 +141,13 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         "/custom-theme/cosmos-palette.css",
         "/custom-theme/typography.css",
         "/custom-theme/cosmos-tokens.css",
+        "/custom-theme/cosmos-scrollbars.css",
         "/custom-theme/cosmos-rich-text-content.css");
     if (texts.language().equals("de")) {
       editor.configureLanguage(Language.GERMAN);
     }
-    editor.setEditorHeight(195);
+    editor.setEditorMinHeight(MINIMUM_EDITOR_HEIGHT);
+    editor.setEditorHeight(MINIMUM_EDITOR_HEIGHT);
     editor.setValueChangeMode(ValueChangeMode.TIMEOUT);
     // Kleinster zulässiger Wert, damit eine direkt folgende Aktion den neuen Entwurf erhält.
     editor.setValueChangeTimeout(1);

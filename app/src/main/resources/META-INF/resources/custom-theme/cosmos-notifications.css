@@ -861,11 +861,11 @@ vaadin-app-layout.cosmos-reference-admin
     width: 100%;
 }
 
-.cosmos-notification-compose-field > :is(vaadin-text-field, vaadin-text-area) {
+.cosmos-notification-compose-field > :is(vaadin-text-field, .cosmos-rich-editor) {
     grid-area: 1 / 1 / 2 / -1;
 }
 
-.cosmos-notification-compose-field > :is(vaadin-text-field, vaadin-text-area)::part(label) {
+.cosmos-notification-compose-field > :is(vaadin-text-field, .cosmos-rich-editor)::part(label) {
     max-width: calc(100% - 8ch);
     line-height: var(--cosmos-font-size-s);
 }

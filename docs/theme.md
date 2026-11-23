@@ -971,15 +971,25 @@ Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger 
 ### Formatierte Textfelder
 
 Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
-HugeRTE for Flow. Die Werkzeugleiste, die Link- und Tabellenmenüs sowie der
-Löschen-Button verwenden die vorhandenen Eingabe-, Overlay- und Fokusfarben.
-Bei wenig Platz öffnet die Werkzeugleiste weitere Aktionen über ihr Überlaufmenü.
+HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
+äußeren Fokusrahmen. Die Werkzeuge behalten einen sichtbaren Tastaturfokus.
+Bei wenig Platz lassen sich weitere Werkzeuge darunter einblenden. Das X zum
+Leeren steht bei vorhandenem Text am rechten Rand der Schreibfläche. Mit
+Ankerpositionierung folgt es deren oberer Kante, sonst bleibt es unten rechts
+oberhalb des Ziehgriffs. Der eingebaute HugeRTE-Griff ändert die Höhe per Maus
+oder Pfeiltasten. Ohne Maus verwendet der Editor wie die TextArea die native
+Größenänderung des Browsers per `resize: vertical`. Der Linkhinweis verwendet
+dieselbe Typografie wie der Klartexthinweis im Mailtest.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
+Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
+Hintergrund, die Abstände, die Eingabefelder und die Typografie. Der Linkdialog
+verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
+
 Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen- und
-Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt die
-Cosmos-Typografie und -Tokens auch in ihrem eigenen Dokument. Den Entwurf erhält
-das Vaadin-Feld beim Sprach- und Vorgangswechsel.
+Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt
+Cosmos-Typografie, Tokens und Scrollleisten auch in ihrem eigenen Dokument.
+Den Entwurf erhält das Vaadin-Feld beim Sprach- und Vorgangswechsel.
 
 ## CSS-Organisation
 
