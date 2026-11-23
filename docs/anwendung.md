@@ -327,6 +327,14 @@ Nach dem ersten Anmeldenachweis können ausgesperrte Benutzer ausschließlich ih
 eigenen Anfragen erreichen. Eine Antwort oder ein Ticketabschluss setzt keinen
 Authenticator zurück und gibt keinen gesperrten Kontozugriff frei.
 
+**Allgemeinen Support** kann das Backend für vollständig angemeldete Konten
+auch mit mehreren gleichzeitig offenen Tickets verwalten. Eigentümer können
+ihre eigenen Tickets lesen, beantworten und schließen. Die Administration
+übernimmt und bearbeitet sie mit den bestehenden Rechte- und Versionsprüfungen.
+Die Wiederherstellungsgrenzen und die Funktion zum Senden einer 2FA-Anleitung
+gelten für Wiederherstellungstickets. Die neue Eingabeoberfläche für allgemeinen
+Support ist noch offen.
+
 Die Benutzerverwaltung bietet Sortierung und Paging sowie ein seitliches Filterpanel.
 Suche nach Name/E-Mail, Zugangsstatus, Rollen, Anwesenheit und Aktivitätsgrenze bilden
 einen Entwurf. Erst **Anwenden** übernimmt ihn; **Zurücksetzen** leert nur den Entwurf,

@@ -25,6 +25,7 @@ import de.derpeterson.app.model.RoleEntity;
 import de.derpeterson.app.model.SupportReplyEntity.Kind;
 import de.derpeterson.app.model.SupportTicketEntity;
 import de.derpeterson.app.model.SupportTicketEntity.Status;
+import de.derpeterson.app.model.SupportTicketEntity.Type;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.model.enums.RoleType;
@@ -115,6 +116,87 @@ class SupportTicketServiceTest {
     owner = TwoFactorAuthorizationTest.requestFor(testUserEntity.getEmail());
     administrator = confirmedAdmin();
     otherAdministrator = confirmedAdmin();
+  }
+
+  @Test
+  void generalTicketsCanCoexistAndDoNotCountAgainstRecoveryLimits() {
+    Ticket first = supportTicketService.createGeneral(owner, "First question", "First description");
+    Ticket second =
+        supportTicketService.createGeneral(owner, "Second question", "Second description");
+    Ticket recovery = supportTicketService.createRecovery(owner, "Authenticator unavailable");
+
+    assertEquals(Type.GENERAL, first.type());
+    assertEquals(Type.GENERAL, second.type());
+    assertEquals(Status.OPEN, first.status());
+    assertEquals(Status.OPEN, second.status());
+    assertEquals(
+        List.of(second.id(), first.id()),
+        supportTicketService.listOwnGeneralTickets(owner, 0, 10).stream().map(Ticket::id).toList());
+    assertEquals(
+        List.of(recovery.id()),
+        supportTicketService.listTicketsForViewer(owner, false).stream().map(Ticket::id).toList());
+    assertEquals(
+        "First question", supportTicketService.findOwnGeneralTicket(owner, first.id()).subject());
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.findOwnGeneralTicket(owner, recovery.id()));
+    assertThrows(
+        IllegalStateException.class, () -> supportTicketService.createRecovery(owner, "Duplicate"));
+    verify(userNotificationService)
+        .recordRecoveryRequest(eq(SupportTicketService.ticketNumber(recovery.id())), any());
+    verify(userNotificationService, times(1)).recordRecoveryRequest(any(), any());
+  }
+
+  @Test
+  void generalConversationAndActionsRequireOwnershipOrConfirmedAdministration() {
+    Ticket ticket = supportTicketService.createGeneral(owner, "Portal question", "First message");
+    MockHttpServletRequest foreign =
+        TwoFactorAuthorizationTest.requestFor(create(RoleType.ROLE_USER).getEmail());
+    Long ticketId = ticket.id();
+
+    assertTrue(supportTicketService.listOwnGeneralTickets(foreign, 0, 10).isEmpty());
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.findOwnGeneralTicket(foreign, ticketId));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.loadTicketConversation(foreign, ticketId, false));
+    assertThrows(
+        AccessDeniedException.class,
+        () ->
+            supportTicketService.replyToTicket(
+                foreign, ticketId, ticket.version(), "No", false, false));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.closeOwnTicket(foreign, ticketId, ticket.version()));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.claimTicket(owner, ticketId, ticket.version()));
+
+    Ticket claimed = supportTicketService.claimTicket(administrator, ticketId, ticket.version());
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.validateInstructionPreview(administrator, ticketId));
+    assertThrows(
+        AccessDeniedException.class,
+        () ->
+            supportTicketService.sendTicketRecoveryInstructions(
+                administrator, ticketId, claimed.version()));
+    Ticket answered =
+        supportTicketService.replyToTicket(
+            administrator, ticketId, claimed.version(), "Public reply", false, true);
+    assertEquals(
+        List.of("First message", "Public reply"),
+        supportTicketService.loadTicketConversation(owner, ticketId, false).stream()
+            .map(Reply::body)
+            .toList());
+    Ticket closed = supportTicketService.closeOwnTicket(owner, ticketId, answered.version());
+    assertEquals(Status.CLOSED_BY_REQUESTER, closed.status());
+    assertThrows(
+        AccessDeniedException.class,
+        () ->
+            supportTicketService.replyToTicket(
+                owner, ticketId, closed.version(), "Closed", false, false));
   }
 
   @Test
@@ -1059,6 +1141,13 @@ class SupportTicketServiceTest {
     MockHttpServletRequest firstFactor = TwoFactorAuthorizationTest.requestFor(required.getEmail());
 
     assertFalse(twoFactorAuthorization.sessionConfirmed(firstFactor));
+    assertThrows(
+        AccessDeniedException.class,
+        () ->
+            supportTicketService.createGeneral(firstFactor, "Portal help", "Not fully signed in"));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.listOwnGeneralTickets(firstFactor, 0, 10));
     assertThrows(
         IllegalArgumentException.class,
         () -> supportTicketService.createRecovery(firstFactor, " "));

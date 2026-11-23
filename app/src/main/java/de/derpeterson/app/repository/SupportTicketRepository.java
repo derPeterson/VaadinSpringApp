@@ -1,6 +1,7 @@
 package de.derpeterson.app.repository;
 
 import de.derpeterson.app.model.SupportTicketEntity;
+import de.derpeterson.app.model.SupportTicketEntity.Type;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
@@ -28,8 +29,12 @@ public interface SupportTicketRepository
   Optional<SupportTicketEntity> lock(Long id);
 
   @Query(
-      "select t from SupportTicketEntity t where t.owner.id = :owner order by t.publicUpdatedAt desc, t.id desc")
-  List<SupportTicketEntity> own(Long owner, Pageable page);
+      """
+      select t from SupportTicketEntity t
+      where t.owner.id = :owner and t.type = :type
+      order by t.publicUpdatedAt desc, t.id desc
+      """)
+  List<SupportTicketEntity> own(Long owner, Type type, Pageable page);
 
   interface TicketStatusCount {
     SupportTicketEntity.Status getStatus();
@@ -47,12 +52,18 @@ public interface SupportTicketRepository
   long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant periodStart, Instant periodEnd);
 
   @Query(
-      "select count(t) from SupportTicketEntity t where t.owner.id = :owner and t.status in :activeStatuses")
-  long openFor(Long owner, List<SupportTicketEntity.Status> activeStatuses);
+      """
+      select count(t) from SupportTicketEntity t
+      where t.owner.id = :owner and t.type = :type and t.status in :activeStatuses
+      """)
+  long openFor(Long owner, Type type, List<SupportTicketEntity.Status> activeStatuses);
 
   @Query(
-      "select count(t) from SupportTicketEntity t where t.owner.id = :owner and t.createdAt > :after")
-  long createdSince(Long owner, Instant after);
+      """
+      select count(t) from SupportTicketEntity t
+      where t.owner.id = :owner and t.type = :type and t.createdAt > :after
+      """)
+  long createdSince(Long owner, Type type, Instant after);
 
   @Modifying
   @Query(

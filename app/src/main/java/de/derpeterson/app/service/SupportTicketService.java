@@ -49,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class SupportTicketService {
   private static final String CREATED_AT = "createdAt";
   private static final String TICKET_UNAVAILABLE = "Ticket unavailable";
+  private static final int SUBJECT_LIMIT = 120;
   public static final int MESSAGE_LIMIT = 2000;
   public static final Duration INSTRUCTION_COOLDOWN = Duration.ofSeconds(60);
   private static final long TICKET_NUMBER_OFFSET = 10_000L;
@@ -181,7 +182,28 @@ public class SupportTicketService {
     return administration
         ? inboxView(owner, null, InboxQuery.all()).visibleTickets()
         : buildTicketViews(
-            owner, supportTicketRepository.own(owner.id(), PageRequest.of(0, 20)), false);
+            owner,
+            supportTicketRepository.own(owner.id(), Type.RECOVERY, PageRequest.of(0, 20)),
+            false);
+  }
+
+  @Transactional(readOnly = true)
+  public List<Ticket> listOwnGeneralTickets(HttpServletRequest request, int page, int size) {
+    Owner owner = twoFactorAuthorization.owner(request);
+    twoFactorAuthorization.requireSession(request);
+    return buildTicketViews(
+        owner,
+        supportTicketRepository.own(owner.id(), Type.GENERAL, PageRequest.of(page, size)),
+        false);
+  }
+
+  @Transactional(readOnly = true)
+  public Ticket findOwnGeneralTicket(HttpServletRequest request, Long id) {
+    SupportTicketEntity ticket = requireAccessibleTicketEntity(request, id, false);
+    if (ticket.getType() != Type.GENERAL) {
+      throw new AccessDeniedException(TICKET_UNAVAILABLE);
+    }
+    return buildTicketView(ticket, false);
   }
 
   /** Direkter Zugriff bleibt auf berechtigte Admins beschränkt, auch außerhalb der letzten 100. */
@@ -407,6 +429,9 @@ public class SupportTicketService {
     Owner owner = liveViewer(httpSession, administration);
     SupportTicketEntity ticket = lockTicketEntity(id);
     requireTicketAccess(owner, ticket, administration);
+    if (!administration && ticket.getType() == Type.GENERAL) {
+      twoFactorAuthorization.requireSession(httpSession);
+    }
     SupportReplyEntity reply = supportReplyRepository.findById(replyId).orElse(null);
     if (reply == null
         || !id.equals(reply.getTicket().getId())
@@ -473,28 +498,22 @@ public class SupportTicketService {
   @Transactional
   public Ticket createRecovery(HttpServletRequest httpRequest, String description) {
     TwoFactorAuthorization.Owner owner = twoFactorAuthorization.owner(httpRequest);
-    UserEntity user = userRepository.findByIdForUpdate(owner.id()).orElseThrow();
-    entityManager.refresh(user);
-    if (!user.isEnabled()
-        || !Objects.equals(user.getAccessVersion(), owner.accessVersion())
-        || !owner.verifiedContact()) {
+    UserEntity user = requireCurrentTicketOwner(owner);
+    if (!owner.verifiedContact()) {
       throw new AccessDeniedException("Verified current account required");
     }
-    if (supportTicketRepository.openFor(owner.id(), List.of(Status.OPEN, Status.IN_PROGRESS)) != 0
-        || supportTicketRepository.createdSince(owner.id(), Instant.now().minusSeconds(86400))
+    if (supportTicketRepository.openFor(
+                owner.id(), Type.RECOVERY, List.of(Status.OPEN, Status.IN_PROGRESS))
+            != 0
+        || supportTicketRepository.createdSince(
+                owner.id(), Type.RECOVERY, Instant.now().minusSeconds(86400))
             >= 3) {
       throw new IllegalStateException("Recovery request already open or rate limited");
     }
     String body = validateTicketMessageText(description, MESSAGE_LIMIT);
-    SupportTicketEntity ticket = new SupportTicketEntity();
-    ticket.setOwner(user);
-    ticket.setSubject(
-        accountSecurityMail.messagePropertiesForRecipient(user).getSupportRecoverySubject());
-    ticket.setCreatedAt(Instant.now());
-    ticket.setUpdatedAt(ticket.getCreatedAt());
-    ticket.setPublicUpdatedAt(ticket.getCreatedAt());
-    supportTicketRepository.saveAndFlush(ticket);
-    appendHistory(ticket, user, Kind.TICKET_CREATED, null, Status.OPEN);
+    String subject =
+        accountSecurityMail.messagePropertiesForRecipient(user).getSupportRecoverySubject();
+    SupportTicketEntity ticket = createTicket(user, Type.RECOVERY, subject);
     SupportReplyEntity firstReply =
         appendTicketReply(ticket, user, body, ReplyAuthor.REQUESTER, false, Kind.MESSAGE);
     userNotificationService.recordRecoveryRequest(ticketNumber(ticket.getId()), firstReply.getId());
@@ -504,6 +523,45 @@ public class SupportTicketService {
         ticket.getId(),
         owner.id());
     return buildTicketView(ticket, false);
+  }
+
+  @Transactional
+  public Ticket createGeneral(HttpServletRequest request, String subject, String description) {
+    Owner owner = twoFactorAuthorization.owner(request);
+    twoFactorAuthorization.requireSession(request);
+    UserEntity user = requireCurrentTicketOwner(owner);
+    String title = validateTicketMessageText(subject, SUBJECT_LIMIT);
+    String body = validateTicketMessageText(description, MESSAGE_LIMIT);
+    SupportTicketEntity ticket = createTicket(user, Type.GENERAL, title);
+    appendTicketReply(ticket, user, body, ReplyAuthor.REQUESTER, false, Kind.MESSAGE);
+    AfterCommitLog.info(
+        log,
+        "General support request created: ticketId={}, accountId={}",
+        ticket.getId(),
+        owner.id());
+    return buildTicketView(ticket, false);
+  }
+
+  private UserEntity requireCurrentTicketOwner(Owner owner) {
+    UserEntity user = userRepository.findByIdForUpdate(owner.id()).orElseThrow();
+    entityManager.refresh(user);
+    if (!user.isEnabled() || !Objects.equals(user.getAccessVersion(), owner.accessVersion())) {
+      throw new AccessDeniedException("Current account required");
+    }
+    return user;
+  }
+
+  private SupportTicketEntity createTicket(UserEntity user, Type type, String subject) {
+    SupportTicketEntity ticket = new SupportTicketEntity();
+    ticket.setOwner(user);
+    ticket.setType(type);
+    ticket.setSubject(subject);
+    ticket.setCreatedAt(Instant.now());
+    ticket.setUpdatedAt(ticket.getCreatedAt());
+    ticket.setPublicUpdatedAt(ticket.getCreatedAt());
+    supportTicketRepository.saveAndFlush(ticket);
+    appendHistory(ticket, user, Kind.TICKET_CREATED, null, Status.OPEN);
+    return ticket;
   }
 
   @Transactional(readOnly = true)
@@ -645,7 +703,8 @@ public class SupportTicketService {
   @Transactional(readOnly = true)
   public void validateInstructionPreview(HttpServletRequest httpRequest, Long id) {
     SupportTicketEntity ticket = requireAccessibleTicketEntity(httpRequest, id, true);
-    if (!ticket.getStatus().acceptsMessages()
+    if (ticket.getType() != Type.RECOVERY
+        || !ticket.getStatus().acceptsMessages()
         || instructionDelivery(ticket).blockReason(Instant.now()) != InstructionBlock.NONE) {
       throw new AccessDeniedException("Instruction delivery unavailable");
     }
@@ -656,6 +715,9 @@ public class SupportTicketService {
       HttpServletRequest httpRequest, Long id, Long version) {
     TwoFactorAuthorization.Owner actor = requireAdministrator(httpRequest);
     SupportTicketEntity ticket = lockTicketEntityAtVersion(id, version);
+    if (ticket.getType() != Type.RECOVERY) {
+      throw new AccessDeniedException("Recovery instructions require a recovery ticket");
+    }
     requireAssignee(ticket, actor);
     UserEntity recipient = ticket.getOwner();
     entityManager.refresh(recipient);
@@ -716,6 +778,9 @@ public class SupportTicketService {
             .findById(id)
             .orElseThrow(() -> new AccessDeniedException(TICKET_UNAVAILABLE));
     requireTicketAccess(actor, ticket, administration);
+    if (!administration && ticket.getType() == Type.GENERAL) {
+      twoFactorAuthorization.requireSession(httpRequest);
+    }
     return ticket;
   }
 

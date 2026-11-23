@@ -314,7 +314,7 @@ create table if not exists support_tickets (
  version bigint not null,
  owner_id bigint not null references users(id) on delete cascade,
  assignee_id bigint references users(id) on delete set null,
- type enum ('RECOVERY') not null,
+ type enum ('RECOVERY','GENERAL') not null,
  status enum ('OPEN','IN_PROGRESS','CLOSED','CLOSED_BY_REQUESTER') not null,
  subject varchar(120) not null,
  created_at timestamp(6) with time zone not null,

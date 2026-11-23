@@ -7,19 +7,6 @@ Die Umsetzung beginnt auf Basis von `0.3.1-SNAPSHOT` im Branch
 Abgeschlossene Arbeitspakete reviewen, passend prüfen und mit einer
 aussagekräftigen deutschen Nachricht committen.
 
-## Backend für allgemeine Tickets
-
-- `support_tickets`, `support_replies` und die vorhandene Lesestatus-Struktur
-  für den Typ „Allgemeiner Support“ nutzen. Glockenhinweise bleiben im
-  bestehenden Benachrichtigungssystem. Mehrere allgemeine Tickets pro
-  Benutzer dürfen gleichzeitig offen sein.
-- Anlegen, Lesen, Antworten und Schließen mit den passenden Eigentümer- und
-  Administrationsrechten umsetzen. Allgemeine Tickets zunächst für angemeldete
-  Benutzer vorsehen. 2FA-Wiederherstellung behält ihre fachlichen Regeln und
-  Berechtigungen. Backend und aktuelles H2-Schema gemeinsam prüfen, mit
-  gezielten Tests für parallele Tickets, Rechte und den Wiederherstellungsablauf.
-  Die neue Oberfläche für allgemeine Tickets bleibt eine spätere Aufgabe.
-
 ## Formatierte Mitteilungen und Tickettexte
 
 - Das kostenlose [HugeRTE for Flow](https://vaadin.com/directory/component/hugerte-for-flow)

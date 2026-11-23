@@ -1414,6 +1414,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private String ticketSubject(Ticket ticket) {
     return switch (ticket.type()) {
       case RECOVERY -> messageProperties.getSupportRecoverySubject();
+      case GENERAL -> ticket.subject();
     };
   }
 
@@ -1526,7 +1527,11 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private void updateSendInstructionsButton(boolean canReply) {
-    boolean visible = administration && canReply;
+    boolean visible =
+        administration
+            && canReply
+            && selectedTicket != null
+            && selectedTicket.type() == Type.RECOVERY;
     sendInstructionsButton.setVisible(visible);
     instructionButtonTargetLayout.setVisible(visible);
     InstructionBlock block =

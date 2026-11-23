@@ -25,7 +25,8 @@ import org.hibernate.annotations.OnDeleteAction;
 @Setter
 public class SupportTicketEntity {
   public enum Type {
-    RECOVERY
+    RECOVERY,
+    GENERAL
   }
 
   public enum Status {
