@@ -64,6 +64,7 @@ import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.security.ExternalLoginFlow;
+import de.derpeterson.app.security.ExternalProviderSettings;
 import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.security.TwoFactorFlow;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
@@ -424,6 +425,9 @@ class TwoFactorFlowViewTest {
   private final TwoFactorAuthorization twoFactorAuthorization = mock(TwoFactorAuthorization.class);
   private final TwoFactorEnrollment twoFactorEnrollment = mock(TwoFactorEnrollment.class);
   private final ConfigService configService = mock(ConfigService.class);
+  private final ExternalLoginFlow externalLoginFlow = mock(ExternalLoginFlow.class);
+  private final ExternalIdentityService externalIdentityService =
+      mock(ExternalIdentityService.class);
   private MessageProperties messageProperties;
   private UI testUi;
   private VaadinSession vaadinSession;
@@ -432,7 +436,10 @@ class TwoFactorFlowViewTest {
   private TwoFactorView openTwoFactorPage(String language, boolean recovering) {
     setUpLocalizedVaadinUi(language);
     stubAuthenticatedTwoFactorOwner();
+    return enterTwoFactorPage(recovering);
+  }
 
+  private TwoFactorView enterTwoFactorPage(boolean recovering) {
     TwoFactorView twoFactorView =
         new TwoFactorView(
             configService,
@@ -440,8 +447,8 @@ class TwoFactorFlowViewTest {
             securityService,
             twoFactorAuthorization,
             twoFactorEnrollment,
-            mock(ExternalLoginFlow.class),
-            mock(ExternalIdentityService.class),
+            externalLoginFlow,
+            externalIdentityService,
             mock(RecoveryCodeDownload.class),
             mockHttpRequest);
     BeforeEnterEvent beforeEnterEvent = mock(BeforeEnterEvent.class);
@@ -566,6 +573,42 @@ class TwoFactorFlowViewTest {
 
     assertFalse(helpIdentityComponent.isVisible());
     assertEquals("", helpIdentityComponent.getElement().getTextRecursively());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"de,true", "en,true", "de,false", "en,false"})
+  void googleSetupExplainsTheRestrictionOnlyForDevelopmentAccounts(
+      String language, boolean developmentAccount) {
+    setUpLocalizedVaadinUi(language);
+    stubAuthenticatedTwoFactorOwner();
+    TwoFactorAuthorization.Owner owner = twoFactorAuthorization.owner(mockHttpRequest);
+    when(twoFactorAuthorization.state(owner))
+        .thenReturn(new TwoFactorAuthorization.State(false, false, false, null, null));
+    UserEntity setupUserEntity =
+        UserEntity.builder().password("unused").developmentAccount(developmentAccount).build();
+    when(externalLoginFlow.owner(mockHttpRequest)).thenReturn(setupUserEntity);
+    when(externalLoginFlow.providers()).thenReturn(List.of(ExternalProviderSettings.GOOGLE));
+    when(externalIdentityService.connected(owner.id()))
+        .thenReturn(List.of(ExternalProviderSettings.GOOGLE));
+
+    TwoFactorView twoFactorView = enterTwoFactorPage(false);
+    Button googleProofButton =
+        assertInstanceOf(Button.class, find(twoFactorView, "two-factor-confirm-google"));
+    boolean googleNoticeVisible =
+        googleProofButton
+            .getParent()
+            .orElseThrow()
+            .getChildren()
+            .filter(Component::isVisible)
+            .anyMatch(component ->
+                component
+                    .getElement()
+                    .getTextRecursively()
+                    .equals(messageProperties.getTwoFactorGoogleDevelopmentNotice()));
+
+    assertEquals(!developmentAccount, googleProofButton.isEnabled());
+    assertEquals(developmentAccount, googleNoticeVisible);
+    assertTrue(find(twoFactorView, "two-factor-password").isVisible());
   }
 
   @ParameterizedTest

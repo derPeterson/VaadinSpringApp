@@ -34,11 +34,13 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.ValidationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.TwoFactorChallengeEntity.Kind;
 import de.derpeterson.app.model.TwoFactorChallengeEntity.SetupProof;
+import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.security.ExternalLoginFlow;
 import de.derpeterson.app.security.ExternalProviderSettings;
@@ -601,17 +603,11 @@ public final class TwoFactorView extends VerticalLayout
     continueTwoFactorButton.setEnabled(twoFactorEnrollment.available());
     continueTwoFactorButton.setText(messageProperties.getTwoFactorRecoveryContinue());
 
-    HorizontalLayout restoreNoticeLayout =
-        new HorizontalLayout(
-            AppIcon.INFO_CIRCLE.create(),
+    stepContentDiv.add(
+        buildTwoFactorInfoNotice(
             new Div(
                 new Paragraph(messageProperties.getTwoFactorRecoveryPreviousAppHint()),
-                new Paragraph(messageProperties.getTwoFactorRecoveryConsumptionHint())));
-    restoreNoticeLayout.setPadding(false);
-    restoreNoticeLayout.setSpacing(false);
-    restoreNoticeLayout.setAlignItems(Alignment.CENTER);
-    restoreNoticeLayout.addClassName("two-factor-restore-notice");
-    stepContentDiv.add(restoreNoticeLayout);
+                new Paragraph(messageProperties.getTwoFactorRecoveryConsumptionHint()))));
 
     Button returnToCodeButton =
         new Button(messageProperties.getTwoFactorReturnToCode(), AppIcon.ANGLE_LEFT.create());
@@ -641,7 +637,8 @@ public final class TwoFactorView extends VerticalLayout
         messageProperties.getTwoFactorSetupEntrySubtitle(),
         "");
 
-    boolean hasPortalPassword = externalLoginFlow.owner(httpServletRequest).getPassword() != null;
+    UserEntity setupUserEntity = externalLoginFlow.owner(httpServletRequest);
+    boolean hasPortalPassword = setupUserEntity.getPassword() != null;
     String setupIdentityHintText =
         hasPortalPassword
             ? messageProperties.getExternalPasswordProofHint()
@@ -665,7 +662,17 @@ public final class TwoFactorView extends VerticalLayout
       if (!isEnrollmentProviderAvailable(providerKey)) {
         continue;
       }
-      additionalStepActionsDiv.add(buildEnrollmentProviderProofButton(providerKey));
+      boolean googleProofBlockedForDevelopment =
+          ExternalProviderSettings.GOOGLE.equals(providerKey)
+              && setupUserEntity.isDevelopmentAccount();
+      additionalStepActionsDiv.add(
+          buildEnrollmentProviderProofButton(providerKey, googleProofBlockedForDevelopment));
+      if (googleProofBlockedForDevelopment) {
+        Div googleProofNoticeTextDiv = new Div();
+        CompactText.setText(
+            googleProofNoticeTextDiv, messageProperties.getTwoFactorGoogleDevelopmentNotice());
+        additionalStepActionsDiv.add(buildTwoFactorInfoNotice(googleProofNoticeTextDiv));
+      }
     }
 
     if (!hasPortalPassword && additionalStepActionsDiv.getComponentCount() == 0) {
@@ -673,7 +680,18 @@ public final class TwoFactorView extends VerticalLayout
     }
   }
 
-  private Button buildEnrollmentProviderProofButton(String providerKey) {
+  private HorizontalLayout buildTwoFactorInfoNotice(Div noticeTextDiv) {
+    HorizontalLayout noticeLayout =
+        new HorizontalLayout(AppIcon.INFO_CIRCLE.create(), noticeTextDiv);
+    noticeLayout.setPadding(false);
+    noticeLayout.setSpacing(false);
+    noticeLayout.setAlignItems(Alignment.CENTER);
+    noticeLayout.addClassName("two-factor-info-notice");
+    return noticeLayout;
+  }
+
+  private Button buildEnrollmentProviderProofButton(
+      String providerKey, boolean googleProofBlockedForDevelopment) {
     boolean isGoogleProvider = ExternalProviderSettings.GOOGLE.equals(providerKey);
     String providerBrandName =
         isGoogleProvider
@@ -687,10 +705,10 @@ public final class TwoFactorView extends VerticalLayout
         new Image("icons/external-login/" + providerKey + (isGoogleProvider ? ".png" : ".svg"), "");
     providerLogoImage.addClassName("external-proof-provider-mark");
     providerProofButton.setPrefixComponent(providerLogoImage);
-    providerProofButton.setEnabled(twoFactorEnrollment.available());
-    if (isGoogleProvider && externalLoginFlow.owner(httpServletRequest).isDevelopmentAccount()) {
-      providerProofButton.setEnabled(false);
-      providerProofButton.setTooltipText(messageProperties.getDevelopmentAccountMailUnavailable());
+    providerProofButton.setEnabled(
+        twoFactorEnrollment.available() && !googleProofBlockedForDevelopment);
+    if (isGoogleProvider) {
+      providerProofButton.setWidthFull();
     }
 
     providerProofButton.addClickListener(_ -> {

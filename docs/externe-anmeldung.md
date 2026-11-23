@@ -224,6 +224,11 @@ Google-/Mailkonten bleibt bestehen. Dieser Weg ersetzt niemals einen bereits
 eingerichteten, entfernten oder verlorenen Faktor. Faktorwechsel und neue Ersatzcodes
 verlangen immer den vorhandenen Faktor oder einen gültigen Ersatzcode.
 
+Für Entwicklerkonten ist der E-Mail-Versand abgeschaltet. In der Ersteinrichtung
+erklärt ein Hinweis unter der deaktivierten Google-Bestätigung, warum der
+E-Mail-Code nicht verfügbar ist. Mit einem vorhandenen Portalpasswort kann die
+Einrichtung begonnen werden.
+
 Nur eine gesondert beim Start freigegebene, ausdrücklich eingeschaltete
 Entwicklungsoption erlaubt den früheren schwachen Google-Nachweis für Aktionen ohne
 geltende 2FA-Anforderung. Sie erzeugt keinen zweiten Faktor. Ohne Startfreigabe sind

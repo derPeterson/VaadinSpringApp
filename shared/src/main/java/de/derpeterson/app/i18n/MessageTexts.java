@@ -727,6 +727,10 @@ public class MessageTexts {
     return getTranslation("mfa.setup.hint");
   }
 
+  public String getTwoFactorGoogleDevelopmentNotice() {
+    return getTranslation("mfa.setup.googleDevelopmentNotice");
+  }
+
   public String getTwoFactorSetupEntrySubtitle() {
     return getTranslation("mfa.setup.entrySubtitle");
   }

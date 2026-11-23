@@ -182,7 +182,7 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
 .two-factor-footer > .cosmos-dialog-actions > vaadin-button::part(label) {
     overflow-wrap: anywhere;
 }
-:is(.two-factor-restore-notice, .support-help-notice, .mfa-role-scope) {
+:is(.two-factor-info-notice, .support-help-notice, .mfa-role-scope) {
     box-sizing: border-box;
     width: 100%;
     gap: var(--cosmos-info-box-gap);
@@ -193,16 +193,16 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
     color: var(--cosmos-text-secondary-color);
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }
-:is(.two-factor-restore-notice, .support-help-notice, .mfa-role-scope) > vaadin-icon {
+:is(.two-factor-info-notice, .support-help-notice, .mfa-role-scope) > vaadin-icon {
     width: 16px;
     height: 16px;
     flex: none;
     color: var(--cosmos-primary-text-color);
 }
-.two-factor-restore-notice p {
+.two-factor-info-notice p {
     margin: 0;
 }
-.two-factor-restore-notice p + p {
+.two-factor-info-notice p + p {
     margin-block-start: var(--cosmos-space-xs);
 }
 .support-recovery-help {
