@@ -33,6 +33,7 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.text.MessageFormat;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -77,6 +78,103 @@ public class MailQueueResolutionBrowserTest extends BrowserFixture {
       assertThat(browserPage.locator("#admin-mail-queue-cleanup")).isEnabled();
       assertThat(browserPage.locator("#admin-mail-queue-result")).hasText(originalResult);
     }
+  }
+
+  @Test
+  @Tag("cleanup-appearance")
+  @DisplayName("QUEUE-09: Bereinigungsverlauf bleibt mobil mit kombinierten Filtern bedienbar")
+  void cleanupHistoryCanBeFilteredAndRefreshedOnMobile() {
+    signInAdministrator(false);
+    browserPage.navigate(path(ADMIN_ROUTE) + "?section=configuration&group=queue&tab=assistants");
+    assertSelectedQueueTab(uiTexts.getAdminQueueCleanupGeneralTab(), 5);
+    Locator history = browserPage.locator("#admin-queue-cleanup-history");
+    assertThat(history).hasCount(0);
+
+    new UserMenu(browserPage).requestSignOut();
+    signInAdministrator(true);
+    browserPage.setViewportSize(390, 844);
+    new AdminConfigurationPage(browserPage).open(AdminConfigGroup.QUEUE);
+    selectCleanupTabAndGetAutomaticSwitch();
+    history.locator("vaadin-details-summary").click();
+
+    browserPage.locator("#admin-mail-queue-cleanup").click();
+    UiActions.complete(
+        browserPage, () -> browserPage.locator("#admin-mail-queue-confirm-submit").click());
+    assertThat(browserPage.locator("#admin-mail-queue-status"))
+        .hasAttribute("data-status", "COMPLETED");
+
+    Locator historyGrid = history.locator("vaadin-grid");
+    assertThat(historyGrid.getByText(uiTexts.getAdminQueueCleanupStatusCompleted()).first())
+        .isVisible();
+    Locator entireHistoryTab =
+        history.getByRole(
+            AriaRole.TAB,
+            new Locator.GetByRoleOptions().setName(uiTexts.getAdminQueueHistoryEntire()));
+    UiActions.complete(browserPage, entireHistoryTab::click);
+    assertThat(entireHistoryTab).hasAttribute("aria-selected", "true");
+
+    Locator openFilters =
+        history.locator("vaadin-button[aria-controls=admin-queue-cleanup-history-filters]");
+    UiActions.complete(browserPage, openFilters::click);
+    Locator fromDate = historyDateField(uiTexts.getAdminQueueHistoryFrom());
+    Locator untilDate = historyDateField(uiTexts.getAdminQueueHistoryUntil());
+    LocalDate date = LocalDate.now();
+    fromDate.fill(uiTexts.dateInput(date.minusDays(1)));
+    fromDate.press("Tab");
+    untilDate.fill(uiTexts.dateInput(date.plusDays(1)));
+    untilDate.press("Tab");
+    Locator untilTime = historyDateField(uiTexts.getAdminQueueHistoryUntilTime());
+    untilTime.fill("2300");
+    untilTime.press("Tab");
+    Locator changedOnly =
+        browserPage.getByRole(
+            AriaRole.SWITCH,
+            new Page.GetByRoleOptions().setName(uiTexts.getAdminQueueHistoryChangedOnly()));
+    changedOnly.setChecked(true);
+    selectHistoryOutcome(uiTexts.getAdminQueueCleanupStatusCompleted());
+    selectHistoryOutcome(uiTexts.getAdminQueueCleanupStatusFailed());
+    assertThat(browserPage.locator(".admin-user-active-filter-count:visible"))
+        .hasText(uiTexts.getAdminUsersActiveFilterCount(3));
+    UiActions.complete(
+        browserPage, () -> historyFilterButton(uiTexts.getAdminUsersApplyFilters()).click());
+    assertThat(historyGrid.getByText(uiTexts.getAdminQueueHistoryEmpty())).isVisible();
+    assertThat(historyGrid.getByText(uiTexts.getAdminQueueHistoryFinishedAt())).isVisible();
+
+    UiActions.complete(browserPage, openFilters::click);
+    UiActions.complete(
+        browserPage, () -> historyFilterButton(uiTexts.getAdminUsersClearFilters()).click());
+    UiActions.complete(
+        browserPage, () -> historyFilterButton(uiTexts.getAdminUsersCancel()).click());
+    assertThat(historyGrid.getByText(uiTexts.getAdminQueueHistoryEmpty())).isVisible();
+    UiActions.complete(
+        browserPage, () -> history.locator("#admin-queue-cleanup-history-refresh").click());
+    assertThat(
+            browserPage
+                .locator("vaadin-notification-card:not([closing])")
+                .getByText(uiTexts.getAdminQueueHistoryRefreshSuccess()))
+        .isVisible();
+    assertThat(historyGrid.getByText(uiTexts.getAdminQueueHistoryEmpty())).isVisible();
+  }
+
+  private Locator historyDateField(String dateLabel) {
+    return browserPage.getByRole(
+        AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName(dateLabel).setExact(true));
+  }
+
+  private Locator historyFilterButton(String label) {
+    return browserPage.getByRole(
+        AriaRole.BUTTON, new Page.GetByRoleOptions().setName(label).setExact(true));
+  }
+
+  private void selectHistoryOutcome(String statusLabel) {
+    Locator exactLabel =
+        browserPage.getByText(statusLabel, new Page.GetByTextOptions().setExact(true));
+    Locator outcome =
+        browserPage
+            .locator("vaadin-checkbox-group:visible vaadin-checkbox")
+            .filter(new Locator.FilterOptions().setHas(exactLabel));
+    UiActions.complete(browserPage, outcome::click);
+    assertThat(outcome).hasAttribute("checked", "");
   }
 
   @Test

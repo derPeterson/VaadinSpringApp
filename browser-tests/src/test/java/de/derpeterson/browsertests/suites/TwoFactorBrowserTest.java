@@ -2544,8 +2544,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(admin.locator("#support-instruction-preview .cosmos-security-warning")).isVisible();
     admin.locator("#support-instruction-preview-submit").click();
 
-    assertThat(admin.locator("vaadin-notification-card:not([closing])"))
-        .containsText(uiTexts.getSupportQueued());
+    Locator queuedNotice = admin.locator("vaadin-notification-card:not([closing])");
+    assertThat(queuedNotice).containsText(uiTexts.getSupportQueued());
+    queuedNotice.getByRole(AriaRole.BUTTON).click();
+    assertThat(queuedNotice).hasCount(0);
     new MailpitInbox(administrator.browserContext)
         .awaitSecurityMail(email, uiTexts.getSupportRecoverySubject());
     Locator guide = browserPage.locator(".support-instruction-message");

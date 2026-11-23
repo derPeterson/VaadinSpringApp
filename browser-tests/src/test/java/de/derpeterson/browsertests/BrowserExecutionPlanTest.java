@@ -153,6 +153,7 @@ class BrowserExecutionPlanTest {
                   "unresolvedRequestNeedsExplicitResolutionBeforeAnotherVerificationMail",
                   "explicitSmtpRejectionReachesItsRetryLimitInsteadOfQuarantine",
                   "manualCleanupConfirmationCanBeCancelled",
+                  "cleanupHistoryCanBeFilteredAndRefreshedOnMobile",
                   "queuedCleanupWaitsForTransportAndRunsWithoutAnotherClick",
                   "revokedWaitingCleanupShowsFailureWithoutClaimingSuccess",
                   "queueTabUrlsSurviveReloadAndRejectUnauthorizedAssistantAccess",
@@ -183,7 +184,10 @@ class BrowserExecutionPlanTest {
               Set.of("identitySurfacesKeepFullValuesWithinTheirAvailableSpace");
           case "queue-full-run" ->
               Set.of("queuedCleanupWaitsForTransportAndRunsWithoutAnotherClick");
-          case "queue-cleanup-appearance" -> Set.of("manualCleanupConfirmationCanBeCancelled");
+          case "queue-cleanup-appearance" ->
+              Set.of(
+                  "manualCleanupConfirmationCanBeCancelled",
+                  "cleanupHistoryCanBeFilteredAndRefreshedOnMobile");
           case "background-variants" ->
               Set.of(
                   "chosenBackgroundRemainsDecorativeAcrossPublicPortalAndAdministration",

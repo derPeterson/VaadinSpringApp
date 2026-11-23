@@ -1,33 +1,15 @@
 # Nachtauftrag für Release 0.3.0 und allgemeines Ticketsystem
 
-Der Auftrag beginnt nach dem Startsignal. Zuerst wird die Dashboard-Verfeinerung
-lokal integriert und als `0.3.0` freigegeben. Danach beginnt die Umsetzung
-„Allgemeines Ticketsystem“ auf Basis von `0.3.1-SNAPSHOT`.
+Die lokal integrierte Dashboard-Verfeinerung wird als `0.3.0` freigegeben.
+Danach beginnt die Umsetzung „Allgemeines Ticketsystem“ auf Basis von
+`0.3.1-SNAPSHOT`.
 
 Nach jedem abgeschlossenen, prüfbaren Arbeitspaket den Diff reviewen und
 eigene Änderungen mit einer aussagekräftigen deutschen Nachricht committen.
 Die nötigen Zwischencommits sind Teil des Nachtauftrags. Vor jedem Commit
 den aktuellen Arbeitsstand prüfen und fremde Änderungen erhalten.
 
-## 1. Dashboard-Verfeinerung integrieren und prüfen
-
-- Auf `feature/dashboard-verfeinerung` den aktuellen Stand und die offene
-  Cosmos-Fehlernotiz prüfen. Eigene vorbereitende Änderungen nach Review
-  separat auf Deutsch committen. Den Branch lokal nach `main` mergen. Dort
-  Build, JUnit und isolierten Anwendungsstart nach dem Merge prüfen.
-- Auf `main` die drei offenen Browserfälle aus dem
-  [Testbedarf](../testbedarf.md#browser-tests) abarbeiten. Die Rollenfilterung
-  von „Was ist neu?“ einschließlich Archiv und Download, die mobile
-  Wiederherstellungsanfrage und den Mailqueue-Bereinigungsverlauf gezielt auf
-  DE und EN prüfen. Vorhandene Tests ergänzen, soweit Abdeckung fehlt. Fehler
-  beheben und betroffene Fälle wiederholen. Bestandene Punkte aus dem Testbedarf
-  entfernen. Den mobilen Fehler aus der Fehlerliste erst nach bestandenem
-  Nachtest streichen.
-- Die [Dashboard-Planung](dashboard-verfeinerung.md) und ihre Verweise nach
-  erfolgreichem Abschluss bereinigen. Die Cosmos-Diagnose bleibt für Abschnitt 3
-  auf der [Fehlerliste](../../BUGS.md).
-
-## 2. Release 0.3.0 auf main erstellen
+## 1. Release 0.3.0 auf main erstellen
 
 1. Die fünf Projekt-POMs gemeinsam auf `0.3.0-SNAPSHOT` stellen und separat
    committen. Vor `prepare` die DE-/EN-Notizen, gegebenenfalls Highlight-Icons,
@@ -48,7 +30,7 @@ den aktuellen Arbeitsstand prüfen und fremde Änderungen erhalten.
    Danach `main` separat auf `0.3.1-SNAPSHOT` weiterstellen und den tatsächlichen
    Prüfstand dokumentieren. Der Release und der Merge bleiben lokal.
 
-## 3. Neue Umsetzung „Allgemeines Ticketsystem“
+## 2. Neue Umsetzung „Allgemeines Ticketsystem“
 
 Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
 
@@ -88,7 +70,9 @@ Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
   Inkompatibilität die freie Tiptap-Integration als Ausweichlösung prüfen.
 - Den Editor als gemeinsamen Baustein in bestehende Admin-Mitteilungen,
   Anfragetexte und Ticketantworten integrieren. Die Formatierung soll direkt im
-  Text sichtbar sein. Die Werkzeugleiste im Cosmos-Stil bietet Absatz und
+  Text sichtbar sein. Eingabefläche, Werkzeugleiste sowie Link- und Tabellenmenüs
+  mit vorhandenen Cosmos-Farben, Typografie, Abständen und Fokusstilen gestalten.
+  Die Werkzeugleiste bietet Absatz und
   Überschriften, Fett, Kursiv, Unterstreichen, Durchstreichen, Aufzählungen und
   nummerierte Listen, Ausrichtung links, mittig und rechts, Links, einfache
   Tabellen, Rückgängig, Wiederholen und Formatierung entfernen. Tabellen sollen
@@ -105,10 +89,12 @@ Vom neuen Snapshot einen Feature-Branch im bestehenden Hauptcheckout anlegen.
 
 Eine neue Bestandsaufnahme nach Ansicht erstellen. Je relevante Stelle auf
 einem Smartphone-Screenshot zeigen, welche Information fehlt oder schwer
-erreichbar ist. Eine Empfehlung pro Fund festhalten und vorhandene Muster
-wie Footer-Hinweise, Benachrichtigungen und ergänzende Desktop-Tooltips
-berücksichtigen. Die Vorschläge gemeinsam sichten. Vorher-Nachher-Bilder
-folgen bei freigegebenen Änderungen.
+erreichbar ist. Pro Fund den konkreten Mehrwert für die Bedienung begründen,
+auf Touch und bei Bedarf auch am Desktop. Festhalten, welche Entscheidung
+oder Aktion der Hinweis erleichtert und ob ein vorhandener Hinweis dafür
+bereits ausreicht. Die Empfehlung an bekannten Mustern wie Footer-Hinweisen,
+Benachrichtigungen und ergänzenden Desktop-Tooltips ausrichten. Die Vorschläge
+gemeinsam sichten. Vorher-Nachher-Bilder folgen bei freigegebenen Änderungen.
 
 ### Agenten-Anleitungen lesbarer gliedern
 

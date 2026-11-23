@@ -21,6 +21,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.Cookie;
+import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.i18n.UiTexts;
@@ -312,6 +313,93 @@ public class PresentationBrowserTest extends BrowserFixture {
     assertThat(browserPage).hasURL(urlPattern(NEWS_ROUTE));
 
     assertAnonymousRequestDoesNotDownload(translatedDownload.getAttribute("data-download-url"));
+    userMenu.selectTestLanguage();
+    browserPage.setViewportSize(1280, 900);
+    verifyReleaseAudienceAcrossRoles();
+  }
+
+  private void verifyReleaseAudienceAcrossRoles() throws IOException {
+    boolean german = uiTexts.language().equals("de");
+    String dashboardNote = german ? "Kennzahlen im Admin-Dashboard" : "Admin dashboard figures";
+    String operationsNote = german ? "Hinweise zum Betrieb" : "Operational notes";
+    String archiveNote = german ? "Empfänger schneller finden" : "Find recipients faster";
+    String archiveVersion = "0.2.0";
+
+    assertReleaseAudience(browserPage, "0.2.3", true, dashboardNote);
+    String operationsDownloadUrl =
+        assertReleaseAudience(browserPage, archiveVersion, true, operationsNote, archiveNote);
+    String portalUserEmail = "release-reader-" + UUID.randomUUID() + "@example.test";
+    browserPage.navigate(path(ADMIN_ROUTE));
+    new AdminUsersPage(browserPage)
+        .createActiveUser(portalUserEmail, BrowserTestAccounts.USER_PASSWORD);
+
+    try (BrowserActor administrator = new BrowserActor(testBrowser);
+        BrowserActor portalUser = new BrowserActor(testBrowser)) {
+      administrator.login(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
+      new UserMenu(administrator.browserPage).selectTestLanguage();
+      administrator.browserPage.navigate(path(NEWS_ROUTE));
+      assertReleaseAudience(administrator.browserPage, "0.2.3", true, dashboardNote);
+      assertReleaseAudience(
+          administrator.browserPage, archiveVersion, true, operationsNote, archiveNote);
+
+      portalUser.login(portalUserEmail, BrowserTestAccounts.USER_PASSWORD);
+      UserMenu portalUserMenu = new UserMenu(portalUser.browserPage);
+      portalUserMenu.selectTestLanguage();
+      portalUser.browserPage.navigate(path(NEWS_ROUTE));
+      assertReleaseAudience(portalUser.browserPage, "0.2.3", false, dashboardNote);
+      assertReleaseAudience(
+          portalUser.browserPage, archiveVersion, false, operationsNote, archiveNote);
+
+      UiTexts alternateTexts = languages()[0];
+      portalUserMenu.selectLanguage(alternateTexts.language());
+      assertThat(portalUser.browserPage.locator("#portal-news-releases"))
+          .hasAttribute("lang", alternateTexts.language());
+      String translatedOperationsNote = german ? "Operational notes" : "Hinweise zum Betrieb";
+      assertReleaseAudience(
+          portalUser.browserPage, archiveVersion, false, translatedOperationsNote);
+      assertSessionCannotDownload(portalUser.browserContext, operationsDownloadUrl);
+    }
+  }
+
+  private String assertReleaseAudience(
+      Page releasePage, String version, boolean administrative, String... restrictedNotes)
+      throws IOException {
+    Locator releases = releasePage.locator("#portal-news-releases");
+    Locator currentRelease = releases.locator(".cosmos-news-release");
+    Locator releaseRegion = currentRelease;
+    Locator noteRegion = releases.locator(":scope > :not(.cosmos-news-archive-section)");
+    if (!currentRelease.locator("vaadin-badge").innerText().endsWith(" " + version)) {
+      Locator versionBadge =
+          releasePage
+              .locator("vaadin-badge")
+              .filter(new Locator.FilterOptions().setHasText(version));
+      releaseRegion =
+          releases
+              .locator("vaadin-details")
+              .filter(new Locator.FilterOptions().setHas(versionBadge));
+      if (!Boolean.TRUE.equals(releaseRegion.evaluate("element => element.opened"))) {
+        releaseRegion.locator("vaadin-details-summary").click();
+      }
+      assertThat(releaseRegion).hasJSProperty("opened", true);
+      noteRegion = releaseRegion;
+    }
+
+    Locator downloadButton = releaseRegion.locator("vaadin-button[data-download-url]");
+    Download download = releasePage.waitForDownload(downloadButton::click);
+    assertNull(download.failure());
+    String downloadText = Files.readString(download.path());
+    assertTrue(downloadText.contains("Version " + version));
+    for (String restrictedNote : restrictedNotes) {
+      Locator note = noteRegion.getByText(restrictedNote);
+      if (administrative) {
+        assertThat(note).isVisible();
+      } else {
+        assertThat(note).hasCount(0);
+      }
+      assertEquals(administrative, downloadText.contains(restrictedNote));
+    }
+    assertFalse(downloadText.contains("audience: admin"));
+    return downloadButton.getAttribute("data-download-url");
   }
 
   private void assertReleaseDownload(
@@ -335,8 +423,13 @@ public class PresentationBrowserTest extends BrowserFixture {
         testBrowser.newContext(
             new Browser.NewContextOptions()
                 .setBaseURL(System.getProperty("browser.tests.baseUrl")))) {
-      Page anonymousPage = anonymous.newPage();
-      Response response = anonymousPage.navigate(downloadUrl);
+      assertSessionCannotDownload(anonymous, downloadUrl);
+    }
+  }
+
+  private void assertSessionCannotDownload(BrowserContext context, String downloadUrl) {
+    try (Page downloadPage = context.newPage()) {
+      Response response = downloadPage.navigate(downloadUrl);
       assertNull(response.headers().get("content-disposition"));
       assertFalse(response.headers().getOrDefault("content-type", "").startsWith("text/markdown"));
     }

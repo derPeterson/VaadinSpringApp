@@ -2,8 +2,7 @@
 
 ## Laufende Planung
 
-- [ ] Die offenen Arbeitspakete im Plan zur
-  [Dashboard-Verfeinerung](docs/planung/dashboard-verfeinerung.md) abschließen.
+- [ ] [Release 0.3.0 und Folgeumsetzung](docs/planung/nachtauftrag-0.3.0.md) abarbeiten.
 
 ## Zurückgestellte Planungen
 

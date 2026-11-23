@@ -121,7 +121,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 7 |
 | `duration-custom-field` | 2FA-Inaktivitätsdauer am Smartphone mit Einheitenauswahl, Speichern mit 2FA, Eingabefehler und geschütztem Entwurf beim Neuladen | 1 |
 | `avatar-group` | Empfängervorschau mit Tastatur, Suche und größerer Empfängerliste am Smartphone | 1 |
-| `queue-cleanup-appearance` | Erreichbare Warnung und vier Abbruchwege der manuellen Bereinigung am Smartphone | 1 |
+| `queue-cleanup-appearance` | Warnung und Abbruch der manuellen Bereinigung sowie Filter und Aktualisieren im Bereinigungsverlauf am Smartphone | 2 |
 | `infrastructure` | Startseite, Bilder, Loginformular, Mailpit-Erreichbarkeit und HTTPS-/HTTP-Grenze | 4 |
 | `https-night` | Infrastruktur und gespeicherte Anmeldung über echten Chromium- und Anwendungsneustart | 7 |
 | `authentication` | Admin-/Benutzerlogin, Fehler einschließlich Weiterleitungen, Gastzugriff und Logout | 8 |
@@ -186,8 +186,8 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `configuration-field-help` | Feldhilfen in Konfiguration, Anmeldeanbietern und 2FA-Regeln | 5 |
 | `operations` | Persistenz ohne Bootstrap, zwei eigene SMTP-Ziele und echte begrenzte Transportfehler mit einem kurzen Testintervall | 3 |
 | `operations-and-maintenance` | Infrastruktur, Neustart und SMTP sowie Wartungsmodus mit allen Rollen | 16 |
-| `mail-queue-resolution` | Echte SMTP-Ablehnung und Antwortabbruch, Mindestfrist, wartende Übernahme ohne zweiten Klick, Rechteentzug und Queue-Reiter | 8 |
-| `mail-and-configuration` | Vollständige Klassen für Konfiguration, Mailtest und Bearbeitung ungeklärter Mailaufträge | 24 |
+| `mail-queue-resolution` | Echte SMTP-Ablehnung und Antwortabbruch, Mindestfrist, wartende Übernahme ohne zweiten Klick, Rechteentzug, Queue-Reiter und Bereinigungsverlauf | 9 |
+| `mail-and-configuration` | Vollständige Klassen für Konfiguration, Mailtest und Bearbeitung ungeklärter Mailaufträge | 25 |
 | `queue-full-run` | Echter laufender SMTP-Versand, Vormerkung und Abschluss ohne zweiten Klick. Stapelgrenzen prüft der Persistenztest. | 1 |
 | `background-variants` | Gemeinsamer Hintergrund in Besucherbereich, Portal und Administration auf Desktop und Smartphone. Parallaxe und reduzierte Bewegung bei der Anmeldung sowie der echte Link zur Registrierung | 3 |
 | `admin-mail` | Formularfehler und echte mehrzeilige Unicode-SMTP-Mail, Feldhilfen und Sprachwechsel ohne Versand | 2 |
