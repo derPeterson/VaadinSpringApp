@@ -7,77 +7,10 @@ in [Anwendung](../anwendung.md#administration).
 
 ## „Was ist neu?“ abschließen
 
-Rollenfilter, Kennzeichnung, Archiv und Download sind umgesetzt und mit den
-gezielten JUnit-Tests geprüft. Das kompakte Badge und das Schraubenschlüssel-Icon
-sind umgesetzt und stehen zur gemeinsamen Sichtung.
-
-### Vereinbarter Umfang
-
-„Was ist neu?“ bleibt eine gemeinsame Seite im eingeloggten Portal. Ohne
-Administrationsrechte sind dort die allgemeinen Release-Notizen sichtbar.
-Admins und Superadmins sehen zusätzlich die Einträge zur Administration.
-
-Die Reihenfolge lautet **Highlights**, **Weitere Verbesserungen** und optional
-**Hinweise zum Betrieb**. In gemischten Abschnitten kennzeichnet ein kleines
-Badge „Administration“ die betroffenen Einträge. Die Beschriftung kommt aus
-dem Textkatalog und die Farbe aus den vorhandenen System-Violett-Tokens.
-Titel und Text behalten ihren normalen Stil. Bei den Betriebshinweisen genügt
-die Abschnittsüberschrift.
-
-Für die visuelle Nacharbeit das Badge „Administration“ wie das Versionsbadge
-mit den üblichen eckigen Cosmos-Badge-Kanten gestalten. Größe S (22 px) und
-System-Violett verwenden. In nummerierten Einträgen der aktuellen Ausgabe und
-im Archiv folgt das Badge mit kleinem Abstand auf den letzten Satz in derselben
-Zeile. Bei wenig Platz bricht es als Ganzes in die nächste Zeile um.
-
-In den Highlight-Karten steht das Badge linksbündig mit Space S (8 px)
-Abstand unter der Beschreibung.
-
-Für die Überschrift „Hinweise zum Betrieb“ das freigegebene
-Schraubenschlüssel-Icon (`AppIcon.WRENCH`) in Primärfarbe einsetzen. Das gilt
-für die aktuelle Ausgabe und das Archiv.
-
-Betriebshinweise beschreiben für Admins relevante Auswirkungen, etwa ein
-geändertes Verhalten bei der Bereinigung der E-Mail-Queue. Interne Arbeitspakete
-wie die Browser-Testoptimierung gehören in „Technische Änderungen“ und
-„Technical changes“ im Changelog. Diese Abschnitte bleiben im Repository.
-
-### Umsetzung
-
-1. **Changelog vorbereiten.** Administrative Highlights und Verbesserungen
-   in beiden Sprachen mit `<!-- audience: admin -->` markieren. Die vorhandenen
-   Nav-Icon-Angaben beibehalten. Den Abschnitt „Hinweise zum Betrieb“
-   beziehungsweise „Operational notes“ für Admins im Release-Format ergänzen.
-   Vorhandene Notizen einschließlich Archiv durchsehen. Bei 0.2.3 das Highlight
-   zum Admin-Dashboard kennzeichnen und die gemischte Einleitung so formulieren,
-   dass sie auch mit den allgemeinen Notizen allein verständlich ist.
-2. **Sichtbarkeit serverseitig anwenden.** Die vorhandene Rollenprüfung für
-   Admin und Superadmin verwenden. `PortalReleaseNotes` wählt die sichtbaren
-   Inhalte pro Rolle und Sprache aus, bevor Einträge an die Portalansicht
-   gelangen. Eine Ausgabe ohne sichtbare Notizen für dieses Konto überspringen.
-   Die jüngste sichtbare Ausgabe steht oben, die weiteren finden sich im Archiv.
-3. **Darstellung und Download anbinden.** Dieselbe Auswahl für aktuelle Ausgabe,
-   Archiv und Markdown-Download verwenden. Leere Abschnitte weglassen. In den
-   gemischten Abschnitten das vorhandene Badge-Styling in System-Violett nutzen.
-   Beim Download die Berechtigung serverseitig berücksichtigen, auch bei einem
-   direkten Aufruf. Redaktionelle Markierungen bleiben im Changelog.
-4. **Release-Ablauf ergänzen.** Format, Beispiele und Sichtbarkeit in der
-   Release-Anleitung dokumentieren. Vor `prepare` die deutsch-englischen
-   Zielgruppenmarkierungen und Nav-Icons der Highlights abgleichen.
-
-### Abnahme
-
-- Mit normalen Portal-, Admin- und Superadmin-Konten prüfen, welche Inhalte
-  in der aktuellen Ausgabe, im Archiv und im Markdown-Download auf Deutsch
-  und Englisch erscheinen. Auch direkten Download und Sprachwechsel abdecken.
-- Bestehende JUnit-Tests um gemischte, rein administrative und rein technische
-  Ausgaben ergänzen. Prüfen, dass die jüngste sichtbare Ausgabe korrekt gewählt
-  wird und leere Abschnitte entfallen. Den bestehenden Browserablauf `NEWS-01`
-  bei Freigabe gezielt für die sichtbare Rollenunterscheidung nutzen.
-- Nach der visuellen Nacharbeit das kompakte Badge in Karten und Listen sowie
-  den Schraubenschlüssel noch einmal gemeinsam ansehen. Die betroffenen
-  JUnit-Tests und die offene Browserprüfung auf Deutsch und Englisch für den
-  Abschluss berücksichtigen.
+„Was ist neu?“ ist fachlich und visuell abgenommen. Die Rollenfilterung für
+Ansicht, Archiv und Download ist in der [Anwendung](../anwendung.md#was-ist-neu)
+beschrieben. Der gezielte DE-/EN-Browsernachtest steht noch aus.
+[Testbedarf](../testbedarf.md#browser-tests)
 
 ## Ticketauswahl in der Wiederherstellungsanfrage aufheben
 

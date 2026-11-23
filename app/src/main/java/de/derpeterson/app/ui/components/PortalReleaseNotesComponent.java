@@ -46,6 +46,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 /** Stellt die neueste Ausgabe ausführlich dar und bietet ältere Ausgaben zum Aufklappen an. */
 public class PortalReleaseNotesComponent extends VerticalLayout {
   private static final String DOWNLOAD_URL_ATTRIBUTE = "data-download-url";
+  private static final AppIcon HIGHLIGHTS_ICON = AppIcon.LUCIDE_SPARKLES;
   private static final List<AppIcon> DIGIT_ICONS =
       List.of(
           AppIcon.NUMBER_ZERO,
@@ -194,7 +195,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
   }
 
   private void showHighlights(String heading, List<Highlight> highlights) {
-    H3 highlightsHeading = buildSectionHeading(AppIcon.LUCIDE_SPARKLES, heading);
+    H3 highlightsHeading = buildSectionHeading(HIGHLIGHTS_ICON, heading);
     highlightsHeading.addClassName("cosmos-news-latest-section-heading");
     Div highlightsGrid = new Div();
     highlightsGrid.addClassName("cosmos-news-highlight-grid");
@@ -372,7 +373,7 @@ public class PortalReleaseNotesComponent extends VerticalLayout {
               .toList();
       archiveContentLayout.add(
           buildArchiveSection(
-              buildSectionHeading(AppIcon.SPARKLES, featuredRelease.highlightsHeading()),
+              buildSectionHeading(HIGHLIGHTS_ICON, featuredRelease.highlightsHeading()),
               buildNumberedList(archiveHighlights, true)));
     }
     if (!featuredRelease.improvementsHeading().isEmpty()) {

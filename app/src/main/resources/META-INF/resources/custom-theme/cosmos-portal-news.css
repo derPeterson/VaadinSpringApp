@@ -93,11 +93,6 @@
     height: var(--cosmos-icon-size-m);
 }
 
-.cosmos-news-view .cosmos-news-latest-section-heading > vaadin-icon {
-    width: var(--cosmos-icon-size-s);
-    height: var(--cosmos-icon-size-s);
-}
-
 .cosmos-news-view .cosmos-news-highlight-grid {
     display: grid;
     width: 100%;
@@ -181,8 +176,8 @@
 
 .cosmos-news-view .cosmos-news-list-number > vaadin-icon {
     flex: none;
-    width: var(--cosmos-icon-size-m);
-    height: var(--cosmos-icon-size-m);
+    width: var(--cosmos-icon-size-s);
+    height: var(--cosmos-icon-size-s);
 }
 
 .cosmos-news-view .cosmos-news-archive-title {

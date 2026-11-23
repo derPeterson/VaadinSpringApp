@@ -9,9 +9,10 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
 
 - **Portalneuigkeiten nach Rolle:** `NEWS-01` um die Sichtbarkeit für normale
   Portalnutzer, Admins und Superadmins erweitern. Aktuelle Ausgabe, Archiv
-  und Markdown-Download zeigen je Sprache dieselbe Auswahl. Warnhinweise für
-  den Betrieb sind nur für Administrationskonten sichtbar. Offen bis zur
-  gezielten DE-/EN-Browserprüfung.
+  und Markdown-Download zeigen auch nach einem Sprachwechsel dieselbe Auswahl.
+  Hinweise zum Betrieb bleiben Administrationskonten vorbehalten. Ein direkter
+  Download berücksichtigt die aktuelle Berechtigung. Offen bis zur gezielten
+  DE-/EN-Browserprüfung.
 - **Eigene Wiederherstellungsanfragen:** Im vorhandenen Ablauf der
   Wiederherstellungsanleitung bei schmaler Smartphone-Breite prüfen, dass
   Zurück-Pfeil, „Anfrage schließen“ und „Aktualisieren“ bei einem offenen

@@ -236,6 +236,11 @@ Angemeldete Benutzer finden die Release-Notizen zwischen **Startseite** und
 Notizen Highlights und weitere Verbesserungen, erscheinen sie als Karten und
 nummerierte Liste. Frühere Ausgaben lassen sich einzeln aufklappen.
 
+Admins und Superadmins sehen zusätzlich die für die Administration bestimmten
+Einträge und den Abschnitt **Hinweise zum Betrieb**, sofern Einträge vorliegen.
+In gemischten Abschnitten kennzeichnet das Badge **Administration** die
+entsprechenden Einträge. Dieselbe Auswahl gilt im Archiv und beim Download.
+
 **Herunterladen** liefert die jeweilige Ausgabe in der gewählten Portalsprache
 als Markdown-Datei. Der Button steht bei der neuesten Ausgabe im Kopf und bei
 früheren Ausgaben unter den aufgeklappten Notizen. Ein Release zeigt seine eigene

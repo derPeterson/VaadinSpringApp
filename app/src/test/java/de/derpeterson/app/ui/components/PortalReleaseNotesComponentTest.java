@@ -246,7 +246,7 @@ class PortalReleaseNotesComponentTest {
                 .flatMap(Component::getChildren)
                 .filter(SvgIcon.class::isInstance))
         .extracting(icon -> icon.getElement().getAttribute("src"))
-        .containsExactly(AppIcon.SPARKLES.getSource(), AppIcon.CLIPBOARD_LIST.getSource());
+        .containsExactly(AppIcon.LUCIDE_SPARKLES.getSource(), AppIcon.CLIPBOARD_LIST.getSource());
 
     List<OrderedList> numberedLists =
         archiveSectionChildren.stream()

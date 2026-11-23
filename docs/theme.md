@@ -852,8 +852,16 @@ zugängliche Namen und gegebenenfalls Tooltips.
 - Lucide ist das reguläre Set; Tabler ergänzt gewählte Motive wie Cloud-Lock,
   Formularschutz, Schrittnummern und Ticket-/Terminalsymbole.
 - Die gerahmten Tabler-Ziffern 0 bis 9 stehen als `AppIcon.NUMBER_ZERO` bis
-  `AppIcon.NUMBER_NINE` zur Verfügung. Die Portalneuigkeiten setzen mehrstellige
-  Listenpositionen aus diesen Ziffernicons zusammen.
+  `AppIcon.NUMBER_NINE` zur Verfügung. In den Portalneuigkeiten ist jedes
+  Ziffernicon 16 × 16 px groß. Mehrstellige Nummern setzen sich aus diesen
+  Ziffernicons zusammen.
+- Die Abschnitts-Icons in „Was ist neu?“ sind 20 × 20 px groß. Die aktuelle
+  Ausgabe und das Archiv verwenden für „Highlights“ `AppIcon.LUCIDE_SPARKLES`.
+  „Hinweise zum Betrieb“ verwendet `AppIcon.WRENCH`. Die Größen stehen in
+  `cosmos-portal-news.css`.
+- In „Was ist neu?“ nutzt das Badge „Administration“ Größe S und System-Violett.
+  In gemischten Abschnitten folgt es auf den Listentext oder steht mit Space S
+  unter der Beschreibung einer Highlight-Karte.
 - SVGs und Lizenzen liegen unter `icons/lucide/` und `icons/tabler/`; kein CDN oder zusätzliches Icon-JavaScript.
 - Native Komponentenicons bleiben grundsätzlich erhalten. Der Dauerbaustein hat
   eigene freigegebene Lucide-Masken für Löschen und Schrittaktionen.
