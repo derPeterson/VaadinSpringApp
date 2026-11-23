@@ -118,10 +118,11 @@ public class MailQueueResolutionBrowserTest extends BrowserFixture {
     UiActions.complete(browserPage, openFilters::click);
     Locator fromDate = historyDateField(uiTexts.getAdminQueueHistoryFrom());
     Locator untilDate = historyDateField(uiTexts.getAdminQueueHistoryUntil());
-    LocalDate date = LocalDate.now();
-    fromDate.fill(uiTexts.dateInput(date.minusDays(1)));
+    // Ein zukünftiger Zeitraum bleibt auch mit früheren Läufen desselben Workers leer.
+    LocalDate tomorrow = LocalDate.now().plusDays(1);
+    fromDate.fill(uiTexts.dateInput(tomorrow));
     fromDate.press("Tab");
-    untilDate.fill(uiTexts.dateInput(date.plusDays(1)));
+    untilDate.fill(uiTexts.dateInput(tomorrow.plusDays(1)));
     untilDate.press("Tab");
     Locator untilTime = historyDateField(uiTexts.getAdminQueueHistoryUntilTime());
     untilTime.fill("2300");

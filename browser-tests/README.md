@@ -161,7 +161,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `account-settings` | Profil speichern, Sprachwahl, Formularentwürfe, Bildwechsel, Status, Deaktivierung und Löschung mit tatsächlichen Bestätigungen | 13 |
 | `account-lifecycle` | Einzelvalidierungen, kanonisierte Dubletten, unverifizierte Anfrage und altes Resetformular | 5 |
 | `account-behavior` | Vollständige Kontoklassen für Profil, Sicherheit, Verifikation der E-Mail-Änderung und Kontolebenszyklus | 22 |
-| `presentation` | Sprachwechsel, gespeicherte Sprache, schmale Registrierung mit Datumeingabe/Kalenderauswahl und Tastaturlogin | 5 |
+| `presentation` | Sprachwechsel, gespeicherte Sprache, schmale Registrierung mit Datumeingabe/Kalenderauswahl, Tastaturlogin und Release-Notizen mit Download | 6 |
 | `token-configuration` | Je Tokenfeld einen ungültigen Wert ablehnen, die Mindestdauer speichern und beide Zustände nach Neuladen prüfen | 4 |
 | `user-management` | Konten anlegen, suchen und bearbeiten. Filter, Pagination, Löschung und geändertes Passwort mit echten UI-Aktionen prüfen. | 17 |
 | `user-administration` | Vollständige Klassen für Benutzerrechte, Verwaltung, Filter und Anwesenheitsstatus | 27 |
@@ -271,7 +271,8 @@ Threadparallelität mit gemeinsamem Fixture nicht als Ersatz aktivieren.
 
 Die Suite `operations` verwendet zusätzlich ein zweites eigenes Mailpit ohne
 Hostports. Sie prüft den Wechsel der SMTP-Konfiguration ohne Neustart sowie echte
-Verbindungsfehler mit Retry und terminalem Ende. Anwendungsneustarts verwenden
+Verbindungsfehler über einen geschlossenen Port des eigenen Mailpit mit Retry
+und terminalem Ende. Anwendungsneustarts verwenden
 dieselbe eigene Datenbank und deaktivieren Bootstrap ausdrücklich.
 
 `mail-queue-resolution` verwendet einen eigenen kurzlebigen SMTP-Testdienst, der

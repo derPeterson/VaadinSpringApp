@@ -23,6 +23,8 @@ import io.qameta.allure.Feature;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
@@ -43,6 +45,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class RestartAndSmtpBrowserTest extends BrowserFixture {
   private static final Duration RETRY_DELAY = Duration.ofSeconds(20);
   private static final Duration RETRY_OBSERVATION = RETRY_DELAY.plusSeconds(6);
+  private static final String CLOSED_MAILPIT_PORT = "1";
 
   @Order(1)
   @Test
@@ -110,10 +113,10 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
   @DisplayName("OPS-02/03: Echter SMTP-Verbindungsfehler mit Wiederanlauf oder terminalem Ende")
   @Description(
       """
-      1. Im eigenen Worker genau eine Wiederholung mit 20 Sekunden Abstand einstellen und Mailpit stoppen.
+      1. Im eigenen Worker genau eine Wiederholung mit 20 Sekunden Abstand einstellen und einen geschlossenen Mailpit-Port auswählen.
       2. Konto über Registrierung anlegen; Verbindungsfehler und Queue-ID im eigenen Log nachweisen.
-      3. Wiederanlaufvariante: Mailpit starten, Versand abwarten und Aktivierungslink benutzen.
-      4. Ausfallvariante: zweiten Versuch und terminalen Status nachweisen, dann App/Mailpit starten.
+      3. Wiederanlaufvariante: regulären Mailpit-Port wiederherstellen, Versand abwarten und Aktivierungslink benutzen.
+      4. Ausfallvariante: zweiten Versuch und terminalen Status nachweisen, dann Mailpit-Port wiederherstellen und die Anwendung neu starten.
       5. Einen weiteren vollen Retryzeitraum beobachten: eine Zustellung bzw. keine terminale Mail.
       **Erwartet:** Begrenzte echte Transportversuche, keine doppelte oder terminal erneuerte Zustellung.
       """)
@@ -127,22 +130,27 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
     settings.enter(retryLimitLabel, "1");
     settings.enterSeconds(retryDelayLabel, BigDecimal.valueOf(RETRY_DELAY.toSeconds()));
     settings.save();
+    settings.open(AdminConfigGroup.SMTP);
+    String portLabel = uiTexts.getAdminConfigEntryMailPort();
+    String originalPort = settings.value(portLabel);
     String email = "smtp-outage-" + UUID.randomUUID() + "@example.test";
     // Gruppe 1 enthält ausschließlich die numerische Queue-ID der festen Retry-Logzeile.
     Pattern retry = Pattern.compile("Email retry scheduled: queueId=(\\d+), attempt=1 of 2");
-    java.util.Set<String> earlierQueues = new java.util.HashSet<>();
+    Set<String> earlierQueues = new HashSet<>();
     Matcher earlier = retry.matcher(BrowserTestRunner.testApplicationLogs());
     while (earlier.find()) {
       earlierQueues.add(earlier.group(1));
     }
+    boolean restartAttempted = false;
     try {
-      new UserMenu(browserPage).requestSignOut();
-      BrowserTestRunner.setTestMailpitAvailable(false);
-      RegistrationPage registration = new RegistrationPage(browserPage);
-      registration.open();
-      registration.fillValid(email, BrowserTestAccounts.USER_PASSWORD);
-      registration.submit();
-      registration.assertSubmitted(email);
+      saveSmtpPort(settings, portLabel, CLOSED_MAILPIT_PORT);
+      try (BrowserActor registeringActor = new BrowserActor(testBrowser)) {
+        RegistrationPage registration = new RegistrationPage(registeringActor.browserPage);
+        registration.open();
+        registration.fillValid(email, BrowserTestAccounts.USER_PASSWORD);
+        registration.submit();
+        registration.assertSubmitted(email);
+      }
       AtomicReference<String> queue = new AtomicReference<>();
       awaitCondition(
           () -> {
@@ -163,15 +171,19 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
                     .contains("Email permanently failed: queueId=" + queueId + ", attempts=2"),
             90_000);
       }
-      BrowserTestRunner.setTestMailpitAvailable(true);
+      saveSmtpPort(settings, portLabel, originalPort);
       if (recover) {
         awaitCondition(() -> countMessages(email, false) == 1, 90_000);
-        MailpitInbox inbox = new MailpitInbox(browserContext);
-        try (com.microsoft.playwright.Page activation =
-            inbox.openVerificationLink(inbox.awaitVerificationMail(email))) {
-          assertTrue(activation.url().startsWith(System.getProperty("browser.tests.baseUrl")));
+        try (BrowserActor activatingActor = new BrowserActor(testBrowser)) {
+          MailpitInbox inbox = new MailpitInbox(activatingActor.browserContext);
+          try (com.microsoft.playwright.Page activation =
+              inbox.openVerificationLink(inbox.awaitVerificationMail(email))) {
+            assertTrue(activation.url().startsWith(System.getProperty("browser.tests.baseUrl")));
+          }
         }
       } else {
+        new UserMenu(browserPage).requestSignOut();
+        restartAttempted = true;
         BrowserTestRunner.restartTestApplication();
       }
       // Ein eingestelltes Wiederholungsintervall plus ein vollständiger Queue-Takt.
@@ -183,14 +195,24 @@ public class RestartAndSmtpBrowserTest extends BrowserFixture {
 
       assertEquals(recover ? 1 : 0, countMessages(email, false));
     } finally {
-      BrowserTestRunner.setTestMailpitAvailable(true);
-      browserPage.navigate(de.derpeterson.browsertests.BrowserRoutes.path(""));
-      settings = admin();
+      if (restartAttempted) {
+        settings = admin();
+      }
+      settings.open(AdminConfigGroup.SMTP);
+      if (!originalPort.equals(settings.value(portLabel))) {
+        saveSmtpPort(settings, portLabel, originalPort);
+      }
       settings.open(AdminConfigGroup.QUEUE);
       settings.enter(retryLimitLabel, originalRetryLimit);
       settings.enterSeconds(retryDelayLabel, originalRetryDelay);
       settings.save();
     }
+  }
+
+  private void saveSmtpPort(AdminConfigurationPage settings, String label, String port) {
+    settings.enter(label, port);
+    settings.save();
+    assertThat(settings.input(label)).hasValue(port);
   }
 
   private void sendAndAssertTarget(boolean secondary) throws Exception {

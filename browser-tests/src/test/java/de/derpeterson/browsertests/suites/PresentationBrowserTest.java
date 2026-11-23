@@ -405,7 +405,11 @@ public class PresentationBrowserTest extends BrowserFixture {
   private void assertReleaseDownload(
       Locator releaseRegion, Locator downloadButton, String displayedTitle, String language)
       throws IOException {
-    String versionLabel = releaseRegion.locator("vaadin-badge").innerText();
+    String versionLabel =
+        releaseRegion
+            .locator(
+                ":is(.cosmos-news-release-metadata, .cosmos-news-archive-summary) vaadin-badge")
+            .innerText();
     String version = versionLabel.substring(versionLabel.lastIndexOf(' ') + 1);
     String expectedFileName = "release-notes-%s-%s.md".formatted(version, language);
 

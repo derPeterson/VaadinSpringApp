@@ -823,15 +823,6 @@ public final class BrowserTestRunner {
     restartTestApplication();
   }
 
-  /** Ausschließlich der Maildienst des aktiven eigenen Workers; keine fremden Dienste. */
-  public static void setTestMailpitAvailable(boolean available) throws Exception {
-    BrowserTestRunner browserTestRunner = ownedRunner();
-    browserTestRunner.command(
-        available
-            ? browserTestRunner.withCompose("up", "-d", "--no-deps", "--wait", "mailpit")
-            : browserTestRunner.withCompose("stop", "mailpit"));
-  }
-
   public static String testApplicationLogs() throws Exception {
     BrowserTestRunner browserTestRunner = ownedRunner();
     return browserTestRunner.command(

@@ -3,13 +3,16 @@ package de.derpeterson.browsertests.suites;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static de.derpeterson.app.config.AppRouteConstants.ADMIN_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.HOME_ROUTE;
+import static de.derpeterson.app.config.AppRouteConstants.LOGIN_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
+import com.microsoft.playwright.TimeoutError;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -36,7 +39,7 @@ public class SessionSecurityBrowserTest extends BrowserFixture {
       1. Eigenes zweites Administratorkonto über die Oberfläche anlegen und separat anmelden.
       2. Dort ein neues Benutzerformular vollständig ausfüllen, noch nicht speichern; Sperre/Löschung auch mit Remember-me.
       3. Als ursprünglicher Admin Rolle entziehen, Konto sperren bzw. löschen.
-      4. Rollenentzug: automatische Weiterleitung auf Home bei erhaltenem Login, altes Formular verschwindet. Bei Sperre alten Speichern-Button anklicken: 401. Bei Löschung meldet Vaadin die entfernte Sitzung als abgelaufen.
+      4. Rollenentzug: automatische Weiterleitung auf Home bei erhaltenem Login, altes Formular verschwindet. Bei Sperre alten Speichern-Button anklicken: 401. Bei Löschung endet die Sitzung entweder durch Push mit der Loginmaske oder beim alten Callback mit sessionExpired.
       5. Bei Sperre/Löschung geschützte Seite neu aufrufen: Login. Als ursprünglicher Admin nach dem Probe-Konto suchen.
       **Erwartet:** Der alte privilegierte Callback wird verweigert, Probe-Konto fehlt tatsächlich.
       Die Neuanmeldung bleibt auch mit gespeichertem Login ohne HTTP-500-Antwort erreichbar.
@@ -86,22 +89,15 @@ public class SessionSecurityBrowserTest extends BrowserFixture {
         assertEquals(0, serverErrors.get(), "Der Rechtewechsel darf keinen Serverfehler auslösen.");
         return;
       }
-      Response deniedResponse =
-          browserActor.browserPage.waitForResponse(
-              response ->
-                  response.url().startsWith(System.getProperty("browser.tests.baseUrl"))
-                      && (change.equals("delete")
-                          ? response.request().method().equals("POST")
-                              && response.url().contains("v-r=uidl")
-                          : response.status() == 401),
-              stale.saveButton()::click);
-
       if (change.equals("delete")) {
-        assertEquals(200, deniedResponse.status());
-        assertTrue(
-            deniedResponse.text().contains("\"sessionExpired\":true"),
-            "Der alte Callback muss die bereits gelöschte Sitzung erkennen.");
+        assertDeletedSessionRejected(browserActor.browserPage, stale);
       } else {
+        Response deniedResponse =
+            browserActor.browserPage.waitForResponse(
+                response ->
+                    response.url().startsWith(System.getProperty("browser.tests.baseUrl"))
+                        && response.status() == 401,
+                stale.saveButton()::click);
         assertEquals(401, deniedResponse.status());
       }
 
@@ -119,6 +115,33 @@ public class SessionSecurityBrowserTest extends BrowserFixture {
 
       assertThat(users.emailCells(probe)).hasCount(0);
     }
+  }
+
+  private void assertDeletedSessionRejected(Page page, AdminUserDialog stale) {
+    if (!urlPattern(LOGIN_ROUTE).matcher(page.url()).matches()) {
+      try {
+        Response rejectedCallback =
+            page.waitForResponse(
+                response ->
+                    response.url().startsWith(System.getProperty("browser.tests.baseUrl"))
+                        && response.request().method().equals("POST")
+                        && response.url().contains("v-r=uidl"),
+                new Page.WaitForResponseOptions().setTimeout(5_000),
+                () -> stale.saveButton().click(new Locator.ClickOptions().setTimeout(5_000)));
+        assertEquals(200, rejectedCallback.status());
+        assertTrue(
+            rejectedCallback.text().contains("\"sessionExpired\":true"),
+            "Der alte Callback muss die bereits gelöschte Sitzung erkennen.");
+        return;
+      } catch (TimeoutError callbackTimeout) {
+        // Push kann das Formular zwischen URL-Prüfung und Klick schließen.
+        if (!urlPattern(LOGIN_ROUTE).matcher(page.url()).matches()) {
+          throw callbackTimeout;
+        }
+      }
+    }
+    new LoginPage(page).assertFormVisible();
+    assertThat(stale.root()).hasCount(0);
   }
 
   private AdminUsersPage admin() {
