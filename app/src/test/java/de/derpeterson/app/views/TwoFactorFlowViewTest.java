@@ -36,6 +36,7 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.masterdetaillayout.MasterDetailLayout;
 import com.vaadin.flow.component.notification.Notification;
@@ -328,17 +329,21 @@ class TwoFactorFlowViewTest {
           .sendTicketRecoveryInstructions(mockHttpRequest, ticket.id(), ticket.version());
       assertTicketValidationMessage(
           developmentAccount
+              ? switchedTexts.getSupportInstructionsRetryAfter(60)
+              : switchedTexts.getSupportInstructionsMailRetryAfter(60));
+      NotificationHelper notificationHelper = NotificationHelper.getInstance();
+      Span deliveryTitleSpan =
+          assertInstanceOf(
+              Span.class, ReflectionTestUtils.getField(notificationHelper, "titleText"));
+      assertEquals(
+          developmentAccount
               ? switchedTexts.getSupportInstructionsRecorded()
-                  + "\n"
-                  + switchedTexts.getSupportInstructionsRetryAfter(60)
-              : switchedTexts.getSupportQueued()
-                  + "\n"
-                  + switchedTexts.getSupportInstructionsMailRetryAfter(60));
+              : switchedTexts.getSupportQueued(),
+          deliveryTitleSpan.getText());
       Notification deliveryNotification =
           assertInstanceOf(
               Notification.class,
-              ReflectionTestUtils.getField(
-                  NotificationHelper.getInstance(), "currentNotification"));
+              ReflectionTestUtils.getField(notificationHelper, "currentNotification"));
       assertEquals(60_000, deliveryNotification.getDuration());
     }
   }

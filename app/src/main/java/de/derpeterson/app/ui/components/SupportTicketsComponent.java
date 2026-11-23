@@ -2014,15 +2014,13 @@ public final class SupportTicketsComponent extends VerticalLayout {
     long cooldownSeconds = INSTRUCTION_COOLDOWN.toSeconds();
     NotificationHelper.getInstance()
         .showTextNotification(
-            null,
+            developmentAccount
+                ? messageProperties::getSupportInstructionsRecorded
+                : messageProperties::getSupportQueued,
             () ->
                 developmentAccount
-                    ? messageProperties.getSupportInstructionsRecorded()
-                        + "\n"
-                        + messageProperties.getSupportInstructionsRetryAfter(cooldownSeconds)
-                    : messageProperties.getSupportQueued()
-                        + "\n"
-                        + messageProperties.getSupportInstructionsMailRetryAfter(cooldownSeconds),
+                    ? messageProperties.getSupportInstructionsRetryAfter(cooldownSeconds)
+                    : messageProperties.getSupportInstructionsMailRetryAfter(cooldownSeconds),
             Math.toIntExact(INSTRUCTION_COOLDOWN.toMillis()),
             NotificationHelper.NotificationType.NORMAL);
   }
