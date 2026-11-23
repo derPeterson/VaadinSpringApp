@@ -989,8 +989,8 @@ Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
 bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
 Formatierungshilfe im eingebauten HugeRTE-Dialog. Dort führt ein Button zur
 Tastaturhilfe, die auch per `Alt + 0` erreichbar ist. Die Schreibfläche und die
-Leiste mit dem Ziehgriff wechseln
-beim Überfahren gemeinsam zur Hover-Farbe der TextArea. Das graue X zum Leeren
+Leiste mit dem Ziehgriff wechseln beim Überfahren gemeinsam zur Hover-Farbe der
+TextArea. Das graue X zum Leeren
 wird beim Überfahren heller und steht bei vorhandenem Text am
 rechten Rand der Schreibfläche. Mit Ankerpositionierung folgt es deren oberer
 Kante, sonst bleibt es unten rechts oberhalb des Ziehgriffs. Der eingebaute
@@ -999,6 +999,8 @@ oder Pfeiltasten. Ohne Maus verwendet der Editor wie die TextArea die native
 Größenänderung des Browsers per `resize: vertical`. Der Linkhinweis verwendet
 dieselbe Typografie wie der Klartexthinweis im Mailtest und hebt die
 Beispielnummer hervor.
+Das HugeRTE-Vollbild nutzt die sichtbare Browserfläche und bleibt im selben
+Editor. Die Rückkehr über das Vollbildsymbol oder Escape erhält den Entwurf.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
 Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten

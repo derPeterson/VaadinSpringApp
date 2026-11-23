@@ -48,6 +48,8 @@ aussagekräftigen deutschen Nachricht committen.
   bleiben in der Vorschau und im gespeicherten Text formatiert.
 - [x] Die Tastaturhilfe ist aus der Formatierungshilfe und per `Alt + 0`
   erreichbar. Sie zeigt die Kürzel des Editors für das verwendete System.
+- [x] Vollbild über die obere Werkzeugleiste ergänzt. Der Entwurf bleibt beim
+  Wechsel erhalten. `Esc` beendet den Vollbildmodus in der Schreibfläche.
 - [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
   `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen

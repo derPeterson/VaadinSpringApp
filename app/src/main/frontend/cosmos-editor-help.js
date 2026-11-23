@@ -86,23 +86,27 @@ function openFormatHelp(editor, texts) {
 
 function registerKeyboardHelp(editor, title) {
   const { primary, shift, alt } = modifierKeys(editor);
+  const shortcuts = [
+    ['Bold', `${primary} + B`],
+    ['Italic', `${primary} + I`],
+    ['Underline', `${primary} + U`],
+    ['Select all', `${primary} + A`],
+    ['Undo', `${primary} + Z`],
+    ['Redo', `${primary} + ${shift} + Z`],
+    ['Insert/edit link', `${primary} + K`],
+    ['Focus to toolbar', `${alt} + F10`],
+    ['Open help dialog', `${alt} + 0`]
+  ];
+  if (editor.hasPlugin('fullscreen')) {
+    shortcuts.push(['Fullscreen', `${primary} + ${shift} + F`]);
+  }
   editor.plugins.help.addTab({
     name: 'cosmosshortcuts',
     title,
     items: [{
       type: 'table',
       header: ['Action', 'Shortcut'],
-      cells: [
-        ['Bold', `${primary} + B`],
-        ['Italic', `${primary} + I`],
-        ['Underline', `${primary} + U`],
-        ['Select all', `${primary} + A`],
-        ['Undo', `${primary} + Z`],
-        ['Redo', `${primary} + ${shift} + Z`],
-        ['Insert/edit link', `${primary} + K`],
-        ['Focus to toolbar', `${alt} + F10`],
-        ['Open help dialog', `${alt} + 0`]
-      ]
+      cells: shortcuts
     }]
   });
 }

@@ -23,6 +23,7 @@ import org.vaadin.hugerte.ValueChangeMode;
 @StyleSheet("custom-theme/cosmos-rich-text.css")
 @JsModule("./cosmos-link-dialog.js")
 @JsModule("./cosmos-editor-help.js")
+@JsModule("./cosmos-editor-fullscreen.js")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
   private static final String TICKET_LINK_EXAMPLE = "[#10001]";
@@ -177,7 +178,10 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.setRawConfig(
         """
         { text_patterns: window.cosmosEditorTextPatterns,
-          init_instance_callback: window.cosmosConfigureEditorLinks }
+          init_instance_callback(editor) {
+            window.cosmosConfigureEditorLinks(editor);
+            window.cosmosConfigureEditorFullscreen(editor);
+          } }
         """);
     editor.setWidthFull();
     editor.setHeight("auto");
@@ -186,11 +190,13 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configure("elementpath", false);
     editor.configureResize(ResizeDirection.VERTICALLY);
     // Der Bindestrich kennzeichnet ein bereits lokal registriertes HugeRTE-Plugin.
-    editor.configure("plugins", "lists", "link", "table", "help", "-cosmosformathelp");
+    editor.configure(
+        "plugins", "lists", "link", "table", "help", "fullscreen", "-cosmosformathelp");
+    editor.configure("fullscreen_native", false);
     editor.configure("help_tabs", new String[] {"cosmosshortcuts"});
     editor.configure(
         "toolbar",
-        "undo redo | blocks | bold italic underline strikethrough | removeformat | cosmosformathelp",
+        "undo redo | blocks | bold italic underline strikethrough | removeformat | fullscreen cosmosformathelp",
         "bullist numlist | alignleft aligncenter alignright | link table | blockquote");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");

@@ -176,6 +176,16 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     fill: currentColor;
 }
 
+.cosmos-rich-editor .tox.tox-hugerte.tox-fullscreen {
+    border-radius: 0;
+    resize: none;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte.tox-fullscreen .tox-statusbar,
+.cosmos-rich-editor .cosmos-rich-editor-control:has(.tox-hugerte.tox-fullscreen) > .cosmos-rich-editor-clear {
+    display: none;
+}
+
 @media (any-hover: none) {
     /* Ohne Maus übernimmt wie bei der TextArea der Ziehgriff des Browsers. */
     .cosmos-rich-editor-control {
