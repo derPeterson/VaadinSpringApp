@@ -7,22 +7,6 @@ Die Umsetzung beginnt auf Basis von `0.3.1-SNAPSHOT` im Branch
 Abgeschlossene Arbeitspakete reviewen, passend prüfen und mit einer
 aussagekräftigen deutschen Nachricht committen.
 
-## Cosmos-Hintergrund diagnostizieren
-
-- Die fehlenden Sternschnuppen und wandernden Lichtpunkte am Anmeldebildschirm
-  in Chrome und Edge auf dem Rechner untersuchen. Browser-Einstellung für
-  reduzierte Bewegung, laufende Animationen und sichtbare Bereiche prüfen.
-  Die Untersuchung am Rechner gehört zum Auftrag.
-- Wenn der Zugriff scheitert, wenige gezielte neue Versuche mit den verfügbaren
-  Browsern unternehmen. Scheitert der Zugriff weiterhin oder bleibt die Ursache
-  unklar, die Szene in einer isolierten Testumgebung mit frischem Browserprofil
-  prüfen. Mit und ohne reduzierte Bewegung vergleichen, ob die bewegten Elemente
-  dort sichtbar werden. Für den isolierten Browserlauf gilt ebenfalls
-  `runs.directory`.
-- Ergebnis pro Umgebung festhalten. Bleibt die Ursache offen, den Fehlerpunkt
-  für die gemeinsame Diagnose erhalten und mit dem nächsten Arbeitspaket
-  weiterarbeiten.
-
 ## Backend für allgemeine Tickets
 
 - `support_tickets`, `support_replies` und die vorhandene Lesestatus-Struktur
