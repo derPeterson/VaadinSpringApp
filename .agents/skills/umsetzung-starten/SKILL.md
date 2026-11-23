@@ -53,9 +53,10 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
 - Rückmeldungen und neue konkrete Wünsche gehören zum laufenden Feature. Nur bei
   wesentlicher Umfangs-/Vertragsänderung Auswirkungen und nötige Entscheidung ansprechen.
   Keine neue Planfreigabe für jede kleine bereits beauftragte UI-Korrektur verlangen.
-- Den Plan auf den heutigen offenen Stand bringen. Erledigte technische Schritte
-  entfernen; offene gemeinsame Prüfung oder nächste Pakete bleiben erhalten. Nach
-  Teilumsetzung berichten, was fertig ist und was auf Rückmeldung wartet.
+- Den aktuellen Stand je Arbeitspaket und vereinbartem Prüfschritt im Plan
+  festhalten. Erledigte und abgenommene Punkte dort bis zum Abschluss der
+  Umsetzung stehen lassen. Kurz zusammenfassen, was geändert und geprüft wurde
+  und welche gemeinsame Abnahme aussteht. Geänderte Projekt-Skills benennen.
 
 ## 3. Freigegebenen Umfang umsetzen und prüfen
 
@@ -96,7 +97,7 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
 
 - Technisch fertige Pakete als solche melden, nicht eigenmächtig das gesamte Feature
   schließen. Bei UI auf die gemeinsame Funktions-, Bedienungs- und Designabnahme warten.
-  Der Feature-Plan bleibt bis dahin mit den tatsächlich offenen Schritten bestehen.
+  Der Feature-Plan zeigt bis zum Abschluss die Ergebnisse und offenen Schritte.
 - Ein ausdrücklicher Mergeauftrag nach main gilt bereits als Benutzerabnahme und
   Abschlussauftrag. Nicht zusätzlich „Umsetzung abgeschlossen“ verlangen. Bei einem
   anderen Zielbranch nicht automatisch den endgültigen Featureabschluss annehmen,
@@ -117,7 +118,7 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
 - Bei fachlicher Benutzerabnahme `CHANGELOG.md` unter `Unreleased` auf Deutsch
   und Englisch nach den [Regeln für Release-Notizen](../../../docs/releases.md#notizen-und-artefakt)
   ergänzen. Daraus keinen automatischen Versionswechsel oder Releaseauftrag ableiten.
-- Nach Benutzerabnahme featurebezogene Provisorien, nachweislich überflüssigen Code,
+- Nach Abnahme der gesamten Umsetzung featurebezogene Provisorien, nachweislich überflüssigen Code,
   Ressourcen und erledigte Plan-/TODO-Verweise bereinigen. Keine pauschale Bereinigung
   fremder Bereiche. Wichtige offene Folgefunktionen nach TODO, Testlücken in den Testbedarf
   übernehmen; danach den erledigten Feature-Plan löschen. Gültige Fach-/Bedienungsdoku aktualisieren.

@@ -7,22 +7,48 @@ Die Umsetzung beginnt auf Basis von `0.3.1-SNAPSHOT` im Branch
 Abgeschlossene Arbeitspakete reviewen, passend prüfen und mit einer
 aussagekräftigen deutschen Nachricht committen.
 
-## Cosmos-Editor gemeinsam abnehmen
+## Stand des Nachtauftrags
 
-Bedienung und Gestaltung des Editors in Mitteilungen,
-Wiederherstellungsanfragen und Ticketantworten gemeinsam sichten. Besonders
-die Werkzeugleiste und den Linkdialog im Smartphone-Layout prüfen.
-Der [Funktionsumfang](../anwendung.md#formatierte-mitteilungen-und-tickettexte)
-steht in der Anwendungsdokumentation.
+- [x] **Release 0.3.0** lokal getaggt. JUnit, Browser-Vollrunde
+  in DE und EN sowie Sonar abgeschlossen. `main` steht auf `0.3.1-SNAPSHOT`.
+  Ergebnisse im [Prüfstand](../status.md).
+- [x] Den **Cosmos-Hintergrund** untersucht. Die Animationen liefen in frischen
+  Chrome- und Edge-Profilen. Die offene Diagnose für das persönliche Profil
+  steht in [BUGS.md](../../BUGS.md).
+- [x] Im **Backend für allgemeine Tickets** mehrere offene Tickets pro Konto
+  sowie Anlegen, Lesen, Antworten und Schließen mit Eigentümer- und Adminrechten
+  umgesetzt. Gezielte JUnit-Tests bestanden. Die spätere Oberfläche steht im
+  [TODO](../../TODO.md#künftige-anwendungsfunktionen).
+- [x] Den **Cosmos-Editor** für Mitteilungen, Wiederherstellungsanfragen und
+  Ticketantworten eingebunden. Gezielte JUnit-Tests sowie Browserprüfungen in
+  DE und EN bestanden. Details stehen beim
+  [Funktionsumfang](../anwendung.md#formatierte-mitteilungen-und-tickettexte).
+- [x] Die **Agenten-Anleitungen** in `AGENTS.md` und sechs Projekt-Skills mit
+  Zwischenüberschriften gegliedert. Betroffen waren `aenderungen-pruefen`,
+  `branch-lokal-mergen` samt `references/nachpruefung.md`, `grosse-testrunde`,
+  `release-erstellen`, `sonar-bereinigen` und `umsetzung-starten`.
+  Commit `95593544` enthält die Gliederung.
+- [x] In der **Tooltip-Bestandsaufnahme** 49 Stellen bewertet und für drei
+  Empfehlungen Smartphone-Screenshots mit Entwürfen erstellt.
 
-## Tooltip-Vorschläge gemeinsam sichten
+## Gemeinsame Sichtung und Folgearbeiten
 
-Für diese Empfehlungen liegen Smartphone-Screenshots und Vorschauen vor:
-
-- **35. Benutzerkonten:** Den relativen Aktivitätswert antippbar machen, damit
-  sich Datum und Uhrzeit mit dem Aktivitätsfilter abgleichen lassen.
-- **40. Mailtest:** Den aktuellen SMTP-Status beim Antippen des Badges als
-  Klartext anzeigen, damit er unabhängig von Farbe und Hover lesbar ist.
+- [ ] Bedienung und Gestaltung des **Cosmos-Editors** gemeinsam abnehmen,
+  insbesondere Werkzeugleiste und Linkdialog auf dem Smartphone.
+- [ ] Mehrere offene **allgemeine Tickets** und die zugehörigen Zugriffsrechte
+  gemeinsam durchgehen.
+- [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation
+  bei Überlauf in die zentrierte Ansicht. Auf Desktop, Tablet und Smartphone
+  abgenommen.
+  Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
+- [x] In **„Was ist neu?“** steht das Administrationsbadge mit dem Abstand der
+  Highlights in einer eigenen Zeile unter dem Eintrag.
+- [ ] Bei **Punkt 35** den relativen Aktivitätswert in der Benutzerverwaltung
+  antippbar machen, damit sich Datum und Uhrzeit mit dem Aktivitätsfilter
+  abgleichen lassen.
+- [ ] Bei **Punkt 40** den aktuellen SMTP-Status im Mailtest beim Antippen
+  des Badges als Klartext anzeigen, damit er unabhängig von Farbe und Hover
+  lesbar ist.
 
 Die Empfehlungen gemeinsam anhand der Screenshots sichten. Freigegebene
 Änderungen mit Vorher-Nachher-Bildern prüfen.

@@ -305,6 +305,9 @@ Backend und sinnvolle JUnit-Regressionen umsetzen. Bei UI-Funktionen vorhandene
 Vaadin-/Cosmos-Komponenten integrieren und die Oberfläche gemeinsam verfeinern.
 Technisch fertig bedeutet noch keine gemeinsame UI-Abnahme. Kleine Folgeänderungen
 bleiben Teil desselben Features; ein Zwischencommit beendet es nicht.
+Der laufende Plan hält je Paket das Ergebnis, den Stand der vereinbarten Prüfungen
+und eine gegebenenfalls offene Benutzerabnahme fest. Erledigte Punkte bleiben bis
+zum Abschluss sichtbar.
 
 Browserbedarf zentral festhalten; weder Browser- noch Gesamtrunden automatisch starten.
 Größere Zusatzentscheidungen abstimmen. Bei fachlichem Abschluss gültige Dokumentation

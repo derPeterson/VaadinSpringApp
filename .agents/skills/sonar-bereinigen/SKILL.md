@@ -62,9 +62,10 @@ hat Vorrang. Das Anlegen oder Prüfen dieses Skills ist kein Sonar-Auftrag.
 - Zusammengehörige Hinweise zu fachlichen Paketen bündeln: Ziel, Finding-IDs/Anzahlen,
   Priorität, Änderung, Tests, Aufwand/Risiken, Abhängigkeiten und Entscheidungsbedarf.
   Keine künstlichen Pakete pro Einzelzeile und keine unnötige Architekturaufteilung.
-- Plan unter `docs/planung/sonar-pakete.md` aktuell halten. Er enthält nur offene oder
-  wartende Arbeiten; erledigte Schritte nach belegter Abnahme entfernen. Keinen zweiten
-  aktiven Plan unbesehen überschreiben. Nur-Analyse endet hier mit kurzem Bericht.
+- Plan unter `docs/planung/sonar-pakete.md` aktuell halten. Erledigte Pakete und
+  Prüfschritte bis zum Abschluss der Bereinigung mit Ergebnis und Abnahmestand
+  erhalten. Keinen zweiten aktiven Plan unbesehen überschreiben. Nur-Analyse endet
+  hier mit kurzem Bericht.
 
 ## 3. Ausführen oder Entscheidungen zurückstellen
 

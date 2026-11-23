@@ -54,7 +54,7 @@
   Zwischencommit erstellt weder automatisch eine neue Version noch einen Release.
   Format und Sichtbarkeit: [Release-Notizen](docs/releases.md#notizen-und-artefakt).
 
-### Bugs, Testbedarf und offene Pläne
+### Bugs, Testbedarf und laufende Pläne
 
 - Vor der Planung neuer Arbeiten `BUGS.md` lesen. Die Datei enthält bestätigte offene
   Anwendungsfehler, kurz nach Dringlichkeit sortiert
@@ -70,11 +70,15 @@
   beim Ersetzen übernehmen, auch wenn sie nicht erneut aufgetreten oder geprüft worden
   sind; Reproduktion, Erwartung/Ist und nötigen Nachtest erhalten. Kein Berichtsbackup
   oder automatisches Archiv erforderlich; Git enthält die Entwicklungsgeschichte.
-- `docs/planung/` enthält nur offene vereinbarte Arbeiten. Bei Abschluss aktuelle
-  Fachdokumentation pflegen und erledigten Plan samt TODO-/Dokumentationsverweisen
-  entfernen, außer der Benutzer wünscht ausdrücklich etwas anderes. Bei Teilumsetzung
-  offene Schritte erhalten; danach leere Planordner entfernen. Im Entwicklungsstadium
-  kein automatisches Planarchiv anlegen.
+- Während einer laufenden Umsetzung bleiben Arbeitspakete und vereinbarte Prüfschritte
+  unter `docs/planung/` sichtbar, auch wenn sie erledigt oder abgenommen sind.
+  Pro Paket knapp festhalten, was geändert und geprüft wurde und ob eine Benutzerabnahme
+  offen ist. Bei Änderungen an Agenten-Anleitungen die betroffenen Skills benennen.
+  Für offene automatisierte Prüfungen auf `docs/testbedarf.md` verweisen.
+- Erst beim Abschluss der gesamten Umsetzung die aktuelle Fachdokumentation pflegen
+  und den erledigten Plan samt TODO-/Dokumentationsverweisen entfernen, außer der
+  Benutzer wünscht ausdrücklich etwas anderes. Leere Planordner entfernen.
+  Im Entwicklungsstadium kein automatisches Planarchiv anlegen.
 
 ## 4. Architektur und technische Grundlage
 
