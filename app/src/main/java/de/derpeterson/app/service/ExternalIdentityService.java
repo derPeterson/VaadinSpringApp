@@ -27,7 +27,10 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.session.SessionInformation;
@@ -43,6 +46,12 @@ import org.springframework.util.Assert;
 @Service
 @RequiredArgsConstructor
 public class ExternalIdentityService {
+  // H2 meldet den benannten Constraint ggf. mit Schema-Präfix und Indexzusatz.
+  private static final Pattern LINK_UNIQUE_CONSTRAINT =
+      Pattern.compile(
+          "(?:[a-z0-9_]+\\.)?uk_external_(?:subject|user_provider)(?: index [a-z0-9_.]+(?: on .*)?)?",
+          Pattern.CASE_INSENSITIVE);
+
   private final ExternalIdentityRepository externalIdentityRepository;
   private final UserRepository userRepository;
   private final VerificationService verificationService;
@@ -54,6 +63,16 @@ public class ExternalIdentityService {
   private final AdminRolePolicy rolePolicy;
 
   public record SignInSummary(RegistrationChannel registration, Set<SignInMethod> available) {}
+
+  public static final class LinkUnavailable extends AccessDeniedException {
+    public LinkUnavailable() {
+      this(null);
+    }
+
+    private LinkUnavailable(Throwable cause) {
+      super("External account could not be linked", cause);
+    }
+  }
 
   private record Unlinked(
       String identity, String previousVersion, String newVersion, Set<SignInMethod> remaining) {}
@@ -136,9 +155,28 @@ public class ExternalIdentityService {
             .findByProviderAndIssuerAndSubject(
                 evidence.provider(), evidence.issuer(), evidence.subject())
             .isPresent()) {
-      throw new AccessDeniedException("Provider already connected");
+      throw new LinkUnavailable();
     }
-    add(user, evidence);
+    try {
+      add(user, evidence);
+    } catch (DataIntegrityViolationException failure) {
+      if (isLinkConflict(failure)) {
+        throw new LinkUnavailable(failure);
+      }
+      throw failure;
+    }
+  }
+
+  private static boolean isLinkConflict(DataIntegrityViolationException failure) {
+    for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+      if (cause instanceof ConstraintViolationException constraintViolation
+          && "23505".equals(constraintViolation.getSQLState())
+          && constraintViolation.getConstraintName() != null
+          && LINK_UNIQUE_CONSTRAINT.matcher(constraintViolation.getConstraintName()).matches()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Behält nur die aktuelle Sitzung mit nachweislich weiter nutzbarem Anmeldeweg. */

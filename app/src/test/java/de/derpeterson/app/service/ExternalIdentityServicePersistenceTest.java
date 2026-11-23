@@ -48,7 +48,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -417,7 +416,7 @@ class ExternalIdentityServicePersistenceTest {
                 externalIdentityService.link(
                     user.getId(), user.getAccessVersion(), evidence("microsoft", "shared", false));
                 return true;
-              } catch (AccessDeniedException | DataIntegrityViolationException _) {
+              } catch (ExternalIdentityService.LinkUnavailable _) {
                 return false;
               }
             }));

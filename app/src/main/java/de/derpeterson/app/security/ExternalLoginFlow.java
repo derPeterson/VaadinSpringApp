@@ -10,6 +10,7 @@ import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorEnrollment;
 import de.derpeterson.app.security.mfa.TwoFactorPolicies;
 import de.derpeterson.app.service.ExternalIdentityService;
+import de.derpeterson.app.service.ExternalIdentityService.LinkUnavailable;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -59,6 +60,7 @@ public class ExternalLoginFlow {
   public enum ProofProblem {
     FRESH_AUTHENTICATION_REQUIRED,
     IDENTITY_MISMATCH,
+    GOOGLE_LINK_UNAVAILABLE,
     UNAVAILABLE
   }
 
@@ -66,7 +68,11 @@ public class ExternalLoginFlow {
     private final ProofProblem problem;
 
     public ProofRejected(ProofProblem problem) {
-      super(problem.name());
+      this(problem, null);
+    }
+
+    private ProofRejected(ProofProblem problem, Throwable cause) {
+      super(problem.name(), cause);
       this.problem = problem;
     }
 
@@ -420,7 +426,14 @@ public class ExternalLoginFlow {
       throw new AccessDeniedException("Account access changed");
     }
     if (attempt.mode() == Mode.LINK) {
-      completeLink(request, attempt, evidence);
+      try {
+        completeLink(request, attempt, evidence);
+      } catch (LinkUnavailable failure) {
+        if (GOOGLE.equals(attempt.provider())) {
+          throw new ProofRejected(ProofProblem.GOOGLE_LINK_UNAVAILABLE, failure);
+        }
+        throw failure;
+      }
       return;
     }
     validateAccountProof(attempt, evidence, user);

@@ -371,7 +371,13 @@ class AccountViewTest {
 
   @ParameterizedTest
   @ValueSource(
-      strings = {"FRESH_AUTHENTICATION_REQUIRED", "IDENTITY_MISMATCH", "UNAVAILABLE", "unknown"})
+      strings = {
+        "FRESH_AUTHENTICATION_REQUIRED",
+        "IDENTITY_MISMATCH",
+        "GOOGLE_LINK_UNAVAILABLE",
+        "UNAVAILABLE",
+        "unknown"
+      })
   void failedExternalConfirmationStaysInSecurityAndTranslatesItsNotification(
       String externalErrorCode) {
     enterAccountRoute("?tab=security&external_error=" + externalErrorCode);
@@ -405,6 +411,7 @@ class AccountViewTest {
             case "FRESH_AUTHENTICATION_REQUIRED" ->
                 messageProperties.getExternalProofFreshRequired();
             case "IDENTITY_MISMATCH" -> messageProperties.getExternalProofIdentityMismatch();
+            case "GOOGLE_LINK_UNAVAILABLE" -> messageProperties.getExternalGoogleLinkUnavailable();
             default -> messageProperties.getExternalError();
           };
 

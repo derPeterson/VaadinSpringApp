@@ -55,6 +55,7 @@ final class ExternalProofNotice {
         switch (proofProblem) {
           case FRESH_AUTHENTICATION_REQUIRED -> messageProperties::getExternalProofFreshRequired;
           case IDENTITY_MISMATCH -> messageProperties::getExternalProofIdentityMismatch;
+          case GOOGLE_LINK_UNAVAILABLE -> messageProperties::getExternalGoogleLinkUnavailable;
           case UNAVAILABLE -> messageProperties::getExternalError;
         };
 

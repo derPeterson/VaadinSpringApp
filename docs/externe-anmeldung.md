@@ -171,6 +171,10 @@ E-Mail-Adresse verknüpft niemals automatisch ein bestehendes Konto. Dazu zuerst
 im bestehenden Konto anmelden und unter **Sicherheit → Anmeldeanbieter**
 den zusätzlichen Anbieter bewusst verbinden.
 
+Eine Google-Identität kann jeweils mit einem Portalkonto verbunden sein. Bei
+einem Konflikt bittet das Portal darum, ein anderes Google-Konto auszuwählen.
+Die Rückmeldung enthält keine Zuordnungsdetails.
+
 Bei einer neuen externen Registrierung werden Namen und Kontaktadresse bestätigt
 oder ergänzt. Die im Abschlussformular gewählte Oberflächensprache wird als
 Kontosprache gespeichert. Ein Portalpasswort ist nicht erforderlich. Neue Konten erhalten

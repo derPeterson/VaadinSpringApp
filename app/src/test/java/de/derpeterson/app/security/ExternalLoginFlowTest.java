@@ -2,7 +2,9 @@ package de.derpeterson.app.security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,6 +32,7 @@ import de.derpeterson.app.security.mfa.TwoFactorEnrollment;
 import de.derpeterson.app.security.mfa.TwoFactorPolicies;
 import de.derpeterson.app.security.mfa.TwoFactorPolicy;
 import de.derpeterson.app.service.ExternalIdentityService;
+import de.derpeterson.app.service.ExternalIdentityService.LinkUnavailable;
 import jakarta.persistence.EntityManager;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -207,6 +210,36 @@ class ExternalLoginFlowTest {
         () ->
             externalLoginFlow.authorize(
                 mockHttpRequest, ownerUserEntity, Purpose.LINK_MICROSOFT, true));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "microsoft"})
+  void linkConflictUsesAnActionableNoticeOnlyForGoogle(String provider) {
+    signedIn();
+    Purpose linkPurpose = provider.equals("google") ? Purpose.LINK_GOOGLE : Purpose.LINK_MICROSOFT;
+    externalLoginFlow.confirmPassword(mockHttpRequest, "own-password", linkPurpose);
+    externalLoginFlow.beginLink(mockHttpRequest, provider, Locale.GERMAN);
+    externalLoginFlow.bindAuthorization(mockHttpRequest, provider, "link-state");
+    mockHttpRequest.setParameter("state", "link-state");
+    LinkUnavailable linkUnavailable = new LinkUnavailable();
+    doThrow(linkUnavailable).when(externalIdentityService).link(eq(1L), any(), any());
+
+    AccessDeniedException rejection =
+        assertThrows(
+            AccessDeniedException.class,
+            () ->
+                externalLoginFlow.complete(
+                    mockHttpRequest, mockHttpResponse, oidc(provider, "linked", Instant.now())));
+
+    if (provider.equals("google")) {
+      assertEquals(
+          ProofProblem.GOOGLE_LINK_UNAVAILABLE,
+          assertInstanceOf(ProofRejected.class, rejection).problem());
+    } else {
+      assertSame(linkUnavailable, rejection);
+    }
+    verify(transactionManager).rollback(any());
+    assertNull(mockHttpResponse.getRedirectedUrl());
   }
 
   @ParameterizedTest

@@ -1265,6 +1265,10 @@ public class MessageTexts {
     return getTranslation("external.proof.identity_mismatch");
   }
 
+  public String getExternalGoogleLinkUnavailable() {
+    return getTranslation("external.google.link.unavailable");
+  }
+
   public String getExternalProofUnavailable() {
     return getTranslation("external.proof.unavailable");
   }
