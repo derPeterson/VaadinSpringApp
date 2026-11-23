@@ -24,7 +24,6 @@ import de.derpeterson.browsertests.pages.NotificationComposePage;
 import de.derpeterson.browsertests.pages.RegistrationPage;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Feature;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -124,13 +123,18 @@ public class FormLayoutsBrowserTest extends BrowserFixture {
     if (viewportWidth <= 600) {
       ActionGridChecks.assertAtMobileWidths(
           browserPage,
-          () -> {
-            for (Locator buttonLocator :
-                List.of(notificationComposePage.review(), notificationComposePage.send())) {
+          () ->
               ActionGridChecks.assertButtonsFillColumn(
-                  buttonLocator.locator("xpath=.."), buttonLocator);
-            }
-          });
+                  notificationComposePage.review().locator("xpath=.."),
+                  notificationComposePage.review()));
+      notificationComposePage.everyone().setChecked(true);
+      notificationComposePage.draft("Layout review", "Preview action layout");
+      ActionGridChecks.assertAtMobileWidths(
+          browserPage,
+          () ->
+              ActionGridChecks.assertButtonsFillColumn(
+                  notificationComposePage.send().locator("xpath=.."),
+                  notificationComposePage.editDraft().or(notificationComposePage.send())));
     }
 
     AdminUsersPage adminUsersPage = new AdminUsersPage(browserPage);

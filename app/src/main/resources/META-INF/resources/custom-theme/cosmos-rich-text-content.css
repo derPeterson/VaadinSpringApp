@@ -1,4 +1,9 @@
 /* Gilt für das isolierte Editor-Dokument und für fertige Textabschnitte. */
+/* Dasselbe Farbschema wie am iframe hält den Dokumenthintergrund transparent. */
+html:has(> body.mce-content-body) {
+    color-scheme: dark;
+}
+
 :is(body.mce-content-body, .cosmos-formatted-text) {
     color: inherit;
     font-family: var(--cosmos-font-family);
@@ -10,7 +15,7 @@
 body.mce-content-body {
     margin: var(--cosmos-space-m);
     padding-inline-end: var(--cosmos-control-height);
-    background: var(--cosmos-color-input);
+    background: transparent;
     color: var(--cosmos-text-color);
 }
 

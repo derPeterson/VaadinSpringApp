@@ -1184,35 +1184,18 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
         gap: var(--cosmos-space-s);
     }
 }
-vaadin-app-layout.cosmos-reference-admin .admin-notification-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-    gap: 20px;
-    width: 100%;
-    align-items: start;
-}
-vaadin-app-layout.cosmos-reference-admin .admin-notification-preview-card {
-    position: sticky;
-    top: 0;
-}
 vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose {
     gap: 0;
 }
 vaadin-app-layout.cosmos-reference-admin
     .cosmos-notification-compose
-    > :is(
-        .cosmos-notification-compose-selection,
-        .cosmos-notification-compose-recipient-field,
-        .cosmos-notification-compose-field,
-        vaadin-text-field
-    ) {
-    padding: 0 24px;
+    > :is(.cosmos-notification-compose-selection, .cosmos-notification-compose-field) {
+    padding-inline: var(--cosmos-space-2xl);
     box-sizing: border-box;
     margin: 0 0 20px;
 }
-/* !important: übersteuert den Abstand der gemeinsamen Compose-Regeln (per Vergleich geprüft). */
 vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-selection {
-    padding-top: 24px !important;
+    padding-block-start: var(--cosmos-space-2xl);
 }
 vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-everyone::part(checkbox) {
     align-self: center;
@@ -1284,12 +1267,12 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-status[dat
 vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-status[data-state="warning"] {
     color: var(--cosmos-warning-color);
 }
-/* Formulargasse, Labelzeile und der 1-px-Feldrahmen zählen zur Textposition. */
+/* Labelzeile, Feldrahmen und innerer Abstand bestimmen die Textposition. */
 vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-summary {
-    inset-inline-start: 39px;
+    inset-inline-start: 15px;
     inset-block-start: 23px;
     height: var(--cosmos-input-height);
-    max-width: calc(100% - 109px);
+    max-width: calc(100% - 61px);
     font: var(--cosmos-font-weight-regular) var(--cosmos-input-font-size)/var(--cosmos-line-height-m)
         var(--cosmos-font-family);
 }
@@ -1445,7 +1428,7 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-
 @media (max-width: 600px) {
     vaadin-app-layout.cosmos-reference-admin
         .cosmos-admin-section--notifications
-        :is(#admin-notifications-preview, #admin-notifications-send) {
+        :is(#admin-notifications-preview, #admin-notifications-edit-draft, #admin-notifications-send) {
         width: 100%;
         min-width: 0;
         min-height: var(--cosmos-control-height);
@@ -1454,7 +1437,7 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-
     }
     vaadin-app-layout.cosmos-reference-admin
         .cosmos-admin-section--notifications
-        :is(#admin-notifications-preview, #admin-notifications-send)::part(label) {
+        :is(#admin-notifications-preview, #admin-notifications-edit-draft, #admin-notifications-send)::part(label) {
         overflow-wrap: anywhere;
     }
     vaadin-app-layout.cosmos-reference-admin .cosmos-admin-section--notifications .cosmos-panel-header {
@@ -1469,20 +1452,11 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-
     }
     vaadin-app-layout.cosmos-reference-admin
         .cosmos-notification-compose
-        > :is(
-            .cosmos-notification-compose-selection,
-            .cosmos-notification-compose-recipient-field,
-            .cosmos-notification-compose-field,
-            vaadin-text-field
-        ) {
-        padding-inline: 16px;
+        > :is(.cosmos-notification-compose-selection, .cosmos-notification-compose-field) {
+        padding-inline: var(--cosmos-space-l);
     }
     vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-selection {
-        padding-top: 16px !important;
-    }
-    vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-summary {
-        inset-inline-start: 31px;
-        max-width: calc(100% - 93px);
+        padding-block-start: var(--cosmos-space-l);
     }
     vaadin-app-layout.cosmos-reference-admin
         .cosmos-admin-section--notifications
@@ -1615,14 +1589,6 @@ vaadin-app-layout.cosmos-reference-admin .admin-history-note > span:last-child {
     text-align: right;
 }
 
-@media (max-width: 1100px) {
-    vaadin-app-layout.cosmos-reference-admin .admin-notification-columns {
-        grid-template-columns: 1fr;
-    }
-    vaadin-app-layout.cosmos-reference-admin .admin-notification-preview-card {
-        position: static;
-    }
-}
 @media (max-width: 767px) {
     vaadin-app-layout.cosmos-reference-admin .cosmos-topbar {
         padding: 0 16px;
@@ -1698,22 +1664,6 @@ vaadin-app-layout.cosmos-reference-admin .admin-reference-page-heading {
 vaadin-app-layout.cosmos-reference-admin .admin-reference-page-heading .cosmos-section-header {
     margin: 0;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-preview-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 12px;
-    min-height: 210px;
-    color: var(--cosmos-text-secondary-color);
-    font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
-}
-vaadin-app-layout.cosmos-reference-admin .admin-preview-empty > vaadin-icon {
-    width: 28px;
-    height: 28px;
-    color: var(--cosmos-primary-text-color);
-}
-
 /* !important: hidden muss jede display-Regel der Bausteine schlagen. */
 vaadin-app-layout.cosmos-reference-admin [hidden],
 .admin-reference-drawer [hidden] {

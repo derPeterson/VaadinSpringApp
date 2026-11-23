@@ -660,6 +660,19 @@ vaadin-dialog.cosmos-notification-dialog::part(overlay) {
     align-items: stretch;
 }
 
+.cosmos-notification-compose-selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--cosmos-space-xl);
+}
+
+@media (max-width: 767px) {
+    .cosmos-notification-compose-selection {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .cosmos-notification-delivery,
 .cosmos-mail-delivery {
     display: inline-flex;
@@ -816,8 +829,13 @@ vaadin-app-layout.cosmos-reference-admin
     display: none;
 }
 
-/* !important: blendet den Platzhalter gegenüber der Aura-Platzhalterfarbe sicher aus. */
-.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box > input::placeholder {
+/* Das Suchfeld füllt die Höhe innerhalb des Feldrahmens. */
+.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box > input {
+    block-size: calc(var(--cosmos-input-height) - 2 * var(--cosmos-border-width));
+}
+
+/* !important: Außerhalb der Suche zeigt die Zusammenfassung den aktuellen Stand. */
+.cosmos-notification-compose-recipient-field vaadin-multi-select-combo-box:not([focused]) > input::placeholder {
     color: transparent !important;
 }
 
@@ -844,8 +862,10 @@ vaadin-app-layout.cosmos-reference-admin
     font-weight: var(--cosmos-font-weight-bold);
 }
 
-/* Bei einer Suchtexteingabe bleibt das native Eingabefeld vollständig bedienbar. */
+/* Beim Suchen zeigt das Feld den nativen Platzhalter oder den eingegebenen Text. */
 
+.cosmos-notification-compose-recipient-field:has(> vaadin-multi-select-combo-box[focused])
+    > .cosmos-notification-compose-recipient-summary,
 .cosmos-notification-compose-recipient-field:has(> vaadin-multi-select-combo-box > input:not(:placeholder-shown))
     > .cosmos-notification-compose-recipient-summary {
     display: none;

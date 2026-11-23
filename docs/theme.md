@@ -361,6 +361,10 @@ Auch „Alle Benutzer“ im Benachrichtigungsentwurf verwendet einen nativen
 Switch. Beschriftung und Untertext entsprechen den Optionen im Benutzerdialog:
 Titel mit Gewicht 500, Hinweis in kleiner sekundärer Schrift mit Gewicht 400. Er verändert die Auswahl für
 die nächste Vorschau; die Freigabe zum Senden entsteht weiterhin erst durch Prüfung.
+Auf Desktop und Tablet steht der Switch links vom Empfängerfeld. Auf Smartphones
+stehen beide untereinander. Die Anordnung steht in `cosmos-notifications.css`.
+Bei Fokus zeigt das Empfängerfeld die Suche, außerhalb davon die Anzahl der
+ausgewählten Konten.
 
 **Zentrales Switch-Grundstyling:** `cosmos-theme.css` gestaltet alle nativen
 `vaadin-switch` direkt, auch in ausgelagerten Overlays. Eine zusätzliche Klasse
@@ -941,6 +945,7 @@ Gestaltung: `cosmos-notifications.css`, Klassen `cosmos-recipient-*`.
 
 Native Tooltips verwenden eine dunkle Fläche ohne Pfeil, feinen Rahmen und kleine
 helle Schrift. Tokens: `--cosmos-tooltip-*`; Gestaltung: `cosmos-theme.css`.
+Die Werkzeughinweise von HugeRTE übernehmen dieselben Tokens in `cosmos-rich-text.css`.
 Der `ConfigInfoButton` öffnet die rechte Feldhilfe im `AdminSidePanelDialog`.
 
 Erklärungen, die auch auf Touchscreens für die Bedienung nötig sind, stehen
@@ -973,13 +978,17 @@ Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger 
 Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
 HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
 äußeren Fokusrahmen. Die Werkzeuge behalten einen sichtbaren Tastaturfokus.
-Bei wenig Platz lassen sich weitere Werkzeuge darunter einblenden. Das X zum
-Leeren steht bei vorhandenem Text am rechten Rand der Schreibfläche. Mit
-Ankerpositionierung folgt es deren oberer Kante, sonst bleibt es unten rechts
-oberhalb des Ziehgriffs. Der eingebaute HugeRTE-Griff ändert die Höhe per Maus
+Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
+bei wenig Platz. Die Schreibfläche und die Leiste mit dem Ziehgriff wechseln
+beim Überfahren gemeinsam zur Hover-Farbe der TextArea. Das graue X zum Leeren
+wird beim Überfahren heller und steht bei vorhandenem Text am
+rechten Rand der Schreibfläche. Mit Ankerpositionierung folgt es deren oberer
+Kante, sonst bleibt es unten rechts oberhalb des Ziehgriffs. Der eingebaute
+HugeRTE-Griff ändert die Höhe per Maus
 oder Pfeiltasten. Ohne Maus verwendet der Editor wie die TextArea die native
 Größenänderung des Browsers per `resize: vertical`. Der Linkhinweis verwendet
-dieselbe Typografie wie der Klartexthinweis im Mailtest.
+dieselbe Typografie wie der Klartexthinweis im Mailtest und hebt die
+Beispielnummer hervor.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
 Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten

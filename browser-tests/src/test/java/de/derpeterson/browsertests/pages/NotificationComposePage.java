@@ -40,6 +40,14 @@ public final class NotificationComposePage {
     return browserPage.locator("#admin-notifications-preview");
   }
 
+  public Locator editDraft() {
+    return browserPage.locator("#admin-notifications-edit-draft");
+  }
+
+  public Locator previewHeading() {
+    return browserPage.locator(".admin-notification-preview-card .cosmos-panel-title");
+  }
+
   public Locator recipients() {
     return browserPage.locator("#admin-notifications-recipients");
   }
@@ -83,7 +91,7 @@ public final class NotificationComposePage {
 
   @Step("Leere Felder erst bei der Vorschau markieren und den ersten Fehler melden")
   public void assertEmptyReview() {
-    assertThat(send()).isDisabled();
+    assertThat(send()).isHidden();
     title().fill("Temporary");
     title().clear();
     body().fill("Temporary");
@@ -110,7 +118,7 @@ public final class NotificationComposePage {
         .hasText(subject.length() + " / 120");
     assertThat(root().locator(".cosmos-notification-compose-counter").nth(1))
         .hasText(message.length() + " / 4000");
-    assertThat(send()).isDisabled();
+    assertThat(send()).isHidden();
     review().click();
 
     assertThat(send()).isEnabled();

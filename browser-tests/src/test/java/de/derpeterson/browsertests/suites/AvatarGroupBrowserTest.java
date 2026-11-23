@@ -74,8 +74,8 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
       } else {
         assertThat(overflowAvatarLocator).hasJSProperty("abbr", "+" + (recipientCount - 5));
       }
-      composePage.review().focus();
-      composePage.review().press("Tab");
+      assertThat(composePage.previewHeading()).isFocused();
+      browserPage.keyboard().press("Tab");
       assertThat(recipientAvatarGroupLocator).isFocused();
       recipientAvatarGroupLocator.press("Enter");
       assertRecipientListFitsVisibleRows(recipientCount);
@@ -92,8 +92,6 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
         overflowAvatarLocator.click();
         verifyRecipientPopover(recipientEmails.getFirst());
         verifyScrollableRecipientSelection(recipientEmails.getFirst(), recipientEmails.getLast());
-        assertThat(composePage.root().locator(".cosmos-notification-compose-recipient-summary"))
-            .hasText(uiTexts.getNotificationsSelectedUsers(recipientCount));
         Locator closeButton =
             browserPage.locator("#admin-notifications-preview-recipients .cosmos-overlay-close");
         assertThat(closeButton).hasAccessibleName(uiTexts.getNotificationsClose());
@@ -102,6 +100,9 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
         closeButton.press("Enter");
         assertRecipientPopoverClosed(composePage, recipientAvatarGroupLocator);
       }
+      composePage.editDraft().click();
+      assertThat(composePage.root().locator(".cosmos-notification-compose-recipient-summary"))
+          .hasText(uiTexts.getNotificationsSelectedUsers(recipientCount));
     }
     assertThat(browserPage.locator(".cosmos-notification-sent-row"))
         .hasCount(sentRowCountBeforePreview);

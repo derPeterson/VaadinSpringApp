@@ -23,6 +23,11 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   schmaler Breite erreichbar, der Linkdialog lässt sich weiterhin bedienen.
   Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
   sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
+- **Offen · Mitteilungsvorschau:** Den Wechsel zwischen Entwurf und Vorschau auf
+  DE und EN prüfen. Bei Eingabefehlern bleibt der Entwurf offen. Nach erfolgreicher
+  Prüfung ist der Versand erreichbar. Zurückwechseln erhält Text und Empfänger.
+  Die Empfängersuche mit bestehender Mehrfachauswahl bleibt auch auf einem
+  Smartphone nutzbar.
 
 ## JUnit-Tests
 

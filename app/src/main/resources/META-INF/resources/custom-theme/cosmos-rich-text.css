@@ -9,6 +9,15 @@
         var(--cosmos-font-family);
 }
 
+.cosmos-rich-editor-ticket-example {
+    padding-inline: var(--cosmos-space-xs);
+    border: var(--cosmos-border-width) solid var(--cosmos-primary-color-10pct);
+    border-radius: var(--cosmos-space-xs);
+    background: var(--cosmos-primary-color-10pct);
+    color: var(--cosmos-primary-text-color);
+    white-space: nowrap;
+}
+
 .cosmos-rich-editor-control {
     --cosmos-rich-editor-resize-row-height: var(--cosmos-space-2xl);
     position: relative;
@@ -38,15 +47,17 @@
     content: none;
 }
 
-.cosmos-rich-editor
-    .tox.tox-hugerte
-    :is(.tox-editor-header, .tox-toolbar, .tox-toolbar__primary, .tox-toolbar__overflow, .tox-toolbar-overlord) {
+.cosmos-rich-editor .tox.tox-hugerte :is(.tox-editor-header, .tox-toolbar, .tox-toolbar-overlord) {
     background: var(--cosmos-color-input);
     box-shadow: none;
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-editor-header {
     border-bottom: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-toolbar + .tox-toolbar {
+    border-top: var(--cosmos-border-width) solid var(--cosmos-border-color);
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-toolbar__group {
@@ -89,8 +100,13 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     fill: var(--cosmos-text-secondary-color);
 }
 
-.cosmos-rich-editor .tox.tox-hugerte .tox-edit-area__iframe {
+.cosmos-rich-editor .tox.tox-hugerte .tox-edit-area {
     background: var(--cosmos-color-input);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-edit-area__iframe {
+    color-scheme: dark;
+    background: transparent;
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-statusbar {
@@ -99,6 +115,18 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     padding-inline: var(--cosmos-space-xs);
     border-top: 0;
     background: var(--cosmos-color-input);
+}
+
+@media (hover: hover) {
+    .cosmos-rich-editor:not([disabled], [readonly]):has(
+            .tox-edit-area:hover,
+            .tox-statusbar:hover,
+            .cosmos-rich-editor-clear:hover
+        )
+        .tox.tox-hugerte
+        :is(.tox-edit-area, .tox-statusbar) {
+        background: var(--cosmos-hover-background);
+    }
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-statusbar__resize-handle {
@@ -133,6 +161,31 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 }
 
 /* HugeRTE fügt Menüs und Dialoge außerhalb des Eingabefelds ein. */
+body .tox.tox-hugerte-aux .tox-tooltip {
+    max-width: none;
+    padding: var(--cosmos-tooltip-offset);
+}
+
+body .tox.tox-hugerte-aux .tox-tooltip__body {
+    box-sizing: border-box;
+    max-width: var(--cosmos-tooltip-max-width);
+    padding: var(--cosmos-tooltip-padding);
+    border: var(--cosmos-border-width) solid var(--cosmos-tooltip-border);
+    border-radius: var(--cosmos-tooltip-radius);
+    background: var(--cosmos-tooltip-background);
+    color: var(--cosmos-tooltip-text);
+    font: var(--cosmos-font-weight-regular) var(--cosmos-tooltip-font-size)/var(--cosmos-tooltip-line-height)
+        var(--cosmos-font-family);
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-shadow: var(--cosmos-tooltip-shadow);
+}
+
+body .tox.tox-hugerte-aux .tox-tooltip__arrow {
+    display: none;
+}
+
 body .tox.tox-hugerte-aux .tox-tooltip:has(.tox-tooltip__body:empty),
 body:has(.cosmos-rich-editor .tox-tbtn:focus:hover:not(:focus-visible)) .tox.tox-hugerte-aux .tox-tooltip {
     display: none;
@@ -353,6 +406,7 @@ body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__s
 }
 
 .cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear {
+    --vaadin-button-tertiary-background: transparent;
     position: absolute;
     inset-block-end: calc(var(--cosmos-rich-editor-resize-row-height) + var(--cosmos-space-xs));
     inset-inline-end: calc(var(--cosmos-scrollbar-size) + var(--cosmos-space-xs));
@@ -365,7 +419,22 @@ body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__s
     box-shadow: none;
 }
 
-/* Am oberen Rand der Schreibfläche bleiben, auch wenn sich weitere Werkzeuge einblenden. */
+.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear::before {
+    display: none;
+}
+
+.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear:hover:not([disabled]) {
+    background: transparent;
+    color: var(--cosmos-heading-color);
+}
+
+.cosmos-rich-editor vaadin-button.cosmos-rich-editor-clear > vaadin-icon {
+    width: var(--cosmos-icon-size-xs);
+    height: var(--cosmos-icon-size-xs);
+    color: inherit;
+}
+
+/* Am oberen Rand der Schreibfläche bleiben, auch wenn die Werkzeuge umbrechen. */
 @supports (anchor-scope: --cosmos-rich-editor-input) and (top: anchor(top)) {
     .cosmos-rich-editor-control {
         anchor-scope: --cosmos-rich-editor-input;

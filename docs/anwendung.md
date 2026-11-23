@@ -277,8 +277,14 @@ deaktivierte und noch nicht bestätigte Konten sind ausgeschlossen; sie erschein
 auch nicht in der manuellen Auswahlliste. Die Auswahl wird bei Vorschau und Versand
 serverseitig erneut geprüft.
 
-Vorschau, ausdrückliche Bestätigung und Vorgangsschlüssel sichern den Versand gegen
-unbeabsichtigte Wiederholung. Das Versandarchiv ist von der persönlichen Inbox getrennt.
+Beim Schreiben nutzt der Entwurf die volle Breite. **Vorschau prüfen** klappt das
+Formular nach erfolgreicher Prüfung ein und zeigt die formatierte Mitteilung samt
+Empfängern und Versandaktion. Bei Eingabefehlern bleibt das Formular offen.
+**Weiter bearbeiten** steht unten links in der Vorschau und öffnet den erhaltenen
+Entwurf. Änderungen erfordern eine erneute Prüfung. Vorschau, ausdrückliche
+Bestätigung und Vorgangsschlüssel sichern
+den Versand gegen unbeabsichtigte Wiederholung. Das Versandarchiv ist von der
+persönlichen Inbox getrennt.
 Interne Mitteilungen werden innerhalb der Anwendung versendet, nicht automatisch per E-Mail.
 Bei aktivem Wartungsmodus erklärt die Infobox unter „Mitteilung erstellen“
 die Versandpause.

@@ -4107,6 +4107,10 @@ public class MessageTexts {
     return getTranslation("notifications.body");
   }
 
+  public String getNotificationsBodyPlaceholder() {
+    return getTranslation("notifications.body.placeholder");
+  }
+
   public String getRichEditorClear() {
     return getTranslation("richEditor.clear");
   }

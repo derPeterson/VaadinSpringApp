@@ -396,7 +396,8 @@ vaadin-notification-card[theme~="cosmos-reference"] {
 
 /* Freigegebene Tooltip-Variante A; auch außerhalb einer View platzierte Hinweise. */
 .cosmos-theme,
-vaadin-tooltip {
+vaadin-tooltip,
+.tox.tox-hugerte-aux .tox-tooltip {
     --cosmos-tooltip-background: var(--cosmos-color-raised);
     --cosmos-tooltip-border: var(--cosmos-color-slate-700);
     --cosmos-tooltip-text: var(--cosmos-color-text);

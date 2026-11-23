@@ -3635,13 +3635,31 @@ class UserNotificationsUiTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void editingReviewedPreviewKeepsOldContentAndRequiresAnotherReview(String languageTag) {
+  void returningFromPreviewKeepsDraftAndChangesRequireAnotherReview(String languageTag) {
     AdminDraftFixture adminDraftFixture = createAdminDraftFixture(languageTag);
     AdminUserNotificationsSection adminNotificationsSection =
         adminDraftFixture.adminNotificationsSection();
     CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
-    ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
+    Button reviewDraftButton = readComponentField(adminNotificationsSection, "previewButton");
+    Button editDraftButton = readComponentField(adminNotificationsSection, "editDraftButton");
+    Button sendNotificationButton =
+        readComponentField(adminNotificationsSection, "sendNotificationButton");
+    Component composeCard = readComponentField(adminNotificationsSection, "composeCard");
+    Component previewCard = readComponentField(adminNotificationsSection, "previewCard");
+    String originalDraftHtml = notificationBodyEditor.getValue();
+    assertTrue(composeCard.isVisible());
+    assertFalse(previewCard.isVisible());
+    reviewDraftButton.click();
+    assertTrue(previewCard.isVisible());
+    assertFalse(composeCard.isVisible());
+
+    editDraftButton.click();
+    assertTrue(composeCard.isVisible());
+    assertFalse(previewCard.isVisible());
+    assertEquals(originalDraftHtml, notificationBodyEditor.getValue());
+    sendNotificationButton.click();
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
     Div notificationPreviewDiv =
         readComponentField(adminNotificationsSection, "notificationPreviewDiv");
     Badge previewStatusBadge = readComponentField(adminNotificationsSection, "previewStatusBadge");
@@ -3658,17 +3676,15 @@ class UserNotificationsUiTest {
             .filter(Div.class::isInstance)
             .map(Div.class::cast)
             .anyMatch(candidateDiv -> candidateDiv.getText().equals("Plain text")));
-    assertFalse(
-        ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
-            .isEnabled());
+    assertFalse(sendNotificationButton.isEnabled());
     assertEquals(
         "7 / " + UserNotificationService.BODY_LIMIT,
         ((Span) readComponentField(adminNotificationsSection, "bodyCountSpan")).getText());
-    ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
+    reviewDraftButton.click();
 
-    assertTrue(
-        ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
-            .isEnabled());
+    assertTrue(previewCard.isVisible());
+    assertFalse(composeCard.isVisible());
+    assertTrue(sendNotificationButton.isEnabled());
     assertEquals(messageProperties.getNotificationsPreviewUpdated(), previewStatusBadge.getText());
     assertEquals("success", previewStatusBadge.getElement().getAttribute("data-state"));
     assertTrue(

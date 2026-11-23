@@ -26,6 +26,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.TextField;
@@ -83,6 +84,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final Badge deliveryStatusBadge = new Badge();
   private final Tooltip deliveryTooltip = Tooltip.forComponent(deliveryStatusBadge);
   private final VerticalLayout notificationComposeLayout;
+  private final CosmosCardComponent composeCard;
   private MaintenanceService.State maintenanceState;
   private transient Registration maintenancePollRegistration;
   private int previousPollInterval;
@@ -102,11 +104,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final CosmosRichTextEditor notificationBodyField =
       new CosmosRichTextEditor(UserNotificationService.BODY_LIMIT);
   private final Button previewButton = new Button();
+  private final Button editDraftButton = new Button(AppIcon.ANGLE_LEFT.create());
   private final Button sendNotificationButton = new Button();
   private final Div notificationPreviewDiv = new Div();
   private final CosmosContentCardComponent previewCard = new CosmosContentCardComponent();
-  private final Div emptyPreviewDiv = new Div();
-  private final Span emptyPreviewSpan = new Span();
   private final H2 previewTitleH2 = new H2();
   private final Span previewDescriptionSpan = new Span();
   private final Span previewBeforeSendHintSpan = new Span();
@@ -139,23 +140,25 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     configureComposeInputs();
     notificationComposeLayout = buildNotificationComposeLayout();
+    composeCard = new CosmosCardComponent(notificationComposeLayout);
+    composeCard.addClassNames("cosmos-admin-form-card", PANEL_CARD);
+    setPreviewDisplayed(false);
 
     historyPagination = buildHistoryPagination();
     Div sentHistoryPanelDiv = buildHistoryPanelDiv();
-    CosmosCardComponent composeCardComponent = new CosmosCardComponent(notificationComposeLayout);
-    composeCardComponent.addClassNames("cosmos-admin-form-card", PANEL_CARD);
     CosmosCardComponent sentHistoryCardComponent = new CosmosCardComponent(sentHistoryPanelDiv);
     sentHistoryCardComponent.addClassNames("cosmos-admin-form-card", PANEL_CARD);
 
-    Div notificationColumnsDiv = new Div(composeCardComponent, previewCard);
-    notificationColumnsDiv.addClassName("admin-notification-columns");
+    VerticalLayout notificationWorkspaceLayout = new VerticalLayout(composeCard, previewCard);
+    notificationWorkspaceLayout.setPadding(false);
+    notificationWorkspaceLayout.setWidthFull();
     add(
         new CosmosSectionHeaderComponent(
             messageProperties,
             ParentPath.ADMINISTRATION,
             notificationAdminTitleSpan,
             notificationAdminDescriptionSpan),
-        notificationColumnsDiv,
+        notificationWorkspaceLayout,
         sentHistoryCardComponent);
 
     refreshTexts();
@@ -227,6 +230,11 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     previewButton.setId("admin-notifications-preview");
     previewButton.setIcon(AppIcon.EYE.create());
+    editDraftButton.setId("admin-notifications-edit-draft");
+    editDraftButton.addClickListener(_ -> {
+      setPreviewDisplayed(false);
+      notificationTitleField.focus();
+    });
     sendNotificationButton.setIcon(AppIcon.PAPERPLANE.create());
     sendNotificationButton.setId("admin-notifications-send");
     previewButton.addClickListener(_ -> reviewNotificationDraft());
@@ -264,7 +272,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     recipientSummarySpan.getElement().setAttribute(ARIA_HIDDEN, "true");
     Div recipientFieldDiv = new Div(recipientComboBox, recipientSummarySpan);
     recipientFieldDiv.addClassName("cosmos-notification-compose-recipient-field");
-    Div recipientSelectionDiv = new Div(sendToEveryoneSwitch);
+    Div recipientInputsDiv = new Div(recipientFieldDiv, everyoneRecipientsTextField);
+    Div recipientSelectionDiv = new Div(sendToEveryoneSwitch, recipientInputsDiv);
     recipientSelectionDiv.addClassName("cosmos-notification-compose-selection");
 
     notificationPreviewDiv.addClassName("cosmos-notification-compose-preview");
@@ -284,8 +293,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
         new VerticalLayout(
             composeHeaderDiv,
             recipientSelectionDiv,
-            recipientFieldDiv,
-            everyoneRecipientsTextField,
             buildFieldWithCounterDiv(notificationTitleField, titleCountSpan),
             buildFieldWithCounterDiv(notificationBodyField, bodyCountSpan),
             composeFooterDiv);
@@ -298,6 +305,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
   private void configureNotificationPreviewCard() {
     previewTitleH2.addClassName(PANEL_TITLE);
+    previewTitleH2.getElement().setAttribute("tabindex", "-1");
     previewDescriptionSpan.addClassName(PANEL_DESCRIPTION);
     Div previewHeadingDiv = new Div(previewTitleH2, previewDescriptionSpan);
     previewHeadingDiv.addClassName(PANEL_HEADING);
@@ -309,16 +317,18 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     Div sendHintDiv =
         new Div(createDecorativeSvgIcon(AppIcon.INFO_CIRCLE), previewBeforeSendHintSpan);
     sendHintDiv.addClassName("cosmos-panel-hint");
-    Div sendActionsDiv = new Div(sendNotificationButton);
-    sendActionsDiv.addClassName("cosmos-panel-actions");
-    Div previewFooterDiv = new Div(sendHintDiv, sendActionsDiv);
+    HorizontalLayout previewActionsLayout =
+        new HorizontalLayout(editDraftButton, sendNotificationButton);
+    previewActionsLayout.setSpacing(false);
+    previewActionsLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+    previewActionsLayout.addClassName("cosmos-panel-actions");
+    Div previewFooterDiv = new Div(sendHintDiv, previewActionsLayout);
     previewFooterDiv.addClassName("cosmos-panel-footer");
 
-    emptyPreviewDiv.add(createDecorativeSvgIcon(AppIcon.EYE), emptyPreviewSpan);
-    emptyPreviewDiv.addClassName("admin-preview-empty");
+    previewCard.setWidthFull();
     previewCard.setHeader(previewHeaderDiv);
     previewCard.setAriaLabelledBy(previewTitleH2);
-    previewCard.add(emptyPreviewDiv, notificationPreviewDiv);
+    previewCard.add(notificationPreviewDiv);
     previewCard.addToFooter(previewFooterDiv);
     previewCard.addClassNames(PANEL_CARD, "admin-notification-preview-card");
   }
@@ -389,6 +399,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       invalidatePreview();
       maintenanceState = deliveryState;
       refreshDeliveryInfo();
+      if (deliveryState != MaintenanceService.State.OPEN) {
+        setPreviewDisplayed(false);
+      }
     }
 
     boolean isDeliveryAvailable = deliveryState == MaintenanceService.State.OPEN;
@@ -470,10 +483,15 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     invalidatePreview();
     notificationPreviewDiv.removeAll();
     notificationPreviewDiv.setVisible(false);
-    emptyPreviewDiv.setVisible(true);
+    setPreviewDisplayed(false);
     previewStatusBadge.setText("");
     previewStatusBadge.setIcon(null);
     previewStatusBadge.setVisible(false);
+  }
+
+  private void setPreviewDisplayed(boolean showPreview) {
+    composeCard.setVisible(!showPreview);
+    previewCard.setVisible(showPreview);
   }
 
   private void clearComposeValidationErrors() {
@@ -551,6 +569,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
       renderNotificationPreview();
       sendNotificationButton.setEnabled(true);
+      setPreviewDisplayed(true);
+      previewTitleH2.getElement().callJsFunction("focus");
     } catch (RuntimeException failure) {
       invalidatePreview();
       if (failure instanceof Rejected rejected
@@ -665,7 +685,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     messagePreviewDiv.addClassName("cosmos-notification-compose-preview-content");
 
     notificationPreviewDiv.add(previewHeaderDiv, messagePreviewDiv, recipientAvatarsDiv);
-    emptyPreviewDiv.setVisible(false);
     notificationPreviewDiv.setVisible(true);
     previewStatusBadge.setText(messageProperties.getNotificationsPreviewUpdated());
     previewStatusBadge.setIcon(createDecorativeSvgIcon(AppIcon.CHECK));
@@ -694,7 +713,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   }
 
   private void sendReviewedNotification() {
-    if (!checkDeliveryAvailableForNotificationAction() || reviewedRecipientPreview == null) {
+    if (!checkDeliveryAvailableForNotificationAction()
+        || reviewedRecipientPreview == null
+        || !previewCard.isVisible()) {
       return;
     }
 
@@ -873,7 +894,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationAdminDescriptionSpan.setText(
         messageProperties.getNotificationsAdminPageDescription());
 
-    emptyPreviewSpan.setText(messageProperties.getNotificationsPreview());
     previewTitleH2.setText(messageProperties.getNotificationsPreviewTitle());
     previewDescriptionSpan.setText(messageProperties.getNotificationsReviewAgain());
     previewBeforeSendHintSpan.setText(messageProperties.getNotificationsBeforeSendHint());
@@ -893,10 +913,11 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationBodyField.setTexts(
         CustomI18NProvider.getCurrentLocale(),
         messageProperties.getNotificationsBody(),
-        "",
+        messageProperties.getNotificationsBodyPlaceholder(),
         messageProperties.getRichEditorClear(),
         messageProperties.getRichEditorTicketHelp());
     previewButton.setText(messageProperties.getNotificationsPreview());
+    editDraftButton.setText(messageProperties.getUnsavedChangesKeepEditing());
     sendNotificationButton.setText(messageProperties.getNotificationsSend());
 
     historyTitleH2.setText(messageProperties.getNotificationsSentHistory());

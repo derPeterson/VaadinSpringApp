@@ -48,7 +48,7 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
     compose.send().click();
     compose.notice(uiTexts.getNotificationsSent());
 
-    assertThat(compose.send()).isDisabled();
+    assertThat(compose.send()).isHidden();
   }
 
   @Test

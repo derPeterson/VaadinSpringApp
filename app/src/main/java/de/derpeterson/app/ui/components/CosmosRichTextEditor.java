@@ -2,11 +2,13 @@ package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.Shortcuts;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
 import de.derpeterson.app.helper.text.RichTextContent;
 import java.io.Serializable;
 import java.util.Locale;
@@ -20,6 +22,7 @@ import org.vaadin.hugerte.ValueChangeMode;
 @StyleSheet("custom-theme/cosmos-rich-text.css")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
+  private static final String TICKET_LINK_EXAMPLE = "#10001";
 
   private record EditorTexts(String language, String label, String prompt)
       implements Serializable {}
@@ -48,12 +51,28 @@ public final class CosmosRichTextEditor extends CustomField<String> {
 
   public void setTexts(Locale locale, String label, String prompt, String clearLabel, String help) {
     setLabel(label);
-    setHelperText(help);
+    setHelperComponent(createTicketLinkHint(help));
     clearDraftButton.setAriaLabel(clearLabel);
     EditorTexts texts = new EditorTexts(locale.getLanguage(), label, prompt);
     if (!texts.equals(editorTexts)) {
       installEditor(texts);
     }
+  }
+
+  private static Span createTicketLinkHint(String helpText) {
+    int exampleStartIndex = helpText.indexOf(TICKET_LINK_EXAMPLE);
+    if (exampleStartIndex < 0) {
+      return new Span(helpText);
+    }
+
+    Span exampleSpan = new Span(TICKET_LINK_EXAMPLE);
+    exampleSpan.addClassName("cosmos-rich-editor-ticket-example");
+    Span hintSpan = new Span();
+    hintSpan.add(
+        new Text(helpText.substring(0, exampleStartIndex)),
+        exampleSpan,
+        new Text(helpText.substring(exampleStartIndex + TICKET_LINK_EXAMPLE.length())));
+    return hintSpan;
   }
 
   public int getMaxLength() {
@@ -124,9 +143,9 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configurePlugins(Plugin.LISTS, Plugin.LINK, Plugin.TABLE);
     editor.configure(
         "toolbar",
-        "undo redo | blocks | bold italic underline strikethrough | bullist numlist"
-            + " | alignleft aligncenter alignright | link table | removeformat");
-    editor.configure("toolbar_mode", "sliding");
+        "undo redo | blocks | bold italic underline strikethrough | removeformat",
+        "bullist numlist | alignleft aligncenter alignright | link table");
+    editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");
     editor.configure("block_formats", "Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4");
     editor.configure("branding", false);

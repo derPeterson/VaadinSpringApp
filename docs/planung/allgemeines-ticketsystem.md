@@ -41,12 +41,16 @@ aussagekräftigen deutschen Nachricht committen.
   vertikalen Größenänderung aktiviert.
 - [x] Den Linkdialog an Cosmos angeglichen, einschließlich Hintergrund,
   Formularfeldern und Symbolen für Schließen, Abbrechen und Speichern.
-- [ ] Den Editor nach Freigabe der nächsten Runde anpassen. Die Schreibfläche
-  übernimmt die Hover-Farbe der TextArea. Das Lösch-X wird grau und beim
-  Überfahren heller. URL, Anzeigetext und Titel im Linkdialog erhalten je ein
-  Lösch-X. Die gewählte Variante B zeigt beide Werkzeugreihen direkt und hebt
-  die Beispielnummer im Linkhinweis hervor.
+- [x] Die Schreibfläche übernimmt die Hover-Farbe der TextArea. Das Lösch-X
+  ist grau und wird beim Überfahren heller. Variante B zeigt die Werkzeugreihen
+  direkt und liefert den Wortlaut für den Linkhinweis. In der leeren
+  Mitteilungsnachricht steht ein Platzhalter.
   [Stitch-Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
+- [ ] Lösch-X für URL, Anzeigetext und Titel im Linkdialog bei Bedarf erneut
+  prüfen. Die JavaScript-Erweiterung der HugeRTE-Felder wurde zurückgestellt.
+- [x] Der Mitteilungsentwurf und die geprüfte Vorschau nutzen beide die volle
+  Breite. Über „Weiter bearbeiten“ bleibt der Entwurf erhalten.
+- [ ] Den Wechsel zwischen Entwurf und Vorschau gemeinsam sichten.
 - [ ] Mehrere offene **allgemeine Tickets** und die zugehörigen Zugriffsrechte
   gemeinsam durchgehen.
 - [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation

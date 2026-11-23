@@ -57,7 +57,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       1. Als Superadmin das Verfassenpanel bei 390 Pixeln öffnen.
       2. Leere Eingaben verlassen: keine Fehler; Prüfen markiert alle fehlenden Felder und meldet zuerst die fehlenden Empfänger.
       3. Alle aktiven Konten wählen: Empfängerfeld gesperrt und lokalisierte Anzahl sichtbar; zurück zur erhaltenen manuellen Auswahl.
-      4. Vorschau prüfen, Empfänger-Popover öffnen und schließen, Entwurf ändern: Versand wieder gesperrt.
+      4. Vorschau prüfen, Empfänger-Popover öffnen und schließen. Zum erhaltenen Entwurf zurückkehren und ihn ändern.
       5. Text im Editor fett formatieren. Erneut prüfen und die Formatierung in der Vorschau sowie den Versand per Tastatur erreichen.
       6. Den Linkdialog am Smartphone öffnen.
       Erwartet: Entwürfe lassen sich erst nach einer aktuellen Prüfung versenden.
@@ -71,31 +71,36 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     verifyPreviewReportsFirstInvalidField(compose);
     verifyEveryoneModeKeepsManualSelection(compose);
     compose.draft("Preview " + UUID.randomUUID(), "Original draft");
+    assertThat(compose.root()).isHidden();
     verifyPreviewRecipientList(compose);
+    compose.editDraft().click();
+    assertThat(compose.body()).hasText("Original draft");
+    assertThat(compose.send()).isHidden();
     compose.body().fill("Changed draft");
     compose.body().press("Control+a");
     compose.body().press("Control+b");
     assertThat(compose.body().locator("strong, b")).hasText("Changed draft");
 
-    assertThat(compose.send()).isDisabled();
-    assertThat(compose.status()).hasText(uiTexts.getNotificationsPreviewNeedsReview());
+    captureEditor(
+        "Cosmos-Editor am Smartphone", compose.root().locator("#admin-notifications-body"));
     compose.review().click();
 
     assertThat(compose.send()).isEnabled();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
     assertThat(preview.locator(".cosmos-formatted-text strong, .cosmos-formatted-text b"))
         .hasText("Changed draft");
-    captureEditor(
-        "Cosmos-Editor am Smartphone", compose.root().locator("#admin-notifications-body"));
     assertTrue(
         (Boolean) browserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
-    compose.review().focus();
-    compose.review().press("Tab");
+    assertThat(compose.previewHeading()).isFocused();
+    browserPage.keyboard().press("Tab");
     Locator recipientAvatars = browserPage.locator("#admin-notifications-recipient-avatars");
     assertThat(recipientAvatars).isFocused();
     recipientAvatars.press("Tab");
+    assertThat(compose.editDraft()).isFocused();
+    browserPage.keyboard().press("Tab");
 
     assertThat(compose.send()).isFocused();
+    compose.editDraft().click();
     compose.body().press("Control+k");
     Locator linkDialog = browserPage.locator(".tox-hugerte-aux .tox-dialog");
     assertThat(linkDialog).isVisible();
@@ -135,7 +140,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(compose.root().locator("#admin-notifications-body[invalid]")).hasCount(1);
     compose.review().click();
     compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getNotificationsInvalidBody());
-    assertThat(compose.send()).isDisabled();
+    assertThat(compose.send()).isHidden();
   }
 
   private void verifyEveryoneModeKeepsManualSelection(NotificationComposePage compose) {
@@ -173,8 +178,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   private void verifyPreviewRecipientList(NotificationComposePage compose) {
     Locator recipientAvatars = browserPage.locator("#admin-notifications-recipient-avatars");
     Locator recipientPopover = browserPage.locator("#admin-notifications-preview-recipients");
-    compose.review().focus();
-    compose.review().press("Tab");
+    assertThat(compose.previewHeading()).isFocused();
+    browserPage.keyboard().press("Tab");
     assertThat(recipientAvatars).isFocused();
     recipientAvatars.press("Space");
     assertThat(recipientPopover).hasAttribute("opened", "");
@@ -251,10 +256,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(popover).not().hasAttribute("opened", "");
     assertThat(avatars).isFocused();
 
+    compose.editDraft().click();
     compose.everyone().setChecked(false);
     compose.review().click();
     compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getNotificationsNoRecipients());
-    assertThat(compose.send()).isDisabled();
+    assertThat(compose.send()).isHidden();
     compose.select(eligibleEmail);
     compose.select(BrowserTestAccounts.SUPERADMIN_EMAIL, 2);
     compose.review().click();
@@ -266,10 +272,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       selectedAccount.setEnabled(false);
       selectedAccount.save();
     }
+    compose.editDraft().click();
     compose.review().click();
     compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getNotificationsRecipientsChanged());
     assertThat(compose.recipients()).hasAttribute("invalid", "");
-    assertThat(compose.send()).isDisabled();
+    assertThat(compose.send()).isHidden();
   }
 
   private void deactivatePreviewAccount(String email) {
@@ -322,7 +329,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.send().click();
     compose.notice(uiTexts.getNotificationsSent());
 
-    assertThat(compose.send()).isDisabled();
+    assertThat(compose.send()).isHidden();
     try (BrowserActor browserActor = new BrowserActor(testBrowser);
         BrowserActor other = new BrowserActor(testBrowser)) {
       browserActor.login(first, BrowserTestAccounts.USER_PASSWORD);
@@ -390,7 +397,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(compose.title()).hasValue("Maintenance draft");
       assertThat(compose.body()).hasText("Preserved draft");
       assertThat(compose.review()).isEnabled();
-      assertThat(compose.send()).isDisabled();
+      assertThat(compose.send()).isHidden();
       assertThat(mail.input(uiTexts.getAdminMailSubject())).hasValue("Mail draft");
       assertThat(mail.input(uiTexts.getAdminMailBody())).hasValue("Preserved mail draft");
       compose.review().click();
@@ -411,7 +418,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(composePage.body()).hasJSProperty("isContentEditable", false);
     assertThat(composePage.everyone()).isDisabled();
     assertThat(composePage.review()).isDisabled();
-    assertThat(composePage.send()).isDisabled();
+    assertThat(composePage.send()).isHidden();
 
     assertThat(mailTestPage.input(uiTexts.getAdminMailRecipient())).isDisabled();
     assertThat(mailTestPage.input(uiTexts.getAdminMailSubject())).isDisabled();
