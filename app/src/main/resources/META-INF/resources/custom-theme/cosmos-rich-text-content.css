@@ -59,6 +59,17 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     padding-inline-start: var(--cosmos-space-xl);
 }
 
+:is(body.mce-content-body, .cosmos-formatted-text) blockquote {
+    margin: 0 0 var(--cosmos-space-s);
+    padding-inline-start: var(--cosmos-space-m);
+    border-inline-start: var(--cosmos-focus-ring-width) solid var(--cosmos-primary-color-50pct);
+    color: var(--cosmos-text-secondary-color);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) blockquote > :last-child {
+    margin-block-end: 0;
+}
+
 :is(body.mce-content-body, .cosmos-formatted-text) a {
     color: var(--cosmos-primary-text-color);
     text-decoration: underline;

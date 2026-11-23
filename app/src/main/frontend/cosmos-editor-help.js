@@ -10,7 +10,8 @@ window.cosmosEditorTextPatterns = [
   { start: '####', format: 'h4', trigger: 'space' },
   { start: '1.', cmd: 'InsertOrderedList', trigger: 'space' },
   { start: '-', cmd: 'InsertUnorderedList', trigger: 'space' },
-  { start: '*', cmd: 'InsertUnorderedList', trigger: 'space' }
+  { start: '*', cmd: 'InsertUnorderedList', trigger: 'space' },
+  { start: '>', cmd: 'mceBlockQuote', trigger: 'space' }
 ];
 
 function openFormatHelp(editor, texts) {
@@ -29,6 +30,7 @@ function openFormatHelp(editor, texts) {
     ['Headings', `${example('##')}, ${example('###')}, ${example('####')} · ${encode(texts.formatHelpSpace)}`],
     ['Bullet list', `${example('-')} · ${encode(texts.formatHelpSpace)}`],
     ['Numbered list', `${example('1.')} · ${encode(texts.formatHelpSpace)}`],
+    ['Blockquote', `${example('>')} · ${encode(texts.formatHelpSpace)}`],
     ['Insert/edit link', key('K')],
     ['Undo', key('Z')],
     ['Redo', key(`${shift} + Z`)]

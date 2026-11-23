@@ -23,8 +23,30 @@ public final class RichTextContent {
   private static final Safelist ALLOWED_MARKUP =
       new Safelist()
           .addTags(
-              "p", "br", "b", "strong", "i", "em", "u", "s", "strike", "h2", "h3", "h4", "ul", "ol",
-              "li", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "a")
+              "p",
+              "br",
+              "b",
+              "strong",
+              "i",
+              "em",
+              "u",
+              "s",
+              "strike",
+              "h2",
+              "h3",
+              "h4",
+              "blockquote",
+              "ul",
+              "ol",
+              "li",
+              "table",
+              "thead",
+              "tbody",
+              "tfoot",
+              "tr",
+              "th",
+              "td",
+              "a")
           .addAttributes(":all", "class")
           .addAttributes("a", "href")
           .addAttributes("th", "colspan", "rowspan")

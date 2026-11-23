@@ -186,7 +186,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configure(
         "toolbar",
         "undo redo | blocks | bold italic underline strikethrough | removeformat | cosmosformathelp",
-        "bullist numlist | alignleft aligncenter alignright | link table");
+        "bullist numlist | alignleft aligncenter alignright | link table | blockquote");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");
     editor.configure("block_formats", "Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4");

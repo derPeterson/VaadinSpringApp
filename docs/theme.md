@@ -1009,8 +1009,9 @@ Ticketverweis. `[Text](#10001)` und `[Text](https://example.org)` setzen beim
 Tippen der schließenden runden Klammer einen Link mit eigener Beschriftung.
 Nach dem Einfügen kann der Text hinter dem Link fortgesetzt werden.
 
-Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen- und
-Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt
+Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen-, Zitat- und
+Tabellenstile in `cosmos-rich-text-content.css`. Ein Zitat beginnt über das
+Zitatwerkzeug oder mit `>` und Leerzeichen am Absatzanfang. Die Eingabefläche lädt
 Cosmos-Typografie, Tokens und Scrollleisten auch in ihrem eigenen Dokument.
 Den Entwurf erhält das Vaadin-Feld beim Sprach- und Vorgangswechsel.
 

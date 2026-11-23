@@ -44,6 +44,8 @@ aussagekräftigen deutschen Nachricht committen.
   Ticketverweis, Linkdialog und `[#10001]`.
 - [ ] Feldhilfe, Kurzschreibweisen und die zusätzlichen Editorwerkzeuge gemeinsam
   auf den bestehenden Formularen sichten.
+- [x] Zitatblöcke über die Werkzeugleiste und `>` mit Leerzeichen ergänzt. Zitate
+  bleiben in der Vorschau und im gespeicherten Text formatiert.
 - [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
   `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen

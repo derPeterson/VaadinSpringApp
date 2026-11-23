@@ -49,6 +49,16 @@ class RichTextContentTest {
   }
 
   @Test
+  void preservesQuoteFormattingWithoutCustomAttributes() {
+    RichTextContent content =
+        RichTextContent.parse("<blockquote cite=\"https://example.org\"><p>Zitat</p></blockquote>");
+
+    assertEquals("Zitat", content.text());
+    assertEquals("<blockquote><p>Zitat</p></blockquote>", content.html());
+    assertEquals(content.html(), content.htmlForDisplay(_ -> null));
+  }
+
+  @Test
   void ticketReferenceOnlyBecomesALinkForAnAllowedDestination() {
     RichTextContent message = RichTextContent.parse("<p><a href=\"#10001\">Ticket</a></p>");
 

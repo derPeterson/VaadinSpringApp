@@ -311,7 +311,7 @@ Persönliches Entfernen löscht keine Nachweise oder Hinweise anderer Empfänger
 
 Mitteilungen, Wiederherstellungsanfragen und Ticketantworten unterstützen direkte
 Textformatierung. Die Werkzeugleiste bietet Überschriften, Fett, Kursiv,
-Unterstreichen, Durchstreichen, Listen, Ausrichtung, Links, Tabellen, Rückgängig,
+Unterstreichen, Durchstreichen, Listen, Ausrichtung, Links, Tabellen, Zitate, Rückgängig,
 Wiederholen und das Entfernen der Formatierung. Das Info-Symbol in der
 Werkzeugleiste öffnet die Formatierungshilfe. Im Linkdialog erzeugt eine
 Nummer wie `#10001` einen Vorgangsverweis. Direkt beim Tippen geht das mit
@@ -320,7 +320,7 @@ Berechtigte Administratoren öffnen
 ihn im vorhandenen Ticketsystem. In anderen Ansichten bleibt der Verweis als
 Text lesbar. Die Längenbegrenzung zählt den sichtbaren Text. Vorschau, Verlauf
 und Postfachdetails verwenden die erlaubten Formatierungen.
-Zitate, Codeblöcke, eingebettete Bilder und Anhänge gehören bislang
+Codeblöcke, eingebettete Bilder und Anhänge gehören bislang
 nicht zum Umfang des Editors.
 
 ## Administration
