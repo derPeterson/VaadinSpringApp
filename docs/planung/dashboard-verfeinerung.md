@@ -48,43 +48,9 @@ gemeinsam sichten und die ausgewählten Änderungen in die Vaadin-Ansichten
 übernehmen. Bei langen Benutzerangaben bleiben vorerst Kürzung und normale
 Tooltips wie abgestimmt.
 
-## Verlauf der Mailqueue-Bereinigung als Prototyp anzeigen
+## Bereinigungsverlauf der E-Mail-Queue
 
-Die zweite Fassung der schreibgeschützten Historie für Superadmins unter
-**Konfiguration → E-Mail-Queue → Assistenten** ist umgesetzt und steht zur
-gemeinsamen Sichtung bereit:
-
-- Den Verlauf anfangs einklappen. Beim Aufbau und beim Aufklapp-Pfeil die
-  Karten unter „Frühere Versionen“ als Vorlage verwenden.
-- Im geöffneten Verlauf den Filterbutton oberhalb der Tabelle linksbündig
-  platzieren. Die Schnellzeiträume **Letzte 24 Stunden**, **Letzte 10 Tage**
-  und **Gesamter Verlauf** stehen rechtsbündig. Zwischen Filterbutton und
-  Schnellzeiträumen bleibt flexibler Platz. Bei Umbruch bleiben beide Gruppen
-  an ihrer jeweiligen Seite ausgerichtet.
-- Benutzerverwaltung und Bereinigungsverlauf auf denselben gemeinsamen
-  Cosmos-Tabellenstil stützen. Die bestehende Gestaltung der Benutzerverwaltung
-  ist die Vorlage für Zeilenhöhe, Zeilenhintergründe im Wechsel, Kopfzeilenfarbe
-  und -schrift sowie Sortierpfeile. Beide Tabellen verwenden dafür dieselben
-  CSS-Regeln. Spaltenbreiten und fachlich bedingte Abstände einzelner Zellen
-  bleiben an der jeweiligen Tabelle.
-- Die Tabelle auch bei null Treffern anzeigen. Die vorhandene Seitennavigation
-  beibehalten. Datum und Uhrzeit wie im Ticketsystem mit einem Punkt trennen.
-  Für die Ergebnisse die Standard-Badges verwenden.
-- Bei null Treffern den Leerzustand wie in der Empfängersuche mittig im
-  Tabellenbereich mit einem Verlaufs- oder Besen-Icon zeigen. Wie im
-  Admin-Ticketsystem den Text nach aktiven Filtern unterscheiden:
-  - Ohne angewendeten Filter aus dem Seitenpanel: „Für diesen Zeitraum sind
-    keine Bereinigungsläufe vorhanden.“
-  - Mit mindestens einem angewendeten Filter aus dem Seitenpanel: „Für diese
-    Auswahl sind keine Bereinigungsläufe vorhanden.“ Darunter „Bitte passen
-    Sie Ihre Filter an.“
-- Im Filterseitenpanel **Von** und **Bis** mit jeweils Datum und Uhrzeit
-  ergänzen. Die Mehrfachauswahl für Ergebnisse an der Benutzerverwaltung
-  ausrichten. **Abgeschlossen** ist grün, **Teilweise abgeschlossen** gelb
-  und **Fehlgeschlagen** rot.
-- **Nur Läufe mit Bereinigungen** als Switch umsetzen. Die aktiven Filter
-  einschließlich Ergebnisauswahl und Switch wie in der Benutzerverwaltung
-  zählen. Im Filterseitenpanel die Zahl links und den kompakten Button
-  **Alle zurücksetzen** rechts anzeigen.
-
-Die Historie berücksichtigt weiterhin die konfigurierte Aufbewahrungsfrist.
+Der Bereinigungsverlauf und die Smartphone-Anordnung der Benutzerverwaltung
+sind abgenommen. Die Bedienung des Verlaufs ist in der [Mailqueue](../mailqueue.md)
+beschrieben. Der gezielte Browsernachtest auf Deutsch und Englisch steht aus.
+[Testbedarf](../testbedarf.md#browser-tests)

@@ -12,6 +12,8 @@
   „Eingegangene Tickets“ öffnet direkt das Ticketsystem.
 - Admins und Superadmins sehen in „Was ist neu?“ gekennzeichnete Änderungen für die Administration und Hinweise zum Betrieb. <!-- audience: admin -->
   Dieselbe Auswahl gilt im Archiv und im Markdown-Download.
+- Superadmins können den Bereinigungsverlauf der E-Mail-Queue aufklappen und nach Zeitraum und Ergebnis filtern. <!-- audience: admin -->
+  Ein Schalter zeigt bei Bedarf nur Läufe mit bereinigten Aufträgen.
 
 ##### Hinweise zum Betrieb
 
@@ -29,6 +31,8 @@
   The incoming tickets card links directly to the ticket system.
 - Admins and superadmins see labeled administration changes and operational notes in What's New. <!-- audience: admin -->
   The archive and Markdown download show the same selection.
+- Superadmins can expand the email queue cleanup history and filter it by date range and result. <!-- audience: admin -->
+  A switch can show only runs that resolved mail jobs.
 
 ##### Operational notes
 

@@ -42,18 +42,18 @@
 
 /* 2. DATUM UND UHRZEIT / Breite des Feldpaars und begrenztes Auswahl-Overlay */
 
-.admin-user-activity-time-picker {
+.admin-filter-time-picker {
     --vaadin-time-picker-overlay-max-height: 300px;
 }
 
 /* Der Scrollbereich bleibt innerhalb des abgerundeten Overlay-Rahmens. */
 
-.cosmos-theme vaadin-time-picker.admin-user-activity-time-picker::part(overlay) {
+.cosmos-theme vaadin-time-picker.admin-filter-time-picker::part(overlay) {
     overflow: hidden;
 }
 
-.admin-user-activity-inputs > vaadin-date-picker,
-.admin-user-activity-inputs > vaadin-time-picker {
+.admin-filter-date-time-inputs > vaadin-date-picker,
+.admin-filter-date-time-inputs > vaadin-time-picker {
     min-width: 0;
     flex: 1 1 0;
 }
@@ -646,15 +646,22 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-admin-role-chip {
     color: var(--cosmos-color-sky-light);
     font: 500 var(--cosmos-font-size-2xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
 }
-@media (max-width: 600px) {
+@media (max-width: 639px) {
     vaadin-app-layout.cosmos-reference-admin .admin-user-toolbar {
-        flex-wrap: wrap;
-        gap: 8px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--cosmos-space-s);
         padding: 16px 20px;
     }
-    vaadin-app-layout.cosmos-reference-admin .admin-user-toolbar-actions {
+    vaadin-app-layout.cosmos-reference-admin .admin-user-toolbar > .admin-user-toolbar-actions {
+        display: contents;
+    }
+    vaadin-app-layout.cosmos-reference-admin .admin-user-toolbar > .admin-user-filter-button {
         width: 100%;
-        justify-content: flex-end;
+    }
+    vaadin-app-layout.cosmos-reference-admin .admin-user-toolbar-actions > vaadin-button[theme~="primary"] {
+        grid-column: 1 / -1;
+        width: 100%;
     }
 }
 vaadin-app-layout.cosmos-reference-admin .admin-user-pagination {
@@ -920,14 +927,20 @@ vaadin-dialog.cosmos-reference-overlay.admin-reference-drawer.admin-user-filter-
     outline: 2px solid var(--cosmos-primary-text-color);
     outline-offset: 2px;
 }
-.admin-reference-drawer.admin-user-filter-drawer .admin-user-activity-filter {
+.admin-reference-drawer.admin-user-filter-drawer .admin-filter-date-time {
     width: 100%;
     max-width: none;
 }
-.admin-reference-drawer.admin-user-filter-drawer .admin-user-activity-inputs {
+.admin-reference-drawer.admin-user-filter-drawer .admin-filter-date-time-inputs {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 12px;
+}
+.admin-reference-drawer.admin-user-filter-drawer .admin-user-filters > vaadin-switch {
+    --vaadin-switch-label-color: var(--cosmos-label-color);
+    --vaadin-switch-label-font-size: var(--cosmos-font-size-s);
+    --vaadin-switch-label-font-weight: var(--cosmos-font-weight-label);
+    --vaadin-switch-label-line-height: var(--cosmos-line-height-s);
 }
 .admin-reference-drawer.admin-user-filter-drawer .admin-filter-hint {
     box-sizing: border-box;

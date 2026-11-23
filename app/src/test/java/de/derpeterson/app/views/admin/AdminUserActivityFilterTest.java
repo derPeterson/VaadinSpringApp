@@ -241,10 +241,10 @@ class AdminUserActivityFilterTest {
   }
 
   private DatePicker date() {
-    return (DatePicker) ReflectionTestUtils.getField(field, "activityDatePicker");
+    return field.datePicker;
   }
 
   private TimePicker time() {
-    return (TimePicker) ReflectionTestUtils.getField(field, "activityTimePicker");
+    return field.timePicker;
   }
 }

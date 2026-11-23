@@ -77,19 +77,19 @@ vaadin-tabs.cosmos-panel-tabs {
     background-size: 100% 1px;
     background-repeat: no-repeat;
 }
-.cosmos-panel-tabs vaadin-tabs,
+.cosmos-panel-tabs > vaadin-tabs:where([slot="tabs"]),
 vaadin-tabs.cosmos-panel-tabs {
     margin: 0;
     border: 0;
     box-shadow: none;
     --vaadin-tabs-border-width: 0px;
 }
-.cosmos-panel-tabs vaadin-tabs::part(tabs),
+.cosmos-panel-tabs > vaadin-tabs:where([slot="tabs"])::part(tabs),
 vaadin-tabs.cosmos-panel-tabs::part(tabs) {
     gap: 0;
     margin: 0;
 }
-.cosmos-panel-tabs vaadin-tab {
+:is(.cosmos-panel-tabs, .cosmos-panel-tabs > :where(vaadin-tabs[slot="tabs"])) > vaadin-tab {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -109,7 +109,7 @@ vaadin-tabs.cosmos-panel-tabs::part(tabs) {
     font: 500 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
     color: var(--cosmos-text-secondary-color);
 }
-.cosmos-panel-tabs vaadin-tab[selected] {
+:is(.cosmos-panel-tabs, .cosmos-panel-tabs > :where(vaadin-tabs[slot="tabs"])) > vaadin-tab[selected] {
     z-index: 1;
     border-color: var(--cosmos-border-color);
     border-top-color: var(--cosmos-primary-text-color);
@@ -118,11 +118,11 @@ vaadin-tabs.cosmos-panel-tabs::part(tabs) {
     color: var(--cosmos-text-color);
     font-weight: 600;
 }
-.cosmos-panel-tabs vaadin-tab::before,
-.cosmos-panel-tabs vaadin-tab::after {
+:is(.cosmos-panel-tabs, .cosmos-panel-tabs > :where(vaadin-tabs[slot="tabs"])) > vaadin-tab::before,
+:is(.cosmos-panel-tabs, .cosmos-panel-tabs > :where(vaadin-tabs[slot="tabs"])) > vaadin-tab::after {
     display: none;
 }
-.cosmos-panel-tabs vaadin-tab > vaadin-icon {
+:is(.cosmos-panel-tabs, .cosmos-panel-tabs > :where(vaadin-tabs[slot="tabs"])) > vaadin-tab > vaadin-icon {
     width: 16px;
     height: 16px;
     flex: none;
@@ -194,7 +194,7 @@ vaadin-tabs.cosmos-panel-tabs::part(tabs) {
     vaadin-tabs.cosmos-panel-tabs {
         padding: 0 16px;
     }
-    .cosmos-panel-tabs vaadin-tab {
+    :is(.cosmos-panel-tabs, .cosmos-panel-tabs > :where(vaadin-tabs[slot="tabs"])) > vaadin-tab {
         flex: 0 0 auto;
         min-width: max-content;
         padding-inline: 16px;

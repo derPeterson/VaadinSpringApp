@@ -104,8 +104,8 @@ class AdminUserActivityClockSerializationTest {
     if (rebuilt instanceof AdminUserActivityFilter filter) {
       filter.setLocale(Locale.ENGLISH);
       filter.refreshTexts(messageProperties);
-      DatePicker date = (DatePicker) ReflectionTestUtils.getField(filter, "activityDatePicker");
-      TimePicker time = (TimePicker) ReflectionTestUtils.getField(filter, "activityTimePicker");
+      DatePicker date = filter.datePicker;
+      TimePicker time = filter.timePicker;
 
       assertEquals(messageProperties.getRegistrationBirthDatePlaceholder(), date.getPlaceholder());
       assertEquals(
@@ -140,7 +140,9 @@ class AdminUserActivityClockSerializationTest {
     return (Clock)
         ReflectionTestUtils.getField(
             component,
-            component instanceof AdminUserActivityFilter ? "activityClock" : "userManagementClock");
+            component instanceof AdminUserActivityFilter
+                ? "placeholderClock"
+                : "userManagementClock");
   }
 
   private Clock roundTrip(Clock clock) throws Exception {

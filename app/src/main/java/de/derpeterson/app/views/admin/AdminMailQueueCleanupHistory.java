@@ -6,7 +6,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.checkbox.Switch;
-import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
@@ -17,6 +16,9 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import de.derpeterson.app.helper.logging.LogSafety;
+import de.derpeterson.app.helper.ui.CompactText;
+import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.EmailQueueCleanupStatus;
@@ -31,6 +33,7 @@ import de.derpeterson.app.ui.components.CosmosPagination;
 import de.derpeterson.app.ui.components.CosmosSegmentedTabs;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
@@ -38,6 +41,7 @@ import java.util.Locale;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.AccessDeniedException;
 
 /** Verlauf abgeschlossener Bereinigungen mit von der Konfiguration unabhängigen Filtern. */
 @Slf4j
@@ -50,12 +54,14 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
   private final Span emptyHint = new Span();
   private final CosmosSegmentedTabs<HistoryPeriod> period = new CosmosSegmentedTabs<>();
   private final Button openFiltersButton = new Button(AppIcon.FILTER.create());
+  private final Button refreshHistoryButton = new Button(AppIcon.REFRESH.create());
   private final AdminSidePanelDialog filterPanel;
   private final CheckboxGroup<EmailQueueCleanupStatus> outcomeField = new CheckboxGroup<>();
   private final Switch changedOnlyField = new Switch();
-  private final DateTimePicker fromField = new DateTimePicker();
-  private final DateTimePicker untilField = new DateTimePicker();
+  private final AdminDateTimeFilter fromField = new AdminDateTimeFilter(LocalTime.MIDNIGHT);
+  private final AdminDateTimeFilter untilField = new AdminDateTimeFilter(LocalTime.of(23, 59));
   private final Paragraph dateRangeError = new Paragraph();
+  private final Div dateRangeHintText = new Div();
   private final Badge activeFilterCount = new Badge();
   private final Button resetFiltersButton = new Button(AppIcon.ROTATE_LEFT.create());
   private final Button cancelFiltersButton = new Button(AppIcon.CLOSE.create());
@@ -66,6 +72,7 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
   private final Grid.Column<CleanupResult> outcomeColumn;
   private final Grid.Column<CleanupResult> countColumn;
   private final CosmosPagination pagination;
+  private final Div paginationFooterDiv;
 
   private Set<EmailQueueCleanupStatus> appliedOutcomes = Set.of();
   private boolean appliedChangedOnly;
@@ -90,10 +97,7 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
             .setAutoWidth(true);
     triggerColumn =
         historyGrid
-            .addColumn(result ->
-                result.automatic()
-                    ? messages.getAdminQueueHistoryAutomatic()
-                    : messages.getAdminQueueHistoryManual())
+            .addComponentColumn(result -> triggerBadge(result.automatic()))
             .setAutoWidth(true);
     outcomeColumn =
         historyGrid.addComponentColumn(result -> outcomeBadge(result.status())).setAutoWidth(true);
@@ -113,14 +117,10 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
     emptyState.addClassName("admin-grid-empty");
     emptyState.getElement().setAttribute("role", "status");
     historyGrid.setEmptyStateComponent(emptyState);
-    pagination =
-        new CosmosPagination(
-            messages,
-            this::loadPage,
-            pageSize -> loadPage(0),
-            List.of(10, 20, 50),
-            CosmosPagination.Mode.PREVIOUS_NEXT);
-    pagination.setVisible(false);
+    pagination = new CosmosPagination(messages, this::loadPage, _ -> loadPage(0));
+    paginationFooterDiv = new Div(pagination);
+    paginationFooterDiv.addClassName("cosmos-panel-footer");
+    paginationFooterDiv.setVisible(false);
 
     period.setItems(HistoryPeriod.values());
     period.setItemLabelGenerator(this::periodLabel);
@@ -136,12 +136,20 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
 
     filterPanel = new AdminSidePanelDialog(messages, AppIcon.FILTER);
     configureFilterPanel();
-    HorizontalLayout toolbar = new HorizontalLayout(openFiltersButton, period);
+    refreshHistoryButton.setId("admin-queue-cleanup-history-refresh");
+    refreshHistoryButton.addClassName("admin-user-refresh");
+    refreshHistoryButton.addClickListener(_ -> loadPage(pageIndex, true));
+    HorizontalLayout toolbarActions = new HorizontalLayout(openFiltersButton, refreshHistoryButton);
+    toolbarActions.setAlignItems(Alignment.CENTER);
+    toolbarActions.setSpacing(false);
+    toolbarActions.addClassName("admin-queue-cleanup-history-actions");
+    HorizontalLayout toolbar = new HorizontalLayout(toolbarActions, period);
     toolbar.addClassName("admin-queue-cleanup-history-toolbar");
     toolbar.setWidthFull();
     toolbar.setAlignItems(Alignment.CENTER);
-    VerticalLayout historyContent = new VerticalLayout(toolbar, historyGrid, pagination);
+    VerticalLayout historyContent = new VerticalLayout(toolbar, historyGrid, paginationFooterDiv);
     historyContent.setPadding(false);
+    historyContent.setSpacing(false);
     historyContent.addClassName("admin-queue-cleanup-history-content");
     historyDetails.setSummary(title);
     historyDetails.setWidthFull();
@@ -166,8 +174,10 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
     openFiltersButton.addClickListener(event -> {
       outcomeField.setValue(appliedOutcomes);
       changedOnlyField.setValue(appliedChangedOnly);
-      fromField.setValue(appliedFrom);
-      untilField.setValue(appliedUntil);
+      restoreDateFilter(fromField, appliedFrom);
+      restoreDateFilter(untilField, appliedUntil);
+      fromField.refreshTimePlaceholder();
+      untilField.refreshTimePlaceholder();
       dateRangeError.setVisible(false);
       refreshFilterCount();
       filterPanel.open();
@@ -203,12 +213,23 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
     applyFiltersButton.addClickListener(event -> applyFilterDraft());
     Div tools = new Div(activeFilterCount, resetFiltersButton);
     tools.addClassName("admin-filter-tools");
-    Div fields = new Div(fromField, untilField, dateRangeError, outcomeField, changedOnlyField);
+    Div fields = new Div(changedOnlyField, outcomeField, fromField, untilField, dateRangeError);
     fields.addClassName("admin-user-filters");
+    Div dateRangeHint = new Div(AppIcon.INFO_CIRCLE.create(), dateRangeHintText);
+    dateRangeHint.addClassName("admin-filter-hint");
     Div actions = new Div(cancelFiltersButton, applyFiltersButton);
     actions.addClassName("admin-drawer-actions");
-    filterPanel.add(tools, fields);
+    filterPanel.add(tools, fields, dateRangeHint);
     filterPanel.getFooter().add(actions);
+  }
+
+  private static void restoreDateFilter(
+      AdminDateTimeFilter filterField, LocalDateTime appliedValue) {
+    if (appliedValue == null) {
+      filterField.clear();
+    } else {
+      filterField.setValue(appliedValue);
+    }
   }
 
   private void applyFilterDraft() {
@@ -274,6 +295,10 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
   }
 
   private void loadPage(int requestedPage) {
+    loadPage(requestedPage, false);
+  }
+
+  private void loadPage(int requestedPage, boolean announceRefresh) {
     int pageSize = pagination.getPageSize();
     HistoryFilter filter =
         new HistoryFilter(
@@ -287,15 +312,31 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
       pageIndex = runs.getNumber();
       loadFailed = false;
       historyGrid.setItems(runs.getContent());
-      pagination.setVisible(runs.hasContent());
+      paginationFooterDiv.setVisible(runs.hasContent());
       pagination.showPage(pageIndex, runs.getTotalElements(), pageSize, runs.getNumberOfElements());
     } catch (RuntimeException failure) {
       log.warn("Mail queue cleanup history unavailable", LogSafety.safeFailure(failure));
-      loadFailed = true;
-      historyGrid.setItems(List.of());
-      pagination.setVisible(false);
+      if (!announceRefresh || failure instanceof AccessDeniedException) {
+        loadFailed = true;
+        historyGrid.setItems(List.of());
+        paginationFooterDiv.setVisible(false);
+        refreshEmptyState();
+      }
+      if (announceRefresh) {
+        NotificationHelper.getInstance()
+            .showTextNotification(
+                messages::getBaseFailedTitle,
+                messages::getAdminQueueHistoryRefreshFailed,
+                NotificationType.ERROR);
+      }
+      return;
     }
     refreshEmptyState();
+    if (announceRefresh) {
+      NotificationHelper.getInstance()
+          .showTextNotification(
+              messages::getAdminQueueHistoryRefreshSuccess, null, NotificationType.SUCCESS);
+    }
   }
 
   void refreshTexts() {
@@ -303,6 +344,8 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
     period.setAriaLabel(messages.getAdminQueueHistoryPeriod());
     period.refreshItems();
     openFiltersButton.setText(messages.getAdminUsersAddFilter());
+    refreshHistoryButton.setTooltipText(messages.getAdminQueueHistoryRefreshTooltip());
+    refreshHistoryButton.setAriaLabel(messages.getAdminQueueHistoryRefreshTooltip());
     filterPanel.setHeading(messages.getAdminUsersFilterPanelTitle());
     filterPanel.refreshCloseText(messages);
     outcomeField.setLabel(messages.getAdminQueueHistoryOutcome());
@@ -311,8 +354,15 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
     Locale locale = CustomI18NProvider.getCurrentLocale();
     fromField.setLocale(locale);
     untilField.setLocale(locale);
-    fromField.setLabel(messages.getAdminQueueHistoryFrom());
-    untilField.setLabel(messages.getAdminQueueHistoryUntil());
+    fromField.refreshTexts(
+        messages, messages.getAdminQueueHistoryFrom(), messages.getAdminQueueHistoryFromTime());
+    untilField.refreshTexts(
+        messages, messages.getAdminQueueHistoryUntil(), messages.getAdminQueueHistoryUntilTime());
+    CompactText.setText(
+        dateRangeHintText,
+        messages.getAdminUsersFilterTimeHint()
+            + "\n"
+            + messages.getAdminQueueHistoryDateRangeHint());
     dateRangeError.setText(messages.getAdminQueueHistoryInvalidRange());
     resetFiltersButton.setText(messages.getAdminUsersClearFilters());
     cancelFiltersButton.setText(messages.getAdminUsersCancel());
@@ -357,6 +407,21 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
       case FAILED -> messages.getAdminQueueCleanupStatusFailed();
       case WAITING, RUNNING -> throw new IllegalArgumentException("Cleanup has not finished");
     };
+  }
+
+  private Badge triggerBadge(boolean isAutomatic) {
+    Badge triggerBadge =
+        new Badge(
+            isAutomatic
+                ? messages.getAdminQueueHistoryAutomatic()
+                : messages.getAdminQueueHistoryManual());
+    triggerBadge.addClassName(CosmosCssClasses.TABLE_STATUS_BADGE);
+    if (isAutomatic) {
+      triggerBadge.addClassName("admin-queue-cleanup-automatic-badge");
+    } else {
+      triggerBadge.addThemeVariants(BadgeVariant.WARNING);
+    }
+    return triggerBadge;
   }
 
   private Badge outcomeBadge(EmailQueueCleanupStatus status) {

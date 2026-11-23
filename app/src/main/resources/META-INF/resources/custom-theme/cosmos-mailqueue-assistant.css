@@ -56,6 +56,9 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
+.admin-queue-cleanup-output + #admin-mail-queue-status-explanation {
+    margin-block-start: var(--cosmos-space-xs);
+}
 .admin-queue-cleanup-actions {
     flex: none;
     gap: 8px;
@@ -141,25 +144,36 @@
     --vaadin-icon-size: var(--cosmos-icon-size-s);
     color: var(--cosmos-primary-text-color);
 }
-.admin-queue-cleanup-history-details::part(content) {
+.admin-queue-cleanup-history > .admin-queue-cleanup-history-details::part(content) {
+    margin-inline: 0;
     padding: 0;
+    overflow: hidden;
     border-block-start: var(--cosmos-border-width) solid var(--cosmos-card-border);
+    border-end-start-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
+    border-end-end-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
+    background: var(--cosmos-page-background);
 }
 .admin-queue-cleanup-history-content {
     width: 100%;
     min-width: 0;
-    gap: var(--cosmos-space-m);
 }
 .admin-queue-cleanup-history-toolbar {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--cosmos-space-s) var(--cosmos-space-l);
-    padding: var(--cosmos-space-m) var(--cosmos-space-l) 0;
+    padding: var(--cosmos-space-m) var(--cosmos-space-l);
+}
+.admin-queue-cleanup-history-actions {
+    gap: var(--cosmos-space-s);
 }
 .admin-queue-cleanup-history-toolbar > .cosmos-segmented-field {
-    max-width: 100%;
-    min-width: 0;
+    width: min(100%, 24rem);
     margin-inline-start: auto;
+}
+.admin-queue-cleanup-history .admin-queue-cleanup-automatic-badge {
+    --vaadin-badge-text-color: var(--cosmos-system-text);
+    border-color: var(--cosmos-system-border);
+    background-color: var(--cosmos-system-surface);
 }
 .admin-queue-cleanup-range-error {
     margin: 0;
@@ -183,5 +197,16 @@
     .admin-queue-cleanup-actions {
         width: 100%;
         justify-content: flex-end;
+    }
+}
+@media (max-width: 639px) {
+    .admin-queue-cleanup-history-toolbar > :is(.admin-queue-cleanup-history-actions, .cosmos-segmented-field) {
+        width: 100%;
+    }
+    .admin-queue-cleanup-history-actions > .admin-user-filter-button {
+        flex: 1;
+    }
+    .admin-queue-cleanup-history-toolbar .cosmos-segmented-tabs > vaadin-tab {
+        padding-inline: var(--cosmos-space-m);
     }
 }

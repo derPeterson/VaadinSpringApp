@@ -370,7 +370,7 @@ vaadin-app-layout.cosmos-admin {
 
 /* Nur die Schrift der Pagination-Zusammenfassung wird dezenter dargestellt. */
 
-.cosmos-admin-users-card .admin-user-pagination-summary {
+:is(.cosmos-admin-users-card, .admin-queue-cleanup-history) .admin-user-pagination-summary {
     color: var(--cosmos-text-secondary-color);
     font-size: var(--cosmos-font-size-xs);
     font-weight: var(--cosmos-font-weight-regular);

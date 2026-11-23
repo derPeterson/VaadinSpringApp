@@ -18,8 +18,11 @@ import com.vaadin.flow.component.PollEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.server.VaadinSession;
@@ -32,6 +35,7 @@ import de.derpeterson.app.service.EmailQueueCleanupService.CleanupResult;
 import de.derpeterson.app.ui.components.PortalConfirmationDialog;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -43,6 +47,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 class AdminMailQueueCleanupComponentTest {
@@ -182,6 +188,61 @@ class AdminMailQueueCleanupComponentTest {
     assertFalse(
         ((Span) ReflectionTestUtils.getField(cleanupComponent, "cleanupExplanationSpan"))
             .isVisible());
+    verify(emailQueueCleanupService, never()).runManually();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
+  void refreshingHistoryKeepsRowsOnlyWhileAccessIsAllowed(String language) {
+    currentLocale.set(Locale.forLanguageTag(language));
+    testUi.getElement().getClassList().add("cosmos-reference-portal");
+    cleanupComponent.refreshTexts();
+    AdminMailQueueCleanupHistory history =
+        (AdminMailQueueCleanupHistory) ReflectionTestUtils.getField(cleanupComponent, "history");
+    Details historyDetails = (Details) ReflectionTestUtils.getField(history, "historyDetails");
+    historyDetails.setOpened(true);
+    Button refreshButton = (Button) ReflectionTestUtils.getField(history, "refreshHistoryButton");
+    Grid<?> historyGrid = (Grid<?>) ReflectionTestUtils.getField(history, "historyGrid");
+    CleanupResult completed = result(EmailQueueCleanupStatus.COMPLETED, 2);
+    when(emailQueueCleanupService.history(any(), anyInt(), anyInt()))
+        .thenReturn(new PageImpl<>(List.of(completed)))
+        .thenThrow(new IllegalStateException("History unavailable"))
+        .thenThrow(new AccessDeniedException("History access denied"));
+
+    assertEquals("", refreshButton.getText());
+    assertEquals(
+        messageProperties.getAdminQueueHistoryRefreshTooltip(),
+        refreshButton.getTooltip().getText());
+    assertEquals(
+        messageProperties.getAdminQueueHistoryRefreshTooltip(),
+        refreshButton.getElement().getAttribute("aria-label"));
+    refreshButton.click();
+
+    NotificationHelper notificationHelper = NotificationHelper.getInstance();
+    assertTrue(
+        currentNotification().getElement().getThemeList().contains("cosmos-reference-success"));
+    assertEquals(
+        messageProperties.getAdminQueueHistoryRefreshSuccess(),
+        ((Span) ReflectionTestUtils.getField(notificationHelper, "titleText")).getText());
+    assertEquals(List.of(completed), historyGrid.getListDataView().getItems().toList());
+
+    refreshButton.click();
+
+    assertTrue(
+        currentNotification().getElement().getThemeList().contains("cosmos-reference-error"));
+    assertEquals(
+        messageProperties.getBaseFailedTitle(),
+        ((Span) ReflectionTestUtils.getField(notificationHelper, "titleText")).getText());
+    assertEquals(
+        messageProperties.getAdminQueueHistoryRefreshFailed(),
+        ((Paragraph) ReflectionTestUtils.getField(notificationHelper, "messageText")).getText());
+    assertEquals(List.of(completed), historyGrid.getListDataView().getItems().toList());
+
+    refreshButton.click();
+
+    assertTrue(historyGrid.getListDataView().getItems().findAny().isEmpty());
+    assertTrue(
+        currentNotification().getElement().getThemeList().contains("cosmos-reference-error"));
     verify(emailQueueCleanupService, never()).runManually();
   }
 

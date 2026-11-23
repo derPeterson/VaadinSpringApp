@@ -4901,12 +4901,36 @@ public class MessageTexts {
     return getTranslation("admin.queueHistory.until");
   }
 
+  public String getAdminQueueHistoryFromTime() {
+    return getTranslation("admin.queueHistory.fromTime");
+  }
+
+  public String getAdminQueueHistoryUntilTime() {
+    return getTranslation("admin.queueHistory.untilTime");
+  }
+
+  public String getAdminQueueHistoryDateRangeHint() {
+    return getTranslation("admin.queueHistory.dateRangeHint");
+  }
+
   public String getAdminQueueHistoryInvalidRange() {
     return getTranslation("admin.queueHistory.invalidRange");
   }
 
   public String getAdminQueueHistoryUnavailable() {
     return getTranslation("admin.queueHistory.unavailable");
+  }
+
+  public String getAdminQueueHistoryRefreshTooltip() {
+    return getTranslation("admin.queueHistory.refreshTooltip");
+  }
+
+  public String getAdminQueueHistoryRefreshSuccess() {
+    return getTranslation("admin.queueHistory.refreshSuccess");
+  }
+
+  public String getAdminQueueHistoryRefreshFailed() {
+    return getTranslation("admin.queueHistory.refreshFailed");
   }
 
   public String getAdminQueueCleanupHistoryDays() {

@@ -613,6 +613,8 @@ Mitteilungen verwenden die Systemfarbe. Die Aktion „Öffnen“ steht rechts.
 
 **Benutzerverwaltung:** natives Grid, Werkzeugleiste und Pagination. Filter sind
 Entwürfe: Anwenden übernimmt, Zurücksetzen ändert den Entwurf, Abbrechen verwirft ihn.
+Bis 639 px teilen sich Filter und Aktualisieren-Icon die erste Zeile. „Benutzer
+hinzufügen“ nutzt die volle Breite der zweiten Zeile.
 Der eingeklappte Bereich Anmeldung zeigt Registrierungsweg, Anmeldewege,
 E-Mail-Nachweis und Kontotyp. Standardkonten sind blau, Entwicklerkonten systemviolett.
 Selbstdeaktivierung erscheint als gelber Warnhinweis mit Trennlinie und Löschtermin.
@@ -703,10 +705,22 @@ Laden/Speichern bleiben im äußeren Footer. Gestaltung: `cosmos-mailqueue-assis
   stellt danach den vorherigen Abstand wieder her.
 - Der Bereinigungsverlauf öffnet über natives `Details`. Filter und Schnellzeiträume
   stehen oberhalb des gemeinsamen Admin-Grids links beziehungsweise rechts.
-  Das Grid zeigt auch bei null Treffern den Tabellenkopf und den zentrierten
-  Leerzustand. Das Seitenpanel übernimmt Ergebniswahl, aktiven Filterzähler und
-  Aktionen aus der Benutzerverwaltung. Hinzu kommen zwei Datum-Uhrzeit-Felder
-  und der Switch für Läufe mit Bereinigungen.
+  Die Schnellzeiträume verwenden dieselbe segmentierte Darstellung wie das
+  Dashboard. Panel-Reiter gestalten jeweils nur den Kopf ihres eigenen Reiterbereichs.
+  Der Iconbutton neben dem Filter lädt den Verlauf neu und meldet das Ergebnis
+  wie in der Benutzerverwaltung. Bis 639 px füllen Filter und Iconbutton gemeinsam
+  die erste Zeile aus. Die Reiterleiste darunter nutzt die volle Breite, behält
+  Space M seitlich je Reiter und scrollt bei Platzmangel nativ.
+  Der geöffnete Inhalt nutzt `--cosmos-page-background` wie die Assistenten-Card.
+  Das Grid schließt bündig am Panelrahmen an und zeigt auch bei null Treffern den
+  Tabellenkopf und den zentrierten Leerzustand. Bei Treffern schließt der gemeinsame
+  Tabellenfooter mit nummerierter `CosmosPagination` wie in der Benutzerverwaltung
+  direkt an die letzte Zeile an. Status-Badges haben innerhalb von Grid-Zellen keinen
+  negativen Außenabstand, damit ihr Rahmen sichtbar bleibt. Der Auslöser „Manuell“
+  nutzt die Warnfarbe, „Automatisch“ die Systemfarbe. Zwischen der Zahl bereinigter
+  Aufträge und der Statuserklärung steht Space XS.
+  Das Seitenpanel nutzt dieselben Datum-Uhrzeit-Felder und dieselbe Infobox wie
+  der Filter der Benutzerverwaltung. Die Reihenfolge ist Switch, Ergebnis, Zeitraum.
 
 Umfang, Paketgrenzen und Historie: [Mailqueue](mailqueue.md).
 

@@ -191,11 +191,16 @@ Superadmins können den **Bereinigungsverlauf** im Reiter **Assistenten**
 aufklappen. Die jüngsten Abschlüsse stehen oben. Die Schnellzeiträume sind
 24 Stunden, 10 Tage (Vorgabe) und der gesamte gespeicherte Verlauf.
 **Filter** bietet zusätzlich **Von** und **Bis** mit Datum und Uhrzeit.
+Nach der Datumsauswahl lässt sich die Uhrzeit ergänzen. Ohne Uhrzeit reicht der
+Zeitraum vom Beginn des Von-Tags bis zum Ende des Bis-Tags.
 Eine eingegebene Zeitgrenze ersetzt den Schnellzeitraum. Ein Klick auf einen
 Schnellzeitraum übernimmt dessen Grenzen wieder. Ergebnis-Mehrfachauswahl und
 der Switch **Nur Läufe mit Bereinigungen** lassen sich mit beiden
 Zeitauswahlen kombinieren. Die Standardansicht enthält auch abgeschlossene
 Läufe mit null bereinigten Aufträgen. Aktive Läufe stehen in der Statusanzeige.
+Das Aktualisieren-Icon neben dem Filter lädt den Verlauf mit den angewendeten
+Filtern erneut. Bei einem vorübergehenden Ladefehler bleiben die angezeigten Läufe
+erhalten. Wird der Zugriff verweigert, leert sich die Tabelle.
 
 Die Sperrdatei liegt neben der H2-Datei (`*.email-dispatch.lock`); sie nicht bei
 laufenden Instanzen löschen. Das Betriebssystem gibt die Sperre bei Prozessende frei.

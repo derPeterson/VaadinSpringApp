@@ -46,6 +46,8 @@ import de.derpeterson.app.ui.components.CosmosDurationCustomField;
 import de.derpeterson.app.ui.components.CosmosDurationField;
 import de.derpeterson.app.views.admin.AdminConfigurationSection.QueueTab;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -94,6 +96,38 @@ class AdminConfigurationGroupTest {
     configurationSection = null;
     testUi = null;
     vaadinSession = null;
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
+  void cleanupHistoryDateFiltersEnableTimeAfterADateAndIncludeTheEntireDay(String language) {
+    localeReference.set(Locale.forLanguageTag(language));
+    MessageProperties messages = new MessageProperties(i18nProvider);
+    AdminMailQueueCleanupHistory history =
+        new AdminMailQueueCleanupHistory(messages, mock(EmailQueueCleanupService.class));
+    AdminDateTimeFilter fromField =
+        (AdminDateTimeFilter) ReflectionTestUtils.getField(history, "fromField");
+    AdminDateTimeFilter untilField =
+        (AdminDateTimeFilter) ReflectionTestUtils.getField(history, "untilField");
+    LocalDate cleanupDate = LocalDate.of(2026, 11, 23);
+
+    for (AdminDateTimeFilter field : List.of(fromField, untilField)) {
+      assertEquals(
+          messages.getRegistrationBirthDatePlaceholder(), field.datePicker.getPlaceholder());
+      assertFalse(field.timePicker.getPlaceholder().isBlank());
+      assertFalse(field.timePicker.isEnabled());
+      field.datePicker.setValue(cleanupDate);
+      assertTrue(field.timePicker.isEnabled());
+    }
+    assertEquals(cleanupDate.atStartOfDay(), fromField.getValue());
+    assertEquals(cleanupDate.atTime(23, 59), untilField.getValue());
+
+    untilField.timePicker.setValue(LocalTime.of(10, 17));
+    assertEquals(cleanupDate.atTime(10, 17), untilField.getValue());
+    untilField.datePicker.clear();
+    assertFalse(untilField.timePicker.isEnabled());
+    assertTrue(untilField.timePicker.isEmpty());
+    assertNull(untilField.getValue());
   }
 
   @Test

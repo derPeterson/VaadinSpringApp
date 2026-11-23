@@ -148,7 +148,7 @@ final class AdminUserFilterBar extends VerticalLayout {
         };
 
     wereFiltersApplied = false;
-    filterControls.activity().refreshActivityTimePlaceholder();
+    filterControls.activity().refreshTimePlaceholder();
     filterSidePanel.open();
   }
 

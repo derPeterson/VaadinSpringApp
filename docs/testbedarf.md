@@ -24,7 +24,9 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Superadmins die Historie aufklappen und sich der genaue Von-bis-Zeitraum,
   mehrere Ergebnisse und der Treffer-Switch kombinieren lassen. Abbrechen
   erhält die bisherige Auswahl. Auch bei null Treffern bleiben Tabellenkopf
-  und Filter bedienbar. Offen bis zur gezielten Browserprüfung.
+  und Filter bedienbar. Auf schmalem Bildschirm lassen sich der gesamte Zeitraum
+  auswählen und der Verlauf mit den aktiven Filtern neu laden. Offen bis zur
+  gezielten Browserprüfung.
 
 ## JUnit-Tests
 

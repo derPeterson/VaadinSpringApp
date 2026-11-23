@@ -588,6 +588,8 @@ vaadin-badge.cosmos-table-status-badge {
     --vaadin-badge-border-radius: var(--cosmos-badge-radius);
     --vaadin-badge-font-size: var(--cosmos-badge-font-size);
     --vaadin-badge-font-weight: var(--cosmos-badge-font-weight);
+    /* Den Rahmen innerhalb des abgeschnittenen Grid-Zellinhalts halten. */
+    margin: 0;
 }
 
 /* Einheitliche Schrift für native Badges und unsere Rollen-/Statuschips.
