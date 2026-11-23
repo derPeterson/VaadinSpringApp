@@ -26,6 +26,7 @@ import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.CosmosFollowUpChecks;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationInboxPage;
+import de.derpeterson.browsertests.pages.RichEditorInput;
 import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
@@ -80,9 +81,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       try (BrowserActor requester = new BrowserActor(testBrowser)) {
         requester.login(email, BrowserTestAccounts.USER_PASSWORD);
         requester.browserPage.navigate("/recovery-help");
-        requester
-            .browserPage
-            .locator("#support-reply textarea")
+        RichEditorInput.body(requester.browserPage.locator("#support-reply"))
             .fill("Synthetic request for pagination " + index);
         UiActions.complete(
             requester.browserPage, () -> requester.browserPage.locator("#support-create").click());
@@ -110,7 +109,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       Locator next = paging.locator(".cosmos-pagination-next");
       Locator previous = paging.locator(".cosmos-pagination-previous");
       Locator rows = browserPage.locator("#support-ticket-grid .support-admin-ticket-card:visible");
-      Locator input = browserPage.locator("#support-reply textarea");
+      Locator input = RichEditorInput.body(browserPage.locator("#support-reply"));
 
       assertThat(rows).hasCount(10);
       Locator scroll = browserPage.locator(".support-admin-ticket-scroll");
@@ -140,7 +139,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       if (!mobile) {
         assertThat(browserPage.locator("#support-ticket-panel .support-ticket-number"))
             .hasText(uiTexts.getSupportTicketNumber("#" + newestTicket));
-        assertThat(input).hasValue(replyDraft);
+        assertThat(input).hasText(replyDraft);
       }
       UiActions.complete(browserPage, previous::click);
 
@@ -170,13 +169,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
         assertThat(rows).hasCount(Math.min(size, total));
         if (!mobile) {
-          assertThat(input).hasValue(replyDraft);
+          assertThat(input).hasText(replyDraft);
         }
       }
       if (mobile) {
         UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + newestTicket).click());
         assertTicketLocation("all", newestTicket);
-        assertThat(input).hasValue(replyDraft);
+        assertThat(input).hasText(replyDraft);
       }
       input.clear();
     }
@@ -236,7 +235,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         UiActions.complete(narrowView, claim::click);
       }
 
-      Locator replyInput = narrowView.locator("#support-reply textarea");
+      Locator replyInput = RichEditorInput.body(narrowView.locator("#support-reply"));
       String draft = "Draft for a ticket on the second filtered page at 320 px.";
       replyInput.fill(draft);
       returnToTicketList(narrowView);
@@ -244,7 +243,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(previous).isEnabled();
       assertThat(filterCount).hasText("1");
       UiActions.complete(narrowView, ticket::click);
-      assertThat(replyInput).hasValue(draft);
+      assertThat(replyInput).hasText(draft);
       replyInput.clear();
     }
   }
@@ -260,7 +259,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         view.navigate(route + "&ticket=" + assigned);
 
         assertThat(view.locator("#support-ticket-panel")).isVisible();
-        view.locator("#support-reply textarea").fill("Draft retained outside the filtered list.");
+        RichEditorInput.body(view.locator("#support-reply"))
+            .fill("Draft retained outside the filtered list.");
         if (view == mobile) {
           returnToTicketList(view);
         }
@@ -322,8 +322,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       }
       for (Page view : List.of(browserPage, mobile)) {
         jumpToTicket(view, assigned);
-        assertThat(view.locator("#support-reply textarea"))
-            .hasValue("Draft retained outside the filtered list.");
+        assertThat(RichEditorInput.body(view.locator("#support-reply")))
+            .hasText("Draft retained outside the filtered list.");
       }
     }
   }
@@ -375,9 +375,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     try (BrowserActor requester = new BrowserActor(testBrowser)) {
       requester.login(email, BrowserTestAccounts.USER_PASSWORD);
       requester.browserPage.navigate("/recovery-help");
-      requester
-          .browserPage
-          .locator("#support-reply textarea")
+      RichEditorInput.body(requester.browserPage.locator("#support-reply"))
           .fill("Synthetic request for ticket filters.");
       UiActions.complete(
           requester.browserPage, () -> requester.browserPage.locator("#support-create").click());
@@ -391,9 +389,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       int width = 390;
       browserPage.setViewportSize(width, 900);
       browserPage.navigate("/admin");
-      requester
-          .browserPage
-          .locator("#support-reply textarea")
+      RichEditorInput.body(requester.browserPage.locator("#support-reply"))
           .fill("Unread activity at width " + width);
       UiActions.complete(
           requester.browserPage, () -> requester.browserPage.locator("#support-add-reply").click());
@@ -474,7 +470,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator("#support-active-filter-count")).hasText("1");
     Locator unread = ticketCard(browserPage, number).locator(".support-ticket-unread");
     int previousUnread = Integer.parseInt(unread.innerText());
-    requester.locator("#support-reply textarea").fill("Live change at width " + width);
+    RichEditorInput.body(requester.locator("#support-reply")).fill("Live change at width " + width);
     UiActions.complete(requester, () -> requester.locator("#support-add-reply").click());
 
     assertThat(unread).hasText(Integer.toString(previousUnread + 1));
@@ -875,7 +871,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       admin.setViewportSize(width, 1000);
       user.setViewportSize(width, 1000);
       user.navigate("/recovery-help");
-      user.locator("#support-reply textarea")
+      RichEditorInput.body(user.locator("#support-reply"))
           .fill("Eigene isolierte Anfrage für die Glockenregeln.");
       UiActions.complete(user, () -> user.locator("#support-create").click());
       String number =
@@ -898,7 +894,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       UiActions.complete(admin, () -> ticketCard(admin, number).click());
       setTicketWatch(admin, true);
       admin.navigate("/home");
-      user.locator("#support-reply textarea")
+      RichEditorInput.body(user.locator("#support-reply"))
           .fill("Neue Nachricht für den beobachtenden Bearbeiter.");
       UiActions.complete(user, () -> user.locator("#support-add-reply").click());
       assertNotificationCount(admin, 1);
@@ -925,7 +921,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void verifyUnassignedClosure(
       Page admin, Page user, String number, int previousNotifications) {
-    user.locator("#support-reply textarea").fill("Zweite Anfrage ohne Bearbeiter.");
+    RichEditorInput.body(user.locator("#support-reply")).fill("Zweite Anfrage ohne Bearbeiter.");
     UiActions.complete(user, () -> user.locator("#support-create").click());
 
     assertThat(user.locator("#support-ticket-grid").getByText(Pattern.compile("^#[0-9]+$")).first())
@@ -956,7 +952,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     setTicketWatch(browserPage, true);
     browserPage.navigate("/home");
     admin.navigate("/home");
-    user.locator("#support-reply textarea")
+    RichEditorInput.body(user.locator("#support-reply"))
         .fill("Neue Nachricht für den beobachtenden Superadmin.");
     UiActions.complete(user, () -> user.locator("#support-add-reply").click());
     assertNotificationCount(browserPage, previousNotifications + 1);
@@ -976,7 +972,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           browserPage,
           number,
           acknowledge -> {
-            user.locator("#support-reply textarea").fill("Nachricht während der Lesequittierung.");
+            RichEditorInput.body(user.locator("#support-reply"))
+                .fill("Nachricht während der Lesequittierung.");
             UiActions.complete(user, () -> user.locator("#support-add-reply").click());
 
             assertThat(unread).hasText("2");
@@ -991,7 +988,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertNotificationCount(browserPage, previousNotifications);
     setTicketWatch(browserPage, false);
     browserPage.navigate("/home");
-    user.locator("#support-reply textarea").fill("Ohne Beobachtung bleibt die Glocke ruhig.");
+    RichEditorInput.body(user.locator("#support-reply"))
+        .fill("Ohne Beobachtung bleibt die Glocke ruhig.");
     UiActions.complete(user, () -> user.locator("#support-add-reply").click());
     // Erst die tatsächlich eingetroffene Live-Aktualisierung prüfen, dann das Ausbleiben des
     // Zählers.
@@ -1005,7 +1003,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void verifyRequesterClosureSurvivesOlderRead(
       Page requester, String number, int previousNotifications) {
-    requester.locator("#support-reply textarea").fill("Letzte Nachricht vor dem Nutzerabschluss.");
+    RichEditorInput.body(requester.locator("#support-reply"))
+        .fill("Letzte Nachricht vor dem Nutzerabschluss.");
     UiActions.complete(requester, () -> requester.locator("#support-add-reply").click());
     assertNotificationCount(browserPage, previousNotifications + 1);
     try (Page reader = browserPage.context().newPage()) {
@@ -1176,7 +1175,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     Locator newestRequest =
         requester.locator("#support-ticket-grid").getByText(Pattern.compile("^#[0-9]+$")).first();
     String previous = newestRequest.innerText();
-    requester.locator("#support-reply textarea").fill("Unabhängiger Vorgang für den Zähler.");
+    RichEditorInput.body(requester.locator("#support-reply"))
+        .fill("Unabhängiger Vorgang für den Zähler.");
     UiActions.complete(requester, () -> requester.locator("#support-create").click());
 
     assertThat(newestRequest).not().hasText(previous);
@@ -1227,7 +1227,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         requester.locator(".support-conversation-heading .support-ticket-number");
 
     assertThat(displayedNumber).hasText(closed);
-    Locator composer = admin.locator("#support-reply textarea");
+    Locator composer = RichEditorInput.body(admin.locator("#support-reply"));
     String reply = "Öffentliche Antwort für den Ungelesen-Zähler.";
     composer.fill(reply);
     UiActions.complete(admin, () -> admin.locator("#support-add-reply").click());
@@ -1267,9 +1267,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       other.login(otherEmail, BrowserTestAccounts.USER_PASSWORD);
       other.browserPage.setViewportSize(browserPage.viewportSize().width, 1000);
       other.browserPage.navigate("/recovery-help");
-      other
-          .browserPage
-          .locator("#support-reply textarea")
+      RichEditorInput.body(other.browserPage.locator("#support-reply"))
           .fill("Anfrage eines anderen Testkontos.");
       UiActions.complete(
           other.browserPage, () -> other.browserPage.locator("#support-create").click());
@@ -1282,7 +1280,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       openAdminTicketFromList(browserPage, number);
       assertIdentityTooltip(browserPage, avatar, "Browser Testuser", otherEmail, false);
       String followUp = "Ergänzung des zweiten Testkontos im Live-Verlauf.";
-      other.browserPage.locator("#support-reply textarea").fill(followUp);
+      RichEditorInput.body(other.browserPage.locator("#support-reply")).fill(followUp);
       UiActions.complete(
           other.browserPage, () -> other.browserPage.locator("#support-add-reply").click());
       Locator message =
@@ -1451,8 +1449,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     new UserMenu(browserPage).selectTestLanguage();
     browserPage.navigate("/recovery-help");
     CosmosFollowUpChecks.assertNativeRequiredIndicator(browserPage.locator("#support-reply"));
-    browserPage
-        .locator("#support-reply textarea")
+    RichEditorInput.body(browserPage.locator("#support-reply"))
         .fill("Synthetische erste Anfrage für die Layoutprüfung.");
     UiActions.complete(browserPage, () -> browserPage.locator("#support-create").click());
     String ownClosedNumber =
@@ -1462,8 +1459,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
             .first()
             .innerText();
     UiActions.complete(browserPage, () -> browserPage.locator("#support-close").click());
-    browserPage
-        .locator("#support-reply textarea")
+    RichEditorInput.body(browserPage.locator("#support-reply"))
         .fill("Synthetische offene Anfrage für die Layoutprüfung.");
     UiActions.complete(browserPage, () -> browserPage.locator("#support-create").click());
 
@@ -1557,9 +1553,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void verifyMobileTicketDetailReturn(Locator ticketPanel, String ticketNumber) {
     Locator ticketLayout = browserPage.locator("#support-master-detail");
-    Locator replyInput = ticketPanel.locator("#support-reply textarea");
+    Locator replyInput = RichEditorInput.body(ticketPanel.locator("#support-reply"));
     Locator returnButton = ticketPanel.locator("#support-return-to-list");
-    String previousDraft = replyInput.inputValue();
+    String previousDraft = replyInput.innerText().strip();
 
     browserPage.setViewportSize(320, 568);
     assertThat(ticketLayout).hasAttribute("overlay", "");
@@ -1576,13 +1572,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertTicketListAfterMobileReturn(ticketPanel);
     UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + ticketNumber).click());
     assertTicketLocation("all", ticketNumber);
-    assertThat(replyInput).hasValue(draft);
+    assertThat(replyInput).hasText(draft);
 
     UiActions.complete(browserPage, returnButton::click);
     assertTicketListAfterMobileReturn(ticketPanel);
     UiActions.complete(browserPage, () -> ticketCard(browserPage, "#" + ticketNumber).click());
     assertTicketLocation("all", ticketNumber);
-    assertThat(replyInput).hasValue(draft);
+    assertThat(replyInput).hasText(draft);
 
     String ticketUrl = browserPage.url();
     browserPage.navigate(ticketUrl);
@@ -1590,7 +1586,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(ticketLayout).hasAttribute("overlay", "");
     assertThat(returnButton).isVisible();
     browserPage.setViewportSize(390, 900);
-    replyInput.fill(previousDraft);
+    RichEditorInput.body(ticketPanel.locator("#support-reply")).fill(previousDraft);
   }
 
   private void assertTicketListAfterMobileReturn(Locator ticketPanel) {
@@ -1626,14 +1622,14 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         .containsText(uiTexts.getSupportInternalSecurityNotice());
     assertThat(reply).hasJSProperty("label", uiTexts.getSupportInternal());
     assertThat(saveReply).hasText(uiTexts.getSupportSaveInternal());
-    assertThat(reply.locator("textarea"))
-        .hasValue("Dieser Entwurf bleibt beim Vergrößern erhalten.");
+    assertThat(RichEditorInput.body(reply))
+        .hasText("Dieser Entwurf bleibt beim Vergrößern erhalten.");
     UiActions.complete(browserPage, publicReply::click);
     assertThat(editor.locator(".cosmos-security-warning"))
         .containsText(uiTexts.getSupportSecurityNotice());
 
     UiActions.complete(browserPage, internalNote::click);
-    reply.locator("textarea").fill("Nur intern: synthetischer Vermerk.");
+    RichEditorInput.body(reply).fill("Nur intern: synthetischer Vermerk.");
     UiActions.complete(browserPage, saveReply::click);
 
     assertThat(ticketPanel.locator(".support-internal-message .support-message-copy"))
@@ -1655,13 +1651,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(footer.locator("#support-close")).isVisible();
     assertThat(ticketPanel.locator("#support-ticket-status-note")).not().isVisible();
 
-    Locator reply = ticketPanel.locator("#support-reply textarea");
+    Locator reply = RichEditorInput.body(ticketPanel.locator("#support-reply"));
     String draft = "Dieser Entwurf bleibt beim Vergrößern erhalten.";
     reply.fill(draft);
     Locator focus = ticketPanel.locator("#support-focus-toggle");
     UiActions.complete(browserPage, focus::click);
     UiActions.complete(browserPage, focus::click);
-    assertThat(reply).hasValue(draft);
+    assertThat(reply).hasText(draft);
 
     browserPage.locator("#support-instructions").click();
     Locator preview = browserPage.locator("#support-instruction-preview");
@@ -2320,8 +2316,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     browserPage.locator("#two-factor-help").click();
 
     assertThat(browserPage.locator("#account-support")).isVisible();
-    browserPage
-        .locator("#support-reply textarea")
+    RichEditorInput.body(browserPage.locator("#support-reply"))
         .fill("Synthetische Bitte um Hilfe mit meinen Ersatzcodes.");
     UiActions.complete(browserPage, () -> browserPage.locator("#support-create").click());
 
@@ -2363,20 +2358,20 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(admin.locator("#support-add-reply")).isVisible();
       verifyPublicAndInternalRecoveryReplies(admin, assigneeName);
       verifyRecoveryInstructions(administrator, email);
-      browserPage
-          .locator("#support-reply textarea")
+      RichEditorInput.body(browserPage.locator("#support-reply"))
           .fill("Dieser Entwurf gehört nur zur alten Anfrage.");
       UiActions.complete(admin, () -> admin.locator("#support-close").click());
 
       assertThat(browserPage.locator("#support-ticket-grid"))
           .containsText(uiTexts.getSupportClosed());
       assertThat(browserPage.locator("#support-create")).isVisible();
-      assertThat(browserPage.locator("#support-reply textarea")).hasValue("");
+      assertThat(RichEditorInput.body(browserPage.locator("#support-reply"))).hasText("");
       UiActions.complete(browserPage, () -> browserPage.locator("#support-reload").click());
 
       assertThat(browserPage.locator("vaadin-notification-card:not([closing])"))
           .containsText(uiTexts.getSupportRefreshed());
-      browserPage.locator("#support-reply textarea").fill("Eine zweite isolierte Anfrage.");
+      RichEditorInput.body(browserPage.locator("#support-reply"))
+          .fill("Eine zweite isolierte Anfrage.");
       UiActions.complete(browserPage, () -> browserPage.locator("#support-create").click());
 
       assertThat(browserPage.locator("#support-request-count"))
@@ -2399,7 +2394,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   private void verifyTicketSelectionKeepsReplyDraft(String oldestTicketNumber) {
     Locator ticketList = browserPage.locator("#support-ticket-grid");
     Locator createRequestButton = browserPage.locator("#support-create");
-    Locator replyInput = browserPage.locator("#support-reply textarea");
+    Locator replyInput = RichEditorInput.body(browserPage.locator("#support-reply"));
     assertThat(createRequestButton).isVisible();
     replyInput.fill("Dritte synthetische Wiederherstellungsanfrage");
     UiActions.complete(browserPage, createRequestButton::click);
@@ -2426,7 +2421,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     UiActions.complete(browserPage, () -> newestTicket.press("Space"));
 
     assertThat(newestTicket).hasAttribute("aria-pressed", "true");
-    assertThat(replyInput).hasValue(replyDraft);
+    assertThat(replyInput).hasText(replyDraft);
     UiActions.complete(
         browserPage,
         () ->
@@ -2434,7 +2429,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                 new Locator.ClickOptions().setModifiers(List.of(KeyboardModifier.CONTROL))));
     assertThat(newestTicket).hasAttribute("aria-pressed", "false");
     UiActions.complete(browserPage, newestTicket::click);
-    assertThat(replyInput).hasValue(replyDraft);
+    assertThat(replyInput).hasText(replyDraft);
     verifyOwnTicketActionsOnNarrowScreen(newestTicket, replyInput, replyDraft);
   }
 
@@ -2459,7 +2454,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
       Locator refreshButton = browserPage.locator("#support-reload");
       UiActions.complete(browserPage, refreshButton::click);
-      assertThat(replyInput).hasValue(replyDraft);
+      assertThat(replyInput).hasText(replyDraft);
 
       Locator backButton = actions.locator("#support-return-to-own-list");
       UiActions.complete(browserPage, backButton::click);
@@ -2469,7 +2464,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       assertThat(ticket).hasAttribute("aria-pressed", "false");
 
       UiActions.complete(browserPage, ticket::click);
-      assertThat(replyInput).hasValue(replyDraft);
+      assertThat(replyInput).hasText(replyDraft);
       UiActions.complete(browserPage, () -> actions.locator("#support-close").click());
     } finally {
       browserPage.setViewportSize(viewport.width, viewport.height);
@@ -2478,17 +2473,17 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
   private void verifyNativeTicketReplyClears(Locator replyInput) {
     Locator replyField = browserPage.locator("#support-reply");
-    Locator clearReplyButton = replyField.locator("[part~=clear-button]");
+    Locator clearReplyButton = replyField.locator(".cosmos-rich-editor-clear");
     String unsentMessage = "Erste Zeile\nZweite Zeile";
     assertThat(clearReplyButton).not().isVisible();
 
     replyInput.fill(unsentMessage);
     clearReplyButton.click();
-    assertThat(replyInput).hasValue("");
+    assertThat(replyInput).hasText("");
 
     replyInput.fill(unsentMessage);
     replyInput.press("Escape");
-    assertThat(replyInput).hasValue("");
+    assertThat(replyInput).hasText("");
     assertThat(clearReplyButton).not().isVisible();
   }
 
@@ -2497,13 +2492,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     String followUp = "Eine synthetische Ergänzung zur Anfrage.";
     String privateNote = "Synthetischer interner Vermerk.";
     String publicReply = "Eine sichtbare Rückmeldung aus der Administration.";
-    Locator adminComposer = admin.locator("#support-reply textarea");
+    Locator adminComposer = RichEditorInput.body(admin.locator("#support-reply"));
     adminComposer.fill(draft);
-    browserPage.locator("#support-reply textarea").fill(followUp);
+    RichEditorInput.body(browserPage.locator("#support-reply")).fill(followUp);
     UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());
 
     assertThat(admin.locator(".support-message-thread")).containsText(followUp);
-    assertThat(adminComposer).hasValue(draft);
+    assertThat(adminComposer).hasText(draft);
     adminComposer.fill(privateNote);
     admin.locator("#support-internal-note").click();
     Locator requesterThread = browserPage.locator("#account-support .support-message-thread");
@@ -3123,10 +3118,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(browserPage.locator(".support-user-footer #support-sign-out ~ #support-create"))
         .isVisible();
     String draft = "Synthetische Bitte um Hilfe zu meinen gesicherten Ersatzcodes.";
-    browserPage.locator("#support-reply textarea").fill(draft);
+    RichEditorInput.body(browserPage.locator("#support-reply")).fill(draft);
     new UserMenu(browserPage).selectLanguage(other.language());
 
-    assertThat(browserPage.locator("#support-reply textarea")).hasValue(draft);
+    assertThat(RichEditorInput.body(browserPage.locator("#support-reply"))).hasText(draft);
     new UserMenu(browserPage).selectTestLanguage();
     browserPage.locator("#support-create").click();
 
@@ -3251,8 +3246,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     help.click();
 
     assertThat(browserPage.locator("#account-support")).isVisible();
-    browserPage
-        .locator("#support-reply textarea")
+    RichEditorInput.body(browserPage.locator("#support-reply"))
         .fill("Synthetische Anfrage: Ich finde meine gesicherten Ersatzcodes nicht.");
     if (browserPage.locator("#support-create").isVisible()) {
       browserPage.locator("#support-create").click();

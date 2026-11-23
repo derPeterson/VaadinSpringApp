@@ -955,6 +955,19 @@ höchstens zwei Zeilen je Angabe. Gespeicherte Werte werden nicht gekürzt. Tool
 vollständige Werte bei Hover oder Tastaturfokus.
 Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger vor.
 
+### Formatierte Textfelder
+
+Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
+HugeRTE for Flow. Die Werkzeugleiste, die Link- und Tabellenmenüs sowie der
+Löschen-Button verwenden die vorhandenen Eingabe-, Overlay- und Fokusfarben.
+Bei wenig Platz öffnet die Werkzeugleiste weitere Aktionen über ihr Überlaufmenü.
+Die Gestaltung steht in `cosmos-rich-text.css`.
+
+Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen- und
+Tabellenstile in `cosmos-rich-text-content.css`. Die Eingabefläche lädt die
+Cosmos-Typografie und -Tokens auch in ihrem eigenen Dokument. Den Entwurf erhält
+das Vaadin-Feld beim Sprach- und Vorgangswechsel.
+
 ## CSS-Organisation
 
 ### Ersatzklassen für frühere Lumo-Varianten

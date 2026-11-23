@@ -18,6 +18,7 @@ import de.derpeterson.browsertests.pages.AdminNavigation;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
+import de.derpeterson.browsertests.pages.RichEditorInput;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
@@ -99,9 +100,7 @@ public class NativeCardsBrowserTest extends BrowserFixture {
     try (BrowserActor requestingActor = new BrowserActor(testBrowser)) {
       requestingActor.login(requesterEmailAddress, BrowserTestAccounts.USER_PASSWORD);
       requestingActor.browserPage.navigate("/recovery-help");
-      requestingActor
-          .browserPage
-          .locator("#support-reply textarea")
+      RichEditorInput.body(requestingActor.browserPage.locator("#support-reply"))
           .fill("Native card navigation with unread ticket activity.");
       UiActions.complete(
           requestingActor.browserPage,

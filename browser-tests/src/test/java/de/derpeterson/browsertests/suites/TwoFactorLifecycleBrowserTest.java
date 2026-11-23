@@ -14,6 +14,7 @@ import de.derpeterson.browsertests.mail.MailpitInbox;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.LoginPage;
+import de.derpeterson.browsertests.pages.RichEditorInput;
 import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
@@ -72,12 +73,12 @@ public class TwoFactorLifecycleBrowserTest extends BrowserFixture {
 
     assertThat(browserPage.locator("#account-support")).isVisible();
     String draft = "Own recovery request " + UUID.randomUUID();
-    browserPage.locator("#support-reply textarea").fill(draft);
+    RichEditorInput.body(browserPage.locator("#support-reply")).fill(draft);
     new UserMenu(browserPage).selectLanguage(other.language());
 
     assertThat(browserPage.locator("#support-reply"))
         .hasJSProperty("label", other.getSupportDescription());
-    assertThat(browserPage.locator("#support-reply textarea")).hasValue(draft);
+    assertThat(RichEditorInput.body(browserPage.locator("#support-reply"))).hasText(draft);
     browserPage.locator("#support-create").click();
     Locator ticket =
         browserPage.locator("#support-ticket-grid").getByText(Pattern.compile("^#[0-9]+$"));

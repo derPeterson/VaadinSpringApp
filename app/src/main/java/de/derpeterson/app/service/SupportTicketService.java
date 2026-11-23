@@ -1,6 +1,7 @@
 package de.derpeterson.app.service;
 
 import de.derpeterson.app.helper.logging.AfterCommitLog;
+import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.SupportReplyEntity;
 import de.derpeterson.app.model.SupportReplyEntity.Kind;
@@ -117,8 +118,22 @@ public class SupportTicketService {
       Kind kind,
       Status previousStatus,
       Status nextStatus,
-      UserIdentity actor)
-      implements java.io.Serializable {}
+      UserIdentity actor,
+      String bodyHtml)
+      implements java.io.Serializable {
+    public Reply(
+        Long id,
+        String body,
+        boolean internal,
+        Instant createdAt,
+        ReplyAuthor author,
+        Kind kind,
+        Status previousStatus,
+        Status nextStatus,
+        UserIdentity actor) {
+      this(id, body, internal, createdAt, author, kind, previousStatus, nextStatus, actor, null);
+    }
+  }
 
   public record UserIdentity(String firstName, String lastName, String email)
       implements java.io.Serializable {}
@@ -497,6 +512,16 @@ public class SupportTicketService {
 
   @Transactional
   public Ticket createRecovery(HttpServletRequest httpRequest, String description) {
+    return createRecovery(httpRequest, description, false);
+  }
+
+  @Transactional
+  public Ticket createFormattedRecovery(HttpServletRequest request, String html) {
+    return createRecovery(request, html, true);
+  }
+
+  private Ticket createRecovery(
+      HttpServletRequest httpRequest, String description, boolean formatted) {
     TwoFactorAuthorization.Owner owner = twoFactorAuthorization.owner(httpRequest);
     UserEntity user = requireCurrentTicketOwner(owner);
     if (!owner.verifiedContact()) {
@@ -510,12 +535,21 @@ public class SupportTicketService {
             >= 3) {
       throw new IllegalStateException("Recovery request already open or rate limited");
     }
-    String body = validateTicketMessageText(description, MESSAGE_LIMIT);
+    RichTextContent content = formatted ? RichTextContent.parse(description) : null;
+    String body =
+        validateTicketMessageText(content == null ? description : content.text(), MESSAGE_LIMIT);
     String subject =
         accountSecurityMail.messagePropertiesForRecipient(user).getSupportRecoverySubject();
     SupportTicketEntity ticket = createTicket(user, Type.RECOVERY, subject);
     SupportReplyEntity firstReply =
-        appendTicketReply(ticket, user, body, ReplyAuthor.REQUESTER, false, Kind.MESSAGE);
+        appendTicketReply(
+            ticket,
+            user,
+            body,
+            ReplyAuthor.REQUESTER,
+            false,
+            Kind.MESSAGE,
+            content == null ? null : content.html());
     userNotificationService.recordRecoveryRequest(ticketNumber(ticket.getId()), firstReply.getId());
     AfterCommitLog.info(
         log,
@@ -588,7 +622,8 @@ public class SupportTicketService {
                         reply.getAuthor().getFirstName(),
                         reply.getAuthor().getLastName(),
                         reply.getAuthor().getEmail())
-                    : null))
+                    : null,
+                reply.getBodyHtml()))
         .toList();
   }
 
@@ -626,6 +661,28 @@ public class SupportTicketService {
       String text,
       boolean internal,
       boolean administration) {
+    return replyToTicket(httpRequest, id, version, text, internal, administration, false);
+  }
+
+  @Transactional
+  public Ticket replyWithFormattedText(
+      HttpServletRequest request,
+      Long id,
+      Long version,
+      String html,
+      boolean internal,
+      boolean administration) {
+    return replyToTicket(request, id, version, html, internal, administration, true);
+  }
+
+  private Ticket replyToTicket(
+      HttpServletRequest httpRequest,
+      Long id,
+      Long version,
+      String text,
+      boolean internal,
+      boolean administration,
+      boolean formatted) {
     TwoFactorAuthorization.Owner actor = twoFactorAuthorization.owner(httpRequest);
     requireAccessibleTicketEntity(httpRequest, id, administration);
     SupportTicketEntity ticket = lockTicketEntityAtVersion(id, version);
@@ -635,13 +692,15 @@ public class SupportTicketService {
     if (administration) {
       requireAssignee(ticket, actor);
     }
+    RichTextContent content = formatted ? RichTextContent.parse(text) : null;
     appendTicketReply(
         ticket,
         userRepository.getReferenceById(actor.id()),
-        validateTicketMessageText(text, MESSAGE_LIMIT),
+        validateTicketMessageText(content == null ? text : content.text(), MESSAGE_LIMIT),
         administration ? ReplyAuthor.SUPPORT : ReplyAuthor.REQUESTER,
         internal,
-        Kind.MESSAGE);
+        Kind.MESSAGE,
+        content == null ? null : content.html());
     return buildTicketView(ticket, administration);
   }
 
@@ -830,6 +889,17 @@ public class SupportTicketService {
       ReplyAuthor role,
       boolean internal,
       Kind kind) {
+    return appendTicketReply(ticket, author, body, role, internal, kind, null);
+  }
+
+  private SupportReplyEntity appendTicketReply(
+      SupportTicketEntity ticket,
+      UserEntity author,
+      String body,
+      ReplyAuthor role,
+      boolean internal,
+      Kind kind,
+      String bodyHtml) {
     if (supportReplyRepository.countFor(ticket.getId()) >= 50) {
       throw new IllegalStateException("Ticket conversation limit reached");
     }
@@ -839,6 +909,7 @@ public class SupportTicketService {
     reply.setSupportAuthor(role == ReplyAuthor.SUPPORT);
     reply.setKind(kind);
     reply.setBody(body);
+    reply.setBodyHtml(bodyHtml);
     reply.setInternal(internal);
     reply.setCreatedAt(Instant.now());
     supportReplyRepository.saveAndFlush(reply);

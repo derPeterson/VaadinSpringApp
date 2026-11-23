@@ -28,13 +28,13 @@ import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.security.MaintenanceService;
@@ -49,7 +49,9 @@ import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosBreadcrumbsComponent.ParentPath;
 import de.derpeterson.app.ui.components.CosmosCardComponent;
 import de.derpeterson.app.ui.components.CosmosContentCardComponent;
+import de.derpeterson.app.ui.components.CosmosFormattedText;
 import de.derpeterson.app.ui.components.CosmosPagination;
+import de.derpeterson.app.ui.components.CosmosRichTextEditor;
 import de.derpeterson.app.ui.components.CosmosSectionHeaderComponent;
 import de.derpeterson.app.ui.components.NotificationEmptyState;
 import de.derpeterson.app.ui.components.NotificationRecipientPopover;
@@ -97,7 +99,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final TextField everyoneRecipientsTextField = new TextField();
   private final Span recipientSummarySpan = new Span();
   private final TextField notificationTitleField = new TextField();
-  private final TextArea notificationBodyField = new TextArea();
+  private final CosmosRichTextEditor notificationBodyField =
+      new CosmosRichTextEditor(UserNotificationService.BODY_LIMIT);
   private final Button previewButton = new Button();
   private final Button sendNotificationButton = new Button();
   private final Div notificationPreviewDiv = new Div();
@@ -192,24 +195,23 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationTitleField.setId("admin-notifications-title");
     notificationTitleField.setClearButtonVisible(true);
     notificationBodyField.setId("admin-notifications-body");
-    notificationBodyField.setClearButtonVisible(true);
     notificationTitleField.setMaxLength(UserNotificationService.TITLE_LIMIT);
-    notificationBodyField.setMaxLength(UserNotificationService.BODY_LIMIT);
-    notificationBodyField.setMinRows(4);
     notificationBodyField.addClassName("admin-notification-body-field");
     notificationTitleField.setManualValidation(true);
-    notificationBodyField.setManualValidation(true);
-
-    for (var notificationInputField : List.of(notificationTitleField, notificationBodyField)) {
-      notificationInputField.setWidthFull();
-      notificationInputField.setRequiredIndicatorVisible(true);
-      notificationInputField.setValueChangeMode(ValueChangeMode.EAGER);
-      notificationInputField.addValueChangeListener(_ -> {
-        notificationInputField.setInvalid(false);
-        refreshNotificationCharacterCounts();
-        invalidatePreview();
-      });
-    }
+    notificationTitleField.setWidthFull();
+    notificationTitleField.setRequiredIndicatorVisible(true);
+    notificationTitleField.setValueChangeMode(ValueChangeMode.EAGER);
+    notificationTitleField.addValueChangeListener(_ -> {
+      notificationTitleField.setInvalid(false);
+      refreshNotificationCharacterCounts();
+      invalidatePreview();
+    });
+    notificationBodyField.setRequiredIndicatorVisible(true);
+    notificationBodyField.addValueChangeListener(_ -> {
+      notificationBodyField.setInvalid(false);
+      refreshNotificationCharacterCounts();
+      invalidatePreview();
+    });
 
     sendToEveryoneSwitch.addValueChangeListener(_ -> {
       recipientComboBox.setInvalid(false);
@@ -486,9 +488,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationTitleField.setInvalid(
         notificationTitleField.getValue().isBlank()
             || notificationTitleField.getValue().length() > UserNotificationService.TITLE_LIMIT);
-    notificationBodyField.setInvalid(
-        notificationBodyField.getValue().isBlank()
-            || notificationBodyField.getValue().length() > UserNotificationService.BODY_LIMIT);
+    notificationBodyField.setInvalid(!notificationBodyField.hasValidText());
 
     boolean hasNoRecipients =
         Boolean.TRUE.equals(sendToEveryoneSwitch.getValue())
@@ -586,7 +586,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     titleCountSpan.setText(
         notificationTitleField.getValue().length() + " / " + UserNotificationService.TITLE_LIMIT);
     bodyCountSpan.setText(
-        notificationBodyField.getValue().length() + " / " + UserNotificationService.BODY_LIMIT);
+        notificationBodyField.textLength() + " / " + UserNotificationService.BODY_LIMIT);
   }
 
   private void refreshRecipientSelectionControls() {
@@ -659,8 +659,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     Span previewSubjectSpan = new Span(notificationTitleField.getValue());
     previewSubjectSpan.addClassName("cosmos-notification-compose-preview-subject");
-    Div previewBodyDiv = new Div();
-    previewBodyDiv.setText(notificationBodyField.getValue());
+    Div previewBodyDiv = new CosmosFormattedText("", notificationBodyField.getValue(), true);
     previewBodyDiv.addClassName("cosmos-notification-body");
     Div messagePreviewDiv = new Div(previewMetadataDiv, previewSubjectSpan, previewBodyDiv);
     messagePreviewDiv.addClassName("cosmos-notification-compose-preview-content");
@@ -701,7 +700,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     sendNotificationButton.setEnabled(false);
     try {
-      userNotificationService.send(
+      userNotificationService.sendFormatted(
           httpServletRequest.getSession(false),
           sendRequestUuid,
           notificationTitleField.getValue(),
@@ -816,8 +815,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     sentStatusBadge.addThemeVariants(BadgeVariant.SUCCESS);
     sentStatusBadge.addClassName("cosmos-notification-sent-status");
 
-    Div sentBodyDiv = new Div();
-    sentBodyDiv.setText(sentNotification.body());
+    Div sentBodyDiv =
+        new CosmosFormattedText(sentNotification.body(), sentNotification.bodyHtml(), true);
     sentBodyDiv.addClassNames("cosmos-notification-body", "cosmos-notification-sent-body");
     Div sentContentHeadingDiv =
         new Div(
@@ -891,7 +890,12 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     recipientComboBox.setLabel(messageProperties.getNotificationsRecipients());
     everyoneRecipientsTextField.setLabel(messageProperties.getNotificationsRecipients());
     notificationTitleField.setLabel(messageProperties.getNotificationsSubject());
-    notificationBodyField.setLabel(messageProperties.getNotificationsBody());
+    notificationBodyField.setTexts(
+        CustomI18NProvider.getCurrentLocale(),
+        messageProperties.getNotificationsBody(),
+        "",
+        messageProperties.getRichEditorClear(),
+        messageProperties.getRichEditorTicketHelp());
     previewButton.setText(messageProperties.getNotificationsPreview());
     sendNotificationButton.setText(messageProperties.getNotificationsSend());
 

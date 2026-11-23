@@ -54,7 +54,6 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.sidenav.SideNavItem;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.Query;
@@ -2783,7 +2782,7 @@ class UserNotificationsUiTest {
 
     ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
         .setValue("Subject");
-    ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+    ((CosmosRichTextEditor) readComponentField(adminNotificationsSection, "notificationBodyField"))
         .setValue("Message");
     ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch")).setValue(true);
     Preview reviewedRecipientPreview = new Preview(new Selection(true, Set.of()), List.of(5L));
@@ -2836,7 +2835,8 @@ class UserNotificationsUiTest {
         ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
             .isEnabled());
     assertFalse(
-        ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+        ((CosmosRichTextEditor)
+                readComponentField(adminNotificationsSection, "notificationBodyField"))
             .isEnabled());
     assertFalse(
         ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch"))
@@ -2860,7 +2860,7 @@ class UserNotificationsUiTest {
     reviewDraftButton.click();
 
     assertTrue(sendNotificationButton.isEnabled());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -2872,7 +2872,7 @@ class UserNotificationsUiTest {
         createAndActivateAdminNotificationsSection();
     ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
         .setValue("Subject");
-    ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+    ((CosmosRichTextEditor) readComponentField(adminNotificationsSection, "notificationBodyField"))
         .setValue("Message");
     ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch")).setValue(true);
     Preview reviewedRecipientPreview = new Preview(new Selection(true, Set.of()), List.of(5L));
@@ -2892,7 +2892,7 @@ class UserNotificationsUiTest {
     reviewDraftButton.click();
 
     verify(userNotificationService, times(1)).preview(any(), any());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -2942,7 +2942,8 @@ class UserNotificationsUiTest {
         ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
             .isInvalid());
     assertTrue(
-        ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+        ((CosmosRichTextEditor)
+                readComponentField(adminNotificationsSection, "notificationBodyField"))
             .isInvalid());
     verify(userNotificationService, never()).preview(any(), any());
     assertFalse(
@@ -2954,7 +2955,7 @@ class UserNotificationsUiTest {
         .thenReturn(recipientPreview);
     ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
         .setValue("Title");
-    ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+    ((CosmosRichTextEditor) readComponentField(adminNotificationsSection, "notificationBodyField"))
         .setValue("Body");
     ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch")).setValue(true);
     ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
@@ -2978,7 +2979,7 @@ class UserNotificationsUiTest {
         createAndActivateAdminNotificationsSection();
     TextField notificationTitleTextField =
         readComponentField(adminNotificationsSection, "notificationTitleField");
-    TextArea notificationBodyTextArea =
+    CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
     MultiSelectComboBox<Target> recipientMultiSelectComboBox =
         readComponentField(adminNotificationsSection, "recipientComboBox");
@@ -2989,24 +2990,23 @@ class UserNotificationsUiTest {
     assertEquals(messageProperties.getNotificationsSend(), sendNotificationButton.getText());
 
     notificationTitleTextField.setValue("Draft");
-    notificationBodyTextArea.setValue("Draft");
+    notificationBodyEditor.setValue("Draft");
     recipientMultiSelectComboBox.setValue(Set.of(new Target(5L, "Own", "own@example.test")));
     notificationTitleTextField.clear();
-    notificationBodyTextArea.clear();
+    notificationBodyEditor.clear();
     recipientMultiSelectComboBox.clear();
     ReflectionTestUtils.invokeMethod(notificationTitleTextField, "validate");
-    ReflectionTestUtils.invokeMethod(notificationBodyTextArea, "validate");
     ReflectionTestUtils.invokeMethod(recipientMultiSelectComboBox, "validate");
 
     assertFalse(notificationTitleTextField.isInvalid());
-    assertFalse(notificationBodyTextArea.isInvalid());
+    assertFalse(notificationBodyEditor.isInvalid());
     assertFalse(recipientMultiSelectComboBox.isInvalid());
     assertFalse(sendNotificationButton.isEnabled());
 
     reviewDraftButton.click();
 
     assertMissingDraftFieldErrors(
-        notificationTitleTextField, notificationBodyTextArea, recipientMultiSelectComboBox);
+        notificationTitleTextField, notificationBodyEditor, recipientMultiSelectComboBox);
     assertPreviewValidationHint();
 
     ReflectionTestUtils.invokeMethod(recipientMultiSelectComboBox, "validate");
@@ -3016,7 +3016,7 @@ class UserNotificationsUiTest {
     notificationTitleTextField.setValue("Changed");
 
     assertFalse(notificationTitleTextField.isInvalid());
-    assertTrue(notificationBodyTextArea.isInvalid());
+    assertTrue(notificationBodyEditor.isInvalid());
     assertTrue(recipientMultiSelectComboBox.isInvalid());
 
     notificationTitleTextField.clear();
@@ -3025,17 +3025,17 @@ class UserNotificationsUiTest {
     assertFalse(notificationTitleTextField.isInvalid());
 
     notificationTitleTextField.setValue("Valid subject");
-    notificationBodyTextArea.setValue("Valid message");
+    notificationBodyEditor.setValue("Valid message");
     reviewDraftButton.click();
 
     assertFalse(notificationTitleTextField.isInvalid());
-    assertFalse(notificationBodyTextArea.isInvalid());
+    assertFalse(notificationBodyEditor.isInvalid());
     assertTrue(recipientMultiSelectComboBox.isInvalid());
     assertPreviewValidationHint();
 
     assertFalse(sendNotificationButton.isEnabled());
     verify(userNotificationService, never()).preview(any(), any());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3048,7 +3048,7 @@ class UserNotificationsUiTest {
         createAndActivateAdminNotificationsSection();
     ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
         .setValue("Subject");
-    ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+    ((CosmosRichTextEditor) readComponentField(adminNotificationsSection, "notificationBodyField"))
         .setValue("Message");
     MultiSelectComboBox<Target> recipientMultiSelectComboBox =
         readComponentField(adminNotificationsSection, "recipientComboBox");
@@ -3068,7 +3068,7 @@ class UserNotificationsUiTest {
     assertFalse(
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3078,7 +3078,7 @@ class UserNotificationsUiTest {
         createAndActivateAdminNotificationsSection();
     TextField notificationTitleTextField =
         readComponentField(adminNotificationsSection, "notificationTitleField");
-    TextArea notificationBodyTextArea =
+    CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
     MultiSelectComboBox<Target> recipientMultiSelectComboBox =
         readComponentField(adminNotificationsSection, "recipientComboBox");
@@ -3088,7 +3088,7 @@ class UserNotificationsUiTest {
     Button sendNotificationButton =
         readComponentField(adminNotificationsSection, "sendNotificationButton");
     notificationTitleTextField.setValue("Subject");
-    notificationBodyTextArea.setValue("Message");
+    notificationBodyEditor.setValue("Message");
     recipientMultiSelectComboBox.setValue(Set.of(new Target(5L, "Own", "own@example.test")));
     Preview reviewedRecipientPreview = new Preview(new Selection(false, Set.of(5L)), List.of(5L));
     when(userNotificationService.preview(mockHttpSession, reviewedRecipientPreview.selection()))
@@ -3101,7 +3101,7 @@ class UserNotificationsUiTest {
     assertTrue(sendNotificationButton.isEnabled());
     switch (draftInputName) {
       case "title" -> notificationTitleTextField.setValue("Changed subject");
-      case "body" -> notificationBodyTextArea.clear();
+      case "body" -> notificationBodyEditor.clear();
       case "recipients" -> recipientMultiSelectComboBox.clear();
       case "everyone" -> sendToEveryoneSwitch.setValue(true);
       default -> fail("Unknown draft input");
@@ -3121,12 +3121,12 @@ class UserNotificationsUiTest {
             .getElement()
             .getAttribute("data-state"));
     assertFalse(notificationTitleTextField.isInvalid());
-    assertFalse(notificationBodyTextArea.isInvalid());
+    assertFalse(notificationBodyEditor.isInvalid());
     assertFalse(recipientMultiSelectComboBox.isInvalid());
 
     sendNotificationButton.click();
 
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3136,7 +3136,7 @@ class UserNotificationsUiTest {
         createAndActivateAdminNotificationsSection();
     ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
         .setValue("Subject");
-    ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+    ((CosmosRichTextEditor) readComponentField(adminNotificationsSection, "notificationBodyField"))
         .setValue("Message");
     ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch")).setValue(true);
     Preview reviewedRecipientPreview = new Preview(new Selection(true, Set.of()), List.of(5L));
@@ -3176,7 +3176,7 @@ class UserNotificationsUiTest {
 
     sendNotificationButton.click();
 
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3186,23 +3186,23 @@ class UserNotificationsUiTest {
         createAndActivateAdminNotificationsSection();
     TextField notificationTitleTextField =
         readComponentField(adminNotificationsSection, "notificationTitleField");
-    TextArea notificationBodyTextArea =
+    CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
     notificationTitleTextField.setValue("Subject");
-    notificationBodyTextArea.setValue("Message");
+    notificationBodyEditor.setValue("Message");
     ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch")).setValue(true);
     if (draftInputName.equals("title")) {
       notificationTitleTextField.setValue("x".repeat(UserNotificationService.TITLE_LIMIT + 1));
     } else {
-      notificationBodyTextArea.setValue("x".repeat(UserNotificationService.BODY_LIMIT + 1));
+      notificationBodyEditor.setValue("x".repeat(UserNotificationService.BODY_LIMIT + 1));
     }
 
     assertFalse(notificationTitleTextField.isInvalid());
-    assertFalse(notificationBodyTextArea.isInvalid());
+    assertFalse(notificationBodyEditor.isInvalid());
     ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
 
     assertEquals(draftInputName.equals("title"), notificationTitleTextField.isInvalid());
-    assertEquals(draftInputName.equals("body"), notificationBodyTextArea.isInvalid());
+    assertEquals(draftInputName.equals("body"), notificationBodyEditor.isInvalid());
     assertFalse(
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
@@ -3218,12 +3218,12 @@ class UserNotificationsUiTest {
         .thenReturn(recipientPreview);
     ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
         .setValue("Title");
-    ((TextArea) readComponentField(adminNotificationsSection, "notificationBodyField"))
+    ((CosmosRichTextEditor) readComponentField(adminNotificationsSection, "notificationBodyField"))
         .setValue("Body");
     ((Switch) readComponentField(adminNotificationsSection, "sendToEveryoneSwitch")).setValue(true);
     ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
     UUID sendRequestUuid = readComponentField(adminNotificationsSection, "sendRequestUuid");
-    when(userNotificationService.send(
+    when(userNotificationService.sendFormatted(
             mockHttpSession, sendRequestUuid, "Title", "Body", recipientPreview))
         .thenThrow(new IllegalStateException("response interrupted"))
         .thenReturn(new Sent(1L, "Title", "Body", Instant.now(), 1));
@@ -3238,7 +3238,7 @@ class UserNotificationsUiTest {
     ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton")).click();
 
     verify(userNotificationService, times(2))
-        .send(mockHttpSession, sendRequestUuid, "Title", "Body", recipientPreview);
+        .sendFormatted(mockHttpSession, sendRequestUuid, "Title", "Body", recipientPreview);
     assertTrue(
         ((TextField) readComponentField(adminNotificationsSection, "notificationTitleField"))
             .isEmpty());
@@ -3252,17 +3252,17 @@ class UserNotificationsUiTest {
 
   private void assertMissingDraftFieldErrors(
       TextField notificationTitleTextField,
-      TextArea notificationBodyTextArea,
+      CosmosRichTextEditor notificationBodyEditor,
       MultiSelectComboBox<Target> recipientMultiSelectComboBox) {
     assertTrue(notificationTitleTextField.isInvalid());
-    assertTrue(notificationBodyTextArea.isInvalid());
+    assertTrue(notificationBodyEditor.isInvalid());
     assertTrue(recipientMultiSelectComboBox.isInvalid());
     assertTrue(
         notificationTitleTextField.getErrorMessage() == null
             || notificationTitleTextField.getErrorMessage().isEmpty());
     assertTrue(
-        notificationBodyTextArea.getErrorMessage() == null
-            || notificationBodyTextArea.getErrorMessage().isEmpty());
+        notificationBodyEditor.getErrorMessage() == null
+            || notificationBodyEditor.getErrorMessage().isEmpty());
     assertTrue(
         recipientMultiSelectComboBox.getErrorMessage() == null
             || recipientMultiSelectComboBox.getErrorMessage().isEmpty());
@@ -3345,7 +3345,7 @@ class UserNotificationsUiTest {
     assertFalse(
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3403,18 +3403,18 @@ class UserNotificationsUiTest {
     assertTrue(recipientMultiSelectComboBox.isEnabled());
     assertEquals(
         Set.of(recipientTargets.getFirst()), recipientMultiSelectComboBox.getSelectedItems());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void reviewedPreviewShowsPlainTextCountersRecipientsAndReviewStatus(String languageTag) {
+  void reviewedPreviewShowsSanitizedTextCountersRecipientsAndReviewStatus(String languageTag) {
     AdminDraftFixture adminDraftFixture = createAdminDraftFixture(languageTag);
     AdminUserNotificationsSection adminNotificationsSection =
         adminDraftFixture.adminNotificationsSection();
     TextField notificationTitleTextField =
         readComponentField(adminNotificationsSection, "notificationTitleField");
-    TextArea notificationBodyTextArea =
+    CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
 
     assertEquals(
@@ -3423,10 +3423,10 @@ class UserNotificationsUiTest {
             + UserNotificationService.TITLE_LIMIT,
         ((Span) readComponentField(adminNotificationsSection, "titleCountSpan")).getText());
     assertEquals(
-        notificationBodyTextArea.getValue().length() + " / " + UserNotificationService.BODY_LIMIT,
+        "10 / " + UserNotificationService.BODY_LIMIT,
         ((Span) readComponentField(adminNotificationsSection, "bodyCountSpan")).getText());
     assertEquals(UserNotificationService.TITLE_LIMIT, notificationTitleTextField.getMaxLength());
-    assertEquals(UserNotificationService.BODY_LIMIT, notificationBodyTextArea.getMaxLength());
+    assertEquals(UserNotificationService.BODY_LIMIT, notificationBodyEditor.getMaxLength());
     MultiSelectComboBox<?> recipientMultiSelectComboBox =
         readComponentField(adminNotificationsSection, "recipientComboBox");
 
@@ -3461,12 +3461,11 @@ class UserNotificationsUiTest {
         streamComponentTree(notificationPreviewDiv)
             .filter(Div.class::isInstance)
             .map(Div.class::cast)
-            .anyMatch(candidateDiv ->
-                candidateDiv.getText().equals(notificationBodyTextArea.getValue())));
+            .anyMatch(candidateDiv -> candidateDiv.getText().equals("Plain text")));
     assertTrue(
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3564,7 +3563,7 @@ class UserNotificationsUiTest {
         "calc(4 * var(--cosmos-recipient-row-height) + 2 * var(--cosmos-border-width))",
         recipientVirtualList.getHeight());
     recipientPopover.close();
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   private NotificationRecipientPopover showPreviewAndGetRecipientPopover(
@@ -3631,7 +3630,7 @@ class UserNotificationsUiTest {
         recipientVirtualList.getDataProvider().fetch(new Query<>()).toList());
     assertNotNull(
         readComponentField(fixture.adminNotificationsSection(), "reviewedRecipientPreview"));
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   @ParameterizedTest
@@ -3640,14 +3639,13 @@ class UserNotificationsUiTest {
     AdminDraftFixture adminDraftFixture = createAdminDraftFixture(languageTag);
     AdminUserNotificationsSection adminNotificationsSection =
         adminDraftFixture.adminNotificationsSection();
-    TextArea notificationBodyTextArea =
+    CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
     ((Button) readComponentField(adminNotificationsSection, "previewButton")).click();
     Div notificationPreviewDiv =
         readComponentField(adminNotificationsSection, "notificationPreviewDiv");
     Badge previewStatusBadge = readComponentField(adminNotificationsSection, "previewStatusBadge");
-    String reviewedBodyText = notificationBodyTextArea.getValue();
-    notificationBodyTextArea.setValue("Changed");
+    notificationBodyEditor.setValue("Changed");
 
     assertTrue(notificationPreviewDiv.isVisible());
     assertNull(readComponentField(adminNotificationsSection, "reviewedRecipientPreview"));
@@ -3659,7 +3657,7 @@ class UserNotificationsUiTest {
         streamComponentTree(notificationPreviewDiv)
             .filter(Div.class::isInstance)
             .map(Div.class::cast)
-            .anyMatch(candidateDiv -> candidateDiv.getText().equals(reviewedBodyText)));
+            .anyMatch(candidateDiv -> candidateDiv.getText().equals("Plain text")));
     assertFalse(
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
@@ -3741,7 +3739,7 @@ class UserNotificationsUiTest {
                 readComponentField(fixture.adminNotificationsSection(), "reviewedRecipientPreview"))
             .ids()
             .size());
-    verify(userNotificationService, never()).send(any(), any(), any(), any(), any());
+    verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 
   private AdminDraftFixture createAdminDraftFixture(String languageTag) {
@@ -3765,7 +3763,7 @@ class UserNotificationsUiTest {
     adminNotificationsSection.activate();
     TextField notificationTitleTextField =
         readComponentField(adminNotificationsSection, "notificationTitleField");
-    TextArea notificationBodyTextArea =
+    CosmosRichTextEditor notificationBodyEditor =
         readComponentField(adminNotificationsSection, "notificationBodyField");
     Switch sendToEveryoneSwitch =
         readComponentField(adminNotificationsSection, "sendToEveryoneSwitch");
@@ -3775,7 +3773,7 @@ class UserNotificationsUiTest {
     when(userNotificationService.preview(mockHttpSession, recipientPreview.selection()))
         .thenReturn(recipientPreview);
     notificationTitleTextField.setValue("<b>Title</b>");
-    notificationBodyTextArea.setValue("<img src=x onerror=alert(1)>\nPlain text");
+    notificationBodyEditor.setValue("<img src=x onerror=alert(1)>\nPlain text");
     sendToEveryoneSwitch.setValue(true);
 
     return new AdminDraftFixture(adminNotificationsSection, recipientTargets);

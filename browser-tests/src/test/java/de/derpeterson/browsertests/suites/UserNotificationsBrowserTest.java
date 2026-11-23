@@ -25,8 +25,11 @@ import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
 import de.derpeterson.browsertests.pages.RegistrationPage;
 import de.derpeterson.browsertests.pages.UserMenu;
+import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -55,7 +58,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       2. Leere Eingaben verlassen: keine Fehler; Prüfen markiert alle fehlenden Felder und meldet zuerst die fehlenden Empfänger.
       3. Alle aktiven Konten wählen: Empfängerfeld gesperrt und lokalisierte Anzahl sichtbar; zurück zur erhaltenen manuellen Auswahl.
       4. Vorschau prüfen, Empfänger-Popover öffnen und schließen, Entwurf ändern: Versand wieder gesperrt.
-      5. Erneut prüfen und den aktualisierten Text sowie den Versand per Tastatur erreichen.
+      5. Text im Editor fett formatieren. Erneut prüfen und die Formatierung in der Vorschau sowie den Versand per Tastatur erreichen.
+      6. Den Linkdialog am Smartphone öffnen.
       Erwartet: Entwürfe lassen sich erst nach einer aktuellen Prüfung versenden.
       """)
   @Tag("component-follow-up")
@@ -69,6 +73,9 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.draft("Preview " + UUID.randomUUID(), "Original draft");
     verifyPreviewRecipientList(compose);
     compose.body().fill("Changed draft");
+    compose.body().press("Control+a");
+    compose.body().press("Control+b");
+    assertThat(compose.body().locator("strong, b")).hasText("Changed draft");
 
     assertThat(compose.send()).isDisabled();
     assertThat(compose.status()).hasText(uiTexts.getNotificationsPreviewNeedsReview());
@@ -76,7 +83,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     assertThat(compose.send()).isEnabled();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
-    assertThat(preview).containsText("Changed draft");
+    assertThat(preview.locator(".cosmos-formatted-text strong, .cosmos-formatted-text b"))
+        .hasText("Changed draft");
+    captureEditor(
+        "Cosmos-Editor am Smartphone", compose.root().locator("#admin-notifications-body"));
     assertTrue(
         (Boolean) browserPage.evaluate("document.documentElement.scrollWidth <= innerWidth"));
     compose.review().focus();
@@ -86,6 +96,18 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     recipientAvatars.press("Tab");
 
     assertThat(compose.send()).isFocused();
+    compose.body().press("Control+k");
+    Locator linkDialog = browserPage.locator(".tox-hugerte-aux .tox-dialog");
+    assertThat(linkDialog).isVisible();
+    captureEditor("Cosmos-Linkdialog am Smartphone", linkDialog);
+  }
+
+  private static void captureEditor(String title, Locator editor) {
+    Allure.attachment(
+        title,
+        "image/png",
+        new ByteArrayInputStream(editor.screenshot()),
+        AttachmentOptions.empty());
   }
 
   private void verifyPreviewReportsFirstInvalidField(NotificationComposePage compose) {
@@ -366,7 +388,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(internal).hasAttribute("data-state", "open");
       assertThat(smtp).hasAttribute("data-state", "open");
       assertThat(compose.title()).hasValue("Maintenance draft");
-      assertThat(compose.body()).hasValue("Preserved draft");
+      assertThat(compose.body()).hasText("Preserved draft");
       assertThat(compose.review()).isEnabled();
       assertThat(compose.send()).isDisabled();
       assertThat(mail.input(uiTexts.getAdminMailSubject())).hasValue("Mail draft");
@@ -386,7 +408,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   private void assertMailAndNotificationEditorsDisabled(
       NotificationComposePage composePage, AdminMailPage mailTestPage, Page mailBrowserPage) {
     assertThat(composePage.title()).isDisabled();
-    assertThat(composePage.body()).isDisabled();
+    assertThat(composePage.body()).hasJSProperty("isContentEditable", false);
     assertThat(composePage.everyone()).isDisabled();
     assertThat(composePage.review()).isDisabled();
     assertThat(composePage.send()).isDisabled();

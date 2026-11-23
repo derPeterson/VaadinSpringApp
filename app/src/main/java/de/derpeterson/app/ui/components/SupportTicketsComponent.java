@@ -28,16 +28,15 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
-import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.server.WrappedHttpSession;
 import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.SupportReplyEntity.Kind;
 import de.derpeterson.app.model.SupportTicketEntity.Status;
@@ -160,7 +159,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   // Verlauf und Eingabe für Antworten
   private final VerticalLayout ticketConversationLayout = new VerticalLayout();
-  private final TextArea ticketMessageInput = new TextArea();
+  private final CosmosRichTextEditor ticketMessageInput =
+      new CosmosRichTextEditor(SupportTicketService.MESSAGE_LIMIT);
   private final Span publicReplyLabelSpan = new Span();
   private final Span internalNoteLabelSpan = new Span();
   private final Tab publicReplyMode = new Tab(AppIcon.MESSAGE.create(), publicReplyLabelSpan);
@@ -471,20 +471,15 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   private void configureEditor() {
     ticketMessageInput.setId("support-reply");
-    ticketMessageInput.setClearButtonVisible(true);
-    ticketMessageInput.setWidthFull();
-    ticketMessageInput.setMinRows(4);
     ticketMessageInput.addClassName("support-message-input");
-    ticketMessageInput.setMaxLength(SupportTicketService.MESSAGE_LIMIT);
     ticketMessageInput.setRequiredIndicatorVisible(true);
-    ticketMessageInput.setManualValidation(true);
-    ticketMessageInput.setValueChangeMode(ValueChangeMode.EAGER);
     Span messageCount = new Span("0 / " + ticketMessageInput.getMaxLength());
     messageCount.addClassName("cosmos-notification-compose-counter");
     messageCount.getElement().setAttribute("aria-hidden", "true");
     ticketMessageInput.addValueChangeListener(event -> {
       ticketMessageInput.setInvalid(false);
-      messageCount.setText(event.getValue().length() + " / " + ticketMessageInput.getMaxLength());
+      messageCount.setText(
+          ticketMessageInput.textLength() + " / " + ticketMessageInput.getMaxLength());
     });
     messageField.add(ticketMessageInput, messageCount);
     messageField.addClassName("cosmos-notification-compose-field");
@@ -531,8 +526,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private boolean validateMessageInput(boolean creatingRequest) {
-    String messageText = ticketMessageInput.getValue();
-    if (messageText.isBlank()) {
+    int textLength = ticketMessageInput.textLength();
+    if (textLength == 0) {
       ticketMessageInput.setInvalid(true);
       Supplier<String> errorMessageSupplier = messageProperties::getSupportReplyRequired;
       if (creatingRequest) {
@@ -543,7 +538,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       failed(errorMessageSupplier);
       return false;
     }
-    if (messageText.length() > SupportTicketService.MESSAGE_LIMIT) {
+    if (textLength > SupportTicketService.MESSAGE_LIMIT) {
       ticketMessageInput.setInvalid(true);
       failed(() -> messageProperties.getSupportMessageTooLong(SupportTicketService.MESSAGE_LIMIT));
       return false;
@@ -558,7 +553,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
     createRequestButton.addClickListener(event -> {
       if (validateMessageInput(true)) {
         runTicketActionAndRefreshWorkspace(
-            () -> supportTicketService.createRecovery(httpRequest, ticketMessageInput.getValue()),
+            () ->
+                supportTicketService.createFormattedRecovery(
+                    httpRequest, ticketMessageInput.getValue()),
             messageProperties::getSupportCreated,
             true);
       }
@@ -579,7 +576,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
         boolean privateNote = administration && isInternalNote();
         runTicketActionAndRefreshWorkspace(
             () ->
-                supportTicketService.replyToTicket(
+                supportTicketService.replyWithFormattedText(
                     httpRequest,
                     selectedTicket.id(),
                     selectedTicket.version(),
@@ -947,7 +944,6 @@ public final class SupportTicketsComponent extends VerticalLayout {
         "");
     emptyText.setText(messageProperties.getSupportEmpty());
     userExplanationSpan.setText(messageProperties.getSupportNoUnlock());
-    ticketMessageInput.setPlaceholder(messageProperties.getSupportRequestPlaceholder());
     if (administration) {
       adminPageTitleSpan.setText(messageProperties.getSupportTitle());
       adminPageDescriptionSpan.setText(messageProperties.getSupportPageDescription());
@@ -977,10 +973,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
     }
     userWarningLabelSpan.setText(messageProperties.getSupportSecurityNoticeLabel() + " ");
     securityWarningSpan.setText(messageProperties.getSupportSecurityNotice());
-    ticketMessageInput.setLabel(
-        administration
-            ? messageProperties.getSupportReply()
-            : messageProperties.getSupportDescription());
+    if (!administration) {
+      updateUserComposerLabels();
+    }
     publicReplyLabelSpan.setText(messageProperties.getSupportPublicReply());
     internalNoteLabelSpan.setText(messageProperties.getSupportInternal());
     replyMode.getElement().setAttribute(ARIA_LABEL, messageProperties.getSupportEditorMode());
@@ -1026,9 +1021,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
         privateNote
             ? messageProperties.getSupportInternalSecurityNotice()
             : messageProperties.getSupportSecurityNotice());
-    ticketMessageInput.setLabel(
-        privateNote ? messageProperties.getSupportInternal() : messageProperties.getSupportReply());
-    ticketMessageInput.setPlaceholder(
+    applyComposerTexts(
+        privateNote ? messageProperties.getSupportInternal() : messageProperties.getSupportReply(),
         privateNote
             ? messageProperties.getSupportInternalPlaceholder()
             : messageProperties.getSupportReplyPlaceholder());
@@ -1036,6 +1030,25 @@ public final class SupportTicketsComponent extends VerticalLayout {
         privateNote
             ? messageProperties.getSupportSaveInternal()
             : messageProperties.getSupportReply());
+  }
+
+  private void updateUserComposerLabels() {
+    applyComposerTexts(
+        hasOpenRequest
+            ? messageProperties.getSupportReply()
+            : messageProperties.getSupportDescription(),
+        hasOpenRequest
+            ? messageProperties.getSupportReplyPlaceholder()
+            : messageProperties.getSupportRequestPlaceholder());
+  }
+
+  private void applyComposerTexts(String label, String placeholder) {
+    ticketMessageInput.setTexts(
+        CustomI18NProvider.getCurrentLocale(),
+        label,
+        placeholder,
+        messageProperties.getRichEditorClear(),
+        messageProperties.getRichEditorTicketHelp());
   }
 
   public void refreshTicketWorkspace() {
@@ -1487,10 +1500,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       switchDraft(!administration && !hasOpenRequest ? NEW_REQUEST_DRAFT : null);
     }
     if (!administration) {
-      ticketMessageInput.setLabel(
-          hasOpenRequest
-              ? messageProperties.getSupportReply()
-              : messageProperties.getSupportDescription());
+      updateUserComposerLabels();
       userEditorLayout.setVisible(!hasOpenRequest || canReply);
     } else {
       adminEditorLayout.setVisible(canReply);
@@ -1751,7 +1761,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     }
     draftTarget = target;
     Draft draft = drafts.remove(target);
-    ticketMessageInput.setValue(draft == null ? "" : draft.text());
+    ticketMessageInput.restoreDraft(draft == null ? "" : draft.text());
     ticketMessageInput.setInvalid(false);
     replyMode.setSelectedTab(
         draft != null && draft.internal() ? internalNoteMode : publicReplyMode);
@@ -1792,6 +1802,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
       Component replyBodyComponent;
       if (ticketReply.kind() == Kind.RECOVERY_INSTRUCTIONS) {
         replyBodyComponent = instructionMessage(ticketReply);
+      } else if (ticketReply.bodyHtml() != null) {
+        replyBodyComponent =
+            new CosmosFormattedText(ticketReply.body(), ticketReply.bodyHtml(), administration);
       } else {
         replyBodyComponent = new Span(ticketReply.body());
       }

@@ -12,6 +12,7 @@ import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
 import de.derpeterson.browsertests.pages.NotificationInboxPage;
+import de.derpeterson.browsertests.pages.RichEditorInput;
 import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UnsavedChangesPrompt;
@@ -66,9 +67,7 @@ public class TwoFactorPushBrowserTest extends BrowserFixture {
         }
         requester.login(requesterEmail, BrowserTestAccounts.USER_PASSWORD);
         requester.browserPage.navigate("/recovery-help");
-        requester
-            .browserPage
-            .locator("#support-reply textarea")
+        RichEditorInput.body(requester.browserPage.locator("#support-reply"))
             .fill("Fresh dashboard ticket activity.");
         UiActions.complete(
             requester.browserPage, () -> requester.browserPage.locator("#support-create").click());

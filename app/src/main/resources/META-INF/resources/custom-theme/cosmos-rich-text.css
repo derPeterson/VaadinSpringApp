@@ -1,0 +1,158 @@
+/* Werkzeugleiste und Menüs des eingebetteten Editors übernehmen die Cosmos-Oberflächen. */
+.cosmos-rich-editor::part(input-fields) {
+    width: 100%;
+}
+
+.cosmos-rich-editor-control {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.cosmos-rich-editor-control vaadin-huge-rte {
+    min-width: 0;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte {
+    border: var(--cosmos-border-width) solid var(--cosmos-input-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-color-input);
+}
+
+.cosmos-rich-editor:focus-within .tox.tox-hugerte {
+    border-color: var(--cosmos-input-focus-border);
+}
+
+.cosmos-rich-editor[invalid] .tox.tox-hugerte {
+    border-color: var(--cosmos-input-error-border);
+}
+
+.cosmos-rich-editor
+    .tox.tox-hugerte
+    :is(.tox-editor-header, .tox-toolbar, .tox-toolbar__primary, .tox-toolbar__overflow, .tox-toolbar-overlord) {
+    background: var(--cosmos-color-panel);
+    box-shadow: none;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-editor-header {
+    border-bottom: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-toolbar__group {
+    padding-inline: var(--cosmos-space-xs);
+    border-color: var(--cosmos-border-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn,
+body .tox.tox-hugerte-aux .tox-tbtn {
+    background: transparent;
+    color: var(--cosmos-text-color);
+    border-radius: var(--cosmos-control-radius);
+    font-family: var(--cosmos-font-family);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn svg,
+body .tox.tox-hugerte-aux .tox-tbtn svg {
+    fill: var(--cosmos-primary-text-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:is(:hover, :focus-visible, .tox-tbtn--enabled),
+body .tox.tox-hugerte-aux .tox-tbtn:is(:hover, :focus-visible, .tox-tbtn--enabled) {
+    background: var(--cosmos-hover-background);
+    color: var(--cosmos-heading-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:focus-visible,
+body .tox.tox-hugerte-aux .tox-tbtn:focus-visible {
+    outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabled) svg,
+body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabled) svg {
+    fill: var(--cosmos-text-secondary-color);
+}
+
+.cosmos-rich-editor .tox.tox-hugerte .tox-edit-area__iframe {
+    background: var(--cosmos-color-input);
+}
+
+/* HugeRTE fügt Menüs und Dialoge außerhalb des Eingabefelds ein. */
+body
+    .tox.tox-hugerte-aux
+    :is(.tox-menu, .tox-dialog, .tox-dialog__header, .tox-dialog__footer, .tox-pop, .tox-pop__dialog) {
+    background: var(--cosmos-overlay-background);
+    border-color: var(--cosmos-border-color);
+    color: var(--cosmos-text-color);
+}
+
+body .tox.tox-hugerte-aux :is(.tox-collection__item, .tox-label, .tox-dialog__title, .tox-dialog__body-content) {
+    color: var(--cosmos-text-color);
+    font-family: var(--cosmos-font-family);
+}
+
+body .tox.tox-hugerte-aux .tox-collection__item:is(.tox-collection__item--active, .tox-collection__item--enabled) {
+    background: var(--cosmos-hover-background);
+    color: var(--cosmos-heading-color);
+}
+
+body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-listboxfield .tox-listbox, .tox-selectfield select, .tox-textarea) {
+    border-color: var(--cosmos-input-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-color-input);
+    color: var(--cosmos-text-color);
+}
+
+body .tox.tox-hugerte-aux :is(.tox-textfield, .tox-listbox, .tox-textarea):focus {
+    border-color: var(--cosmos-input-focus-border);
+}
+
+body .tox.tox-hugerte-aux .tox-button {
+    border-radius: var(--cosmos-control-radius);
+    font: 700 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button {
+    border-color: var(--cosmos-button-primary-border);
+    background: var(--cosmos-primary-background);
+    color: var(--cosmos-button-primary-color);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button:hover:not(:disabled) {
+    background: var(--cosmos-primary-hover-background);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button--secondary,
+body .tox.tox-hugerte-aux .tox-dialog__header button.tox-button {
+    border-color: var(--cosmos-button-secondary-border);
+    background: var(--cosmos-color-input);
+    color: var(--cosmos-text-color);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__footer button.tox-button--secondary:hover:not(:disabled),
+body .tox.tox-hugerte-aux .tox-dialog__header button.tox-button:hover:not(:disabled) {
+    background: var(--cosmos-hover-background);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog__header .tox-button svg {
+    fill: var(--cosmos-primary-text-color);
+}
+
+body .tox.tox-hugerte-aux .tox-dialog button.tox-button:focus-visible {
+    outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
+}
+
+body .tox.tox-hugerte-aux .tox-insert-table-picker > div {
+    border-color: var(--cosmos-input-border);
+}
+
+body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__selected {
+    background: var(--cosmos-primary-color-10pct);
+    border-color: var(--cosmos-primary-color-50pct);
+}
+
+.cosmos-rich-editor-clear {
+    position: absolute;
+    inset-inline-end: var(--cosmos-space-s);
+    inset-block-end: var(--cosmos-space-s);
+}

@@ -3,6 +3,7 @@ package de.derpeterson.app.service;
 import static de.derpeterson.app.helper.logging.LogSafety.safeFailure;
 
 import de.derpeterson.app.helper.logging.AfterCommitLog;
+import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.UserNotificationEntity;
 import de.derpeterson.app.model.UserNotificationRecipientEntity;
@@ -112,8 +113,21 @@ public class UserNotificationService {
       Instant createdAt,
       boolean read,
       String supportTicketNumber,
-      UserNotificationRelevance relevance)
+      UserNotificationRelevance relevance,
+      String bodyHtml)
       implements Serializable {
+    public Item(
+        Long id,
+        UserNotificationType type,
+        String title,
+        String body,
+        Instant createdAt,
+        boolean read,
+        String supportTicketNumber,
+        UserNotificationRelevance relevance) {
+      this(id, type, title, body, createdAt, read, supportTicketNumber, relevance, null);
+    }
+
     public Item(
         Long id,
         UserNotificationType type,
@@ -129,7 +143,12 @@ public class UserNotificationService {
     }
   }
 
-  public record Sent(Long id, String title, String body, Instant createdAt, int recipientCount) {}
+  public record Sent(
+      Long id, String title, String body, Instant createdAt, int recipientCount, String bodyHtml) {
+    public Sent(Long id, String title, String body, Instant createdAt, int recipientCount) {
+      this(id, title, body, createdAt, recipientCount, null);
+    }
+  }
 
   public MaintenanceService.State deliveryState() {
     return new MaintenanceService(configService).state();
@@ -254,7 +273,8 @@ public class UserNotificationService {
         recipient.getCreatedAt(),
         recipient.getReadAt() != null,
         recipient.getSupportTicketNumber(),
-        recipient.getRelevance());
+        recipient.getRelevance(),
+        recipient.getBodyHtml());
   }
 
   @Transactional(readOnly = true)
@@ -378,6 +398,22 @@ public class UserNotificationService {
       String notificationTitle,
       String notificationBody,
       Preview preview) {
+    return sendDraft(httpSession, requestId, notificationTitle, notificationBody, preview, false);
+  }
+
+  @Transactional
+  public Sent sendFormatted(
+      HttpSession httpSession, UUID requestId, String title, String html, Preview preview) {
+    return sendDraft(httpSession, requestId, title, html, preview, true);
+  }
+
+  private Sent sendDraft(
+      HttpSession httpSession,
+      UUID requestId,
+      String notificationTitle,
+      String draftBody,
+      Preview preview,
+      boolean formatted) {
     Objects.requireNonNull(requestId);
     Objects.requireNonNull(preview);
     // Dieselbe Sperrreihenfolge wie bei Rollen-/Kontomutationen; serialisiert auch Wiederholungen.
@@ -387,7 +423,10 @@ public class UserNotificationService {
     UserEntity senderUser = superadmin(httpSession);
     requireDeliveryOpen();
     notificationTitle = normalizeDraftText(notificationTitle, TITLE_LIMIT);
-    notificationBody = normalizeDraftText(notificationBody, BODY_LIMIT);
+    RichTextContent content = formatted ? parseFormattedDraft(draftBody) : null;
+    String notificationBody =
+        normalizeDraftText(content == null ? draftBody : content.text(), BODY_LIMIT);
+    String bodyHtml = content == null ? null : content.html();
     String requestKey = "admin:" + requestId;
     Optional<UserNotificationEntity> existingNotification =
         userNotificationRepository.findByRequestKey(requestKey);
@@ -397,6 +436,7 @@ public class UserNotificationService {
           || !notificationEntity.getSender().getId().equals(senderUser.getId())
           || !Objects.equals(notificationTitle, notificationEntity.getTitle())
           || !Objects.equals(notificationBody, notificationEntity.getBody())
+          || !Objects.equals(bodyHtml, notificationEntity.getBodyHtml())
           || notificationEntity.isBroadcast() != preview.selection().everyone()
           || !userNotificationRecipientRepository
               .recipientIds(notificationEntity.getId())
@@ -418,6 +458,7 @@ public class UserNotificationService {
     notificationEntity.setType(UserNotificationType.ADMIN_ANNOUNCEMENT);
     notificationEntity.setTitle(notificationTitle);
     notificationEntity.setBody(notificationBody);
+    notificationEntity.setBodyHtml(bodyHtml);
     notificationEntity.setSender(senderUser);
     notificationEntity.setBroadcast(preview.selection().everyone());
     persistNotificationAndRecipients(
@@ -439,7 +480,21 @@ public class UserNotificationService {
   }
 
   private Sent sent(UserNotificationEntity m) {
-    return new Sent(m.getId(), m.getTitle(), m.getBody(), m.getCreatedAt(), m.getRecipientCount());
+    return new Sent(
+        m.getId(),
+        m.getTitle(),
+        m.getBody(),
+        m.getCreatedAt(),
+        m.getRecipientCount(),
+        m.getBodyHtml());
+  }
+
+  private static RichTextContent parseFormattedDraft(String html) {
+    try {
+      return RichTextContent.parse(html);
+    } catch (IllegalArgumentException _) {
+      throw new Rejected(Problem.INVALID_DRAFT);
+    }
   }
 
   private static String normalizeDraftText(String draftText, int maximumTextLength) {

@@ -806,7 +806,8 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
             openedNotification.createdAt(),
             true,
             openedNotification.supportTicketNumber(),
-            openedNotification.relevance());
+            openedNotification.relevance(),
+            openedNotification.bodyHtml());
     if (notificationDetailDialog != null && notificationDetailDialog.isOpened()) {
       renderOpenedNotification();
     }
@@ -899,7 +900,15 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     notificationMetadataDiv.addClassName("cosmos-notification-detail-meta");
 
     Div notificationBodyDiv = new Div();
-    setNotificationBody(notificationBodyDiv, openedNotification);
+    if (openedNotification.bodyHtml() == null) {
+      setNotificationBody(notificationBodyDiv, openedNotification);
+    } else {
+      notificationBodyDiv.add(
+          new CosmosFormattedText(
+              openedNotification.body(),
+              openedNotification.bodyHtml(),
+              userNotificationService.canOpenTickets(httpSession)));
+    }
     notificationBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-detail-body");
 

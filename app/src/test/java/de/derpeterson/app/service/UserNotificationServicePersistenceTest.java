@@ -602,6 +602,31 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
+  void formattedSendRetainsMarkupForReadingAndChecksItWhenReplayed() {
+    UUID requestId = UUID.randomUUID();
+    Preview preview = everyone();
+    Sent sent =
+        userNotificationService.sendFormatted(
+            adminSession, requestId, "Title", "<p><strong>News</strong></p>", preview);
+
+    assertEquals("News", sent.body());
+    assertEquals("<p><strong>News</strong></p>", sent.bodyHtml());
+    assertEquals(
+        sent.bodyHtml(),
+        userNotificationService
+            .inbox(adminSession, ReadFilter.ALL, 0, 10)
+            .getContent()
+            .getFirst()
+            .bodyHtml());
+    assertProblem(
+        Problem.REQUEST_CONFLICT,
+        () ->
+            userNotificationService.sendFormatted(
+                adminSession, requestId, "Title", "<p><em>News</em></p>", preview));
+    assertEquals(1, notificationCount());
+  }
+
+  @Test
   void sameRequestIsIdempotentAndChangedContentRejected() {
     UUID key = UUID.randomUUID();
     Preview preview = everyone();

@@ -1,0 +1,81 @@
+/* Gilt für das isolierte Editor-Dokument und für fertige Textabschnitte. */
+:is(body.mce-content-body, .cosmos-formatted-text) {
+    color: inherit;
+    font-family: var(--cosmos-font-family);
+    font-size: var(--cosmos-input-font-size);
+    line-height: var(--cosmos-line-height-m);
+    overflow-wrap: anywhere;
+}
+
+body.mce-content-body {
+    margin: var(--cosmos-space-m);
+    padding-inline-end: var(--cosmos-space-3xl);
+    background: var(--cosmos-color-input);
+    color: var(--cosmos-text-color);
+}
+
+body.mce-content-body[data-mce-placeholder]::before {
+    color: var(--cosmos-input-placeholder-color);
+}
+
+.cosmos-formatted-text {
+    min-width: 0;
+    overflow-x: auto;
+    white-space: normal;
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) :is(p, ul, ol, h2, h3, h4, table) {
+    margin: 0 0 var(--cosmos-space-s);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) :is(h2, h3, h4) {
+    color: var(--cosmos-heading-color);
+    font-weight: var(--cosmos-font-weight-bold);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) h2 {
+    font-size: var(--cosmos-font-size-title);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) h3 {
+    font-size: var(--cosmos-font-size-2xl);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) h4 {
+    font-size: var(--cosmos-font-size-l);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) :is(ul, ol) {
+    padding-inline-start: var(--cosmos-space-xl);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) a {
+    color: var(--cosmos-primary-text-color);
+    text-decoration: underline;
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) :is(td, th) {
+    padding: var(--cosmos-space-xs) var(--cosmos-space-s);
+    border: var(--cosmos-border-width) solid var(--cosmos-input-border);
+}
+
+.cosmos-formatted-text > :last-child {
+    margin-block-end: 0;
+}
+
+.cosmos-rich-align-left {
+    text-align: left;
+}
+
+.cosmos-rich-align-center {
+    text-align: center;
+}
+
+.cosmos-rich-align-right {
+    text-align: right;
+}

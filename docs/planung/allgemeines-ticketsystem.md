@@ -7,27 +7,13 @@ Die Umsetzung beginnt auf Basis von `0.3.1-SNAPSHOT` im Branch
 Abgeschlossene Arbeitspakete reviewen, passend prüfen und mit einer
 aussagekräftigen deutschen Nachricht committen.
 
-## Formatierte Mitteilungen und Tickettexte
+## Cosmos-Editor gemeinsam abnehmen
 
-- Das kostenlose [HugeRTE for Flow](https://vaadin.com/directory/component/hugerte-for-flow)
-  auf Kompatibilität mit Vaadin 25.3.5 prüfen. Bei nachgewiesener
-  Inkompatibilität die freie Tiptap-Integration als Ausweichlösung prüfen.
-- Den Editor als gemeinsamen Baustein in bestehende Admin-Mitteilungen,
-  Anfragetexte und Ticketantworten integrieren. Die Formatierung soll direkt im
-  Text sichtbar sein. Eingabefläche, Werkzeugleiste sowie Link- und Tabellenmenüs
-  mit vorhandenen Cosmos-Farben, Typografie, Abständen und Fokusstilen gestalten.
-  Die Werkzeugleiste bietet Absatz und
-  Überschriften, Fett, Kursiv, Unterstreichen, Durchstreichen, Aufzählungen und
-  nummerierte Listen, Ausrichtung links, mittig und rechts, Links, einfache
-  Tabellen, Rückgängig, Wiederholen und Formatierung entfernen. Tabellen sollen
-  sich einfügen und in Zeilen und Spalten bearbeiten lassen.
-- Einen Verweis auf ein bestehendes Ticket über seine Vorgangsnummer einfügen
-  können. Anzeige und Öffnen halten die bestehenden Rechte ein. HTML und
-  Linkziele serverseitig auf die erlaubten Elemente, Formatierungen und
-  Protokolle begrenzen. Die Bedienung auf schmalen Bildschirmen prüfen.
-- Zur Abnahme kurz auflisten, welche Funktionen enthalten sind, wo Grenzen
-  liegen und welche Extras später möglich sind, etwa Zitate, Codeblöcke oder
-  Anhänge.
+Bedienung und Gestaltung des Editors in Mitteilungen,
+Wiederherstellungsanfragen und Ticketantworten gemeinsam sichten. Besonders
+die Werkzeugleiste und den Linkdialog im Smartphone-Layout prüfen.
+Der [Funktionsumfang](../anwendung.md#formatierte-mitteilungen-und-tickettexte)
+steht in der Anwendungsdokumentation.
 
 ## Tooltip-Vorschläge gemeinsam sichten
 

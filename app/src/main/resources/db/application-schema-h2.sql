@@ -255,6 +255,7 @@ CREATE TABLE IF NOT EXISTS user_notifications (
     request_key varchar(80) not null,
     title varchar(120),
     body varchar(4000),
+    body_html clob,
     type enum ('ADMIN_ANNOUNCEMENT','EMAIL_CHANGED','PASSWORD_CHANGED','PASSWORD_RESET','ROLES_CHANGED','RECOVERY_REQUEST','SUPPORT_REPLY','SUPPORT_REQUESTER_CLOSED') not null,
     support_ticket_number varchar(24),
     support_reply_id bigint,
@@ -333,6 +334,7 @@ create table if not exists support_replies (
  previous_status enum ('OPEN','IN_PROGRESS','CLOSED','CLOSED_BY_REQUESTER'),
  next_status enum ('OPEN','IN_PROGRESS','CLOSED','CLOSED_BY_REQUESTER'),
  body varchar(2000) not null,
+ body_html clob,
  internal boolean not null,
  created_at timestamp(6) with time zone not null
 );

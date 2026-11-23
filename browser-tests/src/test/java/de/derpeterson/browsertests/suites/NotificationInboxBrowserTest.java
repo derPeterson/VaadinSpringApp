@@ -70,7 +70,7 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
     String recipient = prepareRecipient();
     String prefix = "Layout " + UUID.randomUUID();
     String subject = (prefix + " Long subject ".repeat(12)).substring(0, 120);
-    String body = "Lange Nachricht ÄÖÜ ".repeat(250).substring(0, 4000);
+    String body = "Lange Nachricht ÄÖÜ ".repeat(250).substring(0, 3999) + "!";
     send(recipient, prefix + " first", "First body");
     send(recipient, prefix + " second", "Second body");
     send(recipient, subject, body);

@@ -29,7 +29,7 @@ public final class NotificationComposePage {
   }
 
   public Locator body() {
-    return browserPage.locator("#admin-notifications-body textarea");
+    return RichEditorInput.body(browserPage.locator("#admin-notifications-body"));
   }
 
   public Locator send() {

@@ -16,7 +16,9 @@ public final class CosmosFollowUpChecks {
   public static void assertNativeRequiredIndicator(Locator field) {
     assertThat(field).hasAttribute("required", "");
     Locator indicator =
-        field.locator("[part~=label] > slot[name=label] + [part=required-indicator]");
+        field
+            .locator("[part~=label] > slot[name=label] + [part=required-indicator]")
+            .filter(new Locator.FilterOptions().setVisible(true));
     assertThat(indicator).isVisible();
     assertThat(indicator).hasCSS("position", "static");
     assertThat(indicator).hasCSS("color", "rgb(248, 113, 113)");

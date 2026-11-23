@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -46,6 +47,10 @@ public class UserNotificationEntity {
 
   @Column(length = 4000, updatable = false)
   private String body;
+
+  @Lob
+  @Column(updatable = false)
+  private String bodyHtml;
 
   @Column(length = 24, updatable = false)
   private String supportTicketNumber;

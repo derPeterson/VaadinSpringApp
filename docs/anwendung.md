@@ -99,6 +99,7 @@ eine Notification erklärt den ersten Fehler in der Reihenfolge Empfänger, Betr
 Text. Änderungen entfernen nur die jeweilige Markierung. Ein Sprachwechsel erhält
 auch bewusst geleerte Entwürfe. Auch das Ticketsystem prüft Anfragen, Antworten und
 interne Vermerke erst beim Absenden und erklärt fehlenden oder zu langen Text konkret.
+
 Bei Mitteilungsentwürfen löst die Vorschau die Prüfung aus; betroffene Felder
 werden markiert und eine konkrete Notification erklärt den ersten Fehler.
 
@@ -299,6 +300,19 @@ Displays liegt die Zielaktion in einer eigenen vollen Zeile.
 Inbox- und Historienaufbewahrung sind getrennt konfiguriert: standardmäßig 180 und
 365 Tage. Ein leeres Feld bedeutet unbegrenzt; sonst sind positive Tageswerte nötig.
 Persönliches Entfernen löscht keine Nachweise oder Hinweise anderer Empfänger.
+
+### Formatierte Mitteilungen und Tickettexte
+
+Mitteilungen, Wiederherstellungsanfragen und Ticketantworten unterstützen direkte
+Textformatierung. Die Werkzeugleiste bietet Überschriften, Fett, Kursiv,
+Unterstreichen, Durchstreichen, Listen, Ausrichtung, Links, Tabellen, Rückgängig,
+Wiederholen und das Entfernen der Formatierung. Im Linkdialog erzeugt eine
+Nummer wie `#10001` einen Vorgangsverweis. Berechtigte Administratoren öffnen
+ihn im vorhandenen Ticketsystem. In anderen Ansichten bleibt der Verweis als
+Text lesbar. Die Längenbegrenzung zählt den sichtbaren Text. Vorschau, Verlauf
+und Postfachdetails verwenden die erlaubten Formatierungen.
+Zitate, Codeblöcke, eingebettete Bilder und Anhänge gehören bislang
+nicht zum Umfang des Editors.
 
 ## Administration
 

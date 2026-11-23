@@ -46,7 +46,6 @@ import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.Query;
@@ -86,6 +85,7 @@ import de.derpeterson.app.service.SupportTicketService.Ticket;
 import de.derpeterson.app.service.SupportTicketService.UserIdentity;
 import de.derpeterson.app.ui.components.AccountPanelComponent;
 import de.derpeterson.app.ui.components.AppIcon;
+import de.derpeterson.app.ui.components.CosmosRichTextEditor;
 import de.derpeterson.app.ui.components.CosmosSegmentedTabs;
 import de.derpeterson.app.ui.components.OverlayUserIcon;
 import de.derpeterson.app.ui.components.RecoveryCodeDownload;
@@ -431,7 +431,8 @@ class TwoFactorFlowViewTest {
         .asSingleSelect()
         .setValue(ticket);
     ticketsComponent.refreshTicketWorkspace();
-    TextArea messageInput = (TextArea) find(ticketsComponent, "support-reply");
+    CosmosRichTextEditor messageInput =
+        (CosmosRichTextEditor) find(ticketsComponent, "support-reply");
     Button replyButton = (Button) find(ticketsComponent, "support-add-reply");
     messageInput.setValue(" ");
     assertFalse(messageInput.isInvalid());
@@ -451,7 +452,8 @@ class TwoFactorFlowViewTest {
     assertTicketValidationMessage(
         messageProperties.getSupportMessageTooLong(SupportTicketService.MESSAGE_LIMIT));
     verify(ticketService, never())
-        .replyToTicket(any(), anyLong(), anyLong(), anyString(), anyBoolean(), anyBoolean());
+        .replyWithFormattedText(
+            any(), anyLong(), anyLong(), anyString(), anyBoolean(), anyBoolean());
   }
 
   @ParameterizedTest
@@ -462,7 +464,8 @@ class TwoFactorFlowViewTest {
     when(ticketService.listTicketsForViewer(mockHttpRequest, false)).thenReturn(List.of());
     SupportTicketsComponent ticketsComponent =
         new SupportTicketsComponent(messageProperties, ticketService, mockHttpRequest, false);
-    TextArea messageInput = (TextArea) find(ticketsComponent, "support-reply");
+    CosmosRichTextEditor messageInput =
+        (CosmosRichTextEditor) find(ticketsComponent, "support-reply");
     Button createRequestButton = (Button) find(ticketsComponent, "support-create");
     assertTrue(createRequestButton.isVisible());
     messageInput.setValue(" ");
@@ -472,7 +475,7 @@ class TwoFactorFlowViewTest {
 
     assertTrue(messageInput.isInvalid());
     assertTicketValidationMessage(messageProperties.getSupportRequestRequired());
-    verify(ticketService, never()).createRecovery(any(), anyString());
+    verify(ticketService, never()).createFormattedRecovery(any(), anyString());
 
     messageInput.setValue("Bitte um Unterstützung.");
     assertFalse(messageInput.isInvalid());
@@ -498,7 +501,8 @@ class TwoFactorFlowViewTest {
         .asSingleSelect()
         .setValue(ticket);
     ticketsComponent.refreshTicketWorkspace();
-    TextArea messageInput = (TextArea) find(ticketsComponent, "support-reply");
+    CosmosRichTextEditor messageInput =
+        (CosmosRichTextEditor) find(ticketsComponent, "support-reply");
     Button sendReplyButton = (Button) find(ticketsComponent, "support-add-reply");
     String draft = "Prepared reply";
     messageInput.setValue(draft);
@@ -508,7 +512,7 @@ class TwoFactorFlowViewTest {
           case TICKET_CLOSED -> new IllegalStateException("Ticket has been closed");
           case VERSION_CHANGED -> new OptimisticLockingFailureException("Ticket has changed");
         };
-    when(ticketService.replyToTicket(
+    when(ticketService.replyWithFormattedText(
             mockHttpRequest, ticket.id(), ticket.version(), draft, false, true))
         .thenThrow(rejection);
 
@@ -522,7 +526,7 @@ class TwoFactorFlowViewTest {
     assertEquals(draft, messageInput.getValue());
     assertFalse(messageInput.isInvalid());
     verify(ticketService)
-        .replyToTicket(mockHttpRequest, ticket.id(), ticket.version(), draft, false, true);
+        .replyWithFormattedText(mockHttpRequest, ticket.id(), ticket.version(), draft, false, true);
   }
 
   private enum ReplyRejection {
@@ -1098,7 +1102,7 @@ class TwoFactorFlowViewTest {
         (ComponentRenderer<Button, Ticket>)
             ReflectionTestUtils.getField(ticketComponent, "userTicketRenderer");
     Button ticketButton = ticketRenderer.createComponent(activeTicket);
-    TextArea replyDraft = (TextArea) find(ticketComponent, "support-reply");
+    CosmosRichTextEditor replyDraft = (CosmosRichTextEditor) find(ticketComponent, "support-reply");
     replyDraft.setValue("Meine noch nicht gesendete Antwort.");
 
     ticketButton.click();
@@ -1208,7 +1212,7 @@ class TwoFactorFlowViewTest {
             securityService,
             twoFactorAuthorization,
             mockHttpRequest);
-    TextArea draft = (TextArea) find(help, "support-reply");
+    CosmosRichTextEditor draft = (CosmosRichTextEditor) find(help, "support-reply");
     draft.setValue("Entwurf für die offene Anfrage.");
 
     Button refresh = (Button) find(help, "support-reload");
@@ -1378,7 +1382,7 @@ class TwoFactorFlowViewTest {
     Component ticketPanel = find(component, "support-ticket-panel");
     assertSame(ticketPanel, ticketLayout.getDetail());
 
-    TextArea draft = (TextArea) find(component, "support-reply");
+    CosmosRichTextEditor draft = (CosmosRichTextEditor) find(component, "support-reply");
     draft.setValue("Diese Antwort ist noch ein Entwurf.");
     Button focus = (Button) find(component, "support-focus-toggle");
     Component queue = find(component, "support-queue-panel").getParent().orElseThrow();

@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -62,6 +63,8 @@ public class SupportReplyEntity {
 
   @Column(nullable = false, length = 2000)
   private String body;
+
+  @Lob private String bodyHtml;
 
   @Column(nullable = false)
   private boolean internal;
