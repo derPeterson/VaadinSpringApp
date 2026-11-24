@@ -43,6 +43,9 @@ Entwürfe prüfen. Die vorgeschlagenen Werte im Detailplan dienen der Abstimmung
 - Alle acht lokalen Projektskills einschließlich `java-lesbarkeit` und
   `stitch-entwurf` prüfen. Gliederung und Verweise mit AGENTS.md und der
   [Skill-Übersicht](../codex-skills.md) abgleichen.
+- Die vorherige redaktionelle Überarbeitung erfasste sechs Skills. Die beiden
+  übrigen waren bereits in der Skill-Übersicht verlinkt und werden bei der
+  nächsten Sichtung ausdrücklich einbezogen.
 - Freigaben, Abnahmen, Zwischencommits, Testumfang und Umgang mit offenen
   Punkten gegen die tatsächliche Zusammenarbeit prüfen.
 - Pro Skill knapp festhalten, was angepasst werden soll oder bereits passt.

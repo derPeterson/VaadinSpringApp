@@ -7,9 +7,10 @@ und Moduswechsel an seinen Beispielen erfolgreich geprüft.
 **Automatisierte Einzelprüfungen** · Der Plan unterscheidet Prüfschritte und
 ausführbare Playwright-Fälle. Ein Fall kann mehrere Prüfschritte abdecken.
 Offene Kästchen kennzeichnen fehlende oder nur teilweise belegte
-Einzelprüfungen. Der erste offene Schritt ist 09. Die drei dauerhaften
-[Browserfälle](../testbedarf.md#cosmos-editor) und die
-[JUnit-Ergänzungen](../testbedarf.md#junit-tests) stehen im Testbedarf.
+Einzelprüfungen. Der erste offene Schritt der damaligen Reihe ist 09.
+Die drei vereinbarten dauerhaften [Browserfälle](../../browser-tests/README.md)
+und die ergänzenden JUnit-Tests sind umgesetzt. Die Abnahme und die Nachweise
+für die dauerhaften Fälle stehen im [Sammelticket](allgemeines-ticketsystem.md#sammelticket-für-den-markdown-modus).
 
 Im damaligen Hauptlauf haben auf Deutsch und Englisch jeweils 28 von
 28 ausgeführten Fällen bestanden. Beide Läufe nutzten dasselbe Anwendungsimage von
@@ -469,8 +470,8 @@ normal und maximiert durchgehen.
 - [x] **94 · Dauerhafte Browserabdeckung auswählen.** Nach dem Nachtest mit
   der vorhandenen Abdeckung abgeglichen. Vereinbart sind eine Mitteilung
   am Desktop, eine Ticketantwort am Smartphone und ein eigener Fall für
-  Ziehhöhe, Vollbild und Lösch-X. Die Abläufe und Erwartungen stehen im
-  [Editor-Eintrag im Testbedarf](../testbedarf.md#cosmos-editor).
+  Ziehhöhe, Vollbild und Lösch-X. Die dauerhafte Suite heißt
+  [`editor-regression`](../../browser-tests/README.md).
 - [x] **95 · Zur Abnahme übergeben.** Ergebnisse, überprüfte Breiten,
   verbleibende technische Grenzen und relevante Belege im aktiven Plan
   kurz festhalten. Bei einer Unterbrechung den nächsten offenen Schritt
