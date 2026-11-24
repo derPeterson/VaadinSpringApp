@@ -4014,10 +4014,6 @@ public class MessageTexts {
     return getTranslation("notifications.recipientSearchHint");
   }
 
-  public String getNotificationsRecipientDetails() {
-    return getTranslation("notifications.recipientDetails");
-  }
-
   public String getNotificationsPreviewTitle() {
     return getTranslation("notifications.previewTitle");
   }
@@ -4032,10 +4028,6 @@ public class MessageTexts {
 
   public String getNotificationsBeforeSendHint() {
     return getTranslation("notifications.beforeSendHint");
-  }
-
-  public String getNotificationsHistoryDetails() {
-    return getTranslation("notifications.historyDetails");
   }
 
   public String getNotificationsMessageContent() {

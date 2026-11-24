@@ -2646,8 +2646,7 @@ class UserNotificationsUiTest {
     assertEquals(
         "true", historyToggleButtons.getFirst().getElement().getAttribute("aria-expanded"));
     assertEquals(
-        messageProperties.getNotificationsHistoryDetails(),
-        historyToggleButtons.getFirst().getText());
+        messageProperties.getBaseDetailsButton(), historyToggleButtons.getFirst().getText());
     assertExpandedSentMessageContent(
         sentMessageDetails.getFirst(), sentNotificationHistoryDiv, notificationBodyText);
 

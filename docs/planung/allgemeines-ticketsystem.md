@@ -97,6 +97,9 @@ Die weitere Editor-Arbeit steht im
 - [x] Den Wechsel zwischen Entwurf und Vorschau gesichtet und abgenommen.
 - [x] Die weiteren Rückmeldungen zu Entwurf und Vorschau umgesetzt. Die
   einzelnen Änderungen und Abnahmen stehen im Sammelticket darunter.
+- [x] Der Details-Schalter gesendeter Mitteilungen verwendet denselben
+  rahmenlosen Button wie der Anmeldeblock der Benutzerverwaltung.
+  Die Sichtprüfung steht aus.
 - [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation
   bei Überlauf in die zentrierte Ansicht. Auf Desktop, Tablet und Smartphone
   abgenommen.

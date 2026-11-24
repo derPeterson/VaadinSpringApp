@@ -55,6 +55,7 @@ import de.derpeterson.app.ui.components.CosmosFormattedText;
 import de.derpeterson.app.ui.components.CosmosPagination;
 import de.derpeterson.app.ui.components.CosmosRichTextEditor;
 import de.derpeterson.app.ui.components.CosmosSectionHeaderComponent;
+import de.derpeterson.app.ui.components.DetailsToggleButton;
 import de.derpeterson.app.ui.components.NotificationEmptyState;
 import de.derpeterson.app.ui.components.NotificationRecipientPopover;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,7 +72,6 @@ import org.springframework.data.domain.Page;
 /** Superadmin-Entwurf mit serverseitiger Empfängervorschau und dauerhaftem Request-Schlüssel. */
 public class AdminUserNotificationsSection extends VerticalLayout {
   private static final String COSMOS_PANEL_META_CLASS = "cosmos-panel-meta";
-  private static final String ARIA_EXPANDED = "aria-expanded";
   private static final String ARIA_HIDDEN = "aria-hidden";
   private static final String DATA_STATE = "data-state";
 
@@ -862,30 +862,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     sentNotificationDetails.setId("admin-notifications-sent-detail-" + sentNotification.id());
     sentNotificationDetails.addClassName("cosmos-notification-sent-details");
 
-    Button toggleDetailsButton =
-        new Button(messageProperties.getNotificationsHistoryDetails(), AppIcon.ANGLE_DOWN.create());
-    toggleDetailsButton.setIconAfterText(true);
+    DetailsToggleButton toggleDetailsButton =
+        new DetailsToggleButton(
+            messageProperties, sentNotificationDetails, sentNotification.title());
     toggleDetailsButton.addClassName("cosmos-notification-sent-toggle");
-    toggleDetailsButton
-        .getElement()
-        .setAttribute("aria-controls", sentNotificationDetails.getId().orElseThrow());
-    toggleDetailsButton.getElement().setAttribute(ARIA_EXPANDED, "false");
-    toggleDetailsButton.setAriaLabel(
-        messageProperties.getNotificationsRecipientDetails() + ": " + sentNotification.title());
-    toggleDetailsButton.addClickListener(
-        _ -> sentNotificationDetails.setOpened(!sentNotificationDetails.isOpened()));
-    sentNotificationDetails.addOpenedChangeListener(detailsOpenedChangeEvent -> {
-      String detailsLabelText = messageProperties.getNotificationsHistoryDetails();
-      toggleDetailsButton.setText(detailsLabelText);
-      toggleDetailsButton.setAriaLabel(detailsLabelText + ": " + sentNotification.title());
-      toggleDetailsButton.setIcon(
-          detailsOpenedChangeEvent.isOpened()
-              ? AppIcon.ANGLE_UP.create()
-              : AppIcon.ANGLE_DOWN.create());
-      toggleDetailsButton
-          .getElement()
-          .setAttribute(ARIA_EXPANDED, Boolean.toString(detailsOpenedChangeEvent.isOpened()));
-    });
 
     Div sentActionsDiv = new Div(sentStatusBadge, toggleDetailsButton);
     sentActionsDiv.addClassName("cosmos-notification-sent-actions");
