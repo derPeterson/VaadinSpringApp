@@ -48,13 +48,8 @@ public final class RichTextMarkdown {
       link.attr("href", "#" + link.attr("href").substring("#ticket-".length()));
     }
     StringBuilder markdownDraft = new StringBuilder();
-    List<Node> editorBlocks = editorDocument.body().childNodes();
-    int contentEnd = editorBlocks.size();
-    while (contentEnd > 0 && isEmptyEditorLine(editorBlocks.get(contentEnd - 1))) {
-      contentEnd--;
-    }
     int blankLines = 0;
-    for (Node editorBlock : editorBlocks.subList(0, contentEnd)) {
+    for (Node editorBlock : editorDocument.body().childNodes()) {
       if (editorBlock instanceof TextNode literalText && literalText.isBlank()) {
         continue;
       }
@@ -73,6 +68,9 @@ public final class RichTextMarkdown {
       boolean equivalent =
           equivalentHtml(fromMarkdown(markdown)).equals(equivalentHtml(originalHtml));
       markdownDraft.append(equivalent ? markdown : originalHtml);
+    }
+    if (!markdownDraft.isEmpty() && blankLines > 0) {
+      markdownDraft.append("\n".repeat(2 + blankLines));
     }
     return markdownDraft.toString();
   }
@@ -129,24 +127,7 @@ public final class RichTextMarkdown {
       throw new IllegalArgumentException("Markdown draft is too large");
     }
     com.vladsch.flexmark.util.ast.Document markdownDocument = MARKDOWN_PARSER.parse(markdown);
-    com.vladsch.flexmark.util.ast.Node lastContentBlock = markdownDocument.getLastChild();
-    while (lastContentBlock instanceof BlankLine) {
-      lastContentBlock = lastContentBlock.getPrevious();
-    }
-    for (com.vladsch.flexmark.util.ast.Node markdownBlock : markdownDocument.getChildren()) {
-      if (markdownBlock == lastContentBlock) {
-        break;
-      }
-      if (markdownBlock instanceof BlankLine
-          && (markdownBlock.getPrevious() == null
-              || markdownBlock.getPrevious() instanceof BlankLine)
-          && lastContentBlock != null) {
-        // Die erste Leerzeile trennt Blöcke. Zusätzliche Leerzeilen bleiben als Absatz sichtbar.
-        HtmlBlock blankParagraph = new HtmlBlock();
-        blankParagraph.setContent(List.of(BasedSequence.of("<p>&nbsp;</p>\n")));
-        markdownBlock.insertBefore(blankParagraph);
-      }
-    }
+    restoreBlankParagraphs(markdownDocument);
     Document renderedDocument = Jsoup.parseBodyFragment(HTML_RENDERER.render(markdownDocument));
     renderedDocument.outputSettings().prettyPrint(false);
     for (Element code : renderedDocument.select("pre > code[class]")) {
@@ -159,6 +140,27 @@ public final class RichTextMarkdown {
     renderedDocument.select("h1").forEach(heading -> heading.tagName("h2"));
     renderedDocument.select("h5, h6").forEach(heading -> heading.tagName("h4"));
     return RichTextContent.parse(renderedDocument.body().html()).html();
+  }
+
+  private static void restoreBlankParagraphs(
+      com.vladsch.flexmark.util.ast.Document markdownDocument) {
+    com.vladsch.flexmark.util.ast.Node lastContentBlock = markdownDocument.getLastChild();
+    while (lastContentBlock instanceof BlankLine) {
+      lastContentBlock = lastContentBlock.getPrevious();
+    }
+    if (lastContentBlock == null) {
+      return;
+    }
+    for (com.vladsch.flexmark.util.ast.Node markdownBlock : markdownDocument.getChildren()) {
+      if (markdownBlock instanceof BlankLine
+          && (markdownBlock.getPrevious() == null
+              || markdownBlock.getPrevious() instanceof BlankLine)) {
+        // Die erste Leerzeile nach Inhalt trennt Blöcke. Weitere bleiben als Absatz sichtbar.
+        HtmlBlock blankParagraph = new HtmlBlock();
+        blankParagraph.setContent(List.of(BasedSequence.of("<p>&nbsp;</p>\n")));
+        markdownBlock.insertBefore(blankParagraph);
+      }
+    }
   }
 
   private static String equivalentHtml(String editorHtml) {

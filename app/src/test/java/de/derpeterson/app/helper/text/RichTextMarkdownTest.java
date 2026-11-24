@@ -18,14 +18,23 @@ class RichTextMarkdownTest {
   }
 
   @Test
-  void exportsEditorLineBreaksAndBoldAsMarkdownWithoutTrailingPlaceholderParagraphs() {
-    String html =
-        "<p>Hallo test&nbsp;<strong>Fett</strong><br>Neue Zeile</p>" + "<p>&nbsp;</p><p><br></p>";
+  void exportsEditorLineBreaksAndBoldAsMarkdown() {
+    String html = "<p>Hallo test&nbsp;<strong>Fett</strong><br>Neue Zeile</p>";
 
     String markdown = RichTextMarkdown.toMarkdown(html);
 
     assertEquals("Hallo test **Fett**  \nNeue Zeile", markdown);
     assertTrue(RichTextMarkdown.fromMarkdown(markdown).contains("<strong>Fett</strong><br>"));
+  }
+
+  @Test
+  void retainsTrailingBlankLinesAfterContentAndTreatsEmptyDraftsAsEmpty() {
+    String markdown = RichTextMarkdown.toMarkdown("<p>Text</p><p>&nbsp;</p><p><br></p>");
+
+    assertEquals("Text\n\n\n\n", markdown);
+    assertEquals(markdown, RichTextMarkdown.toMarkdown(RichTextMarkdown.fromMarkdown(markdown)));
+    assertEquals("", RichTextMarkdown.toMarkdown("<p>&nbsp;</p><p><br></p>"));
+    assertEquals("", RichTextMarkdown.fromMarkdown("\n\n\n"));
   }
 
   @Test
