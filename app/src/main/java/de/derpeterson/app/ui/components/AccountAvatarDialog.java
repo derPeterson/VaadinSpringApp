@@ -269,12 +269,12 @@ public class AccountAvatarDialog extends Dialog {
         new UploadHandler() {
           @Override
           public long getFileSizeMax() {
-            return AvatarImageProcessor.MAX_UPLOAD;
+            return userAvatarService.uploadLimit();
           }
 
           @Override
           public long getRequestSizeMax() {
-            return AvatarImageProcessor.MAX_UPLOAD + 65536L;
+            return getFileSizeMax() + 65536L;
           }
 
           @Override
@@ -341,6 +341,7 @@ public class AccountAvatarDialog extends Dialog {
 
     try {
       if (userAvatarService != null) {
+        avatarEditor.setUploadLimit(userAvatarService.uploadLimit());
         Open opened = userAvatarService.open(httpRequest);
         originalAvatarState = opened.state();
         avatarDraftId = opened.draft();
@@ -452,7 +453,7 @@ public class AccountAvatarDialog extends Dialog {
       avatarErrorTextSupplier =
           switch (invalidImage.problem()) {
             case TYPE -> messageProperties::getAccountAvatarTypeError;
-            case SIZE -> messageProperties::getAccountAvatarSizeError;
+            case SIZE -> avatarEditor::uploadSizeError;
             case OUTPUT -> messageProperties::getAccountAvatarOutputError;
             case IMAGE -> messageProperties::getAccountAvatarImageError;
             case DIMENSIONS -> messageProperties::getAccountAvatarDimensionsError;

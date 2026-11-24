@@ -337,6 +337,7 @@ class AdminViewNavigationTest {
     when(notifications.sent(any(), eq(0), eq(5)))
         .thenReturn(org.springframework.data.domain.Page.empty());
     MessageImageService images = mock(MessageImageService.class);
+    when(images.uploadLimit()).thenReturn(5 * 1024 * 1024);
     when(images.startDraft(any()))
         .thenReturn(
             new MessageImageService.Draft(

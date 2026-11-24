@@ -63,7 +63,6 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     upload.setUploadButton(chooseImageButton);
     upload.setUploadFormat(UploadFormat.RAW);
     upload.setMaxFiles(1);
-    upload.setMaxFileSize(MessageImageService.DEFAULT_UPLOAD_LIMIT);
     upload.setAcceptedFileTypes("image/png", "image/jpeg", ".png", ".jpg", ".jpeg");
     upload.setDropAllowed(false);
     upload.addFileRejectedListener(_ -> showFeedback(texts.getMessageImageUploadFailed()));
@@ -117,6 +116,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
       draft = selection.draft();
       attachments = messageImageService.draftAttachments(request.getSession(false), draft);
     }
+    upload.setMaxFileSize(messageImageService.uploadLimit());
     upload.getElement().setProperty("headers", "{\"" + DRAFT_HEADER + "\":\"" + draft.id() + "\"}");
     upload.clearFileList();
     showFeedback("");
@@ -276,7 +276,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   private final class ImageUploadHandler implements UploadHandler {
     @Override
     public long getFileSizeMax() {
-      return MessageImageService.DEFAULT_UPLOAD_LIMIT;
+      return messageImageService.uploadLimit();
     }
 
     @Override

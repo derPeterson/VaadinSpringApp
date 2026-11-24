@@ -17,6 +17,7 @@ public final class ConfigGroupIcons {
       case USER_STATUS -> AppIcon.USER;
       case EMAIL_SENDER -> AppIcon.ENVELOPE;
       case NOTIFICATIONS -> AppIcon.PAPERPLANE;
+      case IMAGE_UPLOADS -> AppIcon.PICTURE;
       case QUEUE -> AppIcon.LIST;
     };
   }

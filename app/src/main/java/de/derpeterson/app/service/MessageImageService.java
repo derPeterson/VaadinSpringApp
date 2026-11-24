@@ -1,7 +1,9 @@
 package de.derpeterson.app.service;
 
+import de.derpeterson.app.config.ImageUploadLimits;
 import de.derpeterson.app.helper.text.MessageImageLink;
 import de.derpeterson.app.model.MessageImageEntity;
+import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.repository.MessageImageRepository;
 import de.derpeterson.app.repository.MessageImageRepository.AttachmentRow;
 import de.derpeterson.app.repository.UserRepository;
@@ -17,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -29,7 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessageImageService {
   public static final int MAX_ATTACHMENTS = 3;
   public static final int DESCRIPTION_LIMIT = MessageImageLink.DESCRIPTION_LIMIT;
-  public static final int DEFAULT_UPLOAD_LIMIT = 5 * 1024 * 1024;
   private static final long DRAFT_BYTES_PER_ACCOUNT = 20L * 1024 * 1024;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
   private static final String SESSION_KEY = MessageImageService.class.getName() + ".sessionKey";
@@ -38,6 +40,8 @@ public class MessageImageService {
   private final UserRepository userRepository;
   private final MessageImageProcessor messageImageProcessor;
   private final TwoFactorAuthorization twoFactorAuthorization;
+  private final ConfigService configService;
+  private final Semaphore imageDecoders = new Semaphore(2);
 
   public record Attachment(UUID id, String description, int width, int height)
       implements Serializable {}
@@ -102,12 +106,24 @@ public class MessageImageService {
     }
   }
 
+  public int uploadLimit() {
+    ConfigEntry limit = ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB;
+    return ImageUploadLimits.bytes(configService.getString(limit), limit);
+  }
+
   @Transactional
   public Attachment upload(HttpServletRequest request, Draft draft, InputStream stream)
       throws IOException {
     requireDraftSession(request.getSession(false), draft);
-    MessageImageProcessor.Image image =
-        messageImageProcessor.normalize(stream, DEFAULT_UPLOAD_LIMIT);
+    if (!imageDecoders.tryAcquire()) {
+      throw new Rejected(Problem.UNAVAILABLE);
+    }
+    MessageImageProcessor.Image image;
+    try {
+      image = messageImageProcessor.normalize(stream, uploadLimit());
+    } finally {
+      imageDecoders.release();
+    }
     lockAccount(draft.ownerId());
     requireDraftSession(request.getSession(false), draft);
 

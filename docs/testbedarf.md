@@ -10,7 +10,9 @@
   Vorschau, Posteingang, Versandhistorie und Ticketverlauf samt Großansicht
   und Fehlermeldung bei fehlendem Bild prüfen. Im Wiederherstellungsflow
   den Upload und den Abruf mit der eingeschränkten Sitzung nachstellen.
-  Ein fremdes Konto darf die Bildadresse nicht öffnen.
+  Ein fremdes Konto darf die Bildadresse nicht öffnen. Die getrennten Limits
+  für Nachrichtenbilder und Profilbilder ändern und die Übernahme beim
+  nächsten Upload samt Rückmeldung bei zu großen Dateien prüfen.
 
 - **Empfänger in gesendeten Benachrichtigungen** · offen. Die kompakte
   Avatargruppe im Versandarchiv auf Deutsch und Englisch prüfen, am

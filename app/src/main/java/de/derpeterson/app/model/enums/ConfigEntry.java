@@ -38,6 +38,8 @@ public enum ConfigEntry {
 
   USER_NOTIFICATIONS_INBOX_RETENTION_DAYS("user.notifications.inbox.retention.days", 180),
   USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS("user.notifications.history.retention.days", 365),
+  MESSAGE_IMAGE_UPLOAD_MIB("image.upload.message.mib", 5),
+  AVATAR_IMAGE_UPLOAD_MIB("image.upload.avatar.mib", 5),
 
   // EMail Konfiguration
   MAIL_HOST("mail.host", "localhost"),

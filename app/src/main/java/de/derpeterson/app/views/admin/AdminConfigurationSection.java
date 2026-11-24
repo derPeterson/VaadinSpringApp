@@ -36,6 +36,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.function.SerializableConsumer;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
+import de.derpeterson.app.config.ImageUploadLimits;
 import de.derpeterson.app.config.TokenDurationPolicy;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
@@ -716,6 +717,8 @@ public class AdminConfigurationSection extends VerticalLayout {
 
     if (configEntry == ConfigEntry.MAIL_PORT) {
       configIntegerField.setMax(65535);
+    } else if (ConfigurationCatalog.group(configEntry) == AdminConfigGroup.IMAGE_UPLOADS) {
+      configIntegerField.setMax(ImageUploadLimits.MAX_MIB);
     }
 
     return configIntegerField;
@@ -902,6 +905,10 @@ public class AdminConfigurationSection extends VerticalLayout {
           List.of(
               messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE),
               messageProperties.getAdminConfigRuleEmptyUnlimited());
+      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
+          List.of(
+              messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MIB),
+              messageProperties.getAdminConfigRuleEmptyUsesDefault());
       case EMAIL_QUEUE_MAX_RETRY, SELF_DEACTIVATION_REMINDER_DAYS ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
@@ -1096,6 +1103,10 @@ public class AdminConfigurationSection extends VerticalLayout {
           !isValidSpringDuration(trimmedConfigValue)
               ? messageProperties.getAdminConfigValidationDuration()
               : null;
+      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
+          ImageUploadLimits.valid(trimmedConfigValue)
+              ? null
+              : messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MIB);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           isValidCleanupDuration(trimmedConfigValue)
               ? null

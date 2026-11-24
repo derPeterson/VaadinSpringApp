@@ -115,7 +115,7 @@ class AccountAvatarEditor extends HTMLElement {
     if (this._pendingUrl) URL.revokeObjectURL(this._pendingUrl);
     this._pendingUrl = null;
     this._showError(null);
-    if (file.size > 5 * 1024 * 1024) { this._loading = false; this._showError('size'); return; }
+    if (file.size > Number(this.dataset.maxUpload)) { this._loading = false; this._showError('size'); return; }
     try {
       const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
       if (epoch !== this._epoch || !this._ready) return;

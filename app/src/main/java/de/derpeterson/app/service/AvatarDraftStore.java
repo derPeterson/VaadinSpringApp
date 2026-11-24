@@ -111,6 +111,11 @@ public class AvatarDraftStore {
 
   public UUID upload(UUID avatarDraftId, Long ownerUserId, InputStream uploadInputStream)
       throws IOException {
+    return upload(avatarDraftId, ownerUserId, uploadInputStream, AvatarImageProcessor.MAX_UPLOAD);
+  }
+
+  UUID upload(UUID avatarDraftId, Long ownerUserId, InputStream uploadInputStream, int uploadLimit)
+      throws IOException {
     Draft avatarDraft = require(avatarDraftId, ownerUserId);
 
     synchronized (this) {
@@ -121,8 +126,9 @@ public class AvatarDraftStore {
     }
 
     try {
-      byte[] uploadedImageBytes = AvatarImageProcessor.readLimited(uploadInputStream);
-      SourceMetadata uploadedImageMetadata = avatarImageProcessor.validate(uploadedImageBytes);
+      byte[] uploadedImageBytes = AvatarImageProcessor.readLimited(uploadInputStream, uploadLimit);
+      SourceMetadata uploadedImageMetadata =
+          avatarImageProcessor.validate(uploadedImageBytes, uploadLimit);
 
       synchronized (this) {
         if (require(avatarDraftId, ownerUserId) != avatarDraft) {

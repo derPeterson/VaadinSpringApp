@@ -1,12 +1,13 @@
 # Bilder im Editor
 
 Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
-Stand **Editor und Bildanzeige angebunden, Abnahme offen**. Die
+Stand **Umgesetzt, gemeinsame Sichtung offen**. Die
 vorhandenen Editoransichten akzeptieren Bildanhänge und die Zwischenablage.
 Vorschau, Posteingang, Versandhistorie und Ticketverlauf zeigen Bilder
 entsprechend der Leserechte. Gezielte JUnit- und H2-Tests prüfen die
 Bildgrenzen sowie Entwurfszuordnung, Veröffentlichung, Rollback, Zugriff
-und Löschung. Die Konfiguration der Limits ist das nächste Teilpaket.
+und Löschung. Unter „Bild-Uploads“ sind beide Upload-Limits getrennt
+von 1 bis 20 MiB konfigurierbar. Der Standardwert beträgt jeweils 5 MiB.
 Die Browserprüfung steht im [Testbedarf](../testbedarf.md#browser-tests).
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 

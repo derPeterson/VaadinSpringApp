@@ -151,6 +151,8 @@ public class MessageProperties extends MessageTexts implements Serializable {
       case USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS ->
           List.of(
               getAdminConfigEffectiveHistoryRetention(), getAdminConfigEffectiveCleanupExisting());
+      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
+          List.of(getAdminConfigImageUploadEffective());
       case EMAIL_FROM -> List.of(getAdminConfigEffectiveMailFrom());
       case EMAIL_ADMIN -> List.of(getAdminConfigEffectiveMailAdmin());
       case MAIL_HOST,
@@ -172,6 +174,8 @@ public class MessageProperties extends MessageTexts implements Serializable {
           getAdminConfigEntryNotificationInboxRetention();
       case USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS ->
           getAdminConfigEntryNotificationHistoryRetention();
+      case MESSAGE_IMAGE_UPLOAD_MIB -> getAdminConfigMessageImageLimit();
+      case AVATAR_IMAGE_UPLOAD_MIB -> getAdminConfigAvatarImageLimit();
       case SERVICE_NAME -> getAdminConfigEntryServiceName();
       case COPYRIGHT_TEXT -> getAdminConfigEntryCopyrightText();
       case BASE_URL -> getAdminConfigEntryBaseUrl();
@@ -225,6 +229,8 @@ public class MessageProperties extends MessageTexts implements Serializable {
           getAdminConfigEntryNotificationInboxRetentionTooltip();
       case USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS ->
           getAdminConfigEntryNotificationHistoryRetentionTooltip();
+      case MESSAGE_IMAGE_UPLOAD_MIB -> getAdminConfigMessageImageLimitHelp();
+      case AVATAR_IMAGE_UPLOAD_MIB -> getAdminConfigAvatarImageLimitHelp();
       case SERVICE_NAME -> getAdminConfigEntryServiceNameTooltip();
       case COPYRIGHT_TEXT -> getAdminConfigEntryCopyrightTextTooltip();
       case BASE_URL -> getAdminConfigEntryBaseUrlTooltip();

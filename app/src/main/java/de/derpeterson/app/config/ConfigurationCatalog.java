@@ -169,6 +169,7 @@ public final class ConfigurationCatalog {
       case USER_AUTO_ABSENT_TIMEOUT -> AdminConfigGroup.USER_STATUS;
       case USER_NOTIFICATIONS_INBOX_RETENTION_DAYS, USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS ->
           AdminConfigGroup.NOTIFICATIONS;
+      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB -> AdminConfigGroup.IMAGE_UPLOADS;
       case EMAIL_FROM, EMAIL_ADMIN -> AdminConfigGroup.EMAIL_SENDER;
       case MAIL_HOST,
           MAIL_PORT,

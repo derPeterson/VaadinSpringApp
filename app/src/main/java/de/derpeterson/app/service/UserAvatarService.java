@@ -1,8 +1,10 @@
 package de.derpeterson.app.service;
 
+import de.derpeterson.app.config.ImageUploadLimits;
 import de.derpeterson.app.model.UserAvatarEntity;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.AvatarMode;
+import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.repository.UserAvatarRepository;
 import de.derpeterson.app.repository.UserAvatarRepository.Metadata;
 import de.derpeterson.app.repository.UserRepository;
@@ -152,7 +154,13 @@ public class UserAvatarService {
     Long avatarOwnerUserId =
         transactionTemplate.execute(status -> requireUser(httpRequest, false).getId());
 
-    return avatarDraftStore.upload(avatarDraftId, avatarOwnerUserId, uploadInputStream);
+    return avatarDraftStore.upload(
+        avatarDraftId, avatarOwnerUserId, uploadInputStream, uploadLimit());
+  }
+
+  public int uploadLimit() {
+    ConfigEntry limit = ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB;
+    return ImageUploadLimits.bytes(configService.getString(limit), limit);
   }
 
   public State save(HttpServletRequest httpRequest, Change avatarChange) {
@@ -187,7 +195,10 @@ public class UserAvatarService {
     AvatarDraftStore.Image originalAvatarImage =
         avatarDraftStore.image(avatarChange.draft(), avatarOwnerUserId, avatarChange.imageId());
     byte[] normalizedAvatarBytes =
-        avatarImageProcessor.normalize(originalAvatarImage.bytes(), avatarChange.crop());
+        avatarImageProcessor.normalize(
+            originalAvatarImage.bytes(),
+            avatarChange.crop(),
+            ImageUploadLimits.MAX_MIB * ImageUploadLimits.BYTES_PER_MIB);
     return new ImageReplacement(
         normalizedAvatarBytes, originalAvatarImage.uploadedAt(), originalAvatarImage.metadata());
   }

@@ -1824,6 +1824,26 @@ public class MessageTexts {
     return getTranslation("adminView.config.group.notifications.description");
   }
 
+  public String getAdminConfigMessageImageLimit() {
+    return getTranslation("adminView.config.imageUploads.message");
+  }
+
+  public String getAdminConfigMessageImageLimitHelp() {
+    return getTranslation("adminView.config.imageUploads.message.help");
+  }
+
+  public String getAdminConfigAvatarImageLimit() {
+    return getTranslation("adminView.config.imageUploads.avatar");
+  }
+
+  public String getAdminConfigAvatarImageLimitHelp() {
+    return getTranslation("adminView.config.imageUploads.avatar.help");
+  }
+
+  public String getAdminConfigImageUploadEffective() {
+    return getTranslation("adminView.config.imageUploads.effective");
+  }
+
   public String getAdminConfigEntryNotificationInboxRetention() {
     return getTranslation("adminView.config.entry.notification_inbox_retention");
   }
@@ -2080,6 +2100,7 @@ public class MessageTexts {
       case EMAIL_SENDER -> getAdminConfigGroupEmailSenderDescription();
       case SMTP -> getAdminConfigGroupSmtpDescription();
       case NOTIFICATIONS -> getAdminConfigGroupNotificationsDescription();
+      case IMAGE_UPLOADS -> getTranslation("adminView.config.group.imageUploads.description");
       case QUEUE -> getAdminConfigGroupQueueDescription();
     };
   }
@@ -3190,6 +3211,7 @@ public class MessageTexts {
       case EMAIL_SENDER -> getAdminConfigGroupEmailSender();
       case SMTP -> getAdminConfigGroupSmtp();
       case NOTIFICATIONS -> getAdminConfigGroupNotifications();
+      case IMAGE_UPLOADS -> getTranslation("adminView.config.group.imageUploads");
       case QUEUE -> getAdminConfigGroupQueue();
     };
   }
@@ -3659,8 +3681,8 @@ public class MessageTexts {
     return getTranslation("account.avatar.choose");
   }
 
-  public String getAccountAvatarUploadHint() {
-    return getTranslation("account.avatar.upload.hint");
+  public String getAccountAvatarUploadHint(int limitMiB) {
+    return getFormattedTranslation("account.avatar.upload.hint", limitMiB);
   }
 
   public String getAccountAvatarCropHint() {
@@ -3699,8 +3721,8 @@ public class MessageTexts {
     return getTranslation("account.avatar.error.type");
   }
 
-  public String getAccountAvatarSizeError() {
-    return getTranslation("account.avatar.error.size");
+  public String getAccountAvatarSizeError(int limitMiB) {
+    return getFormattedTranslation("account.avatar.error.size", limitMiB);
   }
 
   public String getAccountAvatarImageError() {

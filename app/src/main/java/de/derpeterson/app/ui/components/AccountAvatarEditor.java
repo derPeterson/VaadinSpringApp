@@ -17,6 +17,7 @@ import com.vaadin.flow.component.upload.UploadI18N;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.server.streams.UploadHandler;
 import de.derpeterson.app.config.AppConstants;
+import de.derpeterson.app.config.ImageUploadLimits;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.UserEntity;
@@ -49,6 +50,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
   private final Input zoomSliderInput = new Input();
   private final Div avatarCropFrameDiv = new Div();
   private String avatarDisplayName = "";
+  private int uploadLimit = AvatarImageProcessor.MAX_UPLOAD;
 
   public AccountAvatarEditor(MessageProperties messageProperties, UserEntity accountUserEntity) {
     this.messageProperties = messageProperties;
@@ -89,11 +91,11 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
     avatarUpload.setDropAllowed(true);
     avatarUpload.setAcceptedMimeTypes("image/jpeg", "image/png");
     avatarUpload.setMaxFiles(1);
-    avatarUpload.setMaxFileSize(AvatarImageProcessor.MAX_UPLOAD);
+    avatarUpload.setMaxFileSize(uploadLimit);
     avatarUpload.addFileRejectedListener(event -> {
       Supplier<String> uploadErrorTextSupplier = messageProperties::getAccountAvatarBusy;
-      if (event.getErrorMessage().equals(messageProperties.getAccountAvatarSizeError())) {
-        uploadErrorTextSupplier = messageProperties::getAccountAvatarSizeError;
+      if (event.getErrorMessage().equals(uploadSizeError())) {
+        uploadErrorTextSupplier = this::uploadSizeError;
       } else if (event.getErrorMessage().equals(messageProperties.getAccountAvatarTypeError())) {
         uploadErrorTextSupplier = messageProperties::getAccountAvatarTypeError;
       }
@@ -225,6 +227,17 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
     avatarUpload.setUploadHandler(handler);
   }
 
+  void setUploadLimit(int uploadLimit) {
+    this.uploadLimit = uploadLimit;
+    avatarUpload.setMaxFileSize(uploadLimit);
+    refreshTexts();
+  }
+
+  String uploadSizeError() {
+    return messageProperties.getAccountAvatarSizeError(
+        uploadLimit / ImageUploadLimits.BYTES_PER_MIB);
+  }
+
   public void setUploadEnabled(boolean enabled) {
     avatarUpload.setEnabled(enabled);
     chooseAvatarFileButton.setEnabled(enabled);
@@ -259,10 +272,13 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
         new UploadI18N()
             .setError(
                 new UploadI18N.Error()
-                    .setFileIsTooBig(messageProperties.getAccountAvatarSizeError())
+                    .setFileIsTooBig(uploadSizeError())
                     .setIncorrectFileType(messageProperties.getAccountAvatarTypeError())
                     .setTooManyFiles(messageProperties.getAccountAvatarBusy())));
-    avatarUploadHintSpan.setText(messageProperties.getAccountAvatarUploadHint());
+    avatarUploadHintSpan.setText(
+        messageProperties.getAccountAvatarUploadHint(
+            uploadLimit / ImageUploadLimits.BYTES_PER_MIB));
+    getElement().setAttribute("data-max-upload", Integer.toString(uploadLimit));
     avatarCropHintSpan.setText(messageProperties.getAccountAvatarCropHint());
     avatarZoomLabelSpan.setText(messageProperties.getAccountAvatarZoom());
     zoomSliderInput.getElement().setAttribute(ARIA_LABEL, messageProperties.getAccountAvatarZoom());
@@ -272,7 +288,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
         .setAttribute(ARIA_LABEL, messageProperties.getAccountAvatarCropHint());
     resetAvatarCropButton.setText(messageProperties.getAccountAvatarResetCrop());
     getElement().setAttribute("data-error-type", messageProperties.getAccountAvatarTypeError());
-    getElement().setAttribute("data-error-size", messageProperties.getAccountAvatarSizeError());
+    getElement().setAttribute("data-error-size", uploadSizeError());
     getElement().setAttribute("data-error-image", messageProperties.getAccountAvatarImageError());
     getElement()
         .setAttribute("data-error-dimensions", messageProperties.getAccountAvatarDimensionsError());

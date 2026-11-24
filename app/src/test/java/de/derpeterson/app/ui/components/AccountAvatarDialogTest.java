@@ -86,6 +86,7 @@ class AccountAvatarDialogTest {
 
     accountAvatarDialog = new AccountAvatarDialog(messageProperties, testUserEntity);
     userAvatarService = mock(UserAvatarService.class);
+    when(userAvatarService.uploadLimit()).thenReturn(5 * 1024 * 1024);
     when(userAvatarService.open(any()))
         .thenAnswer(mockInvocation ->
             new UserAvatarService.Open(UserAvatarService.State.initial(), UUID.randomUUID()));
@@ -330,7 +331,7 @@ class AccountAvatarDialogTest {
         chooseAvatarFileButton
             .getElement()
             .getTextRecursively()
-            .contains(messageProperties.getAccountAvatarUploadHint()));
+            .contains(messageProperties.getAccountAvatarUploadHint(5)));
     assertEquals(
         messageProperties.getAdminUsersSave(),
         readAvatarActionButton("saveAvatarButton").getText());

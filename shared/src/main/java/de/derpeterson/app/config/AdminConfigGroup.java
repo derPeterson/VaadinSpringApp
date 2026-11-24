@@ -10,6 +10,7 @@ public enum AdminConfigGroup {
   TOKENS,
   USER_STATUS,
   NOTIFICATIONS,
+  IMAGE_UPLOADS,
   EMAIL_SENDER,
   SMTP,
   QUEUE;
