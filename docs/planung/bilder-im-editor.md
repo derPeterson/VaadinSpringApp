@@ -2,9 +2,12 @@
 
 Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
 Stand **Umsetzung begonnen, Abnahme offen**. Bildprüfung und begrenzte
-Neucodierung für Nachrichtenbilder sind vorhanden. Gezielte JUnit-Tests
-prüfen PNG-Transparenz, Seitenverhältnis, JPEG, Uploadgrenze und die
-bestehende Avatarverarbeitung.
+Neucodierung für Nachrichtenbilder sind vorhanden. Die Datenbank ordnet
+jedes Bild einem Entwurf oder einer Nachricht zu. Gezielte JUnit-Tests
+prüfen PNG-Transparenz, Seitenverhältnis, JPEG und Uploadgrenzen.
+Isolierte H2-Tests prüfen Entwurfszuordnung, Rollback, Veröffentlichung,
+Ablauf und Löschung mit der Mitteilung. Die Anbindung an Editor und
+gesicherte Bildanzeige steht aus.
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Erste Ausbaustufe

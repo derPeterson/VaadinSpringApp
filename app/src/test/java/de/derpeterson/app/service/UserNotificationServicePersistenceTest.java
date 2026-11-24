@@ -27,6 +27,7 @@ import de.derpeterson.app.model.enums.Gender;
 import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.model.enums.UserStatus;
+import de.derpeterson.app.repository.MessageImageRepository;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository;
 import de.derpeterson.app.repository.UserNotificationRepository;
 import de.derpeterson.app.repository.UserRepository;
@@ -35,6 +36,8 @@ import de.derpeterson.app.security.CustomUserDetailsService;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.SessionAdmissionService;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
+import de.derpeterson.app.service.MessageImageService.Attachment;
+import de.derpeterson.app.service.MessageImageService.Draft;
 import de.derpeterson.app.service.UserNotificationService.Item;
 import de.derpeterson.app.service.UserNotificationService.Preview;
 import de.derpeterson.app.service.UserNotificationService.Problem;
@@ -46,6 +49,10 @@ import de.derpeterson.app.service.UserNotificationService.Target;
 import de.derpeterson.app.websocket.UserNotificationBroadcaster;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -63,6 +70,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,6 +84,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -97,6 +106,9 @@ class UserNotificationServicePersistenceTest {
   @Import({
     UserServicePersistenceTest.Config.class,
     UserNotificationService.class,
+    MessageImageService.class,
+    MessageImageProcessor.class,
+    AvatarImageProcessor.class,
     UserNotificationBroadcaster.class,
     UserNotificationCleanup.class
   })
@@ -129,6 +141,8 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Autowired UserNotificationService userNotificationService;
+  @Autowired MessageImageService messageImageService;
+  @Autowired MessageImageRepository messageImageRepository;
   @Autowired UserNotificationRepository userNotificationRepository;
   @Autowired UserNotificationRecipientRepository userNotificationRecipientRepository;
   @Autowired UserRepository userRepository;
@@ -523,6 +537,94 @@ class UserNotificationServicePersistenceTest {
         transactionTemplate.execute(
             status -> create("different-superadmin", RoleType.ROLE_SUPERADMIN, true));
     assertTrue(userNotificationService.sentRecipients(session(other), ids).isEmpty());
+  }
+
+  @Test
+  void imageDraftKeepsOwnershipAndRemainsAvailableWhenSendingRollsBack() throws IOException {
+    MockHttpServletRequest imageRequest = imageRequest();
+    Draft draft = messageImageService.startDraft(imageRequest);
+    Draft otherDraft = messageImageService.startDraft(imageRequest);
+    Attachment image = messageImageService.upload(imageRequest, draft, pngUpload());
+    Sent notification = broadcast();
+
+    assertTrue(messageImageService.draftAttachments(adminSession, otherDraft).isEmpty());
+    assertThrows(
+        MessageImageService.Rejected.class,
+        () -> messageImageService.remove(adminSession, otherDraft, image.id()));
+
+    transactionTemplate.executeWithoutResult(status -> {
+      messageImageService.attachToNotification(draft, Set.of(image.id()), notification.id());
+      status.setRollbackOnly();
+    });
+
+    assertEquals(List.of(image), messageImageService.draftAttachments(adminSession, draft));
+    assertTrue(messageImageRepository.notificationAttachments(notification.id()).isEmpty());
+    Attachment described = messageImageService.describe(adminSession, draft, image.id(), " Login ");
+    assertEquals("Login", described.description());
+
+    messageImageService.attachToNotification(draft, Set.of(image.id()), notification.id());
+
+    assertTrue(messageImageService.draftAttachments(adminSession, draft).isEmpty());
+    assertEquals(
+        List.of(described),
+        messageImageRepository.notificationAttachments(notification.id()).stream()
+            .map(MessageImageService::attachment)
+            .toList());
+
+    userNotificationRepository.deleteById(notification.id());
+    assertFalse(messageImageRepository.existsById(image.id()));
+  }
+
+  @Test
+  void imageDraftLimitsUploadsAndPurgesExpiredImages() throws IOException {
+    MockHttpServletRequest imageRequest = imageRequest();
+    Draft draft = messageImageService.startDraft(imageRequest);
+    for (int index = 0; index < MessageImageService.MAX_ATTACHMENTS; index++) {
+      messageImageService.upload(imageRequest, draft, pngUpload());
+    }
+
+    ByteArrayInputStream excessUpload = pngUpload();
+    MessageImageService.Rejected rejected =
+        assertThrows(
+            MessageImageService.Rejected.class,
+            () -> messageImageService.upload(imageRequest, draft, excessUpload));
+    assertEquals(MessageImageService.Problem.FULL, rejected.problem());
+
+    transactionTemplate.executeWithoutResult(status ->
+        entityManager
+            .createQuery(
+                "update MessageImageEntity i set i.draftExpiresAt = :expiry where i.draftId = :draftId")
+            .setParameter("expiry", Instant.now().minusSeconds(60))
+            .setParameter("draftId", draft.id())
+            .executeUpdate());
+    messageImageService.removeExpiredDraftImages();
+
+    assertTrue(messageImageService.draftAttachments(adminSession, draft).isEmpty());
+    assertEquals(0, messageImageRepository.count());
+  }
+
+  private MockHttpServletRequest imageRequest() {
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    request.setSession(adminSession);
+    TwoFactorAuthorization.Owner owner =
+        new TwoFactorAuthorization.Owner(
+            sender.getId(),
+            sender.getEmail(),
+            "fixture",
+            true,
+            true,
+            List.of(RoleType.ROLE_SUPERADMIN));
+    when(twoFactor.owner(request)).thenReturn(owner);
+    when(twoFactor.owner(adminSession)).thenReturn(owner);
+    return request;
+  }
+
+  private ByteArrayInputStream pngUpload() throws IOException {
+    try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+      assertTrue(
+          ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB), "png", output));
+      return new ByteArrayInputStream(output.toByteArray());
+    }
   }
 
   @Test
