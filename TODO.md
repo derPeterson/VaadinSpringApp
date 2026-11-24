@@ -4,6 +4,11 @@
 
 - [ ] [Allgemeines Ticketsystem und Folgearbeiten](docs/planung/allgemeines-ticketsystem.md) umsetzen.
 
+## Nächste Umsetzung
+
+- [ ] [Bilder im Editor](docs/planung/bilder-im-editor.md) nach Abschluss der
+  laufenden Umsetzung als eigenes Vorhaben starten.
+
 ## Zurückgestellte Planungen
 
 - [ ] [Passkey-Planung](docs/planung/passkeys.md) bei einer späteren Freigabe

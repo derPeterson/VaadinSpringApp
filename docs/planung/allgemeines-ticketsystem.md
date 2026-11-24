@@ -192,20 +192,9 @@ Fortschritt bis zur Abnahme festhalten. Die Checkliste legt die Kennzeichnung
 und Entfernung der temporären Fälle fest und beschreibt die Auswahl weniger
 repräsentativer Abläufe für den zentralen Testbedarf.
 
-## Bedingter Folgeauftrag „Bilder im Editor“
+## Folgeauftrag „Bilder im Editor“
 
-Wenn der Markdown-Auftrag am Morgen fertig ist und bis dahin keine neue
-Rückmeldung vorliegt, zuerst den Umfang und Aufwand konkretisieren und einen
-Umsetzungsplan schreiben. Danach die Bildfunktion als eigenes Arbeitspaket
-umsetzen, prüfen und getrennt vom Markdown-Editor committen.
-
-Als Einstieg einen lokalen Upload von PNG und JPEG mit Alternativtext prüfen.
-HugeRTE bietet eine Bildaktion, der vorhandene Avatar-Upload liefert ein
-Beispiel für serverseitige Dateiprüfung und begrenzte Uploadentwürfe. Bilder
-im Editor brauchen eine eigene Zuordnung zum Entwurf und später zur Mitteilung
-oder Ticketnachricht. Die Anwendung muss sie nach denselben Zugriffsregeln
-ausliefern wie die zugehörige Nachricht. Das Verhalten beim Entfernen eines
-Bildes, beim Verwerfen eines Entwurfs und beim Löschen der Nachricht gehört
-zum Plan. Bildverweise und Alternativtext müssen beim Wechsel zwischen
-„Formatiert“ und „Markdown“ erhalten bleiben. Die Vorschau und die gesendete
-Nachricht sollen das Bild auch auf schmalen Bildschirmen lesbar anzeigen.
+Der [Umsetzungsplan für Bilder im Editor](bilder-im-editor.md) beschreibt die
+erste Ausbaustufe, Rechte, Speicherlebensdauer, Prüffälle und Aufwand.
+Nach Abschluss der laufenden Umsetzung folgt „Bilder im Editor“ als eigenes
+Vorhaben. Die Priorität steht im [TODO](../../TODO.md#nächste-umsetzung).
