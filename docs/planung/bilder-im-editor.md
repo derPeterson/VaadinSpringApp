@@ -1,36 +1,46 @@
 # Bilder im Editor
 
 Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
-Stand **Vorgemerkt, Umsetzung und Abnahme offen**.
+Stand **Umfang abgestimmt, Umsetzung und Abnahme offen**.
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Erste Ausbaustufe
 
-- Ein Bild vom Gerät als PNG oder JPEG auswählen, einen Alternativtext eingeben
-  und es an der Cursorposition einsetzen. In „Formatiert“ erscheint das Bild,
-  in Markdown ein Bildverweis wie `![Fehlermeldung beim Anmelden](/editor-bilder/<id>)`.
+- PNG und JPEG als Anhänge der konkreten Mitteilung oder Ticketnachricht
+  behandeln. Die Dateiauswahl legt das Bild in die Anhangsliste unter dem
+  Editor. Aus der Liste lässt es sich an der Cursorposition in den Text
+  setzen. `Strg+V` aus der Zwischenablage hängt ein Bild an und platziert
+  es direkt am Cursor.
+- In „Formatiert“ erscheint das eingesetzte Bild, in Markdown ein
+  Bildverweis wie `![Fehlermeldung beim Anmelden](/editor-bilder/<id>)`.
   Alternativtext, Position und Bildidentität bleiben beim Wechsel erhalten.
+  Entfernen im Text lässt das Bild als Anhang verfügbar. Löschen in der
+  Anhangsliste entfernt auch die Platzierungen im Entwurf.
+- Eine Nachricht darf nur aus einem Bildanhang bestehen. Text oder
+  mindestens ein gültiger Anhang genügen als Nachrichteninhalt.
+  Die Bildbeschreibung ist freiwillig. „Bildanhang“ ist die neutrale
+  Beschriftung. Bei einem Ladefehler erscheint „Bild konnte nicht geladen werden“.
 - Dieselbe Funktion beim Verfassen von Admin-Mitteilungen, bei der bestehenden
   Anfrageerstellung und in Ticketantworten verwenden. Interne Admin-Notizen
   folgen den bestehenden Regeln für interne Nachrichten.
 - Die Mitteilungsvorschau, den Posteingang, die Versandhistorie und den
   Ticketverlauf anbinden. Bilder skalieren bis zur Inhaltsbreite und behalten
-  ihr Seitenverhältnis. Der Editor bleibt im Normal- und Vollbild bedienbar.
-  Die Bildfunktion betrifft Inhalte innerhalb der Anwendung.
-- Für die erste Stufe sind lokale Dateien, einfache Inline-Anzeige und ein
-  Alternativtext vorgesehen. Zwischenablage, direkte externe Bildadressen,
-  weitere Dateiformate, Zuschnitt und eine Galerie bleiben mögliche Ausbaustufen.
+  ihr Seitenverhältnis. Nicht im Text platzierte Bilder erscheinen unter
+  der Nachricht. Ein Klick, Tipp oder eine Tastaturaktion öffnet aus der
+  Vorschau oder Nachricht die Großansicht. Im Editor dient der Klick zur
+  Auswahl. Der Editor bleibt im Normal- und Vollbild bedienbar.
 
-Vorgeschlagene Startwerte sind **drei Bilder pro Nachricht**, **5 MiB pro
+Startwerte sind **drei Bilder pro Nachricht**, **5 MiB pro
 Upload**, **höchstens 8192 Pixel pro Eingabekante und 20 Megapixel**,
 **1920 Pixel auf der längsten gespeicherten Kante** sowie **2 MiB je
 verarbeitetem Bild**. Dazu kommen zunächst **20 MiB für gleichzeitig offene
 Bilduploads pro Konto** und **24 Stunden** Ablauffrist für unveröffentlichte
 Bilder. Beide Grenzen gelten auch bei mehreren Tabs.
-Alternativtext ist erforderlich und auf 160 Zeichen begrenzt. Der bestehende
-Nachrichtentext bleibt Pflicht. Bilddaten und Alternativtext laufen über ihre
-eigenen Grenzen und verändern den Zähler für den Nachrichtentext nicht.
-Diese Werte sind Vorschläge für die Abstimmung.
+Die Bildbeschreibung ist auf 160 Zeichen begrenzt. Bilddaten und
+Bildbeschreibung zählen getrennt vom Nachrichtentext. In der bestehenden
+Konfiguration gibt es einen Abschnitt „Bild-Uploads“ mit getrennten
+Upload-Limits für Nachrichtenbilder und Avatare. Die bisherigen
+Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben maßgeblich.
 
 ## Umsetzung
 
@@ -57,9 +67,10 @@ Diese Werte sind Vorschläge für die Abstimmung.
 
 ### 2. Upload im gemeinsamen Editor und Markdown
 
-- Eine Bildaktion in der vorhandenen HugeRTE-Werkzeugleiste und einen
-  Cosmos-Dialog mit nativem Vaadin-Upload, Bildvorschau, Feld für Alternativtext,
-  „Einfügen“ und „Abbrechen“ vorsehen. Den dokumentierten UploadHandler der
+- Eine Bildaktion in der gemeinsamen Editoroberfläche und einen
+  Cosmos-Dialog mit nativem Vaadin-Upload, Bildvorschau und optionalem
+  Feld für die Bildbeschreibung vorsehen. Die Anhangsliste bietet
+  Einfügen am Cursor, Bearbeiten und Löschen. Den dokumentierten UploadHandler der
   eingesetzten Vaadin-Reihe 25.3 und vorhandene Dialogbausteine verwenden.
   HugeRTE bringt eine Bildfunktion mit. Die passende Einfüge- und
   Fokusübergabe mit der Projektversion zuerst in einem kleinen Durchstich
@@ -67,9 +78,10 @@ Diese Werte sind Vorschläge für die Abstimmung.
   [Vaadin Upload](https://vaadin.com/docs/latest/components/upload/file-handling)
   · [HugeRTE](https://hugerte.org/)
 - Den Cursor beim Öffnen merken und nach Einfügen oder Abbrechen wieder
-  in die Eingabe zurückkehren. Dialog und Upload auch bei maximiertem Editor
-  erreichen. Ein fehlgeschlagener Upload lässt den bisherigen Entwurf
-  weiterbearbeiten. Vorschau und Absenden warten bei einem laufenden Upload.
+  in die Eingabe zurückkehren. Bilder aus der Zwischenablage an denselben
+  geprüften Upload-Ablauf übergeben. Dialog und Upload auch bei maximiertem
+  Editor erreichen. Ein fehlgeschlagener Upload lässt den bisherigen
+  Entwurf weiterbearbeiten. Vorschau und Absenden warten bei einem laufenden Upload.
 - `RichTextContent` und `RichTextMarkdown` gemeinsam erweitern. Nur
   kanonische Bildreferenzen der Anwendung und einen sicheren Alternativtext
   durchlassen. URLs außerhalb dieses Formats, eingebettete Bilddaten und
@@ -86,7 +98,7 @@ Diese Werte sind Vorschläge für die Abstimmung.
 
 - Die vorhandenen Versand- und Ticketservices verwenden. Vor der Vorschau
   und erneut beim Speichern prüfen, ob alle Referenzen zum aktuellen Entwurf
-  gehören. Bild und Alt-Text fließen in die Vorschauprüfung ein. Hinzufügen,
+  gehören. Anhangsliste, Bild und Alt-Text fließen in die Vorschauprüfung ein. Hinzufügen,
   Entfernen oder Austausch machen eine zuvor geprüfte Vorschau veraltet.
   Ein reiner Moduswechsel mit gleichem Inhalt erhält die Freigabe.
 - Die Bilder erst beim erfolgreichen Senden, Anlegen oder Antworten in
@@ -95,8 +107,9 @@ Diese Werte sind Vorschläge für die Abstimmung.
   Wiederholter Mitteilungsversand verwendet den bisherigen Anforderungsschlüssel
   und erzeugt keine zweite Nachricht oder Bildkopie. Gleichzeitige
   Übernahme, Löschung und Bereinigung müssen konsistent bleiben.
-  Nur weiterhin referenzierte Dateien übernehmen. Übrige Dateien mit dem
-  abgeschlossenen Entwurf bereinigen.
+  Alle Bilder aus der aktuellen Anhangsliste übernehmen, einschließlich
+  solcher ohne Platzierung im Text. Übrige Dateien mit dem abgeschlossenen
+  Entwurf bereinigen.
 - Die vorhandene formatierte Anzeige an allen genannten Stellen verwenden.
   Für einen im aktuellen Zusammenhang fehlenden Bildabruf den Alternativtext
   als Rückfall erhalten. Ein Bild erscheint erst im Detail der Nachricht,
@@ -106,7 +119,7 @@ Diese Werte sind Vorschläge für die Abstimmung.
 
 | Zustand | Wer darf das Bild abrufen? | Wann wird es entfernt? |
 | --- | --- | --- |
-| Entwurf | Aktuell berechtigte Anmeldung für genau diesen Entwurf | Beim endgültigen Verwerfen oder nach Ablauf. Entfernen im Text hebt die Referenz auf. Die Datei bleibt nur bis zur Entwurfsbereinigung verfügbar, damit Rückgängig funktioniert. |
+| Entwurf | Aktuell berechtigte Anmeldung für genau diesen Entwurf | Löschen aus der Anhangsliste, endgültiges Verwerfen oder Ablauf des Entwurfs. Entfernen im Text hebt nur die Platzierung auf. |
 | Mitteilung | Empfänger mit aktuell sichtbarem Posteingangseintrag und Absender mit Zugriff auf seine Versandhistorie | Wenn die bestehende Bereinigung die Mitteilung endgültig löscht. Ausblenden im Posteingang wirkt nur für den betreffenden Empfänger. |
 | Ticketnachricht | Personen, die diese konkrete Nachricht gemäß Ticketregeln lesen dürfen. Interne Notizen sind nur über den berechtigten Adminzugriff sichtbar. | Zusammen mit der Ticketnachricht. Das Schließen des Tickets erhält die Bilder im Verlauf. |
 
@@ -132,9 +145,11 @@ Diese Werte sind Vorschläge für die Abstimmung.
   Eigentums- und Zugriffsregeln, Abbruch, Fristablauf sowie fehlgeschlagener
   und wiederholter Versand. Fremde Entwürfe, fremde Nachrichten, interne
   Notizen aus Antragstellersicht und entzogene Zugriffe ausdrücklich prüfen.
-- **Gezielte Browserfälle nach Freigabe.** Admin-Mitteilung mit PNG hochladen,
-  Modus wechseln, Alternativtext ändern, erneut prüfen und beim Empfänger
-  ansehen. Im Ticket mit JPEG auf schmalem Bildschirm und im Vollbild
+- **Gezielte Browserfälle nach Freigabe.** PNG als Anhang hochladen und
+  einen Screenshot aus der Zwischenablage einsetzen. Modus wechseln,
+  Bildbeschreibung ändern, erneut prüfen und beim Empfänger vergrößern.
+  Eine reine Bildnachricht und das Entfernen einer Platzierung prüfen.
+  Im Ticket mit JPEG auf schmalem Bildschirm und im Vollbild
   arbeiten. Für Antragsteller sichtbare Antwort und interne Notiz getrennt prüfen,
   einschließlich Abruf mit dem falschen Konto. Abbruch und fehlerhaften
   Upload in einem der vorhandenen Abläufe abdecken. Dauerhafte Prüfungen bei
@@ -151,7 +166,8 @@ Zuerst lokalen Upload und Markdown-Wechsel im geschützten Entwurf für eine
 Admin-Mitteilung verbinden. Danach die Rechte für gesendete Bilder,
 endgültige Speicherung und Bereinigung ergänzen. Anschließend den Ablauf auf
 Tickets übertragen und prüfen.
-Für das Vorhaben bei seinem Start einen eigenen Feature-Branch anlegen.
+Die Schritte erfolgen auf dem vorhandenen Branch
+`feature/editor-und-cosmos-folgearbeiten`.
 
 Grobe Schätzung für die vollständige erste Stufe mit Tests **zwei bis drei
 Arbeitstage**. Der erste Durchstich ist etwa ein halber Tag. Die größte

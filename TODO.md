@@ -3,7 +3,7 @@
 ## Nächste Umsetzung
 
 - [ ] [Editor und Cosmos-Folgearbeiten](docs/planung/editor-und-cosmos-folgearbeiten.md)
-  gemeinsam sichten.
+  in den freigegebenen Paketen umsetzen und anschließend gemeinsam sichten.
 
 ## Zurückgestellte Planungen
 
