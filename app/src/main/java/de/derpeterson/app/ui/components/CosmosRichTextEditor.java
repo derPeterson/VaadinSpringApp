@@ -50,6 +50,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
   private MessageProperties messageProperties;
   private CosmosEditorHelpDialog editorHelpDialog;
   private MarkdownDraft markdownDraft;
+  private boolean awaitingFormattedDraftSync;
 
   public CosmosRichTextEditor(int maximumLength) {
     super("", true);
@@ -196,6 +197,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
 
   @Override
   protected void setPresentationValue(String html) {
+    awaitingFormattedDraftSync = false;
     editor.setValue(html);
     if (markdownDraft != null) {
       loadMarkdownDraft(html);
@@ -249,6 +251,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         writingModeTabs.setSelectedTab(markdownModeTab);
         return;
       }
+      awaitingFormattedDraftSync = true;
       editor.setValue(markdownDraft.renderedHtml());
       markdownDraft = null;
     }
@@ -287,6 +290,16 @@ public final class CosmosRichTextEditor extends CustomField<String> {
   private void updateClearDraftButton() {
     boolean hasContent = markdownDraft == null ? !isEmpty() : !markdownTextArea.isEmpty();
     clearDraftButton.setVisible(hasContent && isEnabled() && !isReadOnly());
+  }
+
+  private void updateFormattedDraft(String html) {
+    // HugeRTE kann beim Fokuswechsel die gerade gesetzte Tabelle anders serialisieren.
+    boolean unchanged =
+        awaitingFormattedDraftSync && RichTextMarkdown.hasSameEditorContent(getValue(), html);
+    awaitingFormattedDraftSync = false;
+    if (!unchanged) {
+      updateValue();
+    }
   }
 
   private void installEditor(EditorTexts texts) {
@@ -345,7 +358,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.setValue(getValue());
     editor.addValueChangeListener(event -> {
       if (event.isFromClient() && event.getSource() == editor && markdownDraft == null) {
-        updateValue();
+        updateFormattedDraft(event.getValue());
       }
     });
     editorSurface.addComponentAtIndex(0, editor);

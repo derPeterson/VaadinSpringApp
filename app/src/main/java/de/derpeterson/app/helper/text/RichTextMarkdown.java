@@ -145,6 +145,32 @@ public final class RichTextMarkdown {
     return RichTextContent.parse(renderedDocument.body().html()).html();
   }
 
+  public static boolean hasSameEditorContent(String firstHtml, String secondHtml) {
+    try {
+      return editorHtmlWithoutStructuralWhitespace(firstHtml)
+          .equals(editorHtmlWithoutStructuralWhitespace(secondHtml));
+    } catch (IllegalArgumentException _) {
+      return false;
+    }
+  }
+
+  private static String editorHtmlWithoutStructuralWhitespace(String editorHtml) {
+    Document editorDocument = editorDocumentWithoutTableWhitespace(editorHtml);
+    editorDocument.outputSettings().prettyPrint(false);
+    for (TextNode separator : editorDocument.body().textNodes()) {
+      if (separator.isBlank()
+          && (isBlockBoundary(separator.previousSibling())
+              || isBlockBoundary(separator.nextSibling()))) {
+        separator.remove();
+      }
+    }
+    return editorDocument.body().html();
+  }
+
+  private static boolean isBlockBoundary(Node node) {
+    return node == null || node instanceof Element element && element.isBlock();
+  }
+
   private static void restoreBlankParagraphs(
       com.vladsch.flexmark.util.ast.Document markdownDocument) {
     com.vladsch.flexmark.util.ast.Node lastContentBlock = markdownDocument.getLastChild();
@@ -166,8 +192,17 @@ public final class RichTextMarkdown {
     }
   }
 
-  private static String equivalentHtml(String editorHtml) {
+  private static Document editorDocumentWithoutTableWhitespace(String editorHtml) {
     Document editorDocument = Jsoup.parseBodyFragment(RichTextContent.parse(editorHtml).html());
+    for (Element tablePart : editorDocument.select("table, thead, tbody, tfoot, tr")) {
+      // Der Editor und der Markdown-Parser setzen Strukturumbrüche an verschiedenen Stellen.
+      tablePart.textNodes().stream().filter(TextNode::isBlank).toList().forEach(Node::remove);
+    }
+    return editorDocument;
+  }
+
+  private static String equivalentHtml(String editorHtml) {
+    Document editorDocument = editorDocumentWithoutTableWhitespace(editorHtml);
     editorDocument.select("b").forEach(boldText -> boldText.tagName("strong"));
     editorDocument.select("i").forEach(italicText -> italicText.tagName("em"));
     editorDocument.select("strike").forEach(struckText -> struckText.tagName("s"));

@@ -1,6 +1,7 @@
 package de.derpeterson.app.helper.text;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,22 @@ class RichTextMarkdownTest {
     assertEquals(
         "[#10001](#10001) weiter und [https://example.org](https://example.org)", markdown);
     assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
+  }
+
+  @Test
+  void distinguishesTableSerializationFromChangesToTheDraft() {
+    String compact = "<table><tbody><tr><td>Inhalt</td></tr></tbody></table><p>Danach</p>";
+    String spaced =
+        "<table>\n<tbody>\n<tr>\n<td>Inhalt</td>\n</tr>\n</tbody>\n</table>\n<p>Danach</p>\n";
+
+    assertTrue(RichTextMarkdown.hasSameEditorContent(compact, spaced));
+    assertFalse(RichTextMarkdown.hasSameEditorContent(compact, spaced.replace("Inhalt", "Neu")));
+    assertFalse(
+        RichTextMarkdown.hasSameEditorContent(
+            compact, spaced.replace("<td>Inhalt</td>", "<td><strong>Inhalt</strong></td>")));
+    assertFalse(
+        RichTextMarkdown.hasSameEditorContent(
+            "<pre><code>Text</code></pre>", "<pre><code>Text\n</code></pre>"));
   }
 
   @Test
