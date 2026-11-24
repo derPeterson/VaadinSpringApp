@@ -4,6 +4,12 @@
 
 ### DE
 
+### EN
+
+## [0.4.0] - 2026-11-24
+
+### DE
+
 #### Nachrichten formatieren
 
 Für Wiederherstellungsanfragen gibt es jetzt einen Editor mit zwei Schreibansichten.
