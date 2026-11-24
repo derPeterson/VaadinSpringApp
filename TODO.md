@@ -1,13 +1,9 @@
 # Offene Aufgaben
 
-## Laufende Planung
-
-- [ ] [Allgemeines Ticketsystem und Folgearbeiten](docs/planung/allgemeines-ticketsystem.md) umsetzen.
-
 ## Nächste Umsetzung
 
 - [ ] [Editor und Cosmos-Folgearbeiten](docs/planung/editor-und-cosmos-folgearbeiten.md)
-  nach Abschluss der laufenden Umsetzung gemeinsam sichten.
+  gemeinsam sichten.
 
 ## Zurückgestellte Planungen
 
