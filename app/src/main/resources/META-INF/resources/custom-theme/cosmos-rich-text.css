@@ -294,6 +294,11 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     z-index: auto;
 }
 
+/* Vaadin schichtet das Vorgangsdetail und seinen Editor gemeinsam. */
+vaadin-master-detail-layout:has(.cosmos-rich-editor-control[data-editor-fullscreen]) {
+    z-index: 1200;
+}
+
 .cosmos-rich-editor-control[data-editor-fullscreen] :is(vaadin-huge-rte, .hugerte-flow),
 .cosmos-rich-editor-control[data-editor-fullscreen] vaadin-huge-rte::part(input-field) {
     block-size: 100%;

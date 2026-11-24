@@ -1012,6 +1012,7 @@ Formatierungsgruppen sind darin gedämpft und deaktiviert. Feldhilfe und
 Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
 Das Vollbild vergrößert den gemeinsamen Rahmen mit Kopf- und Fußleiste.
 In einer Cosmos-Karte reicht er bis zur sichtbaren rechten Kartenkante.
+Im Vorgangsdetail liegt der Vollbildeditor über der Serviceleiste und dem Seitenfooter.
 Das Verkleinern-Symbol und Escape stellen die normale Größe wieder her.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
