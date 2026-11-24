@@ -154,8 +154,8 @@ Alle acht Änderungen sind umgesetzt und abgenommen.
 
 ## Sammelticket für den Markdown-Modus
 
-Status **Für die Umsetzung vorbereitet**. Start nach Freigabe. Die folgenden
-Beobachtungen bilden den Ausgangspunkt für die Playwright-Prüfungen.
+Status **Umgesetzt und in DE und EN geprüft**. Die Sichtung und die offenen
+Einzelprüfungen stehen im Prüfplan.
 
 **Ziel** ist ein gemeinsamer Cosmos-Editor mit einem Entwurf und zwei
 bearbeitbaren Ansichten. „Formatiert“ verwendet weiterhin HugeRTE. Beim
@@ -163,26 +163,26 @@ Umschalten wechselt nur die Schreibfläche. Kopfzeile, Fußleiste und die
 eingestellte Höhe bleiben beim Wechsel im jeweiligen Normal- oder Vollbildmodus
 erhalten.
 
-1. **Zeilenumbrüche und Leerzeilen.** Beim Wechsel in die Markdown-TextArea
-   erscheinen Absatz-Tags und leere Absätze wie `<p>&nbsp;</p>`. Prüfen, wie sich
-   Absatzwechsel, Umbrüche innerhalb eines Absatzes und Leerzeilen verständlich
-   darstellen lassen. Erste Konvertierungsfälle sind in JUnit abgedeckt.
-   Die Prüfung im Browser steht aus.
-2. **Textausrichtung.** Mittig oder rechts ausgerichtete Absätze erscheinen als
-   HTML mit Cosmos-Klassen. Prüfen, welche Darstellung in der Markdown-Ansicht
-   lesbar ist und wie die Ausrichtung beim Zurückwechseln erhalten bleibt.
-3. **Gemeinsame Fußleiste.** Beide Modi zeigen links die Textauswahl „Formatiert“
-   und „Markdown“ mit Trennlinie und blauem Aktivzustand. Auch die Markdown-Ansicht
-   hat rechts unten einen Ziehgriff. Beim Wechsel springen Höhe und Position
-   der Schreibfläche. Das Lösch-X sitzt in den beiden Modi unterschiedlich.
-   Im Vollbild fehlt die Fußleiste.
-4. **Gemeinsame Kopfzeile.** Auch in Markdown gibt es oben eine Leiste mit
-   Feldhilfe sowie Maximieren oder Verkleinern. Weitere Werkzeuge sind dort
-   optional. Das Lösch-X sitzt bei vorhandenem Inhalt oben rechts in der
-   Schreibfläche. Kopf- und Fußleiste bleiben auch im Vollbild benutzbar.
-5. **Hover-Farbe der Schreibfläche.** Aktuell hellt die Fußleiste zusammen
-   mit der Schreibfläche auf. Die Hover-Farbe soll nur auf der Schreibfläche
-   erscheinen. Kopf- und Fußleiste behalten beim Überfahren ihren Hintergrund.
+1. **Zeilenumbrüche und Leerzeilen.** Normale Absätze, harte Umbrüche und
+   bewusst freie Zeilen erscheinen als Markdown. Ticketverweise verwenden
+   auch mit der Ticketnummer als Linktext die Markdown-Linksyntax.
+2. **Textausrichtung.** Die Cosmos-Klassen erhalten die Ausrichtung. Der
+   betroffene Absatz bleibt als HTML-Abschnitt im Markdown bearbeitbar.
+   Das gilt ebenso für Unterstreichung und komplexe Tabellenstrukturen,
+   wenn Markdown die Formatierung nicht vollständig ausdrücken kann.
+3. **Gemeinsame Fußleiste.** Beide Modi zeigen links „Formatiert“ und
+   „Markdown“ mit Trennlinie und blauem Aktivzustand. Die manuell
+   eingestellte Höhe und die Position des Ziehgriffs bleiben erhalten.
+   Im Vollbild steht die Modusauswahl ebenfalls in der Fußleiste.
+4. **Gemeinsame Kopfzeile.** Feldhilfe und Vollbildaktion stehen in
+   beiden Modi oben rechts. Das Lösch-X sitzt bei Inhalt oben rechts in
+   der Schreibfläche. Die übrigen Werkzeuge sind in Markdown gedämpft
+   und deaktiviert.
+5. **Hover-Farbe der Schreibfläche.** Beim Überfahren hellt die
+   Schreibfläche auf. Kopf- und Fußleiste behalten ihren Hintergrund.
+6. **Vorschau.** Ein Moduswechsel mit unverändertem Entwurf erhält die
+   Freigabe, auch wenn Tabellen intern unterschiedlich formatiert werden.
+   Änderungen am Inhalt erfordern eine neue Vorschau.
 
 ### Entwicklung mit temporären Playwright-Tests
 

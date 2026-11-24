@@ -1,7 +1,61 @@
 # Playwright-Prüfplan für den Editor
 
 Teil des [Sammeltickets für den Markdown-Modus](allgemeines-ticketsystem.md#sammelticket-für-den-markdown-modus).
-**Stand** · Geplant. **Nächster offener Schritt** · 01.
+**Stand** · Haupt- und Nachläufe bestanden, temporäre Prüffälle entfernt.
+**Nächster offener Schritt** · 09, gezogene Höhe nach Verkleinern direkt
+aus „Formatiert“. Die offenen Kästchen zeigen die übrigen Einzelprüfungen.
+
+Der vollständige Editor-Prüfsatz hat in Deutsch und Englisch jeweils 28 von
+28 Fällen bestanden. Beide Läufe nutzten dasselbe Anwendungsimage von
+`9e348158`. Die Berichtskennungen lauten `2026-11-24T04-17-34_UTC__9e348158__cb3d658f`
+und `2026-11-24T04-28-53_UTC__9e348158__b6a8bded`.
+Im Admin-Vorgangsdetail blieben Feldhilfe und Modusleiste im Vollbild
+bei 1280 und 390 Pixeln bedienbar. Anschließend erschien die formatierte
+Antwort im Verlauf.
+Die sechs zusätzlichen Fälle für Linkdialog, Formatierungswerkzeuge und
+Tabellen bestanden pro Sprache. Die Berichtskennungen lauten
+`2026-11-24T04-40-32_UTC__9e348158__4ebefe70` und
+`2026-11-24T04-42-32_UTC__9e348158__b2b46ddc`.
+Der zusätzliche Fall für Tastatur und Touch bestand ebenfalls in beiden
+Sprachen. Escape schloss das Vollbild direkt aus Markdown. Der native
+Ziehgriff änderte die Höhe im emulierten Chromium-Touchbetrieb. Die
+Berichtskennungen lauten `2026-11-24T04-48-13_UTC__9e348158__b70df332`
+und `2026-11-24T04-48-58_UTC__9e348158__86332487`.
+Alle sechs Läufe nutzten dieselbe Image-ID.
+
+- Bei 390, 480, 481, 767, 768, 834 und 1280 Pixeln blieben Umschalter,
+  gemeinsamer Rahmen, Feldhilfe und Lösch-X beim Wechsel an ihrer Stelle.
+  Die Feldhilfe war per Klick und `Alt + 0` erreichbar.
+- In beiden Modi behielt der Rahmen die gezogene Höhe nach dem Vollbild.
+  Nur die Schreibfläche hellte beim Überfahren auf.
+- Die geprüften Markdown-Beispiele umfassten Absätze, harte Umbrüche,
+  Leerzeilen, Zeichenformate, Überschriften, Listen, Zitat, Weblink und
+  Java-Code sowie ein ausgerichtetes Zitat mit Ticketlink in einer Tabelle.
+- Getippte Java-Codeblöcke ließen sich schließen und danach ging die Eingabe
+  im Text weiter. Zeilen und Spalten blieben nach Einfügen, Kopieren,
+  Ausschneiden, Löschen und Moduswechsel bearbeitbar. Eine im Tabellenmenü
+  gesetzte Breite blieb auf die formatierte Ansicht beschränkt.
+- Codeblöcke ohne Sprache verwendeten Backticks. Blöcke mit Sprachangabe,
+  `js` und eingefügter Code behielten im gezielten Nachlauf Inhalt,
+  Einrückung und Leerzeilen.
+- Die Vorschau übernahm die letzte Markdown-Eingabe. Die formatierte
+  Mitteilung kam beim isolierten Empfängerkonto an. Der Versand blieb nach
+  dem erneuten Prüfen eines unveränderten Tabellenentwurfs freigegeben.
+- Lange Markdown-Entwürfe ließen sich scrollen und per Tastatur bearbeiten.
+  Die Feldhilfe öffnete über `Alt + 0` am Ende der Tastaturübersicht.
+- Anfrageerstellung und Antworten im Portal und in der Administration
+  übernahmen die geprüfte Formatierung. Der Sprachwechsel erhielt den Entwurf
+  und lokalisierte die Tabs.
+- Absatzmenü, Listen, Zitat, Ausrichtung, Linkdialog sowie Verbinden und
+  Teilen von Tabellenzellen wurden in beiden Editorgrößen bedient. Die
+  Dialoge für Zeilen und Zellen ließen sich öffnen. Kopfzellen blieben
+  beim Moduswechsel erhalten.
+
+Die temporäre Klasse `TemporaryEditorBrowserTest`, die Auswahl im Runner
+und die Tagfilter wurden nach den erfolgreichen Nachläufen entfernt.
+Die Browserberichte bleiben im konfigurierten Ablageordner. Die drei
+repräsentativen Abläufe stehen zur dauerhaften Abdeckung im
+[Testbedarf](../testbedarf.md#browser-tests).
 
 Der Editor hat einen gemeinsamen Rahmen und einen Entwurf. „Formatiert“ mit
 HugeRTE und „Markdown“ bearbeiten denselben Entwurf. Beim Umschalten wechselt
@@ -69,33 +123,37 @@ nur die Schreibfläche innerhalb des Rahmens.
 
 ## 01–17 · Grundzustand, Kopfzeile und Größe
 
-- [ ] **01 · Startpunkt.** Editor für Benachrichtigungen in der isolierten
+- [x] **01 · Startpunkt.** Editor für Benachrichtigungen in der isolierten
   Umgebung öffnen. Leerer Entwurf, Platzhalter und Zähler `0 / 4000` sind sichtbar.
-- [ ] **02 · Leer umschalten.** „Formatiert → Markdown → Formatiert“ wählen.
+- [x] **02 · Leer umschalten.** „Formatiert → Markdown → Formatiert“ wählen.
   Beide Ansichten sind leer und der aktive Tab ist erkennbar. Höhe und
   Position der Schreibfläche, Kopfzeile und Fußleiste bleiben stabil.
-- [ ] **03 · Markdown-Kopfzeile.** Im normalen Markdown-Modus oben rechts
+- [x] **03 · Markdown-Kopfzeile.** Im normalen Markdown-Modus oben rechts
   Feldhilfe und Maximieren finden und bedienen. Formatierungswerkzeuge können
   dort entfallen. Angezeigte Formatierungswerkzeuge sind funktionslos.
-- [ ] **04 · Vollbild aus „Formatiert“.** Maximieren, „Markdown“ und zurück wählen.
+- [x] **04 · Vollbild aus „Formatiert“.** Maximieren, „Markdown“ und zurück wählen.
   Kopf- und Fußleiste reichen bis zum rechten Rand des sichtbaren Panels.
   Feldhilfe und Verkleinern bleiben erreichbar.
-- [ ] **05 · Vollbild aus „Markdown“.** Im normalen Markdown-Modus maximieren,
+- [x] **05 · Vollbild aus „Markdown“.** Im normalen Markdown-Modus maximieren,
   zu „Formatiert“ und zurück wechseln und per Symbol verkleinern. Markdown-Tab
   und Entwurf bleiben erhalten.
-- [ ] **06 · Escape im Vollbild.** In jede Schreibfläche Text eingeben und
+- [x] **06 · Escape im Vollbild.** In jede Schreibfläche Text eingeben und
   Escape drücken. Erwartet ist der normale Editor mit demselben Entwurf.
-- [ ] **07 · Formatierte Ansicht vergrößern.** Den Ziehgriff nach unten bewegen,
+- [x] **07 · Formatierte Ansicht vergrößern.** Den Ziehgriff nach unten bewegen,
   zu Markdown und zurück wechseln. Beide Ansichten übernehmen die Höhe.
-- [ ] **08 · Markdown-Ansicht vergrößern.** Den Ziehgriff in Markdown bewegen,
+- [x] **08 · Markdown-Ansicht vergrößern.** Den Ziehgriff in Markdown bewegen,
   zu „Formatiert“ und zurück wechseln. Beide Ansichten übernehmen die neue Höhe.
 - [ ] **09 · Höhe nach dem Vollbild.** Nach 07 und nach 08 jeweils maximieren und
   wieder verkleinern. Anschließend ist die zuletzt gezogene Höhe wieder da.
+  Der Rückweg in Markdown ist gemessen. Die separate Wiederholung direkt
+  aus „Formatiert“ steht aus.
 - [ ] **10 · Ziehgriff bedienen.** Im normalen Editor per Maus vergrößern,
   verkleinern und die Mindesthöhe prüfen. Die vorhandene Tastaturbedienung des
   formatierten Griffs prüfen. Auf Touch die native Größenänderung prüfen, wenn
   der Browser sie unterstützt. Eine Emulationsgrenze am Schritt vermerken.
-- [ ] **11 · Lösch-X erscheint.** In beide Modi Text eingeben. Das X sitzt oben
+  Maus, Pfeiltasten und der native Griff im emulierten Chromium-Touchbetrieb
+  wurden bedient. Die separate Prüfung der Mindesthöhe steht aus.
+- [x] **11 · Lösch-X erscheint.** In beide Modi Text eingeben. Das X sitzt oben
   rechts in der Schreibfläche, auch maximiert. Platzhalter und Zähler folgen
   dem Inhalt.
 - [ ] **12 · Lösch-X leert den Entwurf.** Das X in beiden Modi betätigen.
@@ -107,17 +165,19 @@ nur die Schreibfläche innerhalb des Rahmens.
 - [ ] **14 · Tastaturfokus.** Tab-Reihenfolge, fokussierten Zustand und
   Bedienung der Modusauswahl prüfen. Nach dem Wechsel lässt sich in der gewählten
   Ansicht unmittelbar weiterschreiben.
+  Enter und Leertaste wechselten den Modus. Der Fokus lag danach in der
+  Markdown-Schreibfläche. Die vollständige Tab-Reihenfolge steht aus.
 - [ ] **15 · Desktop und Tablet.** Die beiden Breiten normal und maximiert
   prüfen. Beim Wechsel bleiben beide Werkzeugbereiche und die Aktionen am
   rechten Rand vollständig bedienbar, auch neben einer breiten Tabelle.
-- [ ] **16 · Smartphone und Breakpoints.** Bei Smartphone-Breite sowie
+- [x] **16 · Smartphone und Breakpoints.** Bei Smartphone-Breite sowie
   unmittelbar ober- und unterhalb der Editor-Grenzen von 480 und 767 CSS-Pixeln
   prüfen. Werkzeuggruppen dürfen umbrechen. Kopfaktionen, Fußleiste und X
   bleiben erreichbar. Der Editor erzeugt keinen horizontalen Seitenüberlauf.
 - [ ] **17 · Feldhilfe vom Kopf aus.** In beiden Modi normal und maximiert per
   Klick oder Tipp öffnen. Das Seitenpanel beginnt oben. Über X und
   „Schließen“ jeweils zur gewählten Ansicht und zum Entwurf zurückkehren.
-- [ ] **17a · Hover auf die Schreibfläche begrenzen.** In „Formatiert“ und
+- [x] **17a · Hover auf die Schreibfläche begrenzen.** In „Formatiert“ und
   „Markdown“ normal und maximiert den Mauszeiger nacheinander über die
   Schreibfläche, auf die Fußleiste, auf die Kopfzeile und aus dem Editor
   bewegen. Die sichtbaren Hintergrundfarben mit dem Ruhezustand vergleichen.
@@ -132,15 +192,15 @@ nur die Schreibfläche innerhalb des Rahmens.
 - [ ] **19 · Klartext aus Markdown.** In Markdown denselben Satz schreiben,
   in „Formatiert“ um ` Morgen regnet es.` ergänzen und erneut wechseln. Beide
   Sätze sind in beiden Ansichten genau einmal vorhanden.
-- [ ] **20 · Zwei Absätze.** In „Formatiert“ `Erster Absatz`, Enter und
+- [x] **20 · Zwei Absätze.** In „Formatiert“ `Erster Absatz`, Enter und
   `Zweiter Absatz` schreiben. In Markdown trennt genau eine leere Zeile
   die beiden Textzeilen.
   Der Rückwechsel ergibt wieder zwei Absätze.
-- [ ] **21 · Harter Zeilenumbruch.** Zwischen `Zeile eins` und `Zeile zwei`
+- [x] **21 · Harter Zeilenumbruch.** Zwischen `Zeile eins` und `Zeile zwei`
   Umschalt+Enter verwenden. Der Text bleibt beim Rückwechsel in einem Absatz
   mit sichtbarem Zeilenumbruch. Auch die vereinbarte Markdown-Schreibweise
   für den harten Umbruch von Hand eingeben und zurückwechseln.
-- [ ] **22 · Mehrere Leerzeilen.** Zwei bewusst leere Zeilen zwischen
+- [x] **22 · Mehrere Leerzeilen.** Zwei bewusst leere Zeilen zwischen
   `Oben` und `Unten` einfügen. Markdown zeigt die Trennung ohne leere
   HTML-Absatzblöcke. Mehrfaches Umschalten vervielfacht oder entfernt die
   Leerzeilen nicht.
@@ -168,26 +228,26 @@ das Soll nach dem Rückwechsel erneut prüfen. Bei Unterstreichung und Ausrichtu
 zuerst die lesbare Darstellung festlegen und den Erhalt der Formatierung prüfen.
 Diese Formate haben keine Standard-Markdown-Syntax.
 
-- [ ] **27 · Absatz.** Im Absatzmenü eine formatierte Überschrift auf
+- [x] **27 · Absatz.** Im Absatzmenü eine formatierte Überschrift auf
   „Absatz“ zurückstellen. Ihr Text bleibt erhalten und die Überschrift
   verschwindet auch aus Markdown.
-- [ ] **28 · Überschrift 2.** „Status“ als Überschrift 2 wählen und getrennt
+- [x] **28 · Überschrift 2.** „Status“ als Überschrift 2 wählen und getrennt
   `## Status` eingeben. Beide Wege ergeben dieselbe Ebene.
-- [ ] **29 · Überschrift 3.** Mit „Details“ und `### Details` dasselbe für
+- [x] **29 · Überschrift 3.** Mit „Details“ und `### Details` dasselbe für
   Überschrift 3 prüfen.
-- [ ] **30 · Überschrift 4.** Mit „Nächster Schritt“ und
+- [x] **30 · Überschrift 4.** Mit „Nächster Schritt“ und
   `#### Nächster Schritt` dasselbe für Überschrift 4 prüfen.
-- [ ] **31 · Fett.** „Wichtig“ markieren und Fett wählen. Markdown zeigt
+- [x] **31 · Fett.** „Wichtig“ markieren und Fett wählen. Markdown zeigt
   `**Wichtig**`. Einen Buchstaben darin bearbeiten und Fett nach dem
   Rückwechsel prüfen.
-- [ ] **32 · Kursiv.** „Optional“ markieren und Kursiv wählen. Markdown
+- [x] **32 · Kursiv.** „Optional“ markieren und Kursiv wählen. Markdown
   zeigt `*Optional*`, der Rückwechsel erhält das Format.
 - [ ] **33 · Unterstreichen.** Nur „Frist“ in `Frist prüfen` unterstreichen.
   In Markdown den Wortlaut bearbeiten. Nach dem Rückwechsel ist nur das
   bearbeitete Wort unterstrichen.
-- [ ] **34 · Durchstreichen.** „Alt“ markieren und durchstreichen. Markdown
+- [x] **34 · Durchstreichen.** „Alt“ markieren und durchstreichen. Markdown
   zeigt `~~Alt~~` und der Rückwechsel erhält die Durchstreichung.
-- [ ] **35 · Monospace.** `run()` über das Werkzeug und getrennt per
+- [x] **35 · Monospace.** `run()` über das Werkzeug und getrennt per
   Backticks formatieren. Beim Rückwechsel steht der Ausdruck in
   Festbreitenschrift und bleibt Teil des Fließtexts.
 - [ ] **36 · Formatierung entfernen.** `Eins Zwei Drei` gemeinsam formatieren,
@@ -199,20 +259,20 @@ Diese Formate haben keine Standard-Markdown-Syntax.
   Zähler stimmen. Danach separat per Tastatur wiederholen.
 - [ ] **38 · Wiederholen.** Die rückgängig gemachte Eingabe per Werkzeug
   und separat per Tastatur wiederherstellen. Der Text erscheint einmal.
-- [ ] **39 · Markdown-Undo.** In Markdown einen Text ändern und mit den
+- [x] **39 · Markdown-Undo.** In Markdown einen Text ändern und mit den
   gewohnten Tastaturbefehlen der TextArea rückgängig machen und wiederholen.
   Beim Wechsel zeigt „Formatiert“ den jeweils aktuellen Entwurf.
-- [ ] **40 · Aufzählung.** Zwei Einträge mit dem Werkzeug und getrennt
+- [x] **40 · Aufzählung.** Zwei Einträge mit dem Werkzeug und getrennt
   mit `- ` und `* ` erzeugen. Inhalte und Listenart bleiben erhalten.
-- [ ] **41 · Nummerierung.** Zwei Einträge mit dem Werkzeug und getrennt
+- [x] **41 · Nummerierung.** Zwei Einträge mit dem Werkzeug und getrennt
   mit `1. ` erzeugen. Reihenfolge und Nummerierung bleiben erhalten.
 - [ ] **42 · Verschachtelte Liste.** Einen Eintrag innerhalb einer Liste
   einrücken und wieder ausrücken. In Markdown und nach dem Rückwechsel stimmt
   die Verschachtelung. Nebenstehende Einträge sind unverändert.
-- [ ] **43 · Blockzitat.** „Antwort des Supports“ per Zitatwerkzeug und
+- [x] **43 · Blockzitat.** „Antwort des Supports“ per Zitatwerkzeug und
   getrennt mit `> ` als Zitat setzen. Unterhalb einen normalen Absatz ergänzen.
   Zitat und Folgeabsatz bleiben getrennt.
-- [ ] **44 · Linksbündig.** Den mittig ausgerichteten Absatz „Status“ über
+- [x] **44 · Linksbündig.** Den mittig ausgerichteten Absatz „Status“ über
   das Werkzeug links ausrichten. Nach zweimaligem Wechsel bleibt er links.
 - [ ] **45 · Zentriert.** Nur „Status“ aus zwei Absätzen zentrieren.
   In Markdown bearbeiten und prüfen, dass seine Ausrichtung erhalten bleibt.
@@ -226,31 +286,31 @@ Diese Formate haben keine Standard-Markdown-Syntax.
 - [ ] **48 · Tastaturhilfe am Ende.** Alt+0 in beiden Schreibansichten
   auslösen. Dasselbe Seitenpanel öffnet und scrollt zur Tastaturhilfe am Ende.
   Ein späteres Öffnen über das Info-Symbol beginnt wieder oben.
-- [ ] **49 · Weitere Tastaturwege.** Strg+K öffnet in „Formatiert“ den
+- [x] **49 · Weitere Tastaturwege.** Strg+K öffnet in „Formatiert“ den
   Linkdialog. Strg+Umschalt+F maximiert und verkleinert gemäß Feldhilfe.
   Das Verkleinern lässt Entwurf und aktiven Modus bestehen.
 
 ## 50–73 · Links, Code und Tabellen einzeln
 
-- [ ] **50 · Weblink im Dialog.** `https://example.org` und den Anzeigetext
+- [x] **50 · Weblink im Dialog.** `https://example.org` und den Anzeigetext
   „Dokumentation“ eintragen. Der sichtbare Text und das Linkziel stimmen auch
   nach einem Wechsel und in der Vorschau überein.
 - [ ] **51 · Linkdialog bedienen.** Platzhalter, feldweises Löschen, Speichern,
   Abbrechen und Schließen prüfen. Löschen betrifft das jeweilige Eingabefeld.
   Abbrechen und Schließen übernehmen keine Änderungen.
-- [ ] **52 · Link bearbeiten und entfernen.** Den Weblink erneut öffnen,
+- [x] **52 · Link bearbeiten und entfernen.** Den Weblink erneut öffnen,
   Ziel und Text ändern, wechseln und den Link entfernen. Der geänderte
   Anzeigetext bleibt danach als Klartext stehen.
-- [ ] **53 · Ticketlink im Dialog.** Die Nummer des Testtickets mit
+- [x] **53 · Ticketlink im Dialog.** Die Nummer des Testtickets mit
   vorangestellter Raute eingeben. Das Ziel bleibt nach dem Wechsel der
   erwartete Ticketverweis.
-- [ ] **54 · Ticket-Kurzform.** Die Form `[#10001]` mit der tatsächlichen
+- [x] **54 · Ticket-Kurzform.** Die Form `[#10001]` mit der tatsächlichen
   Testticketnummer tippen. Die schließende Klammer vervollständigt den Link.
   Der Text hinter dem Link lässt sich ohne Linkformatierung fortsetzen.
 - [ ] **55 · Ticketlink mit eigener Beschriftung.** `[Details](#10001)`
   mit der Testticketnummer in beide Ansichten eingeben. „Details“ und
   das Ticketziel bleiben nach dem Wechsel erhalten.
-- [ ] **56 · Weblink mit eigener Beschriftung.** `[Website](https://example.org)`
+- [x] **56 · Weblink mit eigener Beschriftung.** `[Website](https://example.org)`
   in beide Ansichten eingeben. Direkt nach dem Link weiterschreiben. Nur
   „Website“ ist verlinkt. Die Texteingabe bleibt normal bedienbar.
 - [ ] **57 · Link aus der Vorschau.** Das Ziel eines Links in der Vorschau
@@ -259,11 +319,11 @@ Diese Formate haben keine Standard-Markdown-Syntax.
 - [ ] **58 · Codeblock ohne Sprache tippen.** Drei Backticks und Enter,
   zwei Codezeilen sowie drei Backticks auf einer neuen Zeile und Enter
   eingeben. Der Code bleibt im Block und der Cursor landet im Folgeabsatz.
-- [ ] **59 · Codeblock mit Sprache tippen.** Drei Backticks mit `java`
+- [x] **59 · Codeblock mit Sprache tippen.** Drei Backticks mit `java`
   und Enter eingeben. Eine eingerückte Zeile ergänzen und den Block
   schließen. Markdown zeigt den Block mit Sprachkennung. Nach dem
   Rückwechsel stimmen Sprache, Umbrüche und Einrückung.
-- [ ] **60 · Sprachalias und unbekannte Sprache.** Einen Block mit `js`
+- [x] **60 · Sprachalias und unbekannte Sprache.** Einen Block mit `js`
   und getrennt mit einer unbekannten Kennung eingeben. Der Alias wird
   entsprechend der Anwendung aufgelöst. Unbekannte Kennungen verlieren
   keinen Code und erzeugen einen lesbaren Block.
@@ -290,7 +350,7 @@ Diese Formate haben keine Standard-Markdown-Syntax.
 - [ ] **67 · Spalten einfügen und löschen.** Vor und nach einer beschrifteten
   Spalte je eine Spalte einsetzen. Eine neue Spalte löschen. Nach dem
   Wechsel stimmen Positionen und verbleibende Zelltexte.
-- [ ] **68 · Zellen verbinden und teilen.** Zwei Zellen verbinden, wechseln
+- [x] **68 · Zellen verbinden und teilen.** Zwei Zellen verbinden, wechseln
   und die Verbindung prüfen. Danach teilen und erneut wechseln. Struktur
   und verbleibende Zellinhalte entsprechen dem jeweiligen Zustand.
 - [ ] **69 · Tabellen- und Zeileneigenschaften.** Die im Menü verfügbaren
@@ -317,7 +377,7 @@ Diese Formate haben keine Standard-Markdown-Syntax.
   - [ ] 71d · Spalte kopieren und vor einer anderen Spalte einfügen.
   - [ ] 71e · Spalte kopieren und nach einer anderen Spalte einfügen.
   - [ ] 71f · Spalte ausschneiden und an anderer Stelle einfügen.
-- [ ] **72 · Tabelle löschen.** Eine Tabelle zwischen zwei Absätzen über
+- [x] **72 · Tabelle löschen.** Eine Tabelle zwischen zwei Absätzen über
   das Tabellenmenü löschen. Beide Absätze bleiben erhalten. Beim Wechsel
   erscheint keine leere Tabellenstruktur.
 - [ ] **73 · Menüs in ihrem jeweiligen Zustand.** Absatzmenü, Tabellenraster
@@ -378,7 +438,7 @@ normal und maximiert durchgehen.
 - [ ] **87 · Mitteilung in der Anwendung.** Eine Testmitteilung an das
   isolierte Empfängerkonto senden. Sie dort öffnen und den zusammengesetzten
   Inhalt prüfen, einschließlich auswählbarer Linktexte und lesbarer Tabelle.
-- [ ] **88 · Anfrage erstellen.** Im Wiederherstellungsdialog in beiden
+- [x] **88 · Anfrage erstellen.** Im Wiederherstellungsdialog in beiden
   Ansichten schreiben, einen Ausschnitt mit Formatierung und Code übernehmen
   und die Grenze von 2000 Zeichen prüfen. Die gültige Testanfrage öffnen
   und den gespeicherten Text ansehen.
@@ -388,22 +448,22 @@ normal und maximiert durchgehen.
   gespeicherten Entwurf wechseln. Abweichende Markdown-Schreibweisen
   oder ein ungültiger Eingabestand dürfen dabei nicht in die andere
   Anfrage übernommen werden.
-- [ ] **90 · Ticket in der Administration beantworten.** Im Admin-Ticketsystem
+- [x] **90 · Ticket in der Administration beantworten.** Im Admin-Ticketsystem
   eine Antwort mit eigenem Linktext und Tabelleninhalt schreiben, den Entwurf
   nach Moduswechsel und Verkleinern senden und im Verlauf kontrollieren.
 - [ ] **91 · Sprachwechsel mit Entwurf.** Einen begonnenen Entwurf bei
   Sprachwechsel auf DE und EN prüfen. Entwurf und angebotene Aktionen bleiben
   nutzbar. Tabs, Feldhilfe, Linkdialog, Platzhalter und zugängliche Namen
   passen zur Sprache.
-- [ ] **92 · Abschließender Playwright-Lauf.** Die temporären Fälle in DE
+- [x] **92 · Abschließender Playwright-Lauf.** Die temporären Fälle in DE
   und EN am selben Anwendungsstand ausführen. Offene oder reproduzierbar
   fehlerhafte Schritte am jeweiligen Häkchen dokumentieren. Erst bei
   erfolgreichem Nachtest weiter zur Bereinigung.
-- [ ] **93 · Temporäre Playwright-Fälle entfernen.** Nur die für diese Arbeit
+- [x] **93 · Temporäre Playwright-Fälle entfernen.** Nur die für diese Arbeit
   angelegten Testdateien, Helfer und Runner-Einträge nach dem erfolgreichen
   Nachtest entfernen. Den endgültigen Stand anhand der markierten Dateien
   und des Git-Diffs auf temporäre Testreste prüfen.
-- [ ] **94 · Dauerhafte Browserabdeckung auswählen.** Nach dem Nachtest mit
+- [x] **94 · Dauerhafte Browserabdeckung auswählen.** Nach dem Nachtest mit
   der vorhandenen Abdeckung abgleichen und im
   [Editor-Eintrag im Testbedarf](../testbedarf.md#browser-tests) wenige
   repräsentative Abläufe vormerken. Richtwert sind drei Fälle. Bestehende
@@ -416,7 +476,7 @@ normal und maximiert durchgehen.
   - **Umfassend.** Eine Mitteilung mit Tabelle, Zitat, Link und Codeblock
     beginnen, in Markdown bearbeiten, im Vollbild weiterführen und wieder
     verkleinern. In der Vorschau Struktur, Inhalt und Linkziele prüfen.
-- [ ] **95 · Zur Abnahme übergeben.** Ergebnisse, überprüfte Breiten,
+- [x] **95 · Zur Abnahme übergeben.** Ergebnisse, überprüfte Breiten,
   verbleibende technische Grenzen und relevante Belege im aktiven Plan
   kurz festhalten. Bei einer Unterbrechung den nächsten offenen Schritt
   und den Grund im Status oben eintragen.
