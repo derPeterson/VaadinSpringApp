@@ -9,7 +9,11 @@ import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.tabs.Tab;
+import com.vaadin.flow.component.tabs.Tabs;
+import com.vaadin.flow.component.textfield.TextArea;
 import de.derpeterson.app.helper.text.RichTextContent;
+import de.derpeterson.app.helper.text.RichTextMarkdown;
 import de.derpeterson.app.i18n.MessageProperties;
 import java.io.Serializable;
 import java.util.Locale;
@@ -30,13 +34,22 @@ public final class CosmosRichTextEditor extends CustomField<String> {
   private record EditorTexts(String language, String label, String prompt)
       implements Serializable {}
 
+  private record MarkdownDraft(String originalMarkdown, String originalHtml, String renderedHtml)
+      implements Serializable {}
+
   private final Div editorSurface = new Div();
   private final Button clearDraftButton = new Button(AppIcon.CLOSE.create());
+  private final Tab formattedModeTab = new Tab();
+  private final Tab markdownModeTab = new Tab();
+  private final Tabs writingModeTabs = new Tabs(formattedModeTab, markdownModeTab);
+  private final TextArea markdownTextArea = new TextArea();
+  private final Div markdownSurface = new Div(markdownTextArea);
   private final int maximumLength;
   private HugeRte editor;
   private EditorTexts editorTexts;
   private MessageProperties messageProperties;
   private CosmosEditorHelpDialog editorHelpDialog;
+  private MarkdownDraft markdownDraft;
 
   public CosmosRichTextEditor(int maximumLength) {
     super("", true);
@@ -48,10 +61,29 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     clearDraftButton.addThemeVariants(ButtonVariant.TERTIARY);
     clearDraftButton.setVisible(false);
     clearDraftButton.addClickListener(_ -> clear());
-    editorSurface.add(clearDraftButton);
+    writingModeTabs.addClassName("cosmos-rich-editor-mode");
+    writingModeTabs.setVisible(false);
+    writingModeTabs.addSelectedChangeListener(event -> {
+      if (event.isFromClient()) {
+        switchWritingMode(event.getSelectedTab() == markdownModeTab);
+      }
+    });
+    markdownSurface.addClassName("cosmos-rich-editor-markdown-surface");
+    markdownSurface.setHeight(DEFAULT_EDITOR_HEIGHT + "px");
+    markdownSurface.setVisible(false);
+    markdownTextArea.addClassName("cosmos-rich-editor-markdown");
+    markdownTextArea.setWidthFull();
+    markdownTextArea.setClearButtonVisible(true);
+    markdownTextArea.setValueChangeMode(com.vaadin.flow.data.value.ValueChangeMode.EAGER);
+    markdownTextArea.addValueChangeListener(event -> {
+      if (event.isFromClient() && markdownDraft != null) {
+        updateMarkdownDraft(event.getValue());
+      }
+    });
+    editorSurface.add(clearDraftButton, markdownSurface, writingModeTabs);
     add(editorSurface);
     installEditor(new EditorTexts("en", "", ""));
-    addValueChangeListener(_ -> clearDraftButton.setVisible(!isEmpty()));
+    addValueChangeListener(_ -> clearDraftButton.setVisible(markdownDraft == null && !isEmpty()));
     addDetachListener(_ -> {
       if (editorHelpDialog != null) {
         editorHelpDialog.close();
@@ -64,6 +96,13 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     this.messageProperties = messageProperties;
     setLabel(label);
     clearDraftButton.setAriaLabel(messageProperties.getRichEditorClear());
+    markdownTextArea.setAriaLabel(label + " · " + messageProperties.getRichEditorMarkdownMode());
+    markdownTextArea.setPlaceholder(prompt);
+    markdownTextArea.setErrorMessage(messageProperties.getRichEditorMarkdownTooLong());
+    writingModeTabs.getElement().setAttribute("aria-label", label);
+    formattedModeTab.setLabel(messageProperties.getRichEditorFormattedMode());
+    markdownModeTab.setLabel(messageProperties.getRichEditorMarkdownMode());
+    writingModeTabs.setVisible(true);
 
     editorSurface
         .getElement()
@@ -122,13 +161,21 @@ public final class CosmosRichTextEditor extends CustomField<String> {
 
   /** Beim erneuten Öffnen lädt eine frische Editorinstanz den gespeicherten Entwurf. */
   public void restoreDraft(String html) {
-    setValue(html);
+    if (markdownDraft != null && getValue().equals(html)) {
+      // Beim gleichen HTML aktualisiert setValue die Markdown-Eingabe nicht.
+      loadMarkdownDraft(html);
+    } else {
+      setValue(html);
+    }
     if (!html.isEmpty()) {
       installEditor(editorTexts);
     }
   }
 
   public int textLength() {
+    if (markdownDraft != null && markdownTextArea.isInvalid()) {
+      return maximumLength + 1;
+    }
     try {
       return RichTextContent.parse(getValue()).text().length();
     } catch (IllegalArgumentException _) {
@@ -138,23 +185,31 @@ public final class CosmosRichTextEditor extends CustomField<String> {
 
   @Override
   protected String generateModelValue() {
-    return editor.getValue();
+    return markdownDraft == null ? editor.getValue() : markdownDraft.renderedHtml();
   }
 
   @Override
   protected void setPresentationValue(String html) {
     editor.setValue(html);
+    if (markdownDraft != null) {
+      loadMarkdownDraft(html);
+    }
   }
 
   @Override
   public void focus() {
-    editor.focus();
+    if (markdownDraft == null) {
+      editor.focus();
+    } else {
+      markdownTextArea.focus();
+    }
   }
 
   @Override
   public void setReadOnly(boolean readOnly) {
     super.setReadOnly(readOnly);
     editor.setReadOnly(readOnly || !isEnabled());
+    markdownTextArea.setReadOnly(readOnly || !isEnabled());
   }
 
   @Override
@@ -162,6 +217,59 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     super.onEnabledStateChanged(enabled);
     if (editor != null) {
       editor.setReadOnly(!enabled || isReadOnly());
+    }
+    if (markdownTextArea != null) {
+      markdownTextArea.setReadOnly(!enabled || isReadOnly());
+    }
+  }
+
+  private void switchWritingMode(boolean selectMarkdown) {
+    if (selectMarkdown == (markdownDraft != null)) {
+      return;
+    }
+    if (selectMarkdown) {
+      try {
+        loadMarkdownDraft(getValue());
+      } catch (IllegalArgumentException _) {
+        setErrorMessage(messageProperties.getRichEditorMarkdownTooLong());
+        setInvalid(true);
+        writingModeTabs.setSelectedTab(formattedModeTab);
+        return;
+      }
+    } else {
+      if (markdownTextArea.isInvalid()) {
+        writingModeTabs.setSelectedTab(markdownModeTab);
+        return;
+      }
+      editor.setValue(markdownDraft.renderedHtml());
+      markdownDraft = null;
+    }
+    editor.setVisible(!selectMarkdown);
+    markdownSurface.setVisible(selectMarkdown);
+    clearDraftButton.setVisible(!selectMarkdown && !isEmpty());
+    focus();
+  }
+
+  private void loadMarkdownDraft(String html) {
+    String markdown = RichTextMarkdown.toMarkdown(html);
+    markdownDraft = new MarkdownDraft(markdown, html, html);
+    markdownTextArea.setValue(markdown);
+    markdownTextArea.setInvalid(false);
+  }
+
+  private void updateMarkdownDraft(String markdown) {
+    try {
+      String renderedHtml =
+          markdownDraft.originalMarkdown().equals(markdown)
+              ? markdownDraft.originalHtml()
+              : RichTextMarkdown.fromMarkdown(markdown);
+      markdownDraft =
+          new MarkdownDraft(
+              markdownDraft.originalMarkdown(), markdownDraft.originalHtml(), renderedHtml);
+      markdownTextArea.setInvalid(false);
+      updateValue();
+    } catch (IllegalArgumentException _) {
+      markdownTextArea.setInvalid(true);
     }
   }
 
@@ -173,6 +281,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.setRawConfig(
         """
         { text_patterns: window.cosmosEditorTextPatterns,
+          text_patterns_lookup: window.cosmosEditorInlineCodePatterns,
           init_instance_callback(editor) {
             window.cosmosConfigureEditorLinks(editor);
             window.cosmosConfigureEditorFullscreen(editor);
@@ -218,6 +327,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.setValueChangeTimeout(1);
     editor.setShortcutForwardingEnabled(true);
     editor.setReadOnly(isReadOnly() || !isEnabled());
+    editor.setVisible(markdownDraft == null);
     editor.setValue(getValue());
     editor.addValueChangeListener(event -> {
       if (event.isFromClient() && event.getSource() == editor) {

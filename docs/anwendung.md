@@ -319,6 +319,9 @@ mit anschließender Eingabetaste starten einen Codeblock, optional mit Sprache
 wie bei <code>```java</code>. Drei Backticks auf einer eigenen Zeile und die
 Eingabetaste beenden ihn. Codeblöcke behalten Zeilenumbrüche und Einrückungen.
 Das Verkleinern-Symbol führt vom Vollbild zum Formular mit demselben Entwurf zurück.
+In der gemeinsamen Editor-Fußleiste führt „Markdown“ zur bearbeitbaren
+Quellansicht und „Formatiert“ zur visuellen Darstellung. Unterstützte Formatierungen
+ohne eindeutige Markdown-Schreibweise stehen in der Quellansicht als HTML.
 Im Linkdialog erzeugt eine Nummer wie `#10001` einen Vorgangsverweis. Direkt
 beim Tippen geht das mit `[#10001]` oder mit eigener Beschriftung wie
 `[Ticketdetails](#10001)`. Berechtigte Administratoren öffnen ihn im vorhandenen

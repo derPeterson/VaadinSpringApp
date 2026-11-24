@@ -1006,6 +1006,11 @@ HugeRTE-Griff ändert die Höhe per Maus
 oder Pfeiltasten. Ohne Maus verwendet der Editor wie die TextArea die native
 Größenänderung des Browsers per `resize: vertical`. Der Editor bietet anfangs
 Platz für etwa fünf Textzeilen. Die Linkbeispiele stehen in der Feldhilfe.
+Die gemeinsame Fußleiste zeigt links „Formatiert“ und „Markdown“ als Text-Tabs
+mit einer Trennlinie. Der aktive Tab ist blau. Eine horizontale Linie grenzt die
+Fußleiste von der Schreibfläche ab. Die Markdown-Ansicht verwendet eine native
+TextArea mit der Cosmos-Monospace-Schrift und der Größenänderung des Browsers
+am rechten unteren Rand.
 Das HugeRTE-Vollbild vergrößert die Schreibhöhe. In einer Cosmos-Karte reicht
 es bis zur sichtbaren rechten Kartenkante. Das Verkleinern-Symbol und Escape
 erhalten den Entwurf. Im Vollbild stehen Verkleinern und Feldhilfe wie in der

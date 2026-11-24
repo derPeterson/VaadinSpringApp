@@ -1,0 +1,167 @@
+package de.derpeterson.app.helper.text;
+
+import com.vladsch.flexmark.ast.HardLineBreak;
+import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
+import com.vladsch.flexmark.ext.tables.TablesExtension;
+import com.vladsch.flexmark.html.HtmlRenderer;
+import com.vladsch.flexmark.html2md.converter.FlexmarkHtmlConverter;
+import com.vladsch.flexmark.parser.Parser;
+import com.vladsch.flexmark.util.data.MutableDataSet;
+import java.util.List;
+import java.util.StringJoiner;
+import java.util.regex.Pattern;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.TextNode;
+
+/** Übersetzt den Editormodus und bewahrt formatierte Abschnitte bei Bedarf als HTML. */
+public final class RichTextMarkdown {
+  // Einzelne geschützte Leerzeichen im Fließtext dürfen zu normalen Wortabständen werden.
+  private static final Pattern SINGLE_NON_BREAKING_SPACE =
+      Pattern.compile("(?<![ \u00a0])\u00a0(?![ \u00a0])");
+  private static final MutableDataSet MARKDOWN_OPTIONS =
+      new MutableDataSet()
+          .set(
+              Parser.EXTENSIONS,
+              List.of(TablesExtension.create(), StrikethroughExtension.create()));
+  private static final Parser MARKDOWN_PARSER = Parser.builder(MARKDOWN_OPTIONS).build();
+  private static final HtmlRenderer HTML_RENDERER = HtmlRenderer.builder(MARKDOWN_OPTIONS).build();
+  private static final FlexmarkHtmlConverter MARKDOWN_CONVERTER =
+      FlexmarkHtmlConverter.builder(
+              new MutableDataSet()
+                  .set(FlexmarkHtmlConverter.SETEXT_HEADINGS, false)
+                  .set(FlexmarkHtmlConverter.TYPOGRAPHIC_QUOTES, false)
+                  .set(FlexmarkHtmlConverter.TYPOGRAPHIC_SMARTS, false))
+          .build();
+
+  private RichTextMarkdown() {}
+
+  public static String toMarkdown(String editorHtml) {
+    Document editorDocument = Jsoup.parseBodyFragment(RichTextContent.parse(editorHtml).html());
+    editorDocument.outputSettings().prettyPrint(false);
+    for (Element link : editorDocument.select("a[href^='#ticket-']")) {
+      link.attr("href", "#" + link.attr("href").substring("#ticket-".length()));
+    }
+    StringJoiner markdownBlocks = new StringJoiner("\n\n");
+    List<Node> editorBlocks = editorDocument.body().childNodes();
+    int contentEnd = editorBlocks.size();
+    while (contentEnd > 0 && isEmptyEditorLine(editorBlocks.get(contentEnd - 1))) {
+      contentEnd--;
+    }
+    for (Node editorBlock : editorBlocks.subList(0, contentEnd)) {
+      if (editorBlock instanceof TextNode literalText && literalText.isBlank()) {
+        continue;
+      }
+      if (isEmptyEditorLine(editorBlock)) {
+        markdownBlocks.add("&nbsp;");
+        continue;
+      }
+      String originalHtml = editorBlock.outerHtml();
+      String markdown =
+          normalizeHardLineBreaks(
+              MARKDOWN_CONVERTER.convert(htmlForMarkdownConverter(editorBlock)).stripTrailing());
+      // Ausrichtung, verbundene Tabellenzellen und andere Sonderformate bleiben erhalten.
+      boolean equivalent =
+          equivalentHtml(fromMarkdown(markdown)).equals(equivalentHtml(originalHtml));
+      markdownBlocks.add(equivalent ? markdown : originalHtml);
+    }
+    return markdownBlocks.toString();
+  }
+
+  private static String normalizeHardLineBreaks(String markdown) {
+    if (!markdown.contains("   \n")) {
+      return markdown;
+    }
+    // Nur erkannte Umbruchmarker kürzen, damit Leerzeichen im Code erhalten bleiben.
+    StringBuilder normalizedMarkdown = new StringBuilder(markdown.length());
+    int copiedThrough = 0;
+    for (com.vladsch.flexmark.util.ast.Node markdownNode :
+        MARKDOWN_PARSER.parse(markdown).getDescendants()) {
+      if (markdownNode instanceof HardLineBreak lineBreak
+          && lineBreak.getChars().startsWith("   ")) {
+        normalizedMarkdown
+            .append(markdown, copiedThrough, lineBreak.getStartOffset())
+            .append("  \n");
+        copiedThrough = lineBreak.getEndOffset();
+      }
+    }
+    return normalizedMarkdown.append(markdown, copiedThrough, markdown.length()).toString();
+  }
+
+  private static boolean isEmptyEditorLine(Node editorBlock) {
+    if (editorBlock instanceof TextNode literalText) {
+      return literalText.isBlank();
+    }
+    return editorBlock instanceof Element paragraph
+        && paragraph.normalName().equals("p")
+        && paragraph.attributesSize() == 0
+        && paragraph.wholeText().replace('\u00a0', ' ').isBlank()
+        && paragraph.children().stream().allMatch(child -> child.normalName().equals("br"));
+  }
+
+  private static String htmlForMarkdownConverter(Node editorBlock) {
+    if (!(editorBlock.clone() instanceof Element converterBlock)) {
+      return editorBlock.outerHtml();
+    }
+    // Der Konverter liest die Sprache vom code-Element und akzeptiert del statt s.
+    for (Element code : converterBlock.select("pre[class] > code")) {
+      for (String languageClass : code.parent().classNames()) {
+        if (languageClass.startsWith("language-")) {
+          code.addClass(languageClass);
+        }
+      }
+    }
+    converterBlock.select("s").forEach(struckText -> struckText.tagName("del"));
+    return converterBlock.outerHtml();
+  }
+
+  public static String fromMarkdown(String markdown) {
+    if (markdown.length() > RichTextContent.MAX_HTML_LENGTH) {
+      throw new IllegalArgumentException("Markdown draft is too large");
+    }
+    Document renderedDocument =
+        Jsoup.parseBodyFragment(HTML_RENDERER.render(MARKDOWN_PARSER.parse(markdown)));
+    renderedDocument.outputSettings().prettyPrint(false);
+    for (Element code : renderedDocument.select("pre > code[class]")) {
+      Element codeBlock = code.parent();
+      if (!codeBlock.hasAttr("class")) {
+        codeBlock.classNames(code.classNames());
+      }
+    }
+    renderedDocument.select("del").forEach(deletedText -> deletedText.tagName("s"));
+    renderedDocument.select("h1").forEach(heading -> heading.tagName("h2"));
+    renderedDocument.select("h5, h6").forEach(heading -> heading.tagName("h4"));
+    return RichTextContent.parse(renderedDocument.body().html()).html();
+  }
+
+  private static String equivalentHtml(String editorHtml) {
+    Document editorDocument = Jsoup.parseBodyFragment(RichTextContent.parse(editorHtml).html());
+    editorDocument.select("b").forEach(boldText -> boldText.tagName("strong"));
+    editorDocument.select("i").forEach(italicText -> italicText.tagName("em"));
+    editorDocument.select("strike").forEach(struckText -> struckText.tagName("s"));
+    editorDocument
+        .body()
+        .forEachNode(node -> {
+          if (node instanceof TextNode text
+              && text.parent() instanceof Element parent
+              && parent.closest("pre, code") == null) {
+            String visibleText =
+                SINGLE_NON_BREAKING_SPACE.matcher(text.getWholeText()).replaceAll(" ");
+            if (text.previousSibling() instanceof Element previous
+                && previous.normalName().equals("br")) {
+              visibleText = visibleText.stripLeading();
+            }
+            text.text(visibleText);
+          }
+        });
+    for (Element code : editorDocument.select("pre > code")) {
+      String codeText = code.wholeText();
+      if (codeText.endsWith("\n")) {
+        code.text(codeText.substring(0, codeText.length() - 1));
+      }
+    }
+    return editorDocument.body().html();
+  }
+}

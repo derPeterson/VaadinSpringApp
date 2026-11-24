@@ -7,7 +7,6 @@ window.cosmosEditorTextPatterns = [
   { start: '**', end: '**', format: 'bold' },
   { start: '*', end: '*', format: 'italic' },
   { start: '~~', end: '~~', format: 'strikethrough' },
-  { start: '`', end: '`', format: 'code' },
   { start: '##', format: 'h2', trigger: 'space' },
   { start: '###', format: 'h3', trigger: 'space' },
   { start: '####', format: 'h4', trigger: 'space' },

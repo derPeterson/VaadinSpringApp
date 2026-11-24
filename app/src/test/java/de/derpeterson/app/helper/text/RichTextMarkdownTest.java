@@ -1,0 +1,74 @@
+package de.derpeterson.app.helper.text;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class RichTextMarkdownTest {
+  @Test
+  void switchesBetweenFormattedWordsAndMarkdownSyntax() {
+    String html = "<p><strong>Fett</strong> und <em>kursiv</em> mit <code>Code</code>.</p>";
+
+    String markdown = RichTextMarkdown.toMarkdown(html);
+
+    assertTrue(markdown.startsWith("**Fett**"));
+    assertTrue(markdown.contains("`Code`"));
+    assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
+  }
+
+  @Test
+  void exportsEditorLineBreaksAndBoldAsMarkdownWithoutTrailingPlaceholderParagraphs() {
+    String html =
+        "<p>Hallo test&nbsp;<strong>Fett</strong><br>Neue Zeile</p>" + "<p>&nbsp;</p><p><br></p>";
+
+    String markdown = RichTextMarkdown.toMarkdown(html);
+
+    assertEquals("Hallo test **Fett**  \nNeue Zeile", markdown);
+    assertTrue(RichTextMarkdown.fromMarkdown(markdown).contains("<strong>Fett</strong><br>"));
+  }
+
+  @Test
+  void keepsAnExplicitBlankLineBetweenParagraphsWithoutHtmlParagraphTags() {
+    String markdown =
+        RichTextMarkdown.toMarkdown("<p>Erster Absatz</p><p>&nbsp;</p><p>Zweiter Absatz</p>");
+
+    assertEquals("Erster Absatz\n\n&nbsp;\n\nZweiter Absatz", markdown);
+    assertTrue(RichTextMarkdown.fromMarkdown(markdown).contains("<p>&nbsp;</p>"));
+  }
+
+  @Test
+  void keepsAlignmentUnderliningAndMergedTableCellsWhenAnotherParagraphChanges() {
+    String html =
+        "<p><strong>Original</strong></p>"
+            + "<p class=\"cosmos-rich-align-right\"><u>Ausgerichtet</u></p>"
+            + "<table><tbody><tr><td colspan=\"2\">Zelle</td></tr></tbody></table>";
+
+    String markdown = RichTextMarkdown.toMarkdown(html).replace("**Original**", "**Aktualisiert**");
+    String updatedHtml = RichTextMarkdown.fromMarkdown(markdown);
+
+    assertTrue(updatedHtml.contains("<strong>Aktualisiert</strong>"));
+    assertTrue(
+        updatedHtml.contains("<p class=\"cosmos-rich-align-right\"><u>Ausgerichtet</u></p>"));
+    assertTrue(updatedHtml.contains("<td colspan=\"2\">Zelle</td>"));
+  }
+
+  @Test
+  void keepsTicketLinksAndCodeAndAppliesTheExistingHtmlSafelist() {
+    String markdown =
+        "[Ticket](#10001)\n\n```java\nif (left < right) {\n  run();   \n}\n```\n\n~~Alt~~";
+    String html = RichTextMarkdown.fromMarkdown(markdown);
+
+    assertTrue(html.contains("href=\"#ticket-10001\""));
+    assertTrue(
+        html.contains("<pre class=\"language-java\"><code>if (left &lt; right) {\n  run();"));
+    assertTrue(html.contains("<s>Alt</s>"));
+    String exportedMarkdown = RichTextMarkdown.toMarkdown(html);
+    assertTrue(exportedMarkdown.contains("[Ticket](#10001)"), exportedMarkdown);
+    assertTrue(exportedMarkdown.contains("```java"), exportedMarkdown);
+    assertTrue(exportedMarkdown.contains("  run();   \n"), exportedMarkdown);
+    assertTrue(exportedMarkdown.contains("~~Alt~~"), exportedMarkdown);
+    assertEquals(
+        "<p><u>Text</u></p>", RichTextMarkdown.fromMarkdown("<p><u>Text</u></p>").stripTrailing());
+  }
+}

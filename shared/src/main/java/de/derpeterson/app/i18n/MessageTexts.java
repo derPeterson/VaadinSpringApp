@@ -4115,6 +4115,18 @@ public class MessageTexts {
     return getTranslation("richEditor.clear");
   }
 
+  public String getRichEditorMarkdownMode() {
+    return getTranslation("richEditor.mode.markdown");
+  }
+
+  public String getRichEditorFormattedMode() {
+    return getTranslation("richEditor.mode.formatted");
+  }
+
+  public String getRichEditorMarkdownTooLong() {
+    return getTranslation("richEditor.mode.tooLong");
+  }
+
   public String getRichEditorLinkUrlPlaceholder() {
     return getTranslation("richEditor.linkUrl.placeholder");
   }

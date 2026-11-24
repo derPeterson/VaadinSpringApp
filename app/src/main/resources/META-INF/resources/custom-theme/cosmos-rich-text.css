@@ -5,12 +5,94 @@
 }
 
 .cosmos-rich-editor-control {
-    --cosmos-rich-editor-resize-row-height: var(--cosmos-space-2xl);
+    --cosmos-rich-editor-resize-row-height: var(--cosmos-control-height);
     container-type: inline-size;
     position: relative;
     width: 100%;
     min-width: 0;
     border-radius: var(--cosmos-control-radius);
+}
+
+.cosmos-rich-editor-control > .cosmos-rich-editor-mode {
+    position: absolute;
+    inset-inline-start: var(--cosmos-space-s);
+    inset-block-end: var(--cosmos-border-width);
+    display: flex;
+    align-items: center;
+    max-inline-size: calc(100% - var(--cosmos-control-height));
+    block-size: calc(var(--cosmos-rich-editor-resize-row-height) - var(--cosmos-border-width));
+    background: transparent;
+    --vaadin-tabs-border-width: 0px;
+    --vaadin-tab-border-width: 0px;
+}
+
+.cosmos-rich-editor-mode::part(tabs) {
+    gap: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.cosmos-rich-editor-mode > vaadin-tab {
+    margin: 0;
+    padding: 0 var(--cosmos-space-s);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cosmos-text-secondary-color);
+    font-size: var(--cosmos-font-size-s);
+    cursor: pointer;
+}
+
+.cosmos-rich-editor-mode > vaadin-tab + vaadin-tab {
+    border-inline-start: var(--cosmos-border-width) solid var(--cosmos-border-color);
+}
+
+.cosmos-rich-editor-mode > vaadin-tab[selected] {
+    color: var(--cosmos-primary-text-color);
+    font-weight: var(--cosmos-font-weight-semibold);
+    box-shadow: none;
+}
+
+.cosmos-rich-editor-mode > vaadin-tab::before {
+    display: none;
+}
+
+.cosmos-rich-editor-markdown-surface {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(5 * var(--cosmos-line-height-m) + 2 * var(--cosmos-space-m) + var(--cosmos-control-height));
+    padding-block-end: calc(var(--cosmos-rich-editor-resize-row-height) - var(--cosmos-border-width));
+    overflow: hidden;
+    resize: vertical;
+    border: var(--cosmos-border-width) solid var(--cosmos-input-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-color-input);
+}
+
+.cosmos-rich-editor-markdown-surface:focus-within {
+    border-color: var(--cosmos-focus-ring-color);
+}
+
+.cosmos-rich-editor-markdown-surface:has(> vaadin-text-area[invalid]) {
+    border-color: var(--cosmos-input-error-border);
+}
+
+.cosmos-rich-editor-markdown-surface > .cosmos-rich-editor-markdown {
+    flex: 1;
+    min-block-size: 0;
+    border-block-end: var(--cosmos-border-width) solid var(--cosmos-border-color);
+    font-family: var(--cosmos-font-family-mono);
+}
+
+.cosmos-rich-editor vaadin-text-area.cosmos-rich-editor-markdown::part(input-field) {
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+}
+
+.cosmos-rich-editor-control > :is(.cosmos-rich-editor-mode, .cosmos-rich-editor-markdown-surface)[hidden] {
+    display: none;
 }
 
 .cosmos-rich-editor-control vaadin-huge-rte {
@@ -150,7 +232,7 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     justify-content: flex-end;
     block-size: var(--cosmos-rich-editor-resize-row-height);
     padding-inline: var(--cosmos-space-xs);
-    border-top: 0;
+    border-top: var(--cosmos-border-width) solid var(--cosmos-border-color);
     background: var(--cosmos-color-input);
 }
 
@@ -189,6 +271,7 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 }
 
 .cosmos-rich-editor .tox.tox-hugerte.tox-fullscreen .tox-statusbar,
+.cosmos-rich-editor-control:has(.tox-hugerte.tox-fullscreen) > .cosmos-rich-editor-mode,
 .cosmos-rich-editor .cosmos-rich-editor-control:has(.tox-hugerte.tox-fullscreen) > .cosmos-rich-editor-clear {
     display: none;
 }
@@ -219,15 +302,11 @@ body:has(.cosmos-rich-editor .tox-hugerte.tox-fullscreen) vaadin-dialog.cosmos-e
 
 @media (any-hover: none) {
     /* Ohne Maus übernimmt wie bei der TextArea der Ziehgriff des Browsers. */
-    .cosmos-rich-editor-control {
-        --cosmos-rich-editor-resize-row-height: 0px;
-    }
-
-    .cosmos-rich-editor .tox.tox-hugerte {
+    .cosmos-rich-editor .tox.tox-hugerte:not(.tox-fullscreen) {
         resize: vertical;
     }
 
-    .cosmos-rich-editor .tox.tox-hugerte .tox-statusbar {
+    .cosmos-rich-editor .tox.tox-hugerte .tox-statusbar__resize-handle {
         display: none;
     }
 }

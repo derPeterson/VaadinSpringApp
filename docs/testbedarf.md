@@ -29,15 +29,20 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Kurzformen funktionieren im Editor und bleiben in der Vorschau formatiert.
   `Alt + 0` öffnet das Seitenpanel und scrollt zur Tastaturhilfe am Ende.
   Über das Info-Symbol beginnt die Feldhilfe oben. Codeblöcke lassen sich
-  direkt und mit Markdown-Kurzform schreiben. Sprache und Einrückung bleiben
+  durch Eingabe der Backticks und durch Einfügen eines vollständigen Blocks
+  erstellen. Sprache, Zeilenumbrüche und Einrückung bleiben
   nach der Vorschau erhalten und der Block ist erneut bearbeitbar.
+  Zwischen formatiertem Entwurf und Markdown wechseln und in beiden Modi
+  bearbeiten. Der synchronisierte Entwurf bleibt beim Vorschauwechsel erhalten,
+  einschließlich Ausrichtung, Unterstreichungen und Tabellen mit verbundenen Zellen.
   Wechsel in Vollbild und zurück per Werkzeug sowie per Escape aus der
   Schreibfläche prüfen. Der Entwurf bleibt erhalten. Linkdialog und Hilfe
   bleiben im Vollbild erreichbar. Das X leert den Text auch im Vollbild.
   Eine dreispaltige Tabelle und die Werkzeuge rechts bleiben im Panel ganz sichtbar.
   Der Editor deckt den Formularinhalt bis zum rechten Kartenrand ab.
-  Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
-  sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
+  Die gemeinsame Fußleiste bleibt beim Moduswechsel bedienbar. Der Ziehgriff
+  ändert in beiden Modi die Höhe und erhält den Entwurf am Desktop sowie auf
+  einem Touchgerät mit unterstützter nativer Größenänderung.
 - **Offen · Postfachabläufe:** `NOTIFY-03` und `NOTIFY-04` auf DE und EN
   nachprüfen. Im DE-Vorlauf blockierte die offene Empfängerliste den Klick des
   gemeinsamen Testhelfers auf das Titelfeld. Der Helfer schließt jetzt die Liste.

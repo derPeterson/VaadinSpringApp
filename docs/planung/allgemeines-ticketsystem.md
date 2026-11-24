@@ -44,6 +44,8 @@ aussagekräftigen deutschen Nachricht committen.
   Ticketkurzform `[#10001]`.
 - [ ] Feldhilfe, Kurzschreibweisen und die zusätzlichen Editorwerkzeuge gemeinsam
   auf den bestehenden Formularen sichten.
+- [ ] Den bearbeitbaren Markdown-Modus in der Editor-Fußleiste und das Einfügen
+  vollständiger Codeblöcke gemeinsam sichten.
 - [x] Zitatblöcke über die Werkzeugleiste und `>` mit Leerzeichen ergänzt. Zitate
   bleiben in der Vorschau und im gespeicherten Text formatiert.
 - [x] Die Tastaturhilfe steht am Ende der Formatierungshilfe und wird mit
@@ -143,3 +145,40 @@ Die Punkte sind umgesetzt. Die Abnahmen stehen bei den jeweiligen Punkten.
    die beiden Aktionen. Die HTML-Skizze zeigt diese Anordnung.
 8. **Zähler der Versandhistorie.** Auf Smartphones passt das Badge seine Breite
    an den Text an und steht rechtsbündig unter der Kopfzeile.
+
+## Sammelticket für den Markdown-Modus
+
+Status **Für die Umsetzung vorbereitet**. Start nach Freigabe. Die folgenden
+Beobachtungen bilden den Ausgangspunkt für die Playwright-Prüfungen.
+
+**Ziel** ist ein gemeinsamer Cosmos-Editor mit einem Entwurf und zwei
+bearbeitbaren Ansichten. „Formatiert“ verwendet weiterhin HugeRTE. Beim
+Umschalten wechselt nur die Schreibfläche. Kopfzeile, Fußleiste und die
+eingestellte Höhe bleiben beim Wechsel im jeweiligen Normal- oder Vollbildmodus
+erhalten.
+
+1. **Zeilenumbrüche und Leerzeilen.** Beim Wechsel in die Markdown-TextArea
+   erscheinen Absatz-Tags und leere Absätze wie `<p>&nbsp;</p>`. Prüfen, wie sich
+   Absatzwechsel, Umbrüche innerhalb eines Absatzes und Leerzeilen verständlich
+   darstellen lassen. Erste Konvertierungsfälle sind in JUnit abgedeckt.
+   Die Prüfung im Browser steht aus.
+2. **Textausrichtung.** Mittig oder rechts ausgerichtete Absätze erscheinen als
+   HTML mit Cosmos-Klassen. Prüfen, welche Darstellung in der Markdown-Ansicht
+   lesbar ist und wie die Ausrichtung beim Zurückwechseln erhalten bleibt.
+3. **Gemeinsame Fußleiste.** Beide Modi zeigen links die Textauswahl „Formatiert“
+   und „Markdown“ mit Trennlinie und blauem Aktivzustand. Auch die Markdown-Ansicht
+   hat rechts unten einen Ziehgriff. Beim Wechsel springen Höhe und Position
+   der Schreibfläche. Das Lösch-X sitzt in den beiden Modi unterschiedlich.
+   Im Vollbild fehlt die Fußleiste.
+4. **Gemeinsame Kopfzeile.** Auch in Markdown gibt es oben eine Leiste mit
+   Feldhilfe sowie Maximieren oder Verkleinern. Weitere Werkzeuge sind dort
+   optional. Das Lösch-X sitzt bei vorhandenem Inhalt oben rechts in der
+   Schreibfläche. Kopf- und Fußleiste bleiben auch im Vollbild benutzbar.
+
+### Entwicklung mit temporären Playwright-Tests
+
+Die [Playwright-Checkliste für den Editor](editor-markdown-pruefplan.md) enthält
+die Reihenfolge, Eingaben und erwarteten Ergebnisse jedes Prüfschritts. Dort den
+Fortschritt bis zur Abnahme festhalten. Die Checkliste beschreibt auch, wann die
+temporären Fälle entfernt werden und welcher Ablauf anschließend in den
+zentralen Testbedarf kommt.

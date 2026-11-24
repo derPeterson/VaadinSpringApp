@@ -14,7 +14,7 @@ import org.jsoup.safety.Safelist;
 
 /** Unbekannte Formatierungen und Linkziele werden an der Eingabegrenze verworfen. */
 public final class RichTextContent {
-  private static final int MAX_HTML_LENGTH = 64 * 1024;
+  static final int MAX_HTML_LENGTH = 64 * 1024;
   // Ein Ticketverweis besteht aus einer Raute und der sichtbaren Dezimalnummer.
   private static final Pattern TICKET_REFERENCE =
       Pattern.compile("#(?:ticket-)?([1-9][0-9]{0,18})");
