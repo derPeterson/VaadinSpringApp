@@ -65,3 +65,6 @@ sonar-findings.json
 /.codex/config.toml
 /analyze
 /docs/secrets
+
+# Lokale Beobachtungen zur Zusammenarbeit und zu Projektskills
+/.codex/skill-beobachtungen.jsonl

@@ -5,8 +5,8 @@ Stand **Pakete 1 bis 3 umgesetzt, gemeinsame Sichtung offen**. Arbeitsbranch ist
 mit anschließendem Snapshot. Die gezielten Browserprüfungen sind im
 [Testbedarf](../testbedarf.md#browser-tests) erfasst. Punkt 4 hält die
 umgesetzten Hover-Anpassungen und die offene Designfrage zur
-Glockenvorschau fest. Die Projektskills stehen zur gemeinsamen
-Besprechung aus.
+Glockenvorschau fest. Punkt 5 ist abgeschlossen. Die Projektskills
+werden im Alltag erprobt.
 
 ## 1. Bilder im Editor
 
@@ -96,16 +96,16 @@ Editor-Pakete 1 und 2.
 
 ## 5. Projektskills
 
-Stand **Überarbeitung abgeschlossen, gemeinsame Sichtung offen**.
+Stand **Abgeschlossen, für die Erprobung im Alltag freigegeben**.
 
 Die [Analyse der acht Projektskills](projektskills-analyse.md) beschreibt
 den Ausgangsstand und die Gründe für die Überarbeitung.
 
 | Paket | Ergebnis und Prüfung | Abnahme |
 | --- | --- | --- |
-| 1. Review und Merge | `aenderungen-pruefen` und `branch-lokal-mergen` überarbeitet. Auftragsbeispiele und Übergang vom Bereinigungscommit zum Merge mit der Projektanleitung abgeglichen. | Offen |
-| 2. Lesbarkeit, Stitch und Umsetzungsplan | `lesbarkeit-pruefen` ersetzt `java-lesbarkeit`. Regeln und Beispiele für Java, JavaScript und CSS mit Review und Abschluss verknüpft. `stitch-entwurf` gegliedert und `umsetzung-starten` um ein Statusbeispiel ergänzt. Sprachabschnitte, Beispiele und Verweise geprüft. | Offen |
-| 3. Testrunde, Sonar und Release | In `grosse-testrunde` und der Merge-Nachprüfung die Wiederaufnahme bereinigt. In `sonar-bereinigen` Scanumfang und Ergebnis präzisiert. In `release-erstellen` Kandidatennachweise vorgezogen. Übergabe am Beispiel von 0.4.0 abgeglichen. | Offen |
+| 1. Review und Merge | `aenderungen-pruefen` und `branch-lokal-mergen` überarbeitet. Auftragsbeispiele und Übergang vom Bereinigungscommit zum Merge mit der Projektanleitung abgeglichen. | Freigegeben |
+| 2. Lesbarkeit, Stitch und Umsetzungsplan | `lesbarkeit-pruefen` ersetzt `java-lesbarkeit`. Regeln und Beispiele für Java, JavaScript und CSS mit Review und Abschluss verknüpft. `stitch-entwurf` gegliedert und `umsetzung-starten` um ein Statusbeispiel ergänzt. Sprachabschnitte, Beispiele und Verweise geprüft. | Freigegeben |
+| 3. Testrunde, Sonar und Release | In `grosse-testrunde` und der Merge-Nachprüfung die Wiederaufnahme bereinigt. In `sonar-bereinigen` Scanumfang und Ergebnis präzisiert. In `release-erstellen` Kandidatennachweise vorgezogen. Übergabe am Beispiel von 0.4.0 abgeglichen. | Freigegeben |
 
 Abschlussprüfung: Alle acht Skill-Dateien, die lokalen Markdown-Verweise und
 beide neuen Quellcodebeispiele geprüft. Aufträge zu Review, Commit, Merge,
@@ -115,3 +115,8 @@ Im Abschlussreview die Auftragsgrenzen und den Commit des geprüften Indexstands
 in `aenderungen-pruefen` präzisiert. Das Git-Verhalten mit teilweise gestagter
 Datei im isolierten Test-Repository bestätigt. In `stitch-entwurf` den Abgleich
 von Zielprojekt und Zielseite vor der Übergabe ergänzt.
+
+Für die Alltagserprobung regelt [AGENTS.md](../../AGENTS.md#beobachtungen-zur-zusammenarbeit)
+das Erfassen relevanter Vorfälle. Die lokale Beobachtungsliste ist von Git
+ausgeschlossen. Eine gemeinsame Auswertung erfolgt auf Auftrag, sobald Erfahrungen
+aus dem Alltag vorliegen.

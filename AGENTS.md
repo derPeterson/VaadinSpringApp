@@ -11,6 +11,22 @@
   davon abhängt. Abhängigkeiten (`node_modules/`), generierte Dateien, `data/` und
   `logs/` nicht pauschal durchsuchen.
 
+### Beobachtungen zur Zusammenarbeit
+
+- Wenn im Auftrag ein für unsere Arbeitsabläufe relevantes Missverständnis, eine
+  übersehene Regel, eine Skill-Lücke oder ein zusätzlicher Wunsch eine Klärung
+  erfordert, am Ende einen kurzen Eintrag pro Vorfall festhalten. Ausdrückliche
+  Auftragsgrenzen gelten auch für diese Notiz.
+- Bei der ersten Beobachtung `.codex/skill-beobachtungen.jsonl` anlegen. Einträge
+  als UTF-8 anhängen, je Zeile ein JSON-Objekt mit `datum` (JJJJ-MM-TT), `skill`
+  (Name oder `uebergreifend`), `kategorie` (`auftrag-mehrdeutig`, `regel-uebersehen`,
+  `skill-luecke` oder `zusatzwunsch`), `beobachtung` und `klaerung`. Die letzten
+  beiden Felder knapp und abstrahiert formulieren. Gesprächszitate, persönliche
+  Daten und vertrauliche Inhalte auslassen.
+- Die Datei bleibt lokal und wird nur auf ausdrücklichen Auswertungsauftrag gelesen.
+  Bei der Auswertung ähnliche Vorfälle gruppieren, beobachtete Wiederholungen
+  zählen und begründete Vorschläge machen. Skills auf entsprechenden Auftrag ändern.
+
 ### Dokumentation, Diagnose und geschützte Daten
 
 - Für Spring- und andere Bibliotheksfragen Context7 gezielt als Dokumentationszugang
