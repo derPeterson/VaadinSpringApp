@@ -4155,6 +4155,10 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.examples.title");
   }
 
+  public String getRichEditorFormatHelpExamplesIntro() {
+    return getTranslation("richEditor.formatHelp.examples.intro");
+  }
+
   public String getRichEditorFormatHelpBold() {
     return getTranslation("richEditor.formatHelp.examples.bold");
   }

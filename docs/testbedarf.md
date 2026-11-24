@@ -40,7 +40,8 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   Tabellenraster per Maus und Touch bedienen. Werkzeug- und Kontextmenü
   zeigen Strukturaktionen ohne Farb-, Rahmen- oder Größenoptionen. Kopfzellen
   und Zeilentypen bleiben in Vorschau und Verlauf erhalten. Die Feldhilfe
-  zeigt in beiden Sprachen „HTML in Markdown“ und lesbare Beispiele.
+  zeigt in beiden Sprachen „HTML in Markdown“ und lesbare Beispiele und
+  erklärt den Moduswechsel, Kurzformen, direkte Links und Tabellenkopfzeilen.
   Den Markdown-Quelltext einer Aufzählung mit unterstrichenem und
   durchgestrichenem Eintrag direkt vergleichen. Die Listenmarker und
   Durchstreichung verwenden Markdown-Syntax, die Unterstreichung `<u>`.

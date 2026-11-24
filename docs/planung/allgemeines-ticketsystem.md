@@ -176,8 +176,11 @@ erhalten.
    und die Durchstreichung im nächsten Eintrag als Markdown stehen. Der
    kombinierte Entwurf ist in JUnit geprüft. Der Browser-Nachtest steht aus.
    Die Feldhilfe erklärt beide Schreibansichten, Umbrüche und Codeblöcke.
+   Die Texte auf DE und EN nennen die in Markdown erreichbaren Werkzeuge
+   und erklären, wann Kurzformen und direkt eingegebene Links greifen.
    Unterstreichen und Ausrichtung zeigen „HTML in Markdown“ samt Beispiel.
    Die Tabellenhilfe zeigt je ein kurzes Beispiel in Markdown und HTML.
+   Sie erklärt, wie man die Kopfzeile im Tabellenmenü setzt.
    Das Tabellenmenü bietet Strukturaktionen und verwendet den Cosmos-Stil.
    Absatz- und Tabellenmenüs übernehmen die Optik der Cosmos-ComboBox.
    Das Raster füllt sein Untermenü bis zum Rahmen.

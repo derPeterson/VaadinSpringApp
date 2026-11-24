@@ -109,7 +109,9 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
     codeBlockRowDiv.addClassName("cosmos-editor-help-code-block");
     syntaxHelpList.add(codeBlockRowDiv);
     return createHelpSection(
-        messageProperties.getRichEditorFormatHelpExamplesTitle(), syntaxHelpList);
+        messageProperties.getRichEditorFormatHelpExamplesTitle(),
+        helpParagraph(messageProperties.getRichEditorFormatHelpExamplesIntro()),
+        syntaxHelpList);
   }
 
   private static Div createSyntaxHelpRow(AppIcon syntaxIcon, String syntaxHelpText) {
