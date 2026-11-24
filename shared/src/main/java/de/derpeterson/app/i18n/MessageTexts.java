@@ -4127,10 +4127,6 @@ public class MessageTexts {
     return getTranslation("richEditor.linkTitle.placeholder");
   }
 
-  public String getRichEditorTicketHelp() {
-    return getTranslation("richEditor.ticketHelp");
-  }
-
   public String getRichEditorFormatHelpTitle() {
     return getTranslation("richEditor.formatHelp.title");
   }
@@ -4139,20 +4135,112 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.intro");
   }
 
-  public String getRichEditorFormatHelpSpace() {
-    return getTranslation("richEditor.formatHelp.space");
+  public String getRichEditorFormatHelpExamplesTitle() {
+    return getTranslation("richEditor.formatHelp.examples.title");
+  }
+
+  public String getRichEditorFormatHelpBold() {
+    return getTranslation("richEditor.formatHelp.examples.bold");
+  }
+
+  public String getRichEditorFormatHelpItalic() {
+    return getTranslation("richEditor.formatHelp.examples.italic");
+  }
+
+  public String getRichEditorFormatHelpStrikethrough() {
+    return getTranslation("richEditor.formatHelp.examples.strikethrough");
+  }
+
+  public String getRichEditorFormatHelpMonospace() {
+    return getTranslation("richEditor.formatHelp.examples.monospace");
+  }
+
+  public String getRichEditorFormatHelpHeadings() {
+    return getTranslation("richEditor.formatHelp.examples.headings");
+  }
+
+  public String getRichEditorFormatHelpBulletList() {
+    return getTranslation("richEditor.formatHelp.examples.bulletList");
+  }
+
+  public String getRichEditorFormatHelpNumberedList() {
+    return getTranslation("richEditor.formatHelp.examples.numberedList");
+  }
+
+  public String getRichEditorFormatHelpQuote() {
+    return getTranslation("richEditor.formatHelp.examples.quote");
+  }
+
+  public String getRichEditorFormatHelpCodeBlock() {
+    return getTranslation("richEditor.formatHelp.codeBlock");
+  }
+
+  public String getRichEditorFormatHelpLinksTitle() {
+    return getTranslation("richEditor.formatHelp.links.title");
   }
 
   public String getRichEditorFormatHelpLinks() {
     return getTranslation("richEditor.formatHelp.links");
   }
 
-  public String getRichEditorFormatHelpTools() {
-    return getTranslation("richEditor.formatHelp.tools");
+  public String getRichEditorFormatHelpToolsTitle() {
+    return getTranslation("richEditor.formatHelp.tools.title");
+  }
+
+  public String getRichEditorFormatHelpAlignment() {
+    return getTranslation("richEditor.formatHelp.tools.alignment");
+  }
+
+  public String getRichEditorFormatHelpTable() {
+    return getTranslation("richEditor.formatHelp.tools.table");
+  }
+
+  public String getRichEditorFormatHelpLinkDialog() {
+    return getTranslation("richEditor.formatHelp.tools.linkDialog");
+  }
+
+  public String getRichEditorFormatHelpClearFormatting() {
+    return getTranslation("richEditor.formatHelp.tools.clearFormatting");
   }
 
   public String getRichEditorFormatHelpKeyboard() {
     return getTranslation("richEditor.formatHelp.keyboard");
+  }
+
+  public String getRichEditorFormatHelpShortcut(RichEditorShortcut shortcut, String controlKey) {
+    return getFormattedTranslation(
+        "richEditor.formatHelp.shortcuts." + shortcut.messageKey, controlKey);
+  }
+
+  public enum RichEditorShortcut {
+    BOLD("bold"),
+    ITALIC("italic"),
+    UNDERLINE("underline"),
+    UNDO("undo"),
+    REDO("redo"),
+    LINK_DIALOG("linkDialog"),
+    SELECT_ALL("selectAll"),
+    FOCUS_TOOLBAR("focusToolbar"),
+    KEYBOARD_HELP("keyboardHelp"),
+    FULLSCREEN("fullscreen");
+
+    private final String messageKey;
+
+    RichEditorShortcut(String messageKey) {
+      this.messageKey = messageKey;
+    }
+  }
+
+  public String getRichEditorControlKey() {
+    return getTranslation("richEditor.controlKey");
+  }
+
+  public String getRichEditorFullscreenExit() {
+    return getTranslation("richEditor.fullscreenExit");
+  }
+
+  public String getRichEditorMonospace() {
+    return getTranslation("richEditor.monospace");
   }
 
   public String getNotificationsPreview() {

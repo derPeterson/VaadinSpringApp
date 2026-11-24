@@ -1,15 +1,14 @@
 package de.derpeterson.app.ui.components;
 
+import com.vaadin.flow.component.ClientCallable;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.Shortcuts;
-import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.Span;
 import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.i18n.MessageProperties;
 import java.io.Serializable;
@@ -22,11 +21,11 @@ import org.vaadin.hugerte.ValueChangeMode;
 /** Vaadin-Feld für formatierten Benutzereingabetext mit austauschbarer Sprache. */
 @StyleSheet("custom-theme/cosmos-rich-text.css")
 @JsModule("./cosmos-link-dialog.js")
-@JsModule("./cosmos-editor-help.js")
+@JsModule("./cosmos-editor-tools.js")
 @JsModule("./cosmos-editor-fullscreen.js")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
-  private static final String TICKET_LINK_EXAMPLE = "[#10001]";
+  private static final int DEFAULT_EDITOR_HEIGHT = 240;
 
   private record EditorTexts(String language, String label, String prompt)
       implements Serializable {}
@@ -36,6 +35,8 @@ public final class CosmosRichTextEditor extends CustomField<String> {
   private final int maximumLength;
   private HugeRte editor;
   private EditorTexts editorTexts;
+  private MessageProperties messageProperties;
+  private CosmosEditorHelpDialog editorHelpDialog;
 
   public CosmosRichTextEditor(int maximumLength) {
     super("", true);
@@ -51,12 +52,17 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     add(editorSurface);
     installEditor(new EditorTexts("en", "", ""));
     addValueChangeListener(_ -> clearDraftButton.setVisible(!isEmpty()));
+    addDetachListener(_ -> {
+      if (editorHelpDialog != null) {
+        editorHelpDialog.close();
+      }
+    });
   }
 
   public void setTexts(
       Locale locale, String label, String prompt, MessageProperties messageProperties) {
+    this.messageProperties = messageProperties;
     setLabel(label);
-    setHelperComponent(createTicketLinkHint(messageProperties.getRichEditorTicketHelp()));
     clearDraftButton.setAriaLabel(messageProperties.getRichEditorClear());
 
     editorSurface
@@ -79,20 +85,14 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         .setAttribute("data-format-help-title", messageProperties.getRichEditorFormatHelpTitle());
     editorSurface
         .getElement()
-        .setAttribute("data-format-help-intro", messageProperties.getRichEditorFormatHelpIntro());
-    editorSurface
-        .getElement()
-        .setAttribute("data-format-help-space", messageProperties.getRichEditorFormatHelpSpace());
-    editorSurface
-        .getElement()
-        .setAttribute("data-format-help-links", messageProperties.getRichEditorFormatHelpLinks());
-    editorSurface
-        .getElement()
-        .setAttribute("data-format-help-tools", messageProperties.getRichEditorFormatHelpTools());
-    editorSurface
-        .getElement()
         .setAttribute(
             "data-format-help-keyboard", messageProperties.getRichEditorFormatHelpKeyboard());
+    editorSurface
+        .getElement()
+        .setAttribute("data-fullscreen-exit", messageProperties.getRichEditorFullscreenExit());
+    editorSurface
+        .getElement()
+        .setAttribute("data-monospace-label", messageProperties.getRichEditorMonospace());
 
     EditorTexts texts = new EditorTexts(locale.getLanguage(), label, prompt);
     if (!texts.equals(editorTexts)) {
@@ -100,20 +100,15 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     }
   }
 
-  private static Span createTicketLinkHint(String helpText) {
-    int exampleStartIndex = helpText.indexOf(TICKET_LINK_EXAMPLE);
-    if (exampleStartIndex < 0) {
-      return new Span(helpText);
+  @ClientCallable
+  public void openFormatHelp(boolean scrollToKeyboardHelp, boolean mac) {
+    if (messageProperties == null || (editorHelpDialog != null && editorHelpDialog.isOpened())) {
+      return;
     }
-
-    Span exampleSpan = new Span(TICKET_LINK_EXAMPLE);
-    exampleSpan.addClassName("cosmos-rich-editor-ticket-example");
-    Span hintSpan = new Span();
-    hintSpan.add(
-        new Text(helpText.substring(0, exampleStartIndex)),
-        exampleSpan,
-        new Text(helpText.substring(exampleStartIndex + TICKET_LINK_EXAMPLE.length())));
-    return hintSpan;
+    editorHelpDialog =
+        new CosmosEditorHelpDialog(
+            messageProperties, editorTexts.label(), scrollToKeyboardHelp, mac);
+    editorHelpDialog.open();
   }
 
   public int getMaxLength() {
@@ -181,6 +176,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
           init_instance_callback(editor) {
             window.cosmosConfigureEditorLinks(editor);
             window.cosmosConfigureEditorFullscreen(editor);
+            window.cosmosConfigureEditorCode(editor);
           } }
         """);
     editor.setWidthFull();
@@ -189,14 +185,11 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configureStatusbar(true);
     editor.configure("elementpath", false);
     editor.configureResize(ResizeDirection.VERTICALLY);
-    // Der Bindestrich kennzeichnet ein bereits lokal registriertes HugeRTE-Plugin.
-    editor.configure(
-        "plugins", "lists", "link", "table", "help", "fullscreen", "-cosmosformathelp");
+    editor.configure("plugins", "lists", "link", "table", "fullscreen", "cosmoseditortools");
     editor.configure("fullscreen_native", false);
-    editor.configure("help_tabs", new String[] {"cosmosshortcuts"});
     editor.configure(
         "toolbar",
-        "undo redo | blocks | bold italic underline strikethrough | removeformat | fullscreen cosmosformathelp",
+        "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosfullscreen cosmosformathelp",
         "bullist numlist | alignleft aligncenter alignright | link table | blockquote");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");
@@ -219,7 +212,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
       editor.configureLanguage(Language.GERMAN);
     }
     editor.setEditorMinHeight(MINIMUM_EDITOR_HEIGHT);
-    editor.setEditorHeight(MINIMUM_EDITOR_HEIGHT);
+    editor.setEditorHeight(DEFAULT_EDITOR_HEIGHT);
     editor.setValueChangeMode(ValueChangeMode.TIMEOUT);
     // Kleinster zulässiger Wert, damit eine direkt folgende Aktion den neuen Entwurf erhält.
     editor.setValueChangeTimeout(1);

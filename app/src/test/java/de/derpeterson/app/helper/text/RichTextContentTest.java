@@ -59,6 +59,30 @@ class RichTextContentTest {
   }
 
   @Test
+  void preservesCodeWithIndentationAndOnlyTheKnownBlockLanguage() {
+    String storedHtml =
+        "<p>Use <code>example</code>.</p>"
+            + "<pre class=\"language-java\"><code>if (left &lt; right) {\n  run();\n}</code></pre>";
+    RichTextContent content =
+        RichTextContent.parse(storedHtml.replace("language-java", "language-java unrelated"));
+
+    assertEquals(storedHtml, content.html());
+    assertEquals(storedHtml, content.htmlForDisplay(_ -> null));
+    assertEquals("Use example. if (left < right) {\n  run();\n}", content.text());
+  }
+
+  @Test
+  void storesDirectlyEditedCodeBlocksAsCodeWithLiteralText() {
+    RichTextContent content =
+        RichTextContent.parse(
+            "<pre class=\"language-java\">List&lt;String&gt;<br>  <b>literal</b></pre>");
+
+    assertEquals(
+        "<pre class=\"language-java\"><code>List&lt;String&gt;\n  literal</code></pre>",
+        content.html());
+  }
+
+  @Test
   void ticketReferenceOnlyBecomesALinkForAnAllowedDestination() {
     RichTextContent message = RichTextContent.parse("<p><a href=\"#10001\">Ticket</a></p>");
 

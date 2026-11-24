@@ -4,23 +4,9 @@
     border-radius: var(--cosmos-control-radius);
 }
 
-.cosmos-rich-editor::part(helper-text) {
-    color: var(--cosmos-text-secondary-color);
-    font: var(--cosmos-font-weight-regular) var(--cosmos-font-size-xs)/var(--cosmos-line-height-m)
-        var(--cosmos-font-family);
-}
-
-.cosmos-rich-editor-ticket-example {
-    padding-inline: var(--cosmos-space-xs);
-    border: var(--cosmos-border-width) solid var(--cosmos-primary-color-10pct);
-    border-radius: var(--cosmos-space-xs);
-    background: var(--cosmos-primary-color-10pct);
-    color: var(--cosmos-primary-text-color);
-    white-space: nowrap;
-}
-
 .cosmos-rich-editor-control {
     --cosmos-rich-editor-resize-row-height: var(--cosmos-space-2xl);
+    container-type: inline-size;
     position: relative;
     width: 100%;
     min-width: 0;
@@ -39,8 +25,12 @@
     outline: none;
 }
 
-.cosmos-rich-editor .cosmos-rich-editor-control:focus-within > vaadin-huge-rte::part(input-field),
-.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-huge-rte[focused]::part(input-field) {
+.cosmos-rich-editor
+    .cosmos-rich-editor-control:not(:has(.tox-hugerte.tox-fullscreen)):focus-within
+    > vaadin-huge-rte::part(input-field),
+.cosmos-rich-editor
+    .cosmos-rich-editor-control:not(:has(.tox-hugerte.tox-fullscreen))
+    > vaadin-huge-rte[focused]::part(input-field) {
     outline: var(--cosmos-border-width) solid var(--cosmos-focus-ring-color);
     outline-offset: 0;
 }
@@ -55,6 +45,15 @@
     border-radius: var(--cosmos-control-radius);
     background: var(--cosmos-color-input);
     overflow: hidden;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte:not(.tox-fullscreen) {
+    min-block-size: min-content;
+}
+
+/* Umgebrochene Werkzeuge sollen der Schreibfläche keine der fünf Zeilen wegnehmen. */
+.cosmos-rich-editor .tox.tox-hugerte:not(.tox-fullscreen) .tox-sidebar-wrap {
+    min-block-size: calc(5 * var(--cosmos-line-height-m) + 2 * var(--cosmos-space-m));
 }
 
 .cosmos-rich-editor[invalid] .tox.tox-hugerte {
@@ -111,10 +110,15 @@ body .tox.tox-hugerte-aux .tox-tbtn svg {
     fill: var(--cosmos-primary-text-color);
 }
 
-.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:is(:hover, :focus-visible, .tox-tbtn--enabled),
 body .tox.tox-hugerte-aux .tox-tbtn:is(:hover, :focus-visible, .tox-tbtn--enabled) {
     background: var(--cosmos-hover-background);
     color: var(--cosmos-heading-color);
+}
+
+.cosmos-rich-editor
+    .tox.tox-hugerte
+    .tox-tbtn:is(:hover, :active, :focus-visible, .tox-tbtn--enabled, [aria-pressed="true"]) {
+    background: transparent;
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:focus-visible,
@@ -177,13 +181,40 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 }
 
 .cosmos-rich-editor .tox.tox-hugerte.tox-fullscreen {
+    border: 0;
     border-radius: 0;
+    inline-size: var(--cosmos-rich-editor-fullscreen-width, 100%);
+    max-inline-size: var(--cosmos-rich-editor-fullscreen-width, min(100cqi, 100dvw));
     resize: none;
 }
 
 .cosmos-rich-editor .tox.tox-hugerte.tox-fullscreen .tox-statusbar,
 .cosmos-rich-editor .cosmos-rich-editor-control:has(.tox-hugerte.tox-fullscreen) > .cosmos-rich-editor-clear {
     display: none;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte [data-mce-name="cosmosfullscreen"] .tox-icon svg {
+    background-color: var(--cosmos-text-secondary-color);
+    mask: url("../icons/lucide/expand.svg") center / contain no-repeat;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte.tox-fullscreen [data-mce-name="cosmosfullscreen"] .tox-icon svg {
+    mask-image: url("../icons/lucide/minimize.svg");
+}
+
+.cosmos-rich-editor .tox.tox-hugerte [data-mce-name="cosmosfullscreen"] .tox-icon svg > path {
+    visibility: hidden;
+}
+
+.cosmos-rich-editor .tox.tox-hugerte [data-mce-name="cosmosfullscreen"]:is(:hover, :focus-visible) .tox-icon svg {
+    background-color: var(--cosmos-primary-text-color);
+}
+
+body:has(.cosmos-rich-editor .tox-hugerte.tox-fullscreen) vaadin-dialog.cosmos-editor-field-help {
+    /* Das Vollbild reicht bis an den Fensterrand, auch wenn das Seitenpanel geöffnet wird. */
+    --admin-drawer-top: 0px !important;
+    --admin-drawer-bottom: 0px !important;
+    --admin-drawer-right: 0px !important;
 }
 
 @media (any-hover: none) {
@@ -193,7 +224,6 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     }
 
     .cosmos-rich-editor .tox.tox-hugerte {
-        min-height: var(--cosmos-textarea-min-height-large);
         resize: vertical;
     }
 
@@ -245,6 +275,22 @@ body .tox.tox-hugerte-aux :is(.tox-menu, .tox-pop, .tox-pop__dialog) {
     color: var(--cosmos-text-color);
 }
 
+body .tox.tox-hugerte-aux .tox-menu.tox-collection {
+    padding: var(--cosmos-space-xs);
+    border: var(--cosmos-border-width) solid var(--cosmos-border-color);
+    border-radius: var(--cosmos-control-radius);
+    box-shadow: var(--cosmos-overlay-shadow);
+}
+
+body .tox.tox-hugerte-aux .tox-collection--list .tox-collection__item {
+    border-radius: var(--cosmos-control-radius);
+    padding: var(--cosmos-space-s) var(--cosmos-space-m);
+}
+
+body .tox.tox-hugerte-aux :is(.tox-collection__item-icon, .tox-collection__item-checkmark) svg {
+    fill: var(--cosmos-primary-text-color);
+}
+
 body .tox.tox-hugerte-aux .tox-dialog-wrap__backdrop {
     background: var(--cosmos-backdrop-color);
     -webkit-backdrop-filter: blur(var(--cosmos-dialog-backdrop-blur));
@@ -293,39 +339,109 @@ body .tox.tox-hugerte-aux .tox-dialog__title {
         var(--cosmos-font-family);
 }
 
-.tox.tox-hugerte-aux .cosmos-editor-format-help {
-    display: grid;
-    gap: var(--cosmos-space-m);
-    color: var(--cosmos-text-color);
-    font: var(--cosmos-font-weight-regular) var(--cosmos-font-size-s)/var(--cosmos-line-height-m)
-        var(--cosmos-font-family);
+vaadin-dialog.cosmos-editor-field-help .admin-help-rules {
     overflow-wrap: anywhere;
 }
 
-.tox.tox-hugerte-aux .cosmos-editor-format-help :is(p, dl, dd) {
+.cosmos-editor-field-help .cosmos-editor-help-list {
+    display: grid;
+    gap: var(--cosmos-space-xs);
     margin: 0;
 }
 
-.tox.tox-hugerte-aux .cosmos-editor-format-help ul {
-    margin: var(--cosmos-space-xs) 0 0;
-    padding-inline-start: var(--cosmos-space-l);
+.cosmos-editor-field-help .cosmos-editor-help-list > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--cosmos-space-xs) var(--cosmos-space-m);
+    padding: var(--cosmos-space-s) var(--cosmos-space-m);
+    border: var(--cosmos-border-width) solid var(--cosmos-border-color);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-card-background);
 }
 
-.tox.tox-hugerte-aux .cosmos-editor-format-help dl > div {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--cosmos-space-s);
-    padding-block: var(--cosmos-space-xs);
-    border-bottom: var(--cosmos-border-width) solid var(--cosmos-border-color);
+.cosmos-editor-field-help .cosmos-editor-help-icon-list > div {
+    align-items: center;
 }
 
-.tox.tox-hugerte-aux .cosmos-editor-format-help :is(dt, strong) {
-    color: var(--cosmos-heading-color);
+.cosmos-editor-field-help .cosmos-editor-help-list dt {
+    flex: 1 0 auto;
+    max-inline-size: 100%;
+    color: var(--cosmos-text-color);
     font-weight: var(--cosmos-font-weight-semibold);
 }
 
-.tox.tox-hugerte-aux .cosmos-editor-format-help :is(code, kbd) {
+.cosmos-editor-field-help .cosmos-editor-help-icon-list dt {
+    display: flex;
+    align-items: center;
+    gap: var(--cosmos-space-s);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-list dd {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--cosmos-space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-links dd {
+    flex-basis: 100%;
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-list > .cosmos-editor-help-code-block {
+    align-items: flex-start;
+}
+
+.cosmos-editor-field-help :is(.cosmos-editor-help-code-block, .cosmos-editor-help-keyboard) dd {
+    margin-inline-start: auto;
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-code-block code {
+    white-space: pre-wrap;
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-tools > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--cosmos-space-s);
+    color: var(--cosmos-text-secondary-color);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-list vaadin-icon {
+    box-sizing: content-box;
+    flex-shrink: 0;
+    inline-size: var(--cosmos-icon-size-xs);
+    block-size: var(--cosmos-icon-size-xs);
+    padding: var(--cosmos-space-xs);
+    border-radius: var(--cosmos-space-xs);
+    background: var(--cosmos-selection-background);
     color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-tools strong {
+    color: var(--cosmos-text-color);
+    font-weight: var(--cosmos-font-weight-semibold);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-list :is(code, kbd) {
+    max-inline-size: 100%;
+    padding: var(--cosmos-space-xs) var(--cosmos-space-s);
+    border: var(--cosmos-border-width) solid var(--cosmos-border-color);
+    border-radius: var(--cosmos-space-xs);
+    background: var(--cosmos-color-input);
+    font: var(--cosmos-font-size-xs)/var(--cosmos-line-height-s) var(--cosmos-font-family-mono);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-list code {
+    color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-list kbd {
+    color: var(--cosmos-label-color);
 }
 
 @media (max-width: 767px) {
@@ -345,9 +461,30 @@ body .tox.tox-hugerte-aux .tox-collection__item {
     font-family: var(--cosmos-font-family);
 }
 
-body .tox.tox-hugerte-aux .tox-collection__item:is(.tox-collection__item--active, .tox-collection__item--enabled) {
+body
+    .tox.tox-hugerte-aux
+    .tox-collection__item:is(.tox-collection__item--active, .tox-collection__item--enabled):not(
+        .tox-collection__item--state-disabled,
+        [aria-disabled="true"]
+    ) {
     background: var(--cosmos-hover-background);
     color: var(--cosmos-heading-color);
+}
+
+body
+    .tox.tox-hugerte-aux
+    .tox-menu.tox-collection
+    .tox-collection__item:is(.tox-collection__item--state-disabled, [aria-disabled="true"]) {
+    background: transparent;
+    color: var(--cosmos-text-tertiary-color);
+}
+
+body
+    .tox.tox-hugerte-aux
+    .tox-menu.tox-collection
+    .tox-collection__item:is(.tox-collection__item--state-disabled, [aria-disabled="true"])
+    :is(svg, svg [fill]:not([fill="none"])) {
+    fill: currentColor;
 }
 
 body .tox.tox-hugerte-aux .tox-dialog .tox-form {
@@ -524,17 +661,23 @@ body .tox.tox-hugerte-aux .tox-dialog button.tox-button:focus-visible {
 
 body .tox.tox-hugerte-aux .tox-insert-table-picker > div {
     border-color: var(--cosmos-input-border);
+    background: var(--cosmos-color-input);
 }
 
-body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__selected {
+body .tox.tox-hugerte-aux .tox-insert-table-picker > div.tox-insert-table-picker__selected {
     background: var(--cosmos-primary-color-10pct);
     border-color: var(--cosmos-primary-color-50pct);
 }
 
-.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear {
+body .tox.tox-hugerte-aux .tox-insert-table-picker__label {
+    color: var(--cosmos-text-secondary-color);
+    font: var(--cosmos-font-weight-regular) var(--cosmos-font-size-s)/var(--cosmos-line-height-m)
+        var(--cosmos-font-family);
+}
+
+.cosmos-rich-editor vaadin-button.cosmos-rich-editor-clear {
     --vaadin-button-tertiary-background: transparent;
     position: absolute;
-    inset-block-end: calc(var(--cosmos-rich-editor-resize-row-height) + var(--cosmos-space-xs));
     inset-inline-end: var(--cosmos-scrollbar-size);
     inline-size: var(--cosmos-space-2xl);
     min-inline-size: var(--cosmos-space-2xl);
@@ -547,11 +690,20 @@ body .tox.tox-hugerte-aux .tox-insert-table-picker > .tox-insert-table-picker__s
     box-shadow: none;
 }
 
-.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear::before {
+.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear {
+    inset-block-end: calc(var(--cosmos-rich-editor-resize-row-height) + var(--cosmos-space-xs));
+}
+
+.cosmos-rich-editor .tox-edit-area > vaadin-button.cosmos-rich-editor-fullscreen-clear {
+    inset-block-start: var(--cosmos-space-xs);
+}
+
+.cosmos-rich-editor .tox-edit-area > vaadin-button.cosmos-rich-editor-fullscreen-clear[hidden],
+.cosmos-rich-editor vaadin-button.cosmos-rich-editor-clear::before {
     display: none;
 }
 
-.cosmos-rich-editor .cosmos-rich-editor-control > vaadin-button.cosmos-rich-editor-clear:hover:not([disabled]) {
+.cosmos-rich-editor vaadin-button.cosmos-rich-editor-clear:hover:not([disabled]) {
     background: transparent;
     color: var(--cosmos-heading-color);
 }

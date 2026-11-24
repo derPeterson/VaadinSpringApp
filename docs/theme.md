@@ -885,7 +885,8 @@ zugängliche Namen und gegebenenfalls Tooltips.
   In gemischten Abschnitten steht es linksbündig mit Space S unter dem Listentext
   oder der Beschreibung einer Highlight-Karte. Das gilt für die aktuelle Ausgabe
   und das Archiv.
-- SVGs und Lizenzen liegen unter `icons/lucide/` und `icons/tabler/`; kein CDN oder zusätzliches Icon-JavaScript.
+- SVGs und Lizenzen der Iconsets liegen unter `icons/lucide/` und `icons/tabler/`.
+  Die Feldhilfe nutzt zusätzlich Originalsymbole aus `icons/hugerte/`.
 - Native Komponentenicons bleiben grundsätzlich erhalten. Der Dauerbaustein hat
   eigene freigegebene Lucide-Masken für Löschen und Schrittaktionen.
 - Logo, Anbieterzeichen und Illustrationen sind eigenständige Ressourcen.
@@ -984,11 +985,18 @@ Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger 
 Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
 HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
 äußeren Fokusrahmen. Werkzeug-Icons sind grau und beim Überfahren, bei
-Tastaturfokus oder aktiver Formatierung blau. Der Tastaturfokus bleibt sichtbar.
+Tastaturfokus oder aktiver Formatierung blau. Der Werkzeughintergrund bleibt
+gleich und der Tastaturfokus sichtbar.
 Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
 bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
-Formatierungshilfe im eingebauten HugeRTE-Dialog. Dort führt ein Button zur
-Tastaturhilfe, die auch per `Alt + 0` erreichbar ist. Die Schreibfläche und die
+Formatierungshilfe im `AdminSidePanelDialog` der Konfiguration. Die Code- und
+Tastenbeispiele verwenden die Cosmos-Monospace-Schrift. Das mehrzeilige
+Codeblock-Beispiel steht kompakt rechts neben seiner oben ausgerichteten
+Beschriftung. Linkbeispiele stehen unter ihrer Beschriftung. Der Linkdialog
+ist unter den Werkzeugen erklärt. Kurzformen, Werkzeugbeschreibungen und
+Tastenkürzel beginnen mit dem jeweiligen Symbol. Für Aktionen mit einem Symbol
+in der Werkzeugleiste verwendet die Feldhilfe das gleiche Symbol wie der Editor.
+`Alt + 0` öffnet die Feldhilfe und scrollt zur Tastaturhilfe am Ende. Die Schreibfläche und die
 Leiste mit dem Ziehgriff wechseln beim Überfahren gemeinsam zur Hover-Farbe der
 TextArea. Das graue X zum Leeren
 wird beim Überfahren heller und steht bei vorhandenem Text am
@@ -996,14 +1004,17 @@ rechten Rand der Schreibfläche. Mit Ankerpositionierung folgt es deren oberer
 Kante, sonst bleibt es unten rechts oberhalb des Ziehgriffs. Der eingebaute
 HugeRTE-Griff ändert die Höhe per Maus
 oder Pfeiltasten. Ohne Maus verwendet der Editor wie die TextArea die native
-Größenänderung des Browsers per `resize: vertical`. Der Linkhinweis verwendet
-dieselbe Typografie wie der Klartexthinweis im Mailtest und hebt die
-Beispielnummer hervor.
-Das HugeRTE-Vollbild nutzt die sichtbare Browserfläche und bleibt im selben
-Editor. Die Rückkehr über das Vollbildsymbol oder Escape erhält den Entwurf.
+Größenänderung des Browsers per `resize: vertical`. Der Editor bietet anfangs
+Platz für etwa fünf Textzeilen. Die Linkbeispiele stehen in der Feldhilfe.
+Das HugeRTE-Vollbild vergrößert die Schreibhöhe. In einer Cosmos-Karte reicht
+es bis zur sichtbaren rechten Kartenkante. Das Verkleinern-Symbol und Escape
+erhalten den Entwurf. Im Vollbild stehen Verkleinern und Feldhilfe wie in der
+normalen Ansicht rechts in der Werkzeugleiste. Das X steht rechts oben in der
+Schreibfläche.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
-Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
+Absatzmenü und Tabellenauswahl übernehmen Cosmos-Overlaywerte. Deaktivierte
+Menüpunkte verwenden gedämpfte Beschriftungen und Symbole. Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
 Hintergrund, die Abstände, die Eingabefelder und die Typografie. Der Linkdialog
 verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
 `cosmos-link-dialog.js` ergänzt lokalisierte Platzhalter und feldweise Löschaktionen
@@ -1013,8 +1024,11 @@ Ticketverweis. `[Text](#10001)` und `[Text](https://example.org)` setzen beim
 Tippen der schließenden runden Klammer einen Link mit eigener Beschriftung.
 Nach dem Einfügen kann der Text hinter dem Link fortgesetzt werden.
 
-Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen-, Zitat- und
-Tabellenstile in `cosmos-rich-text-content.css`. Ein Zitat beginnt über das
+Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen-, Zitat-,
+Code- und Tabellenstile in `cosmos-rich-text-content.css`. Monospace im
+Fließtext ist allein an der Festbreitenschrift erkennbar.
+Markdown-Backticks am Absatzanfang starten einen Codeblock mit optionaler
+Sprachangabe. Ein Zitat beginnt über das
 Zitatwerkzeug oder mit `>` und Leerzeichen am Absatzanfang. Die Eingabefläche lädt
 Cosmos-Typografie, Tokens und Scrollleisten auch in ihrem eigenen Dokument.
 Den Entwurf erhält das Vaadin-Feld beim Sprach- und Vorgangswechsel.

@@ -20,6 +20,19 @@ public final class RichTextContent {
       Pattern.compile("#(?:ticket-)?([1-9][0-9]{0,18})");
   private static final Set<String> ALIGNMENTS =
       Set.of("cosmos-rich-align-left", "cosmos-rich-align-center", "cosmos-rich-align-right");
+  // HugeRTE erwartet genau diese Klassen beim erneuten Öffnen eines Codeblocks.
+  private static final Set<String> CODE_LANGUAGES =
+      Set.of(
+          "language-markup",
+          "language-javascript",
+          "language-css",
+          "language-php",
+          "language-ruby",
+          "language-python",
+          "language-java",
+          "language-c",
+          "language-csharp",
+          "language-cpp");
   private static final Safelist ALLOWED_MARKUP =
       new Safelist()
           .addTags(
@@ -36,6 +49,8 @@ public final class RichTextContent {
               "h3",
               "h4",
               "blockquote",
+              "pre",
+              "code",
               "ul",
               "ol",
               "li",
@@ -76,6 +91,10 @@ public final class RichTextContent {
     normalizeLinks(draft);
     Document cleaned = new Cleaner(ALLOWED_MARKUP).clean(draft);
     cleaned.outputSettings().prettyPrint(false);
+    for (Element codeBlock : cleaned.body().select("pre")) {
+      String codeText = codeBlock.wholeText();
+      codeBlock.empty().appendElement("code").text(codeText);
+    }
     for (Element cell :
         cleaned.body().select("th[colspan], th[rowspan], td[colspan], td[rowspan]")) {
       limitTableSpan(cell, "colspan");
@@ -114,6 +133,10 @@ public final class RichTextContent {
   }
 
   private static void retainFormatting(Element element) {
+    String codeLanguage =
+        element.normalName().equals("pre")
+            ? element.classNames().stream().filter(CODE_LANGUAGES::contains).findFirst().orElse("")
+            : "";
     String alignment =
         element.classNames().stream().filter(ALIGNMENTS::contains).findFirst().orElse("");
     for (String declaration : element.attr("style").split(";")) {
@@ -136,6 +159,9 @@ public final class RichTextContent {
     element.removeAttr("class");
     if (!alignment.isEmpty()) {
       element.addClass(alignment);
+    }
+    if (!codeLanguage.isEmpty()) {
+      element.addClass(codeLanguage);
     }
   }
 

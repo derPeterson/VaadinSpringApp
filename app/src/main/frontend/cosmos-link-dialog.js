@@ -88,7 +88,7 @@ function convertTypedLink(editor, event) {
 
   const range = editor.selection.getRng();
   const text = range.startContainer;
-  if (!range.collapsed || text.nodeType !== Node.TEXT_NODE || text.parentElement?.closest('a')) return;
+  if (!range.collapsed || text.nodeType !== Node.TEXT_NODE || text.parentElement?.closest('a, pre, code')) return;
 
   const link = findTypedLink(text.data.slice(0, range.startOffset), closingCharacter);
   if (!link) return;

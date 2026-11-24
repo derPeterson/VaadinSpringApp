@@ -27,10 +27,15 @@ Typografie, Abstände und die Wirkung von Icons gehören zur
   eigener Beschriftung lässt sich normal weiterschreiben. Das Info-Symbol öffnet
   die lokalisierte Formatierungshilfe per Tipp und per Tastatur. Die dokumentierten
   Kurzformen funktionieren im Editor und bleiben in der Vorschau formatiert.
-  Die Tastaturhilfe ist aus dem Infodialog und über ihr Tastenkürzel erreichbar.
+  `Alt + 0` öffnet das Seitenpanel und scrollt zur Tastaturhilfe am Ende.
+  Über das Info-Symbol beginnt die Feldhilfe oben. Codeblöcke lassen sich
+  direkt und mit Markdown-Kurzform schreiben. Sprache und Einrückung bleiben
+  nach der Vorschau erhalten und der Block ist erneut bearbeitbar.
   Wechsel in Vollbild und zurück per Werkzeug sowie per Escape aus der
   Schreibfläche prüfen. Der Entwurf bleibt erhalten. Linkdialog und Hilfe
-  bleiben im Vollbild erreichbar.
+  bleiben im Vollbild erreichbar. Das X leert den Text auch im Vollbild.
+  Eine dreispaltige Tabelle und die Werkzeuge rechts bleiben im Panel ganz sichtbar.
+  Der Editor deckt den Formularinhalt bis zum rechten Kartenrand ab.
   Der Ziehgriff ändert die Höhe des Editors und erhält den Entwurf am Desktop
   sowie auf einem Touchgerät mit unterstützter nativer Größenänderung.
 - **Offen · Postfachabläufe:** `NOTIFY-03` und `NOTIFY-04` auf DE und EN

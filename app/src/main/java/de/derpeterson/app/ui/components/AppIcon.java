@@ -2,7 +2,7 @@ package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.icon.SvgIcon;
 
-/** Lokale Anwendungssymbole aus Lucide, Tabler und Material Symbols. */
+/** Lokale Anwendungssymbole aus Lucide, Tabler, Material Symbols und HugeRTE. */
 public enum AppIcon {
   ANGLE_DOUBLE_LEFT("chevrons-left"),
   ANGLE_DOUBLE_RIGHT("chevrons-right"),
@@ -39,12 +39,27 @@ public enum AppIcon {
   NUMBER_NINE(Library.TABLER, "square-rounded-number-9"),
   EXTERNAL_LINK_TABLER(Library.TABLER, "external-link"),
   EXPAND("expand"),
+  CODE("code"),
   COG("settings"),
   COGS("settings-2"),
   DASHBOARD("layout-dashboard"),
   DESKTOP("monitor"),
   DOWNLOAD("download"),
   EDIT("square-pen"),
+  EDITOR_ALIGN_LEFT(Library.HUGERTE, "align-left"),
+  EDITOR_BOLD(Library.HUGERTE, "bold"),
+  EDITOR_BULLET_LIST(Library.HUGERTE, "unordered-list"),
+  EDITOR_CLEAR_FORMATTING(Library.HUGERTE, "remove-formatting"),
+  EDITOR_ITALIC(Library.HUGERTE, "italic"),
+  EDITOR_LINK(Library.HUGERTE, "link"),
+  EDITOR_MONOSPACE(Library.HUGERTE, "sourcecode"),
+  EDITOR_NUMBERED_LIST(Library.HUGERTE, "ordered-list"),
+  EDITOR_QUOTE(Library.HUGERTE, "quote"),
+  EDITOR_UNDO(Library.HUGERTE, "undo"),
+  EDITOR_REDO(Library.HUGERTE, "redo"),
+  EDITOR_STRIKETHROUGH(Library.HUGERTE, "strike-through"),
+  EDITOR_TABLE(Library.HUGERTE, "table"),
+  EDITOR_UNDERLINE(Library.HUGERTE, "underline"),
   ENVELOPE("mail"),
   EYE("eye"),
   FILE_DIFF(Library.TABLER, "file-diff"),
@@ -110,6 +125,7 @@ public enum AppIcon {
   private enum Library {
     LUCIDE("lucide"),
     TABLER("tabler"),
+    HUGERTE("hugerte"),
     MATERIAL_SYMBOLS("material-symbols");
     private final String iconDirectory;
 

@@ -40,16 +40,34 @@ aussagekräftigen deutschen Nachricht committen.
 - [x] Werkzeugfarben umgesetzt. Das Info-Symbol rechts oben öffnet die
   Formatierungshilfe mit Beispielen und Tastenkürzeln auf DE und EN.
 - [x] Links mit eigener Beschriftung lassen sich mit `[Text](#10001)` oder
-  `[Text](https://example.org)` eingeben. Unter dem Feld stehen beide Wege zum
-  Ticketverweis, Linkdialog und `[#10001]`.
+  `[Text](https://example.org)` eingeben. Die Feldhilfe erklärt Linkdialog und
+  Ticketkurzform `[#10001]`.
 - [ ] Feldhilfe, Kurzschreibweisen und die zusätzlichen Editorwerkzeuge gemeinsam
   auf den bestehenden Formularen sichten.
 - [x] Zitatblöcke über die Werkzeugleiste und `>` mit Leerzeichen ergänzt. Zitate
   bleiben in der Vorschau und im gespeicherten Text formatiert.
-- [x] Die Tastaturhilfe ist aus der Formatierungshilfe und per `Alt + 0`
-  erreichbar. Sie zeigt die Kürzel des Editors für das verwendete System.
+- [x] Die Tastaturhilfe steht am Ende der Formatierungshilfe und wird mit
+  `Alt + 0` direkt angesprungen. Sie zeigt die Kürzel des Editors für das
+  verwendete System. Kurzformen, Werkzeuge und Tastenkürzel verwenden die
+  Originalsymbole aus der Werkzeugleiste, wenn die Aktion dort ein Symbol hat.
 - [x] Vollbild über die obere Werkzeugleiste ergänzt. Der Entwurf bleibt beim
   Wechsel erhalten. `Esc` beendet den Vollbildmodus in der Schreibfläche.
+- [x] Die Feldhilfe in das Cosmos-Seitenpanel verlegt. Die Werkzeugfläche
+  behält bei Hover und aktiven Symbolen ihre Hintergrundfarbe. Absatzmenü und
+  Tabellenauswahl greifen auf die Cosmos-Overlaywerte zurück.
+- [x] Die Ticketverweise in der Feldhilfe belassen und den Linkhinweis unter dem
+  Editor entfernt. Der Benutzer hat den entfernten Linkhinweis und die
+  Standardhöhe von fünf Zeilen abgenommen. Der Editor unterstützt Monospace
+  ohne Hinterlegung im Fließtext und Codeblöcke per Markdown-Kurzform.
+- [x] Aktive Werkzeuge blau und deaktivierte Menüeinträge grau dargestellt.
+  Vollbild verwendet Symbole für Hin- und Rückweg und positioniert das Lösch-X
+  rechts oben in der Schreibfläche.
+- [x] Freigegebenen Stitch-Entwurf der Feldhilfe umgesetzt. Funktionsnamen,
+  Syntaxbeispiele und Tastenkappen sind optisch getrennt. Das Codeblock-Beispiel
+  steht kompakt rechts neben dem Titel, die Linksyntax unter ihrer Beschriftung.
+  Kurzformen, Werkzeugzeilen und Tastenkürzel zeigen Symbole. Der Linkdialog
+  steht bei den Werkzeugen. Die Abschnittsüberschriften folgen dem Stil der
+  Konfigurationshilfe.
 - [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
   `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen

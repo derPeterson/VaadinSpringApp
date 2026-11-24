@@ -70,6 +70,23 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     margin-block-end: 0;
 }
 
+:is(body.mce-content-body, .cosmos-formatted-text) :is(pre, code) {
+    font-family: var(--cosmos-font-family-mono);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) pre {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0 0 var(--cosmos-space-s);
+    padding: var(--cosmos-space-m);
+    overflow-x: auto;
+    border: var(--cosmos-border-width) solid var(--cosmos-input-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-base-color);
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
 :is(body.mce-content-body, .cosmos-formatted-text) a {
     color: var(--cosmos-primary-text-color);
     text-decoration: underline;
@@ -78,6 +95,10 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
 :is(body.mce-content-body, .cosmos-formatted-text) table {
     width: 100%;
     border-collapse: collapse;
+}
+
+body.mce-content-body table {
+    max-inline-size: 100%;
 }
 
 :is(body.mce-content-body, .cosmos-formatted-text) :is(td, th) {

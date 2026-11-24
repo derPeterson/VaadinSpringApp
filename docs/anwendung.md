@@ -311,17 +311,21 @@ Persönliches Entfernen löscht keine Nachweise oder Hinweise anderer Empfänger
 
 Mitteilungen, Wiederherstellungsanfragen und Ticketantworten unterstützen direkte
 Textformatierung. Die Werkzeugleiste bietet Überschriften, Fett, Kursiv,
-Unterstreichen, Durchstreichen, Listen, Ausrichtung, Links, Tabellen, Zitate, Rückgängig,
-Wiederholen und das Entfernen der Formatierung. Das Info-Symbol in der
-Werkzeugleiste öffnet die Formatierungs- und Tastaturhilfe. Das Vollbildsymbol
-vergrößert denselben Entwurf und bringt ihn wieder ins Formular zurück.
+Unterstreichen, Durchstreichen, Monospace, Listen, Ausrichtung, Links, Tabellen,
+Zitate, Codeblöcke, Rückgängig, Wiederholen und das Entfernen der Formatierung.
+Das Info-Symbol öffnet die seitliche Formatierungs- und Tastaturhilfe. Der
+Codeblock lässt sich direkt im Editor schreiben. Drei Backticks am Absatzanfang
+mit anschließender Eingabetaste starten einen Codeblock, optional mit Sprache
+wie bei <code>```java</code>. Drei Backticks auf einer eigenen Zeile und die
+Eingabetaste beenden ihn. Codeblöcke behalten Zeilenumbrüche und Einrückungen.
+Das Verkleinern-Symbol führt vom Vollbild zum Formular mit demselben Entwurf zurück.
 Im Linkdialog erzeugt eine Nummer wie `#10001` einen Vorgangsverweis. Direkt
 beim Tippen geht das mit `[#10001]` oder mit eigener Beschriftung wie
 `[Ticketdetails](#10001)`. Berechtigte Administratoren öffnen ihn im vorhandenen
 Ticketsystem. In anderen Ansichten bleibt der Verweis als Text lesbar. Die
 Längenbegrenzung zählt den sichtbaren Text. Vorschau, Verlauf und Postfachdetails
 verwenden die erlaubten Formatierungen.
-Codeblöcke, eingebettete Bilder und Anhänge gehören bislang
+Eingebettete Bilder und Anhänge gehören bislang
 nicht zum Umfang des Editors.
 
 ## Administration
