@@ -918,7 +918,7 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 /* Native Überlappung und Überlauf bleiben bei Vaadin; Farben und Schrift folgen den Kontoavataren. */
-.cosmos-notification-compose-avatar-group {
+:is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group) {
     --cosmos-avatar-size: 32px;
     --vaadin-avatar-size: var(--cosmos-avatar-size);
     --vaadin-avatar-background: var(--cosmos-base-color);
@@ -927,12 +927,20 @@ vaadin-app-layout.cosmos-reference-admin
     --vaadin-avatar-border-width: 0px;
     --vaadin-avatar-font-weight: var(--cosmos-font-weight-semibold);
     --vaadin-avatar-group-overlap: var(--cosmos-space-xs);
-    width: calc(6 * var(--cosmos-avatar-size) - 5 * var(--vaadin-avatar-group-overlap));
     max-width: 100%;
     flex: none;
 }
 
-.cosmos-notification-compose-avatar-group vaadin-avatar {
+.cosmos-notification-compose-avatar-group {
+    width: calc(6 * var(--cosmos-avatar-size) - 5 * var(--vaadin-avatar-group-overlap));
+}
+
+.cosmos-notification-sent-avatar-group {
+    --cosmos-avatar-size: var(--cosmos-icon-size-l);
+    width: calc(3 * var(--cosmos-avatar-size) - 2 * var(--vaadin-avatar-group-overlap));
+}
+
+:is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group) vaadin-avatar {
     box-sizing: border-box;
     border: 2px solid var(--cosmos-border-color);
     background: var(--cosmos-base-color);
@@ -940,7 +948,7 @@ vaadin-app-layout.cosmos-reference-admin
     color: var(--cosmos-text-color);
 }
 
-.cosmos-notification-compose-avatar-group vaadin-avatar::part(abbr) {
+:is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group) vaadin-avatar::part(abbr) {
     width: 100%;
     height: 100%;
     font-family: inherit;
@@ -949,12 +957,12 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 /* Ein gemeinsamer Einstieg; Namen-Tooltips bleiben an den nativen Avataren. */
-.cosmos-notification-compose-avatar-group,
-.cosmos-notification-compose-avatar-group vaadin-avatar {
+:is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group),
+:is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group) vaadin-avatar {
     cursor: pointer;
 }
 
-.cosmos-notification-compose-avatar-group:focus-visible {
+:is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group):focus-visible {
     outline: var(--cosmos-border-width) solid var(--cosmos-primary-text-color);
     outline-offset: var(--cosmos-space-xs);
     border-radius: var(--cosmos-control-radius);
@@ -1254,7 +1262,8 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 .cosmos-notification-sent-meta {
-    display: block;
+    flex-wrap: wrap;
+    gap: var(--cosmos-space-s);
     overflow-wrap: anywhere;
     margin-top: var(--cosmos-space-xs);
     color: var(--cosmos-text-secondary-color);

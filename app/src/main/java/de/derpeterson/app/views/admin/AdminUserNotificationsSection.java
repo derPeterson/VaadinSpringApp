@@ -59,10 +59,12 @@ import de.derpeterson.app.ui.components.DetailsToggleButton;
 import de.derpeterson.app.ui.components.NotificationEmptyState;
 import de.derpeterson.app.ui.components.NotificationRecipientPopover;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -687,7 +689,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     recipientHintSpan.addClassName(PANEL_DESCRIPTION);
     Div recipientDescriptionDiv = new Div(recipientCountSpan, recipientHintSpan);
 
-    AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(recipientTargets);
+    // Vaadin zählt ab dem Überlauf den „+N“-Kreis als sichtbares Element.
+    AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(recipientTargets, 6);
+    recipientAvatarGroup.setId("admin-notifications-recipient-avatars");
+    recipientAvatarGroup.addClassName("cosmos-notification-compose-avatar-group");
     NotificationRecipientPopover recipientPopover =
         new NotificationRecipientPopover(recipientAvatarGroup, recipientTargets, messageProperties);
     Div recipientAvatarsDiv = new Div(recipientAvatarGroup, recipientPopover);
@@ -698,14 +703,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     return recipientReviewDiv;
   }
 
-  private AvatarGroup createRecipientAvatarGroup(List<Target> recipientTargets) {
+  private AvatarGroup createRecipientAvatarGroup(List<Target> recipientTargets, int maxVisible) {
     AvatarGroup recipientAvatarGroup = new AvatarGroup();
-    recipientAvatarGroup.setId("admin-notifications-recipient-avatars");
-    recipientAvatarGroup.addClassName("cosmos-notification-compose-avatar-group");
-    recipientAvatarGroup.getElement().setAttribute("role", "group");
-    // Vaadin zählt den Überlaufkreis mit: ab sieben Empfängern fünf Avatare plus „+N“.
-    // Genau sechs Empfänger bleiben nach dem freigegebenen nativen Verhalten sichtbar.
-    recipientAvatarGroup.setMaxItemsVisible(6);
+    recipientAvatarGroup.setMaxItemsVisible(maxVisible);
     recipientAvatarGroup.setI18n(
         new AvatarGroupI18n()
             .setAnonymous(messageProperties.getNotificationsAvatarGroupAnonymous())
@@ -793,9 +793,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   }
 
   private void loadSentNotificationHistory() {
+    HttpSession session = httpServletRequest.getSession(false);
     Page<Sent> sentNotificationsPage =
-        userNotificationService.sent(
-            httpServletRequest.getSession(false), historyPageIndex, historyPageSize);
+        userNotificationService.sent(session, historyPageIndex, historyPageSize);
     if (historyPageIndex > 0 && historyPageIndex >= sentNotificationsPage.getTotalPages()) {
       historyPageIndex = Math.max(0, sentNotificationsPage.getTotalPages() - 1);
       loadSentNotificationHistory();
@@ -806,9 +806,15 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     if (sentNotificationsPage.isEmpty()) {
       sentNotificationHistoryDiv.add(
           new NotificationEmptyState(messageProperties.getNotificationsSentEmpty()));
-    }
-    for (Sent sentNotification : sentNotificationsPage) {
-      sentNotificationHistoryDiv.add(buildSentNotificationRowDiv(sentNotification));
+    } else {
+      List<Long> notificationIds = sentNotificationsPage.stream().map(Sent::id).toList();
+      Map<Long, List<Target>> recipientsByNotification =
+          userNotificationService.sentRecipients(session, notificationIds);
+      for (Sent sentNotification : sentNotificationsPage) {
+        List<Target> recipients =
+            recipientsByNotification.getOrDefault(sentNotification.id(), List.of());
+        sentNotificationHistoryDiv.add(buildSentNotificationRowDiv(sentNotification, recipients));
+      }
     }
 
     historyCountBadge.setText(
@@ -819,21 +825,23 @@ public class AdminUserNotificationsSection extends VerticalLayout {
         historyPageSize);
   }
 
-  private Div buildSentNotificationRowDiv(Sent sentNotification) {
+  private Div buildSentNotificationRowDiv(Sent sentNotification, List<Target> recipients) {
     Div notificationIconDiv = new Div(createDecorativeSvgIcon(AppIcon.BELL));
     notificationIconDiv.addClassNames(PANEL_ICON, "cosmos-notification-sent-icon");
 
     H3 notificationTitleH3 = new H3(sentNotification.title());
     notificationTitleH3.addClassName("cosmos-notification-sent-title");
-    Span notificationMetadataSpan =
+    Span notificationTimestamp =
         new Span(
             UserNotificationTexts.formatNotificationTimestamp(
-                    sentNotification.createdAt(), UI.getCurrent().getLocale())
-                + " · "
-                + messageProperties.getNotificationsHistoryRecipients(
-                    sentNotification.recipientCount()));
-    notificationMetadataSpan.addClassName("cosmos-notification-sent-meta");
-    Div sentHeadingDiv = new Div(notificationTitleH3, notificationMetadataSpan);
+                sentNotification.createdAt(), UI.getCurrent().getLocale()));
+    HorizontalLayout notificationMetadataLayout = new HorizontalLayout(notificationTimestamp);
+    notificationMetadataLayout.setPadding(false);
+    notificationMetadataLayout.setSpacing(false);
+    notificationMetadataLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+    notificationMetadataLayout.addClassName("cosmos-notification-sent-meta");
+    addSentRecipients(notificationMetadataLayout, sentNotification, recipients);
+    Div sentHeadingDiv = new Div(notificationTitleH3, notificationMetadataLayout);
     sentHeadingDiv.addClassName("cosmos-notification-sent-heading");
 
     Badge sentStatusBadge =
@@ -873,6 +881,34 @@ public class AdminUserNotificationsSection extends VerticalLayout {
         new Div(notificationIconDiv, sentHeadingDiv, sentActionsDiv, sentNotificationDetails);
     sentRowDiv.addClassName("cosmos-notification-sent-row");
     return sentRowDiv;
+  }
+
+  private void addSentRecipients(
+      HorizontalLayout metadata, Sent sentNotification, List<Target> recipients) {
+    if (sentNotification.recipientCount() == 0) {
+      return;
+    }
+
+    Component trigger;
+    if (recipients.isEmpty()) {
+      Button recipientCountButton =
+          new Button(
+              messageProperties.getNotificationsHistoryRecipients(
+                  sentNotification.recipientCount()));
+      recipientCountButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
+      trigger = recipientCountButton;
+    } else {
+      AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(recipients, 3);
+      recipientAvatarGroup.addClassName("cosmos-notification-sent-avatar-group");
+      trigger = recipientAvatarGroup;
+    }
+    String id = "admin-notifications-sent-recipients-" + sentNotification.id();
+    trigger.setId(id + "-trigger");
+
+    NotificationRecipientPopover recipientPopover =
+        new NotificationRecipientPopover(
+            trigger, recipients, sentNotification.recipientCount(), id, messageProperties);
+    metadata.add(trigger, recipientPopover);
   }
 
   public void refreshTexts() {

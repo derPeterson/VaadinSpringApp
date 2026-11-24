@@ -4306,6 +4306,14 @@ public class MessageTexts {
         recipientCount);
   }
 
+  public String getNotificationsHistoryRecipientsUnavailable(int recipientCount) {
+    return getFormattedTranslation(
+        recipientCount == 1
+            ? "notifications.historyRecipientUnavailable"
+            : "notifications.historyRecipientsUnavailable",
+        recipientCount);
+  }
+
   public String getNotificationsSentStatus() {
     return getTranslation("notifications.sentStatus");
   }

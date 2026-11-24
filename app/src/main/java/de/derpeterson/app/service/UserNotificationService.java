@@ -12,6 +12,7 @@ import de.derpeterson.app.model.enums.UserNotificationRelevance;
 import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository.InboxRow;
+import de.derpeterson.app.repository.UserNotificationRecipientRepository.SentRecipientRow;
 import de.derpeterson.app.repository.UserNotificationRepository;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.MaintenanceService;
@@ -26,11 +27,13 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -477,6 +480,24 @@ public class UserNotificationService {
             userNotificationPolicy.historyCutoff(Instant.now()),
             buildNotificationPageRequest(page, size))
         .map(this::sent);
+  }
+
+  @Transactional(readOnly = true)
+  public Map<Long, List<Target>> sentRecipients(HttpSession session, List<Long> notificationIds) {
+    Long senderId = superadmin(session).getId();
+    if (notificationIds.isEmpty()) {
+      return Map.of();
+    }
+    return userNotificationRecipientRepository
+        .sentRecipients(
+            senderId, notificationIds, userNotificationPolicy.historyCutoff(Instant.now()))
+        .stream()
+        .collect(
+            Collectors.groupingBy(
+                SentRecipientRow::getNotificationId,
+                Collectors.mapping(
+                    row -> new Target(row.getUserId(), row.getName(), row.getEmail()),
+                    Collectors.toList())));
   }
 
   private Sent sent(UserNotificationEntity m) {

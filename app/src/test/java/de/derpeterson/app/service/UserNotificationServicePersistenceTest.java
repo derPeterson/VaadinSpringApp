@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
@@ -481,6 +482,47 @@ class UserNotificationServicePersistenceTest {
             status -> create("other-superadmin", RoleType.ROLE_SUPERADMIN, true));
 
     assertTrue(userNotificationService.sent(session(other), 0, size).isEmpty());
+  }
+
+  @Test
+  void sentHistoryKeepsItsRecipientTotalAndShowsCurrentAccountsForEachMessage() {
+    Sent first = broadcast();
+    Preview onlyGuest =
+        userNotificationService.preview(adminSession, new Selection(false, Set.of(guest.getId())));
+    Sent second =
+        userNotificationService.send(
+            adminSession, UUID.randomUUID(), "Guest only", "Body", onlyGuest);
+
+    transactionTemplate.executeWithoutResult(status -> {
+      UserEntity updatedGuest = userRepository.findById(guest.getId()).orElseThrow();
+      updatedGuest.setFirstName("Renamed");
+      updatedGuest.setEmail("renamed@example.com");
+      userRepository.deleteById(ordinary.getId());
+    });
+
+    List<Sent> history = userNotificationService.sent(adminSession, 0, 5).getContent();
+    List<Long> ids = history.stream().map(Sent::id).toList();
+    assertEquals(List.of(second.id(), first.id()), ids);
+    Map<Long, List<Target>> recipientsByMessage =
+        userNotificationService.sentRecipients(adminSession, ids);
+
+    Sent guestMessage = history.getFirst();
+    assertEquals(1, guestMessage.recipientCount());
+    assertEquals(
+        List.of(new Target(guest.getId(), "Renamed " + guest.getLastName(), "renamed@example.com")),
+        recipientsByMessage.get(guestMessage.id()));
+
+    Sent broadcastMessage = history.getLast();
+    assertEquals(3, broadcastMessage.recipientCount());
+    assertEquals(
+        Set.of(sender.getId(), guest.getId()),
+        Set.copyOf(
+            recipientsByMessage.get(broadcastMessage.id()).stream().map(Target::id).toList()));
+
+    UserEntity other =
+        transactionTemplate.execute(
+            status -> create("different-superadmin", RoleType.ROLE_SUPERADMIN, true));
+    assertTrue(userNotificationService.sentRecipients(session(other), ids).isEmpty());
   }
 
   @Test

@@ -4,6 +4,7 @@ import static de.derpeterson.app.ConfirmDialogTestActions.click;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -102,6 +103,7 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -2592,6 +2594,66 @@ class UserNotificationsUiTest {
   // Administratives Versandarchiv
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
+  void sentHistoryReusesTheSearchableRecipientListAndShowsMissingAccounts(String languageTag) {
+    activeLocaleReference.set(Locale.forLanguageTag(languageTag));
+    AdminUserNotificationsSection adminNotificationsSection =
+        createAndActivateAdminNotificationsSection();
+    Target firstRecipient = new Target(2L, "Ada Example", "ada@example.com");
+    Target secondRecipient = new Target(3L, "Toni Example", "toni@example.com");
+    Sent firstMessage = new Sent(1L, "First", "Body", Instant.now(), 3);
+    Sent secondMessage = new Sent(2L, "Second", "Body", Instant.now(), 1);
+    when(userNotificationService.sent(mockHttpSession, 0, 5))
+        .thenReturn(new PageImpl<>(List.of(firstMessage, secondMessage)));
+    when(userNotificationService.sentRecipients(mockHttpSession, List.of(1L, 2L)))
+        .thenReturn(Map.of(1L, List.of(firstRecipient, secondRecipient)));
+    adminNotificationsSection.activate();
+    List<NotificationRecipientPopover> recipientPopovers =
+        streamComponentTree(adminNotificationsSection)
+            .filter(NotificationRecipientPopover.class::isInstance)
+            .map(NotificationRecipientPopover.class::cast)
+            .toList();
+
+    assertEquals(2, recipientPopovers.size());
+    NotificationRecipientPopover firstPopover = recipientPopovers.getFirst();
+    NotificationRecipientPopover secondPopover = recipientPopovers.getLast();
+    assertNotEquals(firstPopover.getId(), secondPopover.getId());
+    AvatarGroup avatarGroup = assertInstanceOf(AvatarGroup.class, firstPopover.getTarget());
+
+    activateRecipientPopoverTrigger(avatarGroup.getElement());
+    assertTrue(firstPopover.isOpened());
+    assertFalse(secondPopover.isOpened());
+    assertTrue(
+        streamComponentTree(firstPopover)
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .anyMatch(span ->
+                span.getText().equals(messageProperties.getNotificationsHistoryRecipients(3))));
+    assertTrue(
+        streamComponentTree(firstPopover)
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .anyMatch(span ->
+                span.getText()
+                    .equals(messageProperties.getNotificationsHistoryRecipientsUnavailable(1))));
+
+    TextField searchTextField = readComponentField(firstPopover, "searchTextField");
+    VirtualList<Target> recipientVirtualList =
+        readComponentField(firstPopover, "recipientVirtualList");
+    searchTextField.setValue("toni@example.com");
+    assertEquals(
+        List.of(secondRecipient),
+        recipientVirtualList.getDataProvider().fetch(new Query<>()).toList());
+
+    Button unavailableButton = assertInstanceOf(Button.class, secondPopover.getTarget());
+    assertEquals(
+        messageProperties.getNotificationsHistoryRecipients(1), unavailableButton.getText());
+    TextField unavailableSearch = readComponentField(secondPopover, "searchTextField");
+    assertFalse(unavailableSearch.getParent().orElseThrow().isVisible());
+    firstPopover.close();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"de", "en"})
   void sentHistoryExpandsMessagesIndependentlyAndPaginates(String languageTag) {
     activeLocaleReference.set(Locale.forLanguageTag(languageTag));
     AdminUserNotificationsSection adminNotificationsSection =
@@ -2632,10 +2694,10 @@ class UserNotificationsUiTest {
             .filter(Details.class::isInstance)
             .map(Details.class::cast)
             .toList();
-    List<Button> historyToggleButtons =
+    List<DetailsToggleButton> historyToggleButtons =
         streamComponentTree(sentNotificationHistoryDiv)
-            .filter(Button.class::isInstance)
-            .map(Button.class::cast)
+            .filter(DetailsToggleButton.class::isInstance)
+            .map(DetailsToggleButton.class::cast)
             .toList();
 
     assertEquals(2, sentMessageDetails.size());

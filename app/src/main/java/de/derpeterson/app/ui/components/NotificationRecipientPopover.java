@@ -1,5 +1,6 @@
 package de.derpeterson.app.ui.components;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.AvatarGroup;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -22,7 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Vollständige, durchsuchbare Empfängerliste für die freigegebene Avatar-Vorschau. */
+/** Durchsuchbare Empfängerliste für die Vorschau und die eigene Versandhistorie. */
 @JsModule("./notification-recipient-popover.js")
 public class NotificationRecipientPopover extends Popover {
   private static final int MAX_VISIBLE_RECIPIENTS = 5;
@@ -42,20 +43,55 @@ public class NotificationRecipientPopover extends Popover {
       AvatarGroup recipientAvatarGroup,
       List<Target> recipientTargets,
       MessageProperties messageProperties) {
-    List<Target> reviewedRecipientTargets = List.copyOf(recipientTargets);
-    setId("admin-notifications-preview-recipients");
+    this(
+        recipientAvatarGroup,
+        recipientTargets,
+        messageProperties,
+        "admin-notifications-preview-recipients",
+        messageProperties.getNotificationsRecipients(),
+        messageProperties.getNotificationsRecipientDescription());
+    searchTextField.setId("admin-notifications-recipient-search");
+    recipientVirtualList.setId("admin-notifications-recipient-list");
+  }
+
+  public NotificationRecipientPopover(
+      Component trigger,
+      List<Target> recipientTargets,
+      int originalRecipientCount,
+      String popoverId,
+      MessageProperties messageProperties) {
+    this(
+        trigger,
+        recipientTargets,
+        messageProperties,
+        popoverId,
+        messageProperties.getNotificationsHistoryRecipients(originalRecipientCount),
+        originalRecipientCount > recipientTargets.size()
+            ? messageProperties.getNotificationsHistoryRecipientsUnavailable(
+                originalRecipientCount - recipientTargets.size())
+            : "");
+  }
+
+  private NotificationRecipientPopover(
+      Component trigger,
+      List<Target> recipientTargets,
+      MessageProperties messageProperties,
+      String popoverId,
+      String heading,
+      String description) {
+    List<Target> availableRecipientTargets = List.copyOf(recipientTargets);
+    setId(popoverId);
     addClassNames("cosmos-recipient-popover", "cosmos-theme", CosmosCssClasses.REFERENCE_OVERLAY);
     addThemeName("cosmos");
-    setTarget(recipientAvatarGroup);
-    setOpenOnClick(false);
+    setTarget(trigger);
+    setOpenOnClick(!(trigger instanceof AvatarGroup));
     setOpenOnFocus(false);
     setOpenOnHover(false);
     setAutofocus(true);
     setModal(true, false);
     setAriaRole("dialog");
-    setAriaLabel(messageProperties.getNotificationsRecipients());
+    setAriaLabel(heading);
 
-    searchTextField.setId("admin-notifications-recipient-search");
     searchTextField.setPlaceholder(messageProperties.getNotificationsRecipientSearch());
     searchTextField.setAriaLabel(messageProperties.getNotificationsRecipientSearch());
     searchTextField.setClearButtonVisible(true);
@@ -64,16 +100,17 @@ public class NotificationRecipientPopover extends Popover {
     searchTextField.setAutofocus(true);
     searchTextField.setPrefixComponent(AppIcon.SEARCH.create());
 
-    configureRecipientList(reviewedRecipientTargets, messageProperties);
+    configureRecipientList(availableRecipientTargets, messageProperties);
 
     Button closeButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> close());
     closeButton.addThemeVariants(ButtonVariant.TERTIARY);
     closeButton.addClassNames("cosmos-overlay-close", CosmosCssClasses.INLINE_BUTTON);
     closeButton.setAriaLabel(messageProperties.getNotificationsClose());
-    Span headingSpan = new Span(messageProperties.getNotificationsRecipients());
+    Span headingSpan = new Span(heading);
     headingSpan.addClassName(CosmosCssClasses.PANEL_TITLE);
-    Span descriptionSpan = new Span(messageProperties.getNotificationsRecipientDescription());
+    Span descriptionSpan = new Span(description);
     descriptionSpan.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
+    descriptionSpan.setVisible(!description.isEmpty());
     VerticalLayout headingCopyLayout = new VerticalLayout(headingSpan, descriptionSpan);
     headingCopyLayout.setPadding(false);
     headingCopyLayout.setSpacing(false);
@@ -93,18 +130,20 @@ public class NotificationRecipientPopover extends Popover {
     contentLayout.setPadding(false);
     contentLayout.setSpacing(false);
     contentLayout.addClassName("cosmos-recipient-content");
+    contentLayout.setVisible(!availableRecipientTargets.isEmpty());
     VerticalLayout popoverLayout = new VerticalLayout(headingLayout, contentLayout);
     popoverLayout.setPadding(false);
     popoverLayout.setSpacing(false);
     popoverLayout.setWidth(null);
     popoverLayout.addClassName("cosmos-recipient-layout");
     add(popoverLayout);
-    configureAvatarTrigger(recipientAvatarGroup, messageProperties);
+    if (trigger instanceof AvatarGroup recipientAvatarGroup) {
+      configureAvatarTrigger(recipientAvatarGroup, messageProperties);
+    }
   }
 
   private void configureRecipientList(
       List<Target> reviewedRecipientTargets, MessageProperties messageProperties) {
-    recipientVirtualList.setId("admin-notifications-recipient-list");
     recipientVirtualList.addClassName("cosmos-recipient-list");
     recipientVirtualList
         .getElement()

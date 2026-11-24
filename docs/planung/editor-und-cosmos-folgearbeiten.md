@@ -26,7 +26,11 @@ folgen Markdown-Syntax und eingebettetes HTML in der Quellansicht.
 
 ## 3. Empfängerliste gesendeter Benachrichtigungen
 
-Stand **Umfang abgestimmt, Umsetzung und Sichtung offen**.
+Stand **Umgesetzt, gemeinsame Sichtung offen**. Die JUnit-Prüfungen
+decken den wiederverwendeten Suchdialog auf Deutsch und Englisch, die
+Zuordnung je Mitteilung und den Umgang mit umbenannten, gelöschten und
+fremden Konten ab. Der [Browser-Nachtest](../testbedarf.md#browser-tests)
+steht aus.
 
 - In „Eigene gesendete Benachrichtigungen“ die bisherige Empfängerzahl
   durch eine kompakte Avatargruppe mit zwei oder drei Avataren und

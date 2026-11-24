@@ -68,6 +68,28 @@ public interface UserNotificationRecipientRepository
     UserNotificationRelevance getRelevance();
   }
 
+  interface SentRecipientRow {
+    Long getNotificationId();
+
+    Long getUserId();
+
+    String getName();
+
+    String getEmail();
+  }
+
+  @Query(
+      """
+      select m.id as notificationId, u.id as userId,
+        concat(u.firstName, ' ', u.lastName) as name, u.email as email
+      from UserNotificationRecipientEntity r join r.notification m join r.user u
+      where m.sender.id = :senderId and m.id in :notificationIds
+        and (:cutoff is null or m.createdAt >= :cutoff)
+      order by lower(u.firstName), lower(u.lastName), lower(u.email), u.id
+      """)
+  List<SentRecipientRow> sentRecipients(
+      Long senderId, Collection<Long> notificationIds, Instant cutoff);
+
   // Skalare Projektionen sehen Bulk-Leseupdates auch bei bereits verwalteten Empfangseinträgen.
   @Query(
       "select r.id as id, m.type as type, m.title as title, m.body as body, m.bodyHtml as bodyHtml, m.supportTicketNumber as supportTicketNumber, m.createdAt as createdAt, r.readAt as readAt, r.relevance as relevance from UserNotificationRecipientEntity r join r.notification m where r.user.id = :owner and r.dismissedAt is null and (:cutoff is null or m.createdAt >= :cutoff) and (:read is null or (:read = true and r.readAt is not null) or (:read = false and r.readAt is null and r.relevance = de.derpeterson.app.model.enums.UserNotificationRelevance.ACTIVE)) order by m.createdAt desc, r.id desc")
