@@ -42,6 +42,10 @@ class AppIconResourceTest {
             assertEquals("currentColor", svgElement.getAttribute("stroke"), appIcon.name());
             assertEquals("2", svgElement.getAttribute("stroke-width"), appIcon.name());
           }
+          case "hugerte" -> {
+            assertEquals("0 0 24 24", svgElement.getAttribute("viewBox"), appIcon.name());
+            assertEquals("currentColor", svgElement.getAttribute("fill"), appIcon.name());
+          }
           case "material-symbols" -> {
             assertEquals("0 -960 960 960", svgElement.getAttribute("viewBox"), appIcon.name());
             Element pathElement = (Element) svgElement.getElementsByTagName("path").item(0);
@@ -76,6 +80,12 @@ class AppIconResourceTest {
       String licenseText = new String(resourceInputStream.readAllBytes(), StandardCharsets.UTF_8);
 
       assertTrue(licenseText.contains("Apache License"));
+    }
+
+    try (InputStream resourceInputStream = openClasspathResource("icons/hugerte/LICENSE")) {
+      String licenseText = new String(resourceInputStream.readAllBytes(), StandardCharsets.UTF_8);
+      assertTrue(licenseText.contains("MIT License"));
+      assertTrue(licenseText.contains("HugeRTE"));
     }
   }
 
