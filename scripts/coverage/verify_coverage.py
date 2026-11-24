@@ -9,6 +9,7 @@ from pathlib import Path
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 MODULES = ("app", "shared", "browser-tests")
 APP_SONAR_SOURCES = (
+    "pom.xml",
     "src/main/java",
     "src/main/frontend",
     "src/main/resources/META-INF/resources/custom-theme",

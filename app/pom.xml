@@ -355,7 +355,7 @@
             <id>coverage</id>
             <!-- app erbt den Boot-Parent, daher denselben Berichtspfad ausdrücklich setzen. -->
             <properties>
-                <sonar.sources>src/main/java,src/main/frontend,src/main/resources/META-INF/resources/custom-theme</sonar.sources>
+                <sonar.sources>pom.xml,src/main/java,src/main/frontend,src/main/resources/META-INF/resources/custom-theme</sonar.sources>
                 <sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/coverage-report/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
             </properties>
             <build>

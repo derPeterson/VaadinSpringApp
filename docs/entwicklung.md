@@ -391,7 +391,7 @@ Die Root-POM legt den bestehenden Sonar-Projektkey `vaadin-spring-app` fest.
 Der Maven-Scanner übernimmt die Java-Quell-/Testverzeichnisse, Klassen und
 Abhängigkeiten aus den Modulen. Keine globalen `sonar.sources`-/`sonar.tests`-
 Listen oder neuen Quell-/Coverage-Ausschlüsse setzen. Das App-Modul ergänzt im
-Profil `coverage` seine Java-Quellen um `app/src/main/frontend` und das eigene
+Profil `coverage` seine POM und Java-Quellen um `app/src/main/frontend` und das eigene
 Cosmos-Theme unter `app/src/main/resources/META-INF/resources/custom-theme`.
 Ausgaben des Builds und Abhängigkeiten liegen außerhalb dieser Verzeichnisse.
 Die Versionsverwaltung ignoriert zusätzlich den generierten Vaadin-Ordner innerhalb

@@ -56,7 +56,7 @@ class CoverageVerificationTest(unittest.TestCase):
                 element(
                     properties,
                     "sonar.sources",
-                    "src/main/java,src/main/frontend,src/main/resources/META-INF/resources/custom-theme",
+                    "pom.xml,src/main/java,src/main/frontend,src/main/resources/META-INF/resources/custom-theme",
                 )
             element(
                 properties, "sonar.coverage.jacoco.xmlReportPaths", str(self.report)
