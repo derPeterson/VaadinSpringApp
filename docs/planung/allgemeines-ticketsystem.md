@@ -261,5 +261,8 @@ als erstes Arbeitspaket verlinkt.
   bestandenen Fällen auf Deutsch und Englisch geprüft.
 - [x] Wartung einschließlich sichtbarem SMTP-Status in `maintenance`
   mit je 9 von 9 bestandenen Fällen auf Deutsch und Englisch geprüft.
-- [ ] Aktivitätsfilter und Postfachabläufe gemäß [Testbedarf](../testbedarf.md)
-  auf Deutsch und Englisch prüfen.
+- [x] Versand und Postfach einschließlich `NOTIFY-03` und `NOTIFY-04`
+  in `notifications` mit je 10 von 10 Fällen auf Deutsch und Englisch geprüft.
+- [x] Aktivitätsfilter in `user-filters` mit je 6 von 6 Fällen auf Deutsch
+  und Englisch geprüft. Die Tests bedienen den nativen Auslöser und lesen den
+  Zeitstempel am geöffneten Popover.

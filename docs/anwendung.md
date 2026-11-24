@@ -312,7 +312,7 @@ Persönliches Entfernen löscht keine Nachweise oder Hinweise anderer Empfänger
 Mitteilungen, Wiederherstellungsanfragen und Ticketantworten unterstützen direkte
 Textformatierung. Die Werkzeugleiste bietet Überschriften, Fett, Kursiv,
 Unterstreichen, Durchstreichen, Monospace, Listen, Ausrichtung, Links, Tabellen,
-Zitate, Codeblöcke, Rückgängig, Wiederholen und das Entfernen der Formatierung.
+Zitate, Rückgängig, Wiederholen und das Entfernen der Formatierung.
 Das Info-Symbol öffnet die seitliche Formatierungs- und Tastaturhilfe. Der
 Codeblock lässt sich direkt im Editor schreiben. Drei Backticks am Absatzanfang
 mit anschließender Eingabetaste starten einen Codeblock, optional mit Sprache
@@ -323,6 +323,8 @@ In der gemeinsamen Editor-Fußleiste führt „Markdown“ zur bearbeitbaren
 Quellansicht und „Formatiert“ zur visuellen Darstellung. Unterstützte Formatierungen
 ohne eindeutige Markdown-Schreibweise stehen in der Quellansicht als HTML.
 Die Textausrichtung verwendet dort `class="left"`, `class="center"` oder `class="right"`.
+Einfache Tabellen mit Kopfzeile haben eine Markdown-Schreibweise. Tabellen ohne
+Kopfzeile oder mit verbundenen Zellen bleiben in der Quellansicht als HTML.
 Das Absatzmenü bietet Überschriften der Ebenen 1 bis 6. In der Markdown-Ansicht
 entsprechen sie `#` bis `######`. Ein Leerzeichen trennt die Rauten vom Titel.
 Im Linkdialog erzeugt eine Nummer wie `#10001` einen Vorgangsverweis. In beiden
@@ -365,6 +367,8 @@ Authenticator zurück und gibt keinen gesperrten Kontozugriff frei.
 auch mit mehreren gleichzeitig offenen Tickets verwalten. Eigentümer können
 ihre eigenen Tickets lesen, beantworten und schließen. Die Administration
 übernimmt und bearbeitet sie mit den bestehenden Rechte- und Versionsprüfungen.
+Tickets, Antworten und Lesestände stehen in eigenen Tabellen. Die Glocke und
+das Postfach beziehen ihre Hinweise weiterhin aus den Benachrichtigungen.
 Die Wiederherstellungsgrenzen und die Funktion zum Senden einer 2FA-Anleitung
 gelten für Wiederherstellungstickets. Die neue Eingabeoberfläche für allgemeinen
 Support ist noch offen.

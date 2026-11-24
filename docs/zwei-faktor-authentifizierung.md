@@ -340,9 +340,10 @@ der jeweiligen Ansicht sichtbar sind.
 
 #### Administrative Bearbeitung und interne Vermerke
 
-Die Administration bündelt die Bearbeitung unter „Tickets“. Die Tabs „Alle
-Tickets“ und „Wiederherstellung“ verwenden die vorhandene Ticketart. Weitere
-Ticketarten sind noch nicht eingerichtet. Auf breiten Fenstern bleiben Liste
+Die Administration bündelt die Bearbeitung unter „Tickets“. „Alle Tickets“
+umfasst allgemeine Tickets und Wiederherstellungsanfragen. Der Tab
+„Wiederherstellung“ filtert nach Wiederherstellungsanfragen. Allgemeine Tickets
+können über das Backend angelegt werden. Auf breiten Fenstern bleiben Liste
 und Nachrichtenverlauf nebeneinander sichtbar. Schmale Fenster ordnen sie
 untereinander an. Der Verlauf nutzt dieselben Sprechblasen wie die Benutzerhilfe
 und kennzeichnet interne Vermerke separat.
