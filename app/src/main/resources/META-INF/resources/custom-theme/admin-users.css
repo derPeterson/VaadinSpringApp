@@ -71,8 +71,12 @@
 }
 
 .cosmos-admin vaadin-button.admin-user-activity-trigger {
-    color: inherit;
+    color: var(--cosmos-label-color);
     font: inherit;
+}
+
+.cosmos-admin vaadin-button.admin-user-activity-trigger:hover:not([disabled]) {
+    color: var(--cosmos-heading-color);
 }
 
 vaadin-button.admin-user-activity-trigger::part(label) {

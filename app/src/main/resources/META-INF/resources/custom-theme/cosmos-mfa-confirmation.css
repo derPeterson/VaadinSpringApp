@@ -92,19 +92,17 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
 #two-factor-login-help::part(content) {
     padding: 0;
 }
-.two-factor-login-help-toggle {
-    width: 100%;
-}
-.two-factor-login-help-toggle::part(prefix) {
-    flex: 1;
-    min-width: 0;
-    text-align: start;
-    white-space: normal;
+.two-factor-login-help-header {
+    gap: var(--cosmos-space-m);
+    justify-content: space-between;
 }
 .two-factor-login-help-topic {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--cosmos-space-s);
+    min-width: 0;
+    color: var(--cosmos-text-color);
+    font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }
 .two-factor-login-help-topic > vaadin-icon {
     flex: none;

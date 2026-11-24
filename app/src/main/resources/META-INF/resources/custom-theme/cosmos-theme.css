@@ -785,6 +785,20 @@ vaadin-notification-card[theme~="cosmos"] .cosmos-notification-message {
     color: var(--cosmos-text-color);
     font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-s) var(--cosmos-font-family);
 }
+vaadin-button.two-factor-details-toggle:is(
+        #two-factor-login-help-toggle,
+        #two-factor-recovery-toggle,
+        #admin-user-sign-in-toggle,
+        .cosmos-notification-sent-toggle,
+        .support-instruction-toggle
+    ) {
+    color: var(--cosmos-label-color);
+
+    &:hover:not([disabled]) {
+        background: transparent;
+        color: var(--cosmos-heading-color);
+    }
+}
 :is(.two-factor-details-toggle, .cosmos-notification-compose-details-toggle, .cosmos-notification-sent-toggle)::before,
 :is(.two-factor-details-toggle, .cosmos-notification-compose-details-toggle, .cosmos-notification-sent-toggle)::after {
     display: none;

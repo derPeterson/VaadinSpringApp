@@ -761,7 +761,11 @@ class TwoFactorFlowViewTest {
     assertEquals(2, alternatives.getContent().findFirst().orElseThrow().getChildren().count());
     Button toggle =
         assertInstanceOf(Button.class, find(twoFactorView, "two-factor-login-help-toggle"));
+    Span topic = assertInstanceOf(Span.class, find(twoFactorView, "two-factor-login-help-topic"));
 
+    assertSame(toggle.getParent().orElseThrow(), topic.getParent().orElseThrow());
+    assertEquals(
+        topic.getId().orElseThrow(), alternatives.getElement().getAttribute("aria-labelledby"));
     assertEquals(AppIcon.ANGLE_RIGHT.getSource(), ((SvgIcon) toggle.getIcon()).getSrc());
     toggle.click();
 

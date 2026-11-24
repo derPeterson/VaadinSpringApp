@@ -412,6 +412,9 @@ Inputs auf Breite null reduzieren.
 Details-Schalter bleiben bei Hover und Klick ohne zusätzliche Fläche. Handzeiger,
 Pfeilwechsel, `aria-controls`, `aria-expanded` und Tastaturfokus bleiben erhalten.
 `DetailsToggleButton` vermittelt den Zustand der nativen `Details`.
+Die fünf mit „Details“ beschrifteten Schalter verwenden in `cosmos-theme.css`
+Blaugrau für die Schrift und Weiß beim Überfahren. Der Pfeil behält seine
+Cosmos-Akzentfarbe.
 
 `PortalConfirmationDialog`, die Sammel-Lesebestätigung und administrative
 Benutzerlöschung verwenden `ConfirmDialog`. Formular-/Identitätsdialoge bleiben `Dialog`s.

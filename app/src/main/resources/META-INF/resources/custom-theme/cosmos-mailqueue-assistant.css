@@ -133,12 +133,15 @@
     --vaadin-details-summary-gap: var(--cosmos-space-m);
     --vaadin-details-summary-height: auto;
     --vaadin-details-summary-padding: var(--cosmos-space-m) var(--cosmos-space-l);
-    --vaadin-details-summary-text-color: var(--cosmos-heading-color);
+    --vaadin-details-summary-text-color: var(--cosmos-label-color);
     min-width: 0;
     border: var(--cosmos-border-width) solid var(--cosmos-card-border);
     border-radius: var(--cosmos-card-radius);
     background: var(--cosmos-card-background);
     font-weight: var(--cosmos-font-weight-semibold);
+}
+.admin-queue-cleanup-history-details > vaadin-details-summary:hover:not([disabled]) {
+    --vaadin-details-summary-text-color: var(--cosmos-heading-color);
 }
 .admin-queue-cleanup-history-details > vaadin-details-summary::part(toggle) {
     --vaadin-icon-size: var(--cosmos-icon-size-s);

@@ -309,9 +309,12 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-provider-settings .provider-hel
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--cosmos-text-color);
+    color: var(--cosmos-label-color);
     font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-tight) var(--cosmos-font-family);
     text-decoration: none;
+}
+.cosmos-provider-settings a.provider-console-link:hover {
+    color: var(--cosmos-heading-color);
 }
 .cosmos-provider-settings a.provider-console-link > vaadin-icon {
     width: 16px;

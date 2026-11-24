@@ -3,8 +3,10 @@
 Stand **Pakete 1 bis 3 umgesetzt, gemeinsame Sichtung offen**. Arbeitsbranch ist
 `feature/editor-und-cosmos-folgearbeiten` auf Basis von Release 0.4.0
 mit anschließendem Snapshot. Die gezielten Browserprüfungen sind im
-[Testbedarf](../testbedarf.md#browser-tests) erfasst. Punkte 4 und 5
-stehen zur gemeinsamen Besprechung aus.
+[Testbedarf](../testbedarf.md#browser-tests) erfasst. Punkt 4 hält die
+umgesetzten Hover-Anpassungen und die offene Designfrage zur
+Glockenvorschau fest. Die Projektskills stehen zur gemeinsamen
+Besprechung aus.
 
 ## 1. Bilder im Editor
 
@@ -48,15 +50,49 @@ steht aus.
 
 ## 4. Buttons und Beschriftungen
 
-Stand **Für die gemeinsame Sichtung zurückgestellt**. Der Benutzer sammelt
-zuerst konkrete Stellen in Portal und Administration. Danach besprechen
-und bearbeiten wir sie einzeln.
+Stand **Besprochene Hover-Anpassungen umgesetzt, Designfrage zur
+Glockenvorschau vorgemerkt**.
 
-- Je nach Stelle Schrift, Beschriftung, Iconposition oder Bedienzustände
-  gemeinsam prüfen.
-- Pro Stelle den Kontext und den passenden bestehenden Cosmos-Standard benennen.
-  Beabsichtigte Varianten mit ihrem Zweck festhalten.
-- Vorschläge für DE und EN sowie Desktop und Smartphone gemeinsam sichten.
+- **Details-Schalter.** In der Zwei-Faktor-Anmeldung öffnet allein
+  „Details“ den Bereich „Zugangsprobleme und Alternativen“. Wie bei den
+  Ersatzcodes stehen Icon und Titel separat in der Zeile. Alle fünf
+  beschrifteten Details-Schalter verwenden Blaugrau mit Weiß beim
+  Überfahren. Dazu gehören auch „Anmeldung“ im Dialog „Benutzer bearbeiten“,
+  gesendete Benachrichtigungen und die Wiederherstellungsanleitung im
+  Ticketverlauf.
+- **Aufklappzeilen.** In der E-Mail-Queue wird „Bereinigungsverlauf“ heller.
+  Unter „Was ist neu?“ hellt beim Überfahren der Titel einer früheren
+  Version vor dem ersten Trennpunkt auf. Version und Datum behalten dabei
+  Farbe und Position.
+- **Textaktionen in der Administration.** „SMTP-Einstellungen“ im
+  E-Mail-Test, „Anbieter-Verwaltung öffnen“ bei Google und Microsoft sowie
+  der Zeitpunkt unter „Letzte Aktivität“ wechseln von Blaugrau zu Weiß.
+  Der Zeitpunkt behält seine gepunktete Unterstreichung.
+- **Wiederherstellung und Authenticator.** „Hilfe zur Wiederherstellung“
+  in der Sicherheitsbestätigung verwendet bereits den helleren Text-Hover.
+  Die Links zu Google Authenticator, Microsoft Authenticator und 2fast
+  verwenden ihn ebenfalls. Die gerahmten Zurück-Aktionen beim
+  Wiederherstellen behalten ihren bestehenden Button-Stil.
+- **Anmeldung und Registrierung.** „Jetzt registrieren“, „Passwort
+  vergessen?“ und „Anmelden“ zeigen beim Überfahren eine Unterstreichung
+  und den Handzeiger. Ihre Schrift bleibt blau.
+- **Benutzermenü.** „Startseite“ wechselt von Blaugrau zu Weiß.
+  „Abmelden“ wechselt von Hellrot zu einem kräftigeren Rot.
+
+Die CSS-Prüfungen bestanden. Für den geänderten Aufbau der
+Zwei-Faktor-Anmeldung bestanden 99 JUnit-Tests. Die Sichtprüfung erfolgt
+im Browser.
+
+**Offen für eine spätere Designbesprechung.** In der Vorschau über die
+Benachrichtigungsglocke öffnet ein Klick auf die Karte bereits die
+Nachricht. Der Titel ist zusätzlich ein Button, wirkt aber wie ein Teil
+der Karte. Gemeinsam festlegen, wie die Karte als durchgehende
+Öffnen-Aktion erkennbar wird, der Titel optisch zur Karte gehört und
+Tastaturfokus und Einzelaktionen verständlich bleiben. Der aktuelle Stand
+dieser Vorschau bleibt bis zur Besprechung bestehen.
+
+Bildanhänge und weitere Editor-Aktionen gehören zur Sichtung der
+Editor-Pakete 1 und 2.
 
 ## 5. Projektskills
 

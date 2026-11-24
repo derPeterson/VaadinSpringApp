@@ -485,6 +485,7 @@ public final class TwoFactorView extends VerticalLayout
         new Span(
             AppIcon.QUESTION_CIRCLE.create(),
             new Span(messageProperties.getTwoFactorLoginHelpTitle()));
+    loginHelpTopicSpan.setId("two-factor-login-help-topic");
     loginHelpTopicSpan.addClassName("two-factor-login-help-topic");
     VerticalLayout loginHelpLinksLayout =
         new VerticalLayout(
@@ -499,15 +500,23 @@ public final class TwoFactorView extends VerticalLayout
     Details loginHelpDetails = new Details("", loginHelpLinksLayout);
     loginHelpDetails.setId("two-factor-login-help");
     loginHelpDetails.setWidthFull();
+    loginHelpDetails
+        .getElement()
+        .setAttribute(ARIA_LABELLED_BY, loginHelpTopicSpan.getId().orElseThrow());
     Button loginHelpToggleButton =
         buildDetailsToggleButton(
             loginHelpDetails,
             "two-factor-login-help-toggle",
             messageProperties.getTwoFactorLoginHelpTitle());
-    loginHelpToggleButton.setPrefixComponent(loginHelpTopicSpan);
-    loginHelpToggleButton.addClassName("two-factor-login-help-toggle");
 
-    additionalStepActionsDiv.add(loginHelpToggleButton, loginHelpDetails);
+    HorizontalLayout loginHelpHeaderLayout =
+        new HorizontalLayout(loginHelpTopicSpan, loginHelpToggleButton);
+    loginHelpHeaderLayout.setPadding(false);
+    loginHelpHeaderLayout.setSpacing(false);
+    loginHelpHeaderLayout.setWidthFull();
+    loginHelpHeaderLayout.setAlignItems(Alignment.CENTER);
+    loginHelpHeaderLayout.addClassName("two-factor-login-help-header");
+    additionalStepActionsDiv.add(loginHelpHeaderLayout, loginHelpDetails);
   }
 
   private HorizontalLayout buildLoginHelpRowLayout(

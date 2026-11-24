@@ -328,6 +328,10 @@
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-relaxed) var(--cosmos-font-family);
     text-decoration: none;
 }
+.cosmos-reference-public :is(.public-panel-footer .cosmos-form-links, .public-panel-body .cosmos-forgot) > a:hover {
+    cursor: var(--vaadin-clickable-cursor);
+    text-decoration: underline;
+}
 /* Öffentliche Registrierung: dieselbe Bildschirmgrenze und dieselben Feldabstände. */
 .cosmos-reference-public vaadin-form-layout.public-registration-form {
     --vaadin-form-layout-column-spacing: 20px;

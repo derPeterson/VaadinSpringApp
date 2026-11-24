@@ -1767,8 +1767,11 @@ vaadin-app-layout.cosmos-reference-admin a.admin-smtp-link {
     border-radius: 8px;
     background: transparent;
     text-decoration: none;
-    color: var(--cosmos-text-color);
+    color: var(--cosmos-label-color);
     font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-tight) var(--cosmos-font-family);
+}
+vaadin-app-layout.cosmos-reference-admin a.admin-smtp-link:hover {
+    color: var(--cosmos-heading-color);
 }
 vaadin-app-layout.cosmos-reference-admin a.admin-smtp-link > vaadin-icon {
     width: 16px;

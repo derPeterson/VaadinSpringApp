@@ -223,9 +223,17 @@
 }
 
 .cosmos-news-view .cosmos-news-archive-release-title {
+    color: var(--cosmos-label-color);
     font-size: var(--cosmos-font-size-2xl);
     font-weight: var(--cosmos-font-weight-semibold);
     line-height: var(--cosmos-line-height-l);
+}
+
+.cosmos-news-view
+    .cosmos-news-archive-entry
+    > vaadin-details-summary:hover:not([disabled])
+    .cosmos-news-archive-release-title {
+    color: var(--cosmos-heading-color);
 }
 
 .cosmos-news-view .cosmos-news-archive-summary vaadin-badge.cosmos-panel-meta {

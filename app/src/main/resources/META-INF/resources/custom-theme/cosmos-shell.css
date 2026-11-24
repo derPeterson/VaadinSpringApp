@@ -1284,9 +1284,6 @@ vaadin-badge:is(.account-summary-presence, .portal-menu-presence) {
     background: var(--cosmos-hover-background);
     border-color: color-mix(in srgb, var(--cosmos-color-white) 22%, transparent);
 }
-.cosmos-reference-overlay .portal-menu-logout > vaadin-icon {
-    color: inherit;
-}
 .portal-menu-section {
     color: var(--cosmos-primary-text-color);
     font: 600 var(--cosmos-font-size-2xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
@@ -1630,6 +1627,19 @@ cosmos-profile-identity[data-stacked] .cosmos-profile-identity-badges {
     padding: 0 var(--cosmos-space-m);
     border: 0;
     background: transparent;
+    color: var(--cosmos-label-color);
+}
+.cosmos-reference-overlay .portal-menu-footer > vaadin-button.portal-menu-action:hover:not([disabled]) {
+    background: transparent;
+    color: var(--cosmos-heading-color);
+}
+.cosmos-reference-overlay .portal-menu-footer > vaadin-button.portal-menu-action.portal-menu-logout {
+    margin-inline-start: auto;
+    color: var(--cosmos-error-text-color);
+}
+.cosmos-reference-overlay .portal-menu-footer > vaadin-button.portal-menu-logout:hover:not([disabled]),
+.cosmos-reference-overlay .portal-menu-footer > vaadin-button.portal-menu-logout > vaadin-icon {
+    color: var(--cosmos-error-color);
 }
 
 /* Die Avatar-Statusauswahl bleibt nativ, erhält aber kompakte Referenzoptionen. */
@@ -1709,11 +1719,6 @@ vaadin-select[theme~="cosmos-reference"][theme~="cosmos-status"] {
 
 vaadin-select[theme~="cosmos-reference"][theme~="cosmos-status"] vaadin-select-list-box {
     display: block;
-}
-
-.cosmos-reference-overlay .portal-menu-footer > vaadin-button.portal-menu-action.portal-menu-logout {
-    color: var(--cosmos-error-color);
-    margin-inline-start: auto;
 }
 
 .portal-menu-language-label {
