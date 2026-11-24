@@ -322,10 +322,13 @@ Das Verkleinern-Symbol führt vom Vollbild zum Formular mit demselben Entwurf zu
 In der gemeinsamen Editor-Fußleiste führt „Markdown“ zur bearbeitbaren
 Quellansicht und „Formatiert“ zur visuellen Darstellung. Unterstützte Formatierungen
 ohne eindeutige Markdown-Schreibweise stehen in der Quellansicht als HTML.
-Im Linkdialog erzeugt eine Nummer wie `#10001` einen Vorgangsverweis. Direkt
-beim Tippen geht das mit `[#10001]` oder mit eigener Beschriftung wie
-`[Ticketdetails](#10001)`. Berechtigte Administratoren öffnen ihn im vorhandenen
-Ticketsystem. In anderen Ansichten bleibt der Verweis als Text lesbar. Die
+Die Textausrichtung verwendet dort `class="left"`, `class="center"` oder `class="right"`.
+Das Absatzmenü bietet Überschriften der Ebenen 1 bis 6. In der Markdown-Ansicht
+entsprechen sie `#` bis `######`. Ein Leerzeichen trennt die Rauten vom Titel.
+Im Linkdialog erzeugt eine Nummer wie `#10001` einen Vorgangsverweis. In beiden
+Schreibansichten lässt er sich als `[#10001](#10001)` oder mit eigener Beschriftung
+als `[Ticketdetails](#10001)` eingeben. Berechtigte Administratoren öffnen ihn
+im vorhandenen Ticketsystem. In anderen Ansichten bleibt der Verweis als Text lesbar. Die
 Längenbegrenzung zählt den sichtbaren Text. Vorschau, Verlauf und Postfachdetails
 verwenden die erlaubten Formatierungen.
 Eingebettete Bilder und Anhänge gehören bislang

@@ -104,7 +104,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.editDraft().click();
     Locator message = compose.body();
     message.fill("");
-    message.pressSequentially("[#10001] weiter");
+    message.pressSequentially("[#10001](#10001) weiter");
     assertThat(message.locator("a")).hasText("#10001");
     assertThat(message).hasText("#10001 weiter");
     message.press("Control+k");

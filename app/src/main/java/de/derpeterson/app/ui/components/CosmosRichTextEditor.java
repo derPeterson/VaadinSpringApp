@@ -324,13 +324,21 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configure("elementpath", false);
     editor.configureResize(ResizeDirection.VERTICALLY);
     editor.configure("plugins", "lists", "link", "table", "cosmoseditortools");
+    editor.configure("table_grid", true);
+    editor.configure("table_resize_bars", false);
+    editor.configure("object_resizing", false);
+    editor.configure(
+        "table_toolbar",
+        "tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol");
     editor.configure(
         "toolbar",
         "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosfullscreen cosmosformathelp",
         "bullist numlist | alignleft aligncenter alignright | link table | blockquote");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");
-    editor.configure("block_formats", "Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4");
+    editor.configure(
+        "block_formats",
+        "Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6");
     editor.configure("branding", false);
     editor.configure("promotion", false);
     editor.configure("convert_urls", false);

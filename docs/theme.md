@@ -985,20 +985,22 @@ Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger 
 Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
 HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
 äußeren Fokusrahmen. Werkzeug-Icons sind grau und beim Überfahren, bei
-Tastaturfokus oder aktiver Formatierung blau. Der Werkzeughintergrund bleibt
-gleich und der Tastaturfokus sichtbar.
+Tastaturfokus oder aktiver Formatierung blau. Die Buttons der festen
+Werkzeugleisten verwenden beim Überfahren, Drücken und bei aktiver Formatierung
+die dezente Cosmos-Hoverfläche. Der Tastaturfokus hat einen eigenen Rahmen.
 Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
 bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
 Formatierungshilfe im `AdminSidePanelDialog` der Konfiguration. Die Code- und
 Tastenbeispiele verwenden die Cosmos-Monospace-Schrift. Das mehrzeilige
 Codeblock-Beispiel steht kompakt rechts neben seiner oben ausgerichteten
-Beschriftung. Linkbeispiele stehen unter ihrer Beschriftung. Der Linkdialog
+Beschriftung. Der Hinweis steht darunter in derselben Karte.
+Linkbeispiele stehen unter ihrer Beschriftung. Der Linkdialog
 ist unter den Werkzeugen erklärt. Kurzformen, Werkzeugbeschreibungen und
 Tastenkürzel beginnen mit dem jeweiligen Symbol. Für Aktionen mit einem Symbol
 in der Werkzeugleiste verwendet die Feldhilfe das gleiche Symbol wie der Editor.
 `Alt + 0` öffnet die Feldhilfe und scrollt zur Tastaturhilfe am Ende. Beim
-Überfahren hellt nur die Schreibfläche auf. Kopf- und Fußleiste behalten ihre
-Grundfarbe. Das graue Lösch-X wird beim Überfahren heller und sitzt bei Inhalt
+Überfahren der Eingabe hellt die Schreibfläche auf. Kopf- und Fußleiste behalten
+dabei ihre Grundfarbe. Das graue Lösch-X wird beim Überfahren heller und sitzt bei Inhalt
 oben rechts an derselben Stelle in beiden Ansichten.
 Der eingebaute HugeRTE-Griff ändert die gemeinsame Höhe per Maus oder
 Pfeiltasten. Ohne Maus steht die native Größenänderung des Browsers per
@@ -1011,24 +1013,41 @@ TextArea mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die
 Formatierungsgruppen sind darin gedämpft und deaktiviert. Feldhilfe und
 Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
 Das Vollbild vergrößert den gemeinsamen Rahmen mit Kopf- und Fußleiste.
-In einer Cosmos-Karte reicht er bis zur sichtbaren rechten Kartenkante.
-Im Vorgangsdetail liegt der Vollbildeditor über der Serviceleiste und dem Seitenfooter.
-Das Verkleinern-Symbol und Escape stellen die normale Größe wieder her.
+Der maximierte Editor füllt die sichtbare Innenfläche seines Panels. Beim
+Scrollen folgt er den Panelgrenzen unterhalb der Serviceleiste.
+Der gemeinsame Rahmen verwendet im Vollbild die Innenrundung des Panels.
+Der Ziehgriff steht in Normalgröße zur Verfügung. Das Verkleinern-Symbol aus
+dem Ticketsystem und Escape stellen die normale Größe wieder her.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
-Absatzmenü und Tabellenauswahl übernehmen Cosmos-Overlaywerte. Deaktivierte
-Menüpunkte verwenden gedämpfte Beschriftungen und Symbole. Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
+Das Absatzmenü, das Tabellenmenü und seine Untermenüs übernehmen Fläche,
+Abstände und Auswahlrahmen der Cosmos-ComboBox. Zwischen einer Trennlinie
+und den benachbarten Menüeinträgen liegt jeweils Space XS.
+Die Überschriftengrößen bleiben in der Vorschau der Menüeinträge erkennbar.
+Deaktivierte Menüpunkte verwenden gedämpfte Beschriftungen und Symbole. In den Menüs und
+der schwebenden Tabellenleiste sind die verfügbaren Symbole grau und werden
+beim Überfahren, Drücken oder Tastaturfokus blau. Das Tabellenmenü
+behält das Einfügeraster und Strukturaktionen für Zellen, Zeilen und Spalten.
+Das Untermenü des Einfügerasters folgt der Rasterbreite ohne zusätzliche Innenabstände.
+Editor, Vorschau und gespeicherter Inhalt verwenden den Cosmos-Tabellenstil.
+Die Feldhilfe markiert Unterstreichen und Ausrichtung mit dem Badge
+„HTML in Markdown“ in Größe S und System-Violett. Das Quelltextbeispiel steht
+in einer eigenen Zeile darunter. Die Tabellenhilfe zeigt dieselben Werte in
+zwei Beispielen. Die Tabelle mit Kopfzeile steht in Markdown-Syntax, die
+Tabelle ohne Kopfzeile als HTML unter dem Badge.
+Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
 Hintergrund, die Abstände, die Eingabefelder und die Typografie. Der Linkdialog
 verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
 `cosmos-link-dialog.js` ergänzt lokalisierte Platzhalter und feldweise Löschaktionen
 im eingebauten Dialog. HugeRTE verwaltet die Linkwerte und speichert den Link.
-Die Kurzschreibweise `[#10001]` wird beim Tippen der schließenden Klammer zu einem
-Ticketverweis. `[Text](#10001)` und `[Text](https://example.org)` setzen beim
-Tippen der schließenden runden Klammer einen Link mit eigener Beschriftung.
+`[#10001](#10001)`, `[Text](#10001)` und `[Text](https://example.org)` verwenden in
+beiden Schreibansichten dieselbe Markdown-Linksyntax. In „Formatiert“ setzt die
+schließende runde Klammer den Link direkt in den formatierten Text.
 Nach dem Einfügen kann der Text hinter dem Link fortgesetzt werden.
 
 Editor und Textanzeige teilen die Absatz-, Überschriften-, Listen-, Zitat-,
-Code- und Tabellenstile in `cosmos-rich-text-content.css`. Monospace im
+Code- und Tabellenstile in `cosmos-rich-text-content.css`. Die Überschriften
+der Ebenen 1 bis 6 verwenden die bestehende Cosmos-Schriftgrößenskala. Monospace im
 Fließtext ist allein an der Festbreitenschrift erkennbar.
 Markdown-Backticks am Absatzanfang starten einen Codeblock mit optionaler
 Sprachangabe. Ein Zitat beginnt über das

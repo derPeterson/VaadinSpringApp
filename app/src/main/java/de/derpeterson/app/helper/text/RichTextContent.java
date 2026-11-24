@@ -19,8 +19,8 @@ public final class RichTextContent {
   // Ein Ticketverweis besteht aus einer Raute und der sichtbaren Dezimalnummer.
   private static final Pattern TICKET_REFERENCE =
       Pattern.compile("#(?:ticket-)?([1-9][0-9]{0,18})");
-  private static final Set<String> ALIGNMENTS =
-      Set.of("cosmos-rich-align-left", "cosmos-rich-align-center", "cosmos-rich-align-right");
+  static final String ALIGNMENT_CLASS_PREFIX = "cosmos-rich-align-";
+  static final Set<String> ALIGNMENT_DIRECTIONS = Set.of("left", "center", "right");
   // HugeRTE erwartet genau diese Klassen beim erneuten Öffnen eines Codeblocks.
   private static final Set<String> CODE_LANGUAGES =
       Set.of(
@@ -54,9 +54,12 @@ public final class RichTextContent {
               "u",
               "s",
               "strike",
+              "h1",
               "h2",
               "h3",
               "h4",
+              "h5",
+              "h6",
               "blockquote",
               "pre",
               "code",
@@ -151,7 +154,12 @@ public final class RichTextContent {
                 .orElse("")
             : "";
     String alignment =
-        element.classNames().stream().filter(ALIGNMENTS::contains).findFirst().orElse("");
+        element.classNames().stream()
+            .filter(className -> className.startsWith(ALIGNMENT_CLASS_PREFIX))
+            .map(className -> className.substring(ALIGNMENT_CLASS_PREFIX.length()))
+            .filter(ALIGNMENT_DIRECTIONS::contains)
+            .findFirst()
+            .orElse("");
     for (String declaration : element.attr("style").split(";")) {
       String[] parts = declaration.split(":", 2);
       if (parts.length != 2) {
@@ -159,8 +167,8 @@ public final class RichTextContent {
       }
       String property = parts[0].strip().toLowerCase(Locale.ROOT);
       if (property.equals("text-align")) {
-        String candidate = "cosmos-rich-align-" + parts[1].strip().toLowerCase(Locale.ROOT);
-        if (ALIGNMENTS.contains(candidate)) {
+        String candidate = parts[1].strip().toLowerCase(Locale.ROOT);
+        if (ALIGNMENT_DIRECTIONS.contains(candidate)) {
           alignment = candidate;
         }
       } else if (element.normalName().equals("span")
@@ -171,7 +179,7 @@ public final class RichTextContent {
     element.removeAttr("style");
     element.removeAttr("class");
     if (!alignment.isEmpty()) {
-      element.addClass(alignment);
+      element.addClass(ALIGNMENT_CLASS_PREFIX + alignment);
     }
     if (!codeLanguage.isEmpty()) {
       element.addClass(codeLanguage);

@@ -14,16 +14,40 @@ function trackWritingArea(surface, editingArea) {
   return () => observer.disconnect();
 }
 
+function findClippingAncestors(panel) {
+  const ancestors = [];
+  const clipsContent = /^(auto|scroll|hidden|clip)$/;
+  for (let element = panel; element;) {
+    // Vaadins Detailbereich kann den Panelinhalt über einen Shadow-DOM-Slot aufnehmen.
+    element = element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
+    if (!element || element === document.body || element === document.documentElement) break;
+    const { overflowX, overflowY } = getComputedStyle(element);
+    const clipX = clipsContent.test(overflowX);
+    const clipY = clipsContent.test(overflowY);
+    if (clipX || clipY) ancestors.push({ element, clipX, clipY });
+  }
+  return ancestors;
+}
+
+function innerBounds(element) {
+  const bounds = element.getBoundingClientRect();
+  const left = bounds.left + element.clientLeft;
+  const top = bounds.top + element.clientTop;
+  return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight };
+}
+
 window.cosmosConfigureEditorFullscreen = function (editor) {
   const container = editor.getContainer();
   const surface = editor.getElement().closest('.cosmos-rich-editor-control');
   const field = surface.closest('.cosmos-rich-editor');
   const editingArea = container.querySelector('.tox-edit-area');
   const markdownSurface = surface.querySelector('.cosmos-rich-editor-markdown-surface');
-  const card = surface.closest('.cosmos-panel-card, vaadin-card.cosmos-native-card');
+  const panel = surface.closest('.cosmos-panel-card, vaadin-card.cosmos-native-card') ?? field;
+  const pageHeader = panel.closest('.cosmos-page-frame')?.querySelector(':scope > .cosmos-frame-header');
   const viewport = window.visualViewport;
   const viewportObserver = new ResizeObserver(updateFullscreenBounds);
   const stopWritingArea = trackWritingArea(surface, editingArea);
+  let clippingAncestors = [];
 
   function isFullscreen() {
     return surface.hasAttribute('data-editor-fullscreen');
@@ -31,35 +55,63 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
 
   function updateFullscreenBounds() {
     if (!isFullscreen()) return;
-    const left = viewport?.offsetLeft ?? 0;
-    const top = viewport?.offsetTop ?? 0;
-    const viewportWidth = viewport?.width ?? document.documentElement.clientWidth;
-    const right = card?.getBoundingClientRect().right ?? left + viewportWidth;
-    surface.style.setProperty('--cosmos-editor-fullscreen-left', `${left}px`);
-    surface.style.setProperty('--cosmos-editor-fullscreen-top', `${top}px`);
-    surface.style.setProperty('--cosmos-editor-fullscreen-width', `${Math.min(viewportWidth, right - left)}px`);
-    surface.style.setProperty('--cosmos-editor-fullscreen-height', `${viewport?.height ?? window.innerHeight}px`);
+    const panelBounds = innerBounds(panel);
+    const viewportLeft = viewport?.offsetLeft ?? 0;
+    const viewportTop = viewport?.offsetTop ?? 0;
+    let left = Math.max(panelBounds.left, viewportLeft);
+    let top = Math.max(panelBounds.top, viewportTop, pageHeader?.getBoundingClientRect().bottom ?? viewportTop);
+    let right = Math.min(panelBounds.right, viewportLeft + (viewport?.width ?? document.documentElement.clientWidth));
+    let bottom = Math.min(panelBounds.bottom, viewportTop + (viewport?.height ?? window.innerHeight));
+    for (const { element, clipX, clipY } of clippingAncestors) {
+      const bounds = innerBounds(element);
+      if (clipX) {
+        left = Math.max(left, bounds.left);
+        right = Math.min(right, bounds.right);
+      }
+      if (clipY) {
+        top = Math.max(top, bounds.top);
+        bottom = Math.min(bottom, bounds.bottom);
+      }
+    }
+    surface.style.setProperty('--cosmos-editor-fullscreen-left', `${left - panelBounds.left}px`);
+    surface.style.setProperty('--cosmos-editor-fullscreen-top', `${top - panelBounds.top}px`);
+    surface.style.setProperty('--cosmos-editor-fullscreen-width', `${Math.max(0, right - left)}px`);
+    surface.style.setProperty('--cosmos-editor-fullscreen-height', `${Math.max(0, bottom - top)}px`);
   }
 
   function stopFullscreen() {
     surface.removeAttribute('data-editor-fullscreen');
+    panel.removeAttribute('data-editor-fullscreen-panel');
     field.style.removeProperty('--cosmos-editor-normal-height');
     viewportObserver.disconnect();
+    for (const { element } of clippingAncestors) {
+      element.removeEventListener('scroll', updateFullscreenBounds);
+    }
+    clippingAncestors = [];
     viewport?.removeEventListener('resize', updateFullscreenBounds);
     viewport?.removeEventListener('scroll', updateFullscreenBounds);
     window.removeEventListener('resize', updateFullscreenBounds);
+    window.removeEventListener('scroll', updateFullscreenBounds);
   }
 
   editor.addCommand('mceFullScreen', () => {
     const expanded = !isFullscreen();
     if (expanded) {
       field.style.setProperty('--cosmos-editor-normal-height', `${surface.getBoundingClientRect().height}px`);
+      panel.setAttribute('data-editor-fullscreen-panel', '');
       surface.setAttribute('data-editor-fullscreen', '');
+      clippingAncestors = findClippingAncestors(panel);
+      viewportObserver.observe(panel);
+      if (pageHeader) viewportObserver.observe(pageHeader);
+      for (const { element } of clippingAncestors) {
+        viewportObserver.observe(element);
+        element.addEventListener('scroll', updateFullscreenBounds, { passive: true });
+      }
       updateFullscreenBounds();
-      if (card) viewportObserver.observe(card);
       viewport?.addEventListener('resize', updateFullscreenBounds);
       viewport?.addEventListener('scroll', updateFullscreenBounds);
       window.addEventListener('resize', updateFullscreenBounds);
+      window.addEventListener('scroll', updateFullscreenBounds, { passive: true });
     } else {
       stopFullscreen();
     }

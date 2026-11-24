@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class RichTextMarkdownTest {
   @Test
@@ -15,6 +17,17 @@ class RichTextMarkdownTest {
 
     assertTrue(markdown.startsWith("**Fett**"));
     assertTrue(markdown.contains("`Code`"));
+    assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {1, 2, 3, 4, 5, 6})
+  void retainsHeadingLevelsAndInlineFormattingInBothDirections(int level) {
+    String tag = "h" + level;
+    String html = "<" + tag + "><strong>Wartung</strong></" + tag + ">";
+    String markdown = "#".repeat(level) + " **Wartung**";
+
+    assertEquals(markdown, RichTextMarkdown.toMarkdown(html));
     assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
   }
 
@@ -61,6 +74,64 @@ class RichTextMarkdownTest {
     assertTrue(
         updatedHtml.contains("<p class=\"cosmos-rich-align-right\"><u>Ausgerichtet</u></p>"));
     assertTrue(updatedHtml.contains("<td colspan=\"2\">Zelle</td>"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"left", "center", "right"})
+  void usesShortAlignmentClassesInMarkdownAndRestoresTheEditorAlignment(String direction) {
+    String html = "<p class=\"cosmos-rich-align-" + direction + "\">Text</p>";
+    String markdown = "<p class=\"" + direction + "\">Text</p>";
+
+    assertEquals(markdown, RichTextMarkdown.toMarkdown(html));
+    assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
+    assertEquals(html, RichTextMarkdown.fromMarkdown(html).stripTrailing());
+  }
+
+  @Test
+  void exportsMixedAnnouncementWithoutWrappingTheListInHtml() {
+    String html =
+        """
+        <h4 class="cosmos-rich-align-center"><strong>Liebe User</strong></h4>
+        <p>Unsere <em>Cosmos App</em> hat neue Features:</p>
+        <ul><li><u>Markdown</u></li><li><s>Kleinigkeiten</s></li></ul>
+        <pre class="language-javascript"><code>function configure() {
+          update();
+        }</code></pre>
+        <p>&nbsp;</p>
+        <blockquote><p>Ein Zitat</p></blockquote>
+        <p>&nbsp;</p>
+        <table><tbody><tr><td>Grüße Superadmin</td></tr></tbody></table>
+        """;
+
+    String markdown = RichTextMarkdown.toMarkdown(html);
+
+    assertEquals(
+        """
+        <h4 class="center"><strong>Liebe User</strong></h4>
+
+        Unsere *Cosmos App* hat neue Features:
+
+        * <u>Markdown</u>
+        * ~~Kleinigkeiten~~
+
+        ```javascript
+        function configure() {
+          update();
+        }
+        ```
+
+
+        > Ein Zitat
+
+
+        <table><tbody><tr><td>Grüße Superadmin</td></tr></tbody></table>
+        """
+            .stripTrailing(),
+        markdown);
+    String formatted = RichTextMarkdown.fromMarkdown(markdown);
+    assertTrue(formatted.contains("<li><u>Markdown</u></li>"));
+    assertTrue(formatted.contains("<li><s>Kleinigkeiten</s></li>"));
+    assertEquals(markdown, RichTextMarkdown.toMarkdown(formatted));
   }
 
   @Test

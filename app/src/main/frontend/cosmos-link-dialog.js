@@ -62,13 +62,7 @@ function moveAfterLinkDialogSave(editor, dialogApi) {
   editor.on('CloseWindow', stopAfterDialog);
 }
 
-function findTypedLink(text, closingCharacter) {
-  if (closingCharacter === ']') {
-    // Die Kurzform besteht aus Raute und derselben positiven Ticketnummer wie auf dem Server.
-    const ticket = /(?<!\\)\[(#[1-9][0-9]{0,18})\]$/.exec(text);
-    return ticket && { offset: ticket.index, label: ticket[1], target: ticket[1] };
-  }
-
+function findTypedLink(text) {
   // Ein einfacher Markdown-Link hat eine Beschriftung und ein Ziel ohne Leerzeichen oder Klammern.
   const link = /(?<![\\!])\[([^\[\]\r\n]+)\]\(([^\s()<>]+)\)$/.exec(text);
   if (!link || !link[1].trim()) return null;
@@ -82,15 +76,13 @@ function findTypedLink(text, closingCharacter) {
 }
 
 function convertTypedLink(editor, event) {
-  const closingCharacter = event.data?.at(-1);
-  if (event.isComposing || event.inputType !== 'insertText' ||
-    (closingCharacter !== ']' && closingCharacter !== ')')) return;
+  if (event.isComposing || event.inputType !== 'insertText' || !event.data?.endsWith(')')) return;
 
   const range = editor.selection.getRng();
   const text = range.startContainer;
   if (!range.collapsed || text.nodeType !== Node.TEXT_NODE || text.parentElement?.closest('a, pre, code')) return;
 
-  const link = findTypedLink(text.data.slice(0, range.startOffset), closingCharacter);
+  const link = findTypedLink(text.data.slice(0, range.startOffset));
   if (!link) return;
 
   editor.undoManager.transact(() => {
@@ -102,7 +94,7 @@ function convertTypedLink(editor, event) {
   });
 }
 
-// Linkdialog und Ticket-Kurzschreibweise an den vorhandenen Editor anbinden.
+// Linkdialog und getippte Markdown-Links an den vorhandenen Editor anbinden.
 window.cosmosConfigureEditorLinks = function (editor) {
   const editorSurface = editor.getElement().closest('.cosmos-rich-editor-control');
   if (!editorSurface) return;

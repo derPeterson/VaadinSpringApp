@@ -51,9 +51,9 @@ Die weitere Editor-Arbeit steht im
   Variante B.
 - [x] Werkzeugfarben umgesetzt. Das Info-Symbol rechts oben öffnet die
   Formatierungshilfe mit Beispielen und Tastenkürzeln auf DE und EN.
-- [x] Links mit eigener Beschriftung lassen sich mit `[Text](#10001)` oder
-  `[Text](https://example.org)` eingeben. Die Feldhilfe erklärt Linkdialog und
-  Ticketkurzform `[#10001]`.
+- [x] Beide Schreibansichten verwenden die vollständige Markdown-Linksyntax.
+  Die Feldhilfe zeigt die Ticketnummer und eigene Beschriftungen als Linktext
+  sowie den Linkdialog. Der bestehende Browserfall verwendet jetzt dieselbe Syntax.
 - [x] Zitatblöcke über die Werkzeugleiste und `>` mit Leerzeichen ergänzt. Zitate
   bleiben in der Vorschau und im gespeicherten Text formatiert.
 - [x] Die Tastaturhilfe steht am Ende der Formatierungshilfe und wird mit
@@ -62,8 +62,7 @@ Die weitere Editor-Arbeit steht im
   Originalsymbole aus der Werkzeugleiste, wenn die Aktion dort ein Symbol hat.
 - [x] Vollbild über die obere Werkzeugleiste ergänzt. Der Entwurf bleibt beim
   Wechsel erhalten. `Esc` beendet den Vollbildmodus in der Schreibfläche.
-- [x] Die Feldhilfe in das Cosmos-Seitenpanel verlegt. Die Werkzeugfläche
-  behält bei Hover und aktiven Symbolen ihre Hintergrundfarbe. Absatzmenü und
+- [x] Die Feldhilfe in das Cosmos-Seitenpanel verlegt. Absatzmenü und
   Tabellenauswahl greifen auf die Cosmos-Overlaywerte zurück.
 - [x] Die Ticketverweise in der Feldhilfe belassen und den Linkhinweis unter dem
   Editor entfernt. Der Benutzer hat den entfernten Linkhinweis und die
@@ -78,8 +77,8 @@ Die weitere Editor-Arbeit steht im
   Kurzformen, Werkzeugzeilen und Tastenkürzel zeigen Symbole. Der Linkdialog
   steht bei den Werkzeugen. Die Abschnittsüberschriften folgen dem Stil der
   Konfigurationshilfe.
-- [x] Die blaue Markierung an Linkgrenzen entfernt und die Kurzschreibweise
-  `[#10001]` zum Einfügen eines Ticketverweises ergänzt.
+- [x] Die blaue Markierung an Linkgrenzen entfernt, damit die Eingabe auch
+  nach einem eingefügten Ticketverweis außerhalb des Links fortgesetzt wird.
 - [x] Beim Editor die volle Formularbreite genutzt und die doppelten Fokusrahmen
   korrigiert. Werkzeughinweise, Scrollleiste, X zum Leeren und Linkhinweis angepasst.
 - [x] Das X in die Schreibfläche verschoben und den nativen Ziehgriff zur
@@ -154,8 +153,8 @@ Alle acht Änderungen sind umgesetzt und abgenommen.
 
 ## Sammelticket für den Markdown-Modus
 
-Status **Umgesetzt und in DE und EN geprüft**. Die Sichtung und die offenen
-Einzelprüfungen stehen im Prüfplan.
+Status **Umgesetzt, mit offenen Nachprüfungen aus der Sichtung**. Die Ergebnisse
+der bisherigen DE- und EN-Läufe und die offenen Einzelprüfungen stehen im Prüfplan.
 
 **Ziel** ist ein gemeinsamer Cosmos-Editor mit einem Entwurf und zwei
 bearbeitbaren Ansichten. „Formatiert“ verwendet weiterhin HugeRTE. Beim
@@ -166,10 +165,28 @@ erhalten.
 1. **Zeilenumbrüche und Leerzeilen.** Normale Absätze, harte Umbrüche und
    bewusst freie Zeilen erscheinen als Markdown. Ticketverweise verwenden
    auch mit der Ticketnummer als Linktext die Markdown-Linksyntax.
-2. **Textausrichtung.** Die Cosmos-Klassen erhalten die Ausrichtung. Der
-   betroffene Absatz bleibt als HTML-Abschnitt im Markdown bearbeitbar.
-   Das gilt ebenso für Unterstreichung und komplexe Tabellenstrukturen,
-   wenn Markdown die Formatierung nicht vollständig ausdrücken kann.
+2. **Formatierung im Markdown-Quelltext.** Ausgerichtete Absätze und
+   Überschriften bleiben als HTML-Abschnitt mit `left`, `center` oder `right`
+   bearbeitbar. Beim Rückwechsel werden die Cosmos-Klassen wiederhergestellt.
+   Alle sechs Überschriftenebenen sind im Absatzmenü und per Rauten verfügbar.
+   JUnit prüft jede Ebene mit zusätzlichem Fettdruck in beiden Richtungen.
+   Tabellen ohne Kopfzeile und komplexe Tabellenstrukturen behalten ihr HTML. Unterstrichene
+   Wörter behalten `<u>` direkt im Text. Aus der Sichtung kam die Korrektur
+   für Aufzählungen hinzu. Ein unterstrichener Eintrag lässt die Listenmarker
+   und die Durchstreichung im nächsten Eintrag als Markdown stehen. Der
+   kombinierte Entwurf ist in JUnit geprüft. Der Browser-Nachtest steht aus.
+   Die Feldhilfe erklärt beide Schreibansichten, Umbrüche und Codeblöcke.
+   Unterstreichen und Ausrichtung zeigen „HTML in Markdown“ samt Beispiel.
+   Die Tabellenhilfe zeigt je ein kurzes Beispiel in Markdown und HTML.
+   Das Tabellenmenü bietet Strukturaktionen und verwendet den Cosmos-Stil.
+   Absatz- und Tabellenmenüs übernehmen die Optik der Cosmos-ComboBox.
+   Das Raster füllt sein Untermenü bis zum Rahmen.
+   Menüicons und die schwebende Tabellenleiste zeigen Grau im Ruhezustand und
+   Blau beim Überfahren, Drücken oder Tastaturfokus.
+   Die festen Werkzeugleisten markieren Hover und aktive Formatierungen
+   zusätzlich mit der dezenten Cosmos-Hintergrundfläche.
+   Menüeinträge und der Kopfzellenwechsel sind im JavaScript-Test geprüft.
+   [Sichtprüfung und Browser-Nachtest](../testbedarf.md#browser-tests) stehen aus.
 3. **Gemeinsame Fußleiste.** Beide Modi zeigen links „Formatiert“ und
    „Markdown“ mit Trennlinie und blauem Aktivzustand. Die manuell
    eingestellte Höhe und die Position des Ziehgriffs bleiben erhalten.
@@ -178,6 +195,13 @@ erhalten.
    beiden Modi oben rechts. Das Lösch-X sitzt bei Inhalt oben rechts in
    der Schreibfläche. Die übrigen Werkzeuge sind in Markdown gedämpft
    und deaktiviert.
+   Aus der Sichtung kam die Korrektur für die Panelgrenzen hinzu. Der
+   maximierte Editor soll in beiden Modi das sichtbare Panel ausfüllen
+   und die Serviceleiste freilassen. Die Geometrie ist im JavaScript-Test
+   abgedeckt. Der gemeinsame Rahmen schließt im Vollbild an allen Ecken.
+   „Vollbildmodus verlassen“ zeigt das Verkleinern-Symbol aus dem Ticketsystem.
+   Der Ziehgriff bleibt im Vollbild ausgeblendet. Die Sichtprüfung von Rahmen
+   und Symbol steht aus.
 5. **Hover-Farbe der Schreibfläche.** Beim Überfahren hellt die
    Schreibfläche auf. Kopf- und Fußleiste behalten ihren Hintergrund.
 6. **Vorschau.** Ein Moduswechsel mit unverändertem Entwurf erhält die

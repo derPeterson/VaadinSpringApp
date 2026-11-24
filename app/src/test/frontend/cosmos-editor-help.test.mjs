@@ -17,7 +17,7 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
   const addButton = (name, button) => buttons.set(name, button);
   const editor = {
     getElement: () => ({ closest: () => editorSurface }),
-    ui: { registry: { addButton, addToggleButton: addButton } },
+    ui: { registry: { addButton, addToggleButton: addButton, getAll: () => ({ buttons: {} }) } },
     translate: value => value,
     addShortcut: (key, _, action) => {
       if (key === 'Alt+0') openKeyboardHelp = action;
@@ -41,7 +41,70 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
   ]);
 });
 
-function configureFullscreen() {
+test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
+  const commands = [];
+  let insideTable = true;
+  let cellType = 'td';
+  let rowType = 'body';
+  const buttons = { table: {} };
+  const menuItems = {
+    cell: {}, row: {}, column: { getSubmenuItems: () => 'tabledeletecolumn' },
+    tablecellprops: { onSetup: api => api.setEnabled(insideTable) },
+    tablerowprops: { onSetup: api => api.setEnabled(insideTable) }
+  };
+  const contextMenus = { table: { update: () => insideTable ? 'tableprops' : '' } };
+  const registry = {
+    getAll: () => ({ buttons, menuItems, contextMenus }),
+    addMenuButton: (name, spec) => { buttons[name] = spec; },
+    addContextMenu: (name, spec) => { contextMenus[name] = spec; },
+    addNestedMenuItem: (name, spec) => { menuItems[name] = spec; },
+    addToggleMenuItem: (name, spec) => { menuItems[name] = spec; },
+    addButton() {},
+    addToggleButton() {}
+  };
+  const field = { dataset: {}, closest: () => ({}) };
+  const editor = {
+    ui: { registry },
+    getElement: () => ({ closest: () => field }),
+    translate: value => value,
+    addShortcut() {},
+    queryCommandValue: name => name === 'mceTableCellType' ? cellType : rowType,
+    execCommand: (name, _, { type }) => {
+      commands.push(name);
+      if (name === 'mceTableCellType') cellType = type;
+      else rowType = type;
+    }
+  };
+  vm.runInNewContext(source.replace(/^import .*;\r?\n/gm, ''), { window: {
+    hugerte: { PluginManager: { add: (_, plugin) => plugin(editor) } }
+  } });
+
+  const visibleMenus = [contextMenus.table.update(), ...['cell', 'row', 'column'].map(name =>
+    menuItems[name].getSubmenuItems())];
+  buttons.table.fetch(items => visibleMenus.push(items));
+  assert.doesNotMatch(visibleMenus.join(' '), /table(?:cell|row)?props/);
+  assert.match(visibleMenus.join(' '), /inserttable/);
+  assert.match(menuItems.row.getSubmenuItems(), /tablerowheader cosmosfooterrow/);
+  assert.match(menuItems.column.getSubmenuItems(), /tablecolheader/);
+  assert.match(menuItems.cell.getSubmenuItems(), /tablemergecells tablesplitcells/);
+
+  const headerCell = menuItems.cosmosheadercell;
+  headerCell.onAction();
+  headerCell.onSetup({ setActive: active => assert.equal(active, true), setEnabled() {} });
+  assert.equal(cellType, 'th');
+  headerCell.onAction();
+  assert.equal(cellType, 'td');
+  const footerRow = menuItems.cosmosfooterrow;
+  footerRow.onAction();
+  assert.equal(rowType, 'footer');
+  footerRow.onAction();
+  assert.equal(rowType, 'body');
+  assert.deepEqual(commands, ['mceTableCellType', 'mceTableCellType', 'mceTableRowType', 'mceTableRowType']);
+  insideTable = false;
+  assert.equal(contextMenus.table.update(), '');
+});
+
+function configureFullscreen({ panelTop = 100, scrollPort, visualViewport } = {}) {
   const attributes = new Set();
   const styles = new Map();
   const commands = new Map();
@@ -56,7 +119,20 @@ function configureFullscreen() {
     }
   };
   const viewport = { clientWidth: 1018 };
-  const card = { getBoundingClientRect: () => ({ right: 948 }) };
+  const panelAttributes = new Set();
+  const header = { getBoundingClientRect: () => ({ bottom: 64 }) };
+  const card = {
+    parentElement: scrollPort,
+    getRootNode: () => ({}),
+    closest: () => ({ querySelector: () => header }),
+    getBoundingClientRect: () => ({ left: 310, top: panelTop }),
+    clientLeft: 1,
+    clientTop: 1,
+    clientWidth: 636,
+    clientHeight: 500,
+    setAttribute: name => panelAttributes.add(name),
+    removeAttribute: name => panelAttributes.delete(name)
+  };
   const surface = {
     closest: selector => selector === '.cosmos-rich-editor' ? field : card,
     querySelector: () => ({
@@ -88,14 +164,15 @@ function configureFullscreen() {
     dispatch() {}
   };
   const context = {
-    window: { innerHeight: 850, addEventListener() {}, removeEventListener() {} },
+    window: { innerHeight: 850, visualViewport, addEventListener() {}, removeEventListener() {} },
     document: { documentElement: viewport },
+    getComputedStyle: element => element,
     ResizeObserver: class { observe() {} disconnect() {} },
     MutationObserver: class { observe() {} disconnect() {} }
   };
   vm.runInNewContext(fullscreenSource, context);
   context.window.cosmosConfigureEditorFullscreen(editor);
-  return { editor, events, styles, attributes, normalStyles };
+  return { editor, events, styles, attributes, normalStyles, panelAttributes };
 }
 
 test('Escape beendet den gemeinsamen Vollbildmodus ohne den normalen Leeren-Shortcut', () => {
@@ -114,17 +191,51 @@ test('Escape beendet den gemeinsamen Vollbildmodus ohne den normalen Leeren-Shor
   assert.equal(attributes.has('data-editor-fullscreen'), false);
 });
 
-test('Der gemeinsame Vollbildrahmen reicht bis zur Kartenkante und reserviert die normale Höhe', () => {
-  const { editor, styles, normalStyles } = configureFullscreen();
+test('Der maximierte Editor füllt das Panel und reserviert die normale Höhe', () => {
+  const { editor, styles, normalStyles, panelAttributes } = configureFullscreen();
 
   assert.equal(styles.get('--cosmos-editor-input-top'), '40px');
   assert.equal(styles.get('--cosmos-editor-input-height'), '150px');
   editor.execCommand('mceFullScreen');
-  assert.equal(styles.get('--cosmos-editor-fullscreen-width'), '948px');
-  assert.equal(styles.get('--cosmos-editor-fullscreen-height'), '850px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-left'), '0px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-top'), '0px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-width'), '636px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-height'), '500px');
   assert.equal(normalStyles.get('--cosmos-editor-normal-height'), '240px');
+  assert.equal(panelAttributes.has('data-editor-fullscreen-panel'), true);
 
   editor.execCommand('mceFullScreen');
 
   assert.equal(normalStyles.has('--cosmos-editor-normal-height'), false);
+  assert.equal(panelAttributes.has('data-editor-fullscreen-panel'), false);
+});
+
+test('Ein teilweise sichtbares Panel vergrößert sich unterhalb des Seitenkopfs im Scrollbereich', () => {
+  const listeners = new Map();
+  let scrollPortTop = 40;
+  const scrollPort = {
+    getBoundingClientRect: () => ({ left: 320, top: scrollPortTop }),
+    clientWidth: 570, clientHeight: 290, clientLeft: 0, clientTop: 0,
+    overflowX: 'hidden', overflowY: 'auto',
+    getRootNode: () => ({}),
+    addEventListener: (name, listener) => listeners.set(name, listener),
+    removeEventListener: name => listeners.delete(name)
+  };
+  const visualViewport = {
+    offsetLeft: 0, offsetTop: 0, width: 1018, height: 280,
+    addEventListener() {}, removeEventListener() {}
+  };
+  const { editor, styles } = configureFullscreen({ panelTop: -50, scrollPort, visualViewport });
+  editor.execCommand('mceFullScreen');
+
+  assert.equal(styles.get('--cosmos-editor-fullscreen-left'), '9px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-top'), '113px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-width'), '570px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-height'), '216px');
+  scrollPortTop = 80;
+  listeners.get('scroll')();
+  assert.equal(styles.get('--cosmos-editor-fullscreen-top'), '129px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-height'), '200px');
+  editor.execCommand('mceFullScreen');
+  assert.equal(listeners.size, 0);
 });

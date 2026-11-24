@@ -1,16 +1,22 @@
 package de.derpeterson.app.helper.text;
 
+import static de.derpeterson.app.helper.text.RichTextContent.ALIGNMENT_CLASS_PREFIX;
+import static de.derpeterson.app.helper.text.RichTextContent.ALIGNMENT_DIRECTIONS;
+
 import com.vladsch.flexmark.ast.HardLineBreak;
 import com.vladsch.flexmark.ast.HtmlBlock;
 import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
 import com.vladsch.flexmark.ext.tables.TablesExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
+import com.vladsch.flexmark.html2md.converter.ExtensionConversion;
 import com.vladsch.flexmark.html2md.converter.FlexmarkHtmlConverter;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.ast.BlankLine;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import com.vladsch.flexmark.util.sequence.BasedSequence;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -35,6 +41,8 @@ public final class RichTextMarkdown {
       FlexmarkHtmlConverter.builder(
               new MutableDataSet()
                   .set(FlexmarkHtmlConverter.SETEXT_HEADINGS, false)
+                  // Die Unterstreichung als Inline-HTML erhalten, auch in Markdown-Listen.
+                  .set(FlexmarkHtmlConverter.EXT_INLINE_INS, ExtensionConversion.HTML)
                   // Auch wenn Ticketnummer und Linktext übereinstimmen, bleibt das Sprungziel
                   // erhalten.
                   .set(FlexmarkHtmlConverter.EXTRACT_AUTO_LINKS, false)
@@ -70,7 +78,14 @@ public final class RichTextMarkdown {
       // Ausrichtung, verbundene Tabellenzellen und andere Sonderformate bleiben erhalten.
       boolean equivalent =
           equivalentHtml(fromMarkdown(markdown)).equals(equivalentHtml(originalHtml));
-      markdownDraft.append(equivalent ? markdown : originalHtml);
+      if (equivalent) {
+        markdownDraft.append(markdown);
+      } else {
+        if (editorBlock instanceof Element htmlBlock) {
+          renameAlignmentClasses(htmlBlock, ALIGNMENT_CLASS_PREFIX, "");
+        }
+        markdownDraft.append(editorBlock.outerHtml());
+      }
     }
     if (!markdownDraft.isEmpty() && blankLines > 0) {
       markdownDraft.append("\n".repeat(2 + blankLines));
@@ -139,6 +154,7 @@ public final class RichTextMarkdown {
     restoreBlankParagraphs(markdownDocument);
     Document renderedDocument = Jsoup.parseBodyFragment(HTML_RENDERER.render(markdownDocument));
     renderedDocument.outputSettings().prettyPrint(false);
+    renameAlignmentClasses(renderedDocument.body(), "", ALIGNMENT_CLASS_PREFIX);
     for (Element code : renderedDocument.select("pre > code[class]")) {
       Element codeBlock = code.parent();
       if (!codeBlock.hasAttr("class")) {
@@ -146,9 +162,21 @@ public final class RichTextMarkdown {
       }
     }
     renderedDocument.select("del").forEach(deletedText -> deletedText.tagName("s"));
-    renderedDocument.select("h1").forEach(heading -> heading.tagName("h2"));
-    renderedDocument.select("h5, h6").forEach(heading -> heading.tagName("h4"));
     return RichTextContent.parse(renderedDocument.body().html()).html();
+  }
+
+  private static void renameAlignmentClasses(
+      Element root, String sourcePrefix, String targetPrefix) {
+    for (Element element : root.select("[class]")) {
+      Set<String> renamedClasses = new LinkedHashSet<>();
+      for (String className : element.classNames()) {
+        String direction =
+            className.startsWith(sourcePrefix) ? className.substring(sourcePrefix.length()) : "";
+        renamedClasses.add(
+            ALIGNMENT_DIRECTIONS.contains(direction) ? targetPrefix + direction : className);
+      }
+      element.classNames(renamedClasses);
+    }
   }
 
   public static boolean hasSameEditorContent(String firstHtml, String secondHtml) {

@@ -4147,6 +4147,10 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.intro");
   }
 
+  public String getRichEditorFormatHelpParagraphs() {
+    return getTranslation("richEditor.formatHelp.paragraphs");
+  }
+
   public String getRichEditorFormatHelpExamplesTitle() {
     return getTranslation("richEditor.formatHelp.examples.title");
   }
@@ -4187,6 +4191,10 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.codeBlock");
   }
 
+  public String getRichEditorFormatHelpCodeBlockHint() {
+    return getTranslation("richEditor.formatHelp.codeBlock.hint");
+  }
+
   public String getRichEditorFormatHelpLinksTitle() {
     return getTranslation("richEditor.formatHelp.links.title");
   }
@@ -4199,12 +4207,28 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.tools.title");
   }
 
+  public String getRichEditorFormatHelpUnderline() {
+    return getTranslation("richEditor.formatHelp.tools.underline");
+  }
+
+  public String getRichEditorFormatHelpHtmlBadge() {
+    return getTranslation("richEditor.formatHelp.tools.htmlBadge");
+  }
+
   public String getRichEditorFormatHelpAlignment() {
     return getTranslation("richEditor.formatHelp.tools.alignment");
   }
 
   public String getRichEditorFormatHelpTable() {
     return getTranslation("richEditor.formatHelp.tools.table");
+  }
+
+  public String getRichEditorFormatHelpTableMarkdown() {
+    return getTranslation("richEditor.formatHelp.tools.table.markdown");
+  }
+
+  public String getRichEditorFormatHelpTableHtml() {
+    return getTranslation("richEditor.formatHelp.tools.table.html");
   }
 
   public String getRichEditorFormatHelpLinkDialog() {
@@ -4234,7 +4258,8 @@ public class MessageTexts {
     SELECT_ALL("selectAll"),
     FOCUS_TOOLBAR("focusToolbar"),
     KEYBOARD_HELP("keyboardHelp"),
-    FULLSCREEN("fullscreen");
+    FULLSCREEN("fullscreen"),
+    FULLSCREEN_EXIT("fullscreenExit");
 
     private final String messageKey;
 

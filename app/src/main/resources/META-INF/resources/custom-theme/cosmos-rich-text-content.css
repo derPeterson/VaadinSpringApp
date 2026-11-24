@@ -34,13 +34,18 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     white-space: normal;
 }
 
-:is(body.mce-content-body, .cosmos-formatted-text) :is(p, ul, ol, h2, h3, h4, table) {
+:is(body.mce-content-body, .cosmos-formatted-text) :is(p, ul, ol, h1, h2, h3, h4, h5, h6, table) {
     margin: 0 0 var(--cosmos-space-s);
 }
 
-:is(body.mce-content-body, .cosmos-formatted-text) :is(h2, h3, h4) {
+:is(body.mce-content-body, .cosmos-formatted-text) :is(h1, h2, h3, h4, h5, h6) {
     color: var(--cosmos-heading-color);
     font-weight: var(--cosmos-font-weight-bold);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) h1 {
+    font-size: var(--cosmos-font-size-heading-s);
+    line-height: var(--cosmos-line-height-l);
 }
 
 :is(body.mce-content-body, .cosmos-formatted-text) h2 {
@@ -53,6 +58,14 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
 
 :is(body.mce-content-body, .cosmos-formatted-text) h4 {
     font-size: var(--cosmos-font-size-l);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) h5 {
+    font-size: var(--cosmos-font-size-m);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) h6 {
+    font-size: var(--cosmos-font-size-s);
 }
 
 :is(body.mce-content-body, .cosmos-formatted-text) :is(ul, ol) {

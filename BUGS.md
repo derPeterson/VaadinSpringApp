@@ -1,5 +1,12 @@
 # Offene Fehler
 
+- Der maximierte Editor konnte im Verfassenpanel über die linke Panelgrenze
+  und über die Serviceleiste hinausragen. Die Korrektur begrenzt beide
+  Schreibmodi auf den sichtbaren Panelbereich. Die Geometrie ist im
+  JavaScript-Test geprüft. Aus der Sichtung wurden die abgeschnittenen
+  Rahmenecken und das falsche Verkleinern-Symbol korrigiert. Der
+  [Browser-Nachtest](docs/testbedarf.md#browser-tests) steht aus.
+
 - Sternschnuppen und wandernde Lichtpunkte des Cosmos-Hintergrunds waren auf dem
   Anmeldebildschirm nicht sichtbar.
   In frischen Profilen von Chrome und Edge wurden die Effekte im geprüften

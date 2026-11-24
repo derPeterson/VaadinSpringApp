@@ -6,6 +6,7 @@
 }
 
 .cosmos-rich-editor-control {
+    --cosmos-rich-editor-frame-color: var(--cosmos-input-border);
     --cosmos-rich-editor-resize-row-height: var(--cosmos-control-height);
     container-type: inline-size;
     position: relative;
@@ -131,7 +132,7 @@
 }
 
 .cosmos-rich-editor .tox.tox-hugerte {
-    border: var(--cosmos-border-width) solid var(--cosmos-input-border);
+    border: var(--cosmos-border-width) solid var(--cosmos-rich-editor-frame-color);
     border-radius: var(--cosmos-control-radius);
     background: var(--cosmos-color-input);
     overflow: hidden;
@@ -146,9 +147,9 @@
     min-block-size: calc(5 * var(--cosmos-line-height-m) + 2 * var(--cosmos-space-m));
 }
 
-.cosmos-rich-editor[invalid] .tox.tox-hugerte,
-.cosmos-rich-editor-control:has(.cosmos-rich-editor-markdown[invalid]:not([hidden])) .tox.tox-hugerte {
-    border-color: var(--cosmos-input-error-border);
+.cosmos-rich-editor[invalid] .cosmos-rich-editor-control,
+.cosmos-rich-editor-control:has(.cosmos-rich-editor-markdown[invalid]:not([hidden])) {
+    --cosmos-rich-editor-frame-color: var(--cosmos-input-error-border);
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-edit-area::before {
@@ -185,7 +186,8 @@ body .tox.tox-hugerte-aux .tox-tbtn {
     font-family: var(--cosmos-font-family);
 }
 
-.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn svg {
+.cosmos-rich-editor .tox.tox-hugerte .tox-tbtn svg,
+body .tox.tox-hugerte-aux .tox-tbtn svg {
     fill: var(--cosmos-text-secondary-color);
 }
 
@@ -197,7 +199,10 @@ body .tox.tox-hugerte-aux .tox-tbtn {
         .tox-tbtn--disabled
     )
     svg,
-body .tox.tox-hugerte-aux .tox-tbtn svg {
+body
+    .tox.tox-hugerte-aux
+    .tox-tbtn:is(:hover, :active, :focus-visible):not(:disabled, [aria-disabled="true"], .tox-tbtn--disabled)
+    svg {
     fill: var(--cosmos-primary-text-color);
 }
 
@@ -208,8 +213,14 @@ body .tox.tox-hugerte-aux .tox-tbtn:is(:hover, :focus-visible, .tox-tbtn--enable
 
 .cosmos-rich-editor
     .tox.tox-hugerte
-    .tox-tbtn:is(:hover, :active, :focus-visible, .tox-tbtn--enabled, [aria-pressed="true"]) {
-    background: transparent;
+    .tox-editor-header
+    .tox-tbtn:is(:hover, :active, .tox-tbtn--enabled, [aria-pressed="true"]):not(
+        :disabled,
+        [aria-disabled="true"],
+        .tox-tbtn--disabled,
+        [inert] *
+    ) {
+    background: var(--cosmos-hover-background);
 }
 
 .cosmos-rich-editor .tox.tox-hugerte .tox-tbtn:focus-visible,
@@ -273,30 +284,32 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 }
 
 .cosmos-rich-editor-control[data-editor-fullscreen] {
+    --cosmos-rich-editor-fullscreen-icon: url("../icons/lucide/minimize.svg");
     position: fixed;
     top: var(--cosmos-editor-fullscreen-top, 0px);
     left: var(--cosmos-editor-fullscreen-left, 0px);
-    z-index: 1200;
-    inline-size: var(--cosmos-editor-fullscreen-width, 100dvw);
-    block-size: var(--cosmos-editor-fullscreen-height, 100dvh);
-    max-inline-size: 100dvw;
+    z-index: 2;
+    inline-size: var(--cosmos-editor-fullscreen-width, 100%);
+    block-size: var(--cosmos-editor-fullscreen-height, 100%);
+    overflow: hidden;
+    border-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
     background: var(--cosmos-color-input);
 }
 
-/* Der Kartenfilter würde den festen Rahmen an die scrollende Karte binden. */
-.cosmos-card:has(.cosmos-rich-editor-control[data-editor-fullscreen]) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+/* Der gemeinsame Rahmen liegt über der Werkzeugleiste und beiden Schreibflächen. */
+.cosmos-rich-editor-control[data-editor-fullscreen]::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: var(--cosmos-border-width) solid var(--cosmos-rich-editor-frame-color);
+    border-radius: inherit;
+    pointer-events: none;
+    content: "";
 }
 
-/* Der Vollbildrahmen muss über der feststehenden Serviceleiste liegen. */
-.cosmos-app-main:has(.cosmos-rich-editor-control[data-editor-fullscreen]) {
-    z-index: auto;
-}
-
-/* Vaadin schichtet das Vorgangsdetail und seinen Editor gemeinsam. */
-vaadin-master-detail-layout:has(.cosmos-rich-editor-control[data-editor-fullscreen]) {
-    z-index: 1200;
+/* Das Panel ist der Bezug für die feste Position des maximierten Editors. */
+[data-editor-fullscreen-panel] {
+    contain: layout;
 }
 
 .cosmos-rich-editor-control[data-editor-fullscreen] :is(vaadin-huge-rte, .hugerte-flow),
@@ -306,6 +319,8 @@ vaadin-master-detail-layout:has(.cosmos-rich-editor-control[data-editor-fullscre
 
 .cosmos-rich-editor-control[data-editor-fullscreen] .tox.tox-hugerte {
     block-size: 100% !important;
+    border-color: transparent;
+    border-radius: 0;
     resize: none;
 }
 
@@ -313,21 +328,9 @@ vaadin-master-detail-layout:has(.cosmos-rich-editor-control[data-editor-fullscre
     display: none;
 }
 
-body:has(.cosmos-rich-editor-control[data-editor-fullscreen]) {
-    overflow: hidden;
-}
-
-body:has(.cosmos-rich-editor-control[data-editor-fullscreen]) .tox.tox-hugerte-aux {
-    z-index: 1201;
-}
-
 .cosmos-rich-editor .tox.tox-hugerte [data-mce-name="cosmosfullscreen"] .tox-icon svg {
     background-color: var(--cosmos-text-secondary-color);
-    mask: url("../icons/lucide/expand.svg") center / contain no-repeat;
-}
-
-.cosmos-rich-editor-control[data-editor-fullscreen] [data-mce-name="cosmosfullscreen"] .tox-icon svg {
-    mask-image: url("../icons/lucide/minimize.svg");
+    mask: var(--cosmos-rich-editor-fullscreen-icon, url("../icons/lucide/expand.svg")) center / contain no-repeat;
 }
 
 .cosmos-rich-editor .tox.tox-hugerte [data-mce-name="cosmosfullscreen"] .tox-icon svg > path {
@@ -336,13 +339,6 @@ body:has(.cosmos-rich-editor-control[data-editor-fullscreen]) .tox.tox-hugerte-a
 
 .cosmos-rich-editor .tox.tox-hugerte [data-mce-name="cosmosfullscreen"]:is(:hover, :focus-visible) .tox-icon svg {
     background-color: var(--cosmos-primary-text-color);
-}
-
-body:has(.cosmos-rich-editor-control[data-editor-fullscreen]) vaadin-dialog.cosmos-editor-field-help {
-    /* Das Vollbild reicht bis an den Fensterrand, auch wenn das Seitenpanel geöffnet wird. */
-    --admin-drawer-top: 0px !important;
-    --admin-drawer-bottom: 0px !important;
-    --admin-drawer-right: 0px !important;
 }
 
 @media (any-hover: none) {
@@ -411,7 +407,59 @@ body .tox.tox-hugerte-aux .tox-collection--list .tox-collection__item {
     padding: var(--cosmos-space-s) var(--cosmos-space-m);
 }
 
+/* Absatzvorschauen und die Auswahllisten des geöffneten Tabellenwerkzeugs. */
+body .tox.tox-hugerte-aux .tox-menu.tox-collection:has(.tox-collection__item-label > h1),
+body:has(.cosmos-rich-editor [data-mce-name="table"][aria-expanded="true"])
+    .tox.tox-hugerte-aux
+    .tox-tiered-menu
+    .tox-menu.tox-collection {
+    border-color: var(--cosmos-control-border-color);
+    background: var(--cosmos-base-color);
+
+    &:not(:has(.tox-insert-table-picker)) {
+        padding: var(--cosmos-choice-overlay-padding);
+    }
+
+    & .tox-collection__group:not(:has(.tox-insert-table-picker)) {
+        display: grid;
+        gap: calc(2 * var(--cosmos-border-width));
+        padding: 0;
+    }
+
+    & .tox-collection__group + .tox-collection__group:not(:has(.tox-insert-table-picker)) {
+        margin-block-start: var(--cosmos-space-xs);
+        padding-block-start: var(--cosmos-space-xs);
+    }
+
+    & .tox-collection__item {
+        box-sizing: border-box;
+        min-block-size: calc(var(--cosmos-input-height) + 2 * var(--cosmos-border-width));
+        border: var(--cosmos-border-width) solid transparent;
+        border-radius: calc(var(--cosmos-control-radius) - var(--cosmos-border-width));
+    }
+
+    &
+        .tox-collection__item.tox-collection__item--enabled:not(
+            .tox-collection__item--state-disabled,
+            [aria-disabled="true"]
+        ) {
+        border-color: var(--cosmos-primary-background);
+        background: var(--cosmos-selection-background);
+    }
+}
+
 body .tox.tox-hugerte-aux :is(.tox-collection__item-icon, .tox-collection__item-checkmark) svg {
+    fill: var(--cosmos-text-secondary-color);
+}
+
+body
+    .tox.tox-hugerte-aux
+    .tox-collection__item:is(:hover, :active, :focus-visible):not(
+        .tox-collection__item--state-disabled,
+        [aria-disabled="true"]
+    )
+    :is(.tox-collection__item-icon, .tox-collection__item-checkmark)
+    svg {
     fill: var(--cosmos-primary-text-color);
 }
 
@@ -527,6 +575,11 @@ vaadin-dialog.cosmos-editor-field-help .admin-help-rules {
     white-space: pre-wrap;
 }
 
+.cosmos-editor-field-help .cosmos-editor-help-code-block > .cosmos-editor-help-code-block-hint {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+}
+
 .cosmos-editor-field-help .cosmos-editor-help-tools > div {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -536,19 +589,57 @@ vaadin-dialog.cosmos-editor-field-help .admin-help-rules {
 }
 
 .cosmos-editor-field-help .cosmos-editor-help-list vaadin-icon {
-    box-sizing: content-box;
     flex-shrink: 0;
-    inline-size: var(--cosmos-icon-size-xs);
-    block-size: var(--cosmos-icon-size-xs);
-    padding: var(--cosmos-space-xs);
+    inline-size: calc(var(--cosmos-icon-size-xs) + 2 * var(--cosmos-space-xs));
+    block-size: calc(var(--cosmos-icon-size-xs) + 2 * var(--cosmos-space-xs));
+    padding: 0;
     border-radius: var(--cosmos-space-xs);
     background: var(--cosmos-selection-background);
     color: var(--cosmos-primary-text-color);
 }
 
+/* Vaadins H reicht im SVG bis an die obere und untere Kante. */
+.cosmos-editor-field-help .cosmos-editor-help-list vaadin-icon[icon="vaadin:header"] {
+    --vaadin-icon-visual-size: var(--cosmos-icon-size-s);
+}
+
 .cosmos-editor-field-help .cosmos-editor-help-tools strong {
     color: var(--cosmos-text-color);
     font-weight: var(--cosmos-font-weight-semibold);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-html-example {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cosmos-space-xs);
+    margin-block-start: var(--cosmos-space-xs);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-html-example > vaadin-badge {
+    --vaadin-badge-border-radius: var(--cosmos-badge-radius);
+    --vaadin-badge-border-color: var(--cosmos-system-border);
+    --vaadin-badge-background: var(--cosmos-system-surface);
+    --vaadin-badge-text-color: var(--cosmos-system-text);
+    --vaadin-badge-font-size: var(--cosmos-badge-font-size);
+    --vaadin-badge-font-weight: var(--cosmos-badge-font-weight);
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-table-examples {
+    display: grid;
+    min-width: 0;
+    justify-items: start;
+    gap: var(--cosmos-space-xs);
+    margin-block-start: var(--cosmos-space-xs);
+
+    & > :is(p, .cosmos-editor-help-html-example) {
+        margin: 0;
+    }
+
+    & code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
 }
 
 .cosmos-editor-field-help .cosmos-editor-help-list :is(code, kbd) {
@@ -781,6 +872,20 @@ body .tox.tox-hugerte-aux .tox-dialog__footer button[data-mce-name="Save"]::afte
 
 body .tox.tox-hugerte-aux .tox-dialog button.tox-button:focus-visible {
     outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
+}
+
+body .tox.tox-hugerte-aux .tox-menu.tox-collection:has(.tox-insert-table-picker) {
+    inline-size: max-content;
+    min-inline-size: 0;
+    padding: 0;
+}
+
+body .tox.tox-hugerte-aux .tox-collection__group:has(.tox-insert-table-picker) {
+    padding: 0;
+}
+
+body .tox.tox-hugerte-aux .tox-collection__group .tox-insert-table-picker {
+    margin: 0 auto;
 }
 
 body .tox.tox-hugerte-aux .tox-insert-table-picker > div {

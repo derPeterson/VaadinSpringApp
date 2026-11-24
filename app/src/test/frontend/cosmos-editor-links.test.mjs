@@ -59,26 +59,20 @@ function editorFixture() {
   return { callbacks, deferred, contents, selectedRange, selectedLink, changedRanges };
 }
 
-test('Ticket-Kurzschreibweise ersetzt nur den Ausdruck vor dem Cursor', () => {
+test('Ein Markdown-Ticketlink ersetzt nur den Ausdruck vor dem Cursor', () => {
   const fixture = editorFixture();
-  fixture.selectedRange.startContainer.data = 'Siehe [#10001] wegen der Antwort';
-  fixture.selectedRange.startOffset = 'Siehe [#10001]'.length;
-  fixture.callbacks.get('input')({ inputType: 'insertText', data: ']' });
+  fixture.selectedRange.startContainer.data = 'Siehe [#10001](#10001) wegen der Antwort';
+  fixture.selectedRange.startOffset = 'Siehe [#10001](#10001)'.length;
+  fixture.callbacks.get('input')({ inputType: 'insertText', data: ')' });
 
   assert.deepEqual(fixture.contents, ['<a href="#10001">#10001</a>']);
   assert.equal(fixture.changedRanges[0].startOffset, 'Siehe '.length);
-  assert.equal(fixture.changedRanges[0].endOffset, 'Siehe [#10001]'.length);
+  assert.equal(fixture.changedRanges[0].endOffset, 'Siehe [#10001](#10001)'.length);
 });
 
-test('Ungültige, maskierte und bereits verlinkte Angaben bleiben Text', () => {
+test('Eine Ticketnummer in Klammern braucht ein Linkziel', () => {
   const fixture = editorFixture();
-  for (const value of ['[#0]', '[#01]', '[#12345678901234567890]', '\\[#10001]', '[10001]']) {
-    fixture.selectedRange.startContainer.data = value;
-    fixture.selectedRange.startOffset = value.length;
-    fixture.callbacks.get('input')({ inputType: 'insertText', data: ']' });
-  }
   fixture.selectedRange.startContainer.data = '[#10001]';
-  fixture.selectedRange.startContainer.parentElement = { closest: () => fixture.selectedLink };
   fixture.selectedRange.startOffset = '[#10001]'.length;
   fixture.callbacks.get('input')({ inputType: 'insertText', data: ']' });
 
@@ -106,6 +100,10 @@ test('Fehlerhafte, maskierte und nicht unterstützte Markdown-Links bleiben Text
     fixture.selectedRange.startOffset = value.length;
     fixture.callbacks.get('input')({ inputType: 'insertText', data: ')' });
   }
+  fixture.selectedRange.startContainer.data = '[Link](#10001)';
+  fixture.selectedRange.startContainer.parentElement = { closest: () => fixture.selectedLink };
+  fixture.selectedRange.startOffset = '[Link](#10001)'.length;
+  fixture.callbacks.get('input')({ inputType: 'insertText', data: ')' });
 
   assert.deepEqual(fixture.contents, []);
 });

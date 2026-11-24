@@ -237,6 +237,9 @@ Diese Formate haben keine Standard-Markdown-Syntax.
   Überschrift 3 prüfen.
 - [x] **30 · Überschrift 4.** Mit „Nächster Schritt“ und
   `#### Nächster Schritt` dasselbe für Überschrift 4 prüfen.
+- [ ] **30a · Überschriften 1, 5 und 6.** Jede Ebene im Absatzmenü wählen
+  und separat mit `#`, `#####` oder `######` gefolgt von einem Leerzeichen
+  beginnen. In der Quellansicht und nach dem Rückwechsel die Ebene prüfen.
 - [x] **31 · Fett.** „Wichtig“ markieren und Fett wählen. Markdown zeigt
   `**Wichtig**`. Einen Buchstaben darin bearbeiten und Fett nach dem
   Rückwechsel prüfen.
@@ -304,8 +307,9 @@ Diese Formate haben keine Standard-Markdown-Syntax.
 - [x] **53 · Ticketlink im Dialog.** Die Nummer des Testtickets mit
   vorangestellter Raute eingeben. Das Ziel bleibt nach dem Wechsel der
   erwartete Ticketverweis.
-- [x] **54 · Ticket-Kurzform.** Die Form `[#10001]` mit der tatsächlichen
-  Testticketnummer tippen. Die schließende Klammer vervollständigt den Link.
+- [ ] **54 · Ticketnummer als Linktext.** Die Form `[#10001](#10001)` mit der
+  tatsächlichen Testticketnummer tippen. In „Formatiert“ vervollständigt die
+  schließende runde Klammer den Link. In „Markdown“ beim Rückwechsel prüfen.
   Der Text hinter dem Link lässt sich ohne Linkformatierung fortsetzen.
 - [ ] **55 · Ticketlink mit eigener Beschriftung.** `[Details](#10001)`
   mit der Testticketnummer in beide Ansichten eingeben. „Details“ und
@@ -339,8 +343,8 @@ Diese Formate haben keine Standard-Markdown-Syntax.
   einen Entwurf mit geöffnetem Codeblock bearbeiten. Das jeweilige
   Parser-Verhalten festhalten. Inhalt darf beim Wechsel nicht verschwinden.
 - [ ] **64 · Tabelle im Raster einfügen.** Eine Tabelle mit zwei Zeilen
-  und drei Spalten erstellen und alle Zellen beschriften. Reihenfolge und
-  Anzahl bleiben nach Wechsel und Rückwechsel erhalten.
+  und drei Spalten per Maus und per Touch erstellen und alle Zellen beschriften.
+  Reihenfolge und Anzahl bleiben nach Wechsel und Rückwechsel erhalten.
 - [ ] **65 · Einfache Tabelle in Markdown.** Eine Markdown-Tabelle mit
   Kopfzeile, drei Spalten und dem Zeichen `|` in einem Zelltext eingeben.
   Das Zeichen bleibt im Zelltext. Der Rückwechsel erhält Kopf und Zellen.
@@ -353,20 +357,13 @@ Diese Formate haben keine Standard-Markdown-Syntax.
 - [x] **68 · Zellen verbinden und teilen.** Zwei Zellen verbinden, wechseln
   und die Verbindung prüfen. Danach teilen und erneut wechseln. Struktur
   und verbleibende Zellinhalte entsprechen dem jeweiligen Zustand.
-- [ ] **69 · Tabellen- und Zeileneigenschaften.** Die im Menü verfügbaren
-  Eigenschaften an einer bekannten Tabelle einzeln durchgehen. Pro
-  angebotenem Wert prüfen, ob er übernommen und beim Wechsel erhalten
-  wird. Reine Editor-Darstellung und nachweisbare Konvertierungsgrenzen
-  am Schritt dokumentieren.
-  - [ ] 69a · Tabelleneigenschaften öffnen, einen angebotenen Wert ändern,
-    übernehmen und nach dem Rückwechsel prüfen. Verfügbare Felder einzeln
-    am Schritt vermerken.
-  - [ ] 69b · Zeileneigenschaften auf dieselbe Weise prüfen. Die Änderung
-    der ausgewählten Zeile zuordnen.
-- [ ] **70 · Zelleigenschaften.** Die angebotenen Zelltypen und
-  Zelleigenschaften prüfen, einschließlich Kopfzelle, soweit verfügbar.
-  Zellrollen, Zelltexte und beibehaltene Eigenschaften anschließend
-  in der formatierten Ansicht und Vorschau kontrollieren.
+- [ ] **69 · Tabellenmenüs und Cosmos-Stil.** Werkzeugmenü, Kontextmenü
+  und eingeblendete Tabellenwerkzeuge prüfen. Die verfügbaren Aktionen ändern
+  die Struktur. Farben, Rahmen und Größen sind dort nicht einstellbar.
+  Vorschau und Empfängeransicht verwenden den Cosmos-Tabellenstil.
+- [ ] **70 · Kopfzellen und Zeilentypen.** Eine einzelne Zelle, eine Zeile
+  und eine Spalte als Kopf markieren. Eine andere Zeile als Fußzeile markieren.
+  Zellrollen und Texte nach dem Rückwechsel und in der Vorschau prüfen.
 - [ ] **71 · Zeilen und Spalten kopieren oder verschieben.** Alle angebotenen
   Ausschneiden-, Kopieren- und Einfügen-Aktionen für Zeilen und Spalten
   nacheinander mit beschrifteten Zellen prüfen. Die betroffenen Werte stehen
