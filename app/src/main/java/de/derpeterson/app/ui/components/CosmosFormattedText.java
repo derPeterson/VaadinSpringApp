@@ -1,29 +1,131 @@
 package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.Html;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import de.derpeterson.app.config.AppRouteConstants;
+import de.derpeterson.app.helper.text.MessageImageLink;
 import de.derpeterson.app.helper.text.RichTextContent;
+import de.derpeterson.app.i18n.MessageProperties;
+import de.derpeterson.app.service.MessageImageService.Attachment;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /** Textanzeige für vom Server geprüfte Formatierungen. */
 @StyleSheet("custom-theme/cosmos-rich-text-content.css")
+@JsModule("./cosmos-message-images.js")
 public final class CosmosFormattedText extends Div {
   public CosmosFormattedText(String plainText, String html, boolean canOpenAdministration) {
+    this(plainText, html, canOpenAdministration, List.of(), null);
+  }
+
+  public CosmosFormattedText(
+      String plainText,
+      String html,
+      boolean canOpenAdministration,
+      List<Attachment> attachments,
+      MessageProperties texts) {
+    Set<UUID> inlineIds = Set.of();
     if (html == null) {
       setText(plainText);
-      return;
+    } else {
+      RichTextContent content = RichTextContent.parse(html);
+      String displayHtml =
+          content.htmlForDisplay(number ->
+              canOpenAdministration
+                  ? "/" + AppRouteConstants.ADMIN_ROUTE + "?section=support&ticket=" + number
+                  : null);
+      inlineIds = content.imageIds();
+      if (displayHtml.contains("<")) {
+        add(new Html("<div class=\"cosmos-formatted-text\">" + displayHtml + "</div>"));
+      } else {
+        setText(content.text());
+      }
     }
-    RichTextContent content = RichTextContent.parse(html);
-    String displayHtml =
-        content.htmlForDisplay(number ->
-            canOpenAdministration
-                ? "/" + AppRouteConstants.ADMIN_ROUTE + "?section=support&ticket=" + number
-                : null);
-    if (!displayHtml.contains("<")) {
-      setText(content.text());
-      return;
+    if (!attachments.isEmpty()) {
+      addImageActions(attachments, inlineIds, texts);
     }
-    add(new Html("<div class=\"cosmos-formatted-text\">" + displayHtml + "</div>"));
+  }
+
+  private void addImageActions(
+      List<Attachment> attachments, Set<UUID> inlineIds, MessageProperties texts) {
+    List<Attachment> visibleAttachments = List.copyOf(attachments);
+    getElement()
+        .addEventListener(
+            "message-image-open",
+            event -> {
+              UUID id =
+                  MessageImageLink.id(event.getEventData().get("event.detail.src").asString());
+              visibleAttachments.stream()
+                  .filter(image -> image.id().equals(id))
+                  .findFirst()
+                  .ifPresent(image -> openImage(image, texts));
+            })
+        .addEventData("event.detail.src");
+
+    HorizontalLayout thumbnails = new HorizontalLayout();
+    thumbnails.addClassName("cosmos-message-image-thumbnails");
+    for (Attachment attachment : visibleAttachments) {
+      if (!inlineIds.contains(attachment.id())) {
+        thumbnails.add(imageButton(attachment, texts));
+      }
+    }
+    if (thumbnails.getComponentCount() > 0) {
+      add(thumbnails);
+    }
+    addAttachListener(_ ->
+        getElement()
+            .executeJs(
+                "window.CosmosMessageImages.connectDisplay(this, $0, $1)",
+                texts.getMessageImageAttachment(),
+                texts.getMessageImageUnavailable()));
+  }
+
+  static Button imageButton(Attachment attachment, MessageProperties texts) {
+    Image thumbnail = image(attachment, texts);
+    thumbnail.getElement().setAttribute("loading", "lazy");
+    thumbnail.addClassName("cosmos-message-image-thumbnail");
+    Button open = new Button(thumbnail, _ -> openImage(attachment, texts));
+    open.addClassName("cosmos-message-image-thumbnail-button");
+    open.setAriaLabel(label(attachment, texts));
+    open.addThemeVariants(ButtonVariant.TERTIARY);
+    return open;
+  }
+
+  private static void openImage(Attachment attachment, MessageProperties texts) {
+    Dialog dialog = new Dialog();
+    dialog.addClassNames("cosmos-theme", "cosmos-message-image-dialog");
+    dialog.setHeaderTitle(label(attachment, texts));
+    Image image = image(attachment, texts);
+    dialog.add(image);
+    dialog
+        .getFooter()
+        .add(
+            new Button(texts.getNotificationsClose(), AppIcon.CLOSE.create(), _ -> dialog.close()));
+    dialog.open();
+    dialog
+        .getElement()
+        .executeJs(
+            "window.CosmosMessageImages.connectDisplay(this, $0, $1)",
+            texts.getMessageImageAttachment(),
+            texts.getMessageImageUnavailable());
+  }
+
+  private static Image image(Attachment attachment, MessageProperties texts) {
+    return new Image(MessageImageLink.url(attachment.id()), label(attachment, texts));
+  }
+
+  private static String label(Attachment attachment, MessageProperties texts) {
+    if (attachment.description() != null) {
+      return attachment.description();
+    }
+    return texts.getMessageImageAttachment();
   }
 }

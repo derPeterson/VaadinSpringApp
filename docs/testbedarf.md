@@ -2,6 +2,16 @@
 
 ## Browser-Tests
 
+- **Bildanhänge in Mitteilungen und Tickets** · offen. Auf Deutsch und
+  Englisch PNG/JPEG hochladen, ein Bild mit Strg+V am Cursor einfügen und
+  zwischen „Formatiert“ und „Markdown“ wechseln. Die Bildaktion auch
+  maximiert prüfen. Beschreibung und Position ändern, einen Anhang
+  entfernen und eine Mitteilung oder Ticketantwort nur mit Bild absenden.
+  Vorschau, Posteingang, Versandhistorie und Ticketverlauf samt Großansicht
+  und Fehlermeldung bei fehlendem Bild prüfen. Im Wiederherstellungsflow
+  den Upload und den Abruf mit der eingeschränkten Sitzung nachstellen.
+  Ein fremdes Konto darf die Bildadresse nicht öffnen.
+
 - **Empfänger in gesendeten Benachrichtigungen** · offen. Die kompakte
   Avatargruppe im Versandarchiv auf Deutsch und Englisch prüfen, am
   Desktop auch per Tastatur und am Smartphone per Tipp. Die Gruppe

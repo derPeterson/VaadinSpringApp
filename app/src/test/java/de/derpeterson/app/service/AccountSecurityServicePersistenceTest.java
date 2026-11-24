@@ -123,6 +123,11 @@ class AccountSecurityServicePersistenceTest {
   })
   static class Config {
     @Bean
+    MessageImageService messageImageService() {
+      return mock(MessageImageService.class);
+    }
+
+    @Bean
     de.derpeterson.app.security.mfa.TwoFactorAuthorization twoFactorAuthorization() {
       // Diese Fälle prüfen die vorhandenen Konto-/Mailtransaktionen. Die echten MFA-Grenzen
       // werden mit Datenbank und aktueller Regelmatrix separat geprüft.

@@ -19,6 +19,8 @@ import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.MaintenanceService.State;
 import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
+import de.derpeterson.app.service.MessageImageService.Attachment;
+import de.derpeterson.app.service.MessageImageService.DraftImages;
 import de.derpeterson.app.websocket.UserNotificationBroadcaster;
 import jakarta.servlet.http.HttpSession;
 import java.io.Serializable;
@@ -65,6 +67,7 @@ public class UserNotificationService {
   private final ConfigService configService;
   private final UserNotificationBroadcaster userNotificationBroadcaster;
   private final TwoFactorAuthorization twoFactor;
+  private final MessageImageService messageImageService;
 
   public enum Problem {
     INVALID_DRAFT,
@@ -288,6 +291,36 @@ public class UserNotificationService {
   }
 
   @Transactional(readOnly = true)
+  public boolean canReadNotificationImage(HttpSession session, Long notificationId) {
+    UserEntity user = owner(session);
+    Instant now = Instant.now();
+    return userNotificationRecipientRepository.hasVisibleNotification(
+            user.getId(), notificationId, userNotificationPolicy.inboxCutoff(now))
+        || (user.hasRole(RoleType.ROLE_SUPERADMIN)
+            && userNotificationRepository.hasSentNotification(
+                user.getId(), notificationId, userNotificationPolicy.historyCutoff(now)));
+  }
+
+  @Transactional(readOnly = true)
+  public List<Attachment> inboxImages(HttpSession session, Long inboxId) {
+    return userNotificationRecipientRepository
+        .visibleItem(
+            owner(session).getId(), inboxId, userNotificationPolicy.inboxCutoff(Instant.now()))
+        .map(row -> messageImageService.notificationAttachments(row.getNotificationId()))
+        .orElseGet(List::of);
+  }
+
+  @Transactional(readOnly = true)
+  public List<Attachment> sentImages(HttpSession session, Long notificationId) {
+    UserEntity sender = superadmin(session);
+    if (!userNotificationRepository.hasSentNotification(
+        sender.getId(), notificationId, userNotificationPolicy.historyCutoff(Instant.now()))) {
+      return List.of();
+    }
+    return messageImageService.notificationAttachments(notificationId);
+  }
+
+  @Transactional(readOnly = true)
   public long inboxCount(HttpSession session) {
     return userNotificationRecipientRepository.countVisible(
         owner(session).getId(), userNotificationPolicy.inboxCutoff(Instant.now()));
@@ -401,13 +434,25 @@ public class UserNotificationService {
       String notificationTitle,
       String notificationBody,
       Preview preview) {
-    return sendDraft(httpSession, requestId, notificationTitle, notificationBody, preview, false);
+    return sendDraft(
+        httpSession, requestId, notificationTitle, notificationBody, preview, false, null);
   }
 
   @Transactional
   public Sent sendFormatted(
       HttpSession httpSession, UUID requestId, String title, String html, Preview preview) {
-    return sendDraft(httpSession, requestId, title, html, preview, true);
+    return sendDraft(httpSession, requestId, title, html, preview, true, null);
+  }
+
+  @Transactional
+  public Sent sendFormatted(
+      HttpSession httpSession,
+      UUID requestId,
+      String title,
+      String html,
+      Preview preview,
+      DraftImages images) {
+    return sendDraft(httpSession, requestId, title, html, preview, true, images);
   }
 
   private Sent sendDraft(
@@ -416,7 +461,8 @@ public class UserNotificationService {
       String notificationTitle,
       String draftBody,
       Preview preview,
-      boolean formatted) {
+      boolean formatted,
+      DraftImages images) {
     Objects.requireNonNull(requestId);
     Objects.requireNonNull(preview);
     // Dieselbe Sperrreihenfolge wie bei Rollen-/Kontomutationen; serialisiert auch Wiederholungen.
@@ -427,9 +473,21 @@ public class UserNotificationService {
     requireDeliveryOpen();
     notificationTitle = normalizeDraftText(notificationTitle, TITLE_LIMIT);
     RichTextContent content = formatted ? parseFormattedDraft(draftBody) : null;
+    String draftText = content == null ? draftBody : content.text();
+    boolean hasAttachments = images != null && !images.attachments().isEmpty();
     String notificationBody =
-        normalizeDraftText(content == null ? draftBody : content.text(), BODY_LIMIT);
+        hasAttachments && draftText != null && draftText.isBlank()
+            ? ""
+            : normalizeDraftText(draftText, BODY_LIMIT);
     String bodyHtml = content == null ? null : content.html();
+    Set<UUID> inlineIds = content == null ? Set.of() : content.imageIds();
+    if (images == null && !inlineIds.isEmpty()) {
+      throw new Rejected(Problem.INVALID_DRAFT);
+    }
+    if (images != null) {
+      messageImageService.requireDraftSession(httpSession, images.draft());
+    }
+
     String requestKey = "admin:" + requestId;
     Optional<UserNotificationEntity> existingNotification =
         userNotificationRepository.findByRequestKey(requestKey);
@@ -440,6 +498,9 @@ public class UserNotificationService {
           || !Objects.equals(notificationTitle, notificationEntity.getTitle())
           || !Objects.equals(notificationBody, notificationEntity.getBody())
           || !Objects.equals(bodyHtml, notificationEntity.getBodyHtml())
+          || !messageImageService
+              .notificationAttachments(notificationEntity.getId())
+              .equals(images == null ? List.of() : images.attachments())
           || notificationEntity.isBroadcast() != preview.selection().everyone()
           || !userNotificationRecipientRepository
               .recipientIds(notificationEntity.getId())
@@ -450,6 +511,9 @@ public class UserNotificationService {
           "Notification send reused existing result: notificationId={}",
           notificationEntity.getId());
       return sent(notificationEntity);
+    }
+    if (images != null) {
+      messageImageService.validateSelection(httpSession, images, inlineIds);
     }
     List<Target> selectedRecipientTargets = findSelectedRecipientTargets(preview.selection());
     List<Long> recipientIds = selectedRecipientTargets.stream().map(Target::id).toList();
@@ -469,6 +533,9 @@ public class UserNotificationService {
         selectedRecipientTargets.stream()
             .map(recipientTarget -> userRepository.getReferenceById(recipientTarget.id()))
             .toList());
+    if (images != null) {
+      messageImageService.attachToNotification(images, notificationEntity.getId());
+    }
     return sent(notificationEntity);
   }
 

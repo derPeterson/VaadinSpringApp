@@ -22,6 +22,13 @@ public interface UserNotificationRepository extends JpaRepository<UserNotificati
 
   @Query(
       """
+      select case when count(m) > 0 then true else false end from UserNotificationEntity m
+      where m.id = :id and m.sender.id = :sender and (:cutoff is null or m.createdAt >= :cutoff)
+      """)
+  boolean hasSentNotification(Long sender, Long id, Instant cutoff);
+
+  @Query(
+      """
       select count(m) from UserNotificationEntity m
       where m.sender.id = :senderUserId
         and m.type = de.derpeterson.app.model.enums.UserNotificationType.ADMIN_ANNOUNCEMENT

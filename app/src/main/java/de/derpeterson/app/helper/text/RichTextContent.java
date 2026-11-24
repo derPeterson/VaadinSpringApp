@@ -1,9 +1,11 @@
 package de.derpeterson.app.helper.text;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -77,9 +79,11 @@ public final class RichTextContent {
               "tr",
               "th",
               "td",
-              "a")
+              "a",
+              "img")
           .addAttributes(":all", "class")
           .addAttributes("a", "href", LINK_TITLE)
+          .addAttributes("img", "src", "alt")
           .addAttributes("th", COLUMN_SPAN, ROW_SPAN)
           .addAttributes("td", COLUMN_SPAN, ROW_SPAN)
           .addProtocols("a", "href", "https", "http", "mailto", "#")
@@ -87,15 +91,17 @@ public final class RichTextContent {
 
   private final String html;
   private final String text;
+  private final Set<UUID> imageIds;
 
-  private RichTextContent(String html, String text) {
+  private RichTextContent(String html, String text, Set<UUID> imageIds) {
     this.html = html;
     this.text = text;
+    this.imageIds = imageIds;
   }
 
   public static RichTextContent parse(String source) {
     if (source == null || source.isBlank()) {
-      return new RichTextContent("", "");
+      return new RichTextContent("", "", Set.of());
     }
     if (source.length() > MAX_HTML_LENGTH) {
       throw new IllegalArgumentException("Formatted text is too large");
@@ -116,7 +122,8 @@ public final class RichTextContent {
       limitTableSpan(cell, COLUMN_SPAN);
       limitTableSpan(cell, ROW_SPAN);
     }
-    return new RichTextContent(cleaned.body().html(), cleaned.body().text());
+    Set<UUID> imageIds = normalizeImages(cleaned);
+    return new RichTextContent(cleaned.body().html(), cleaned.body().text(), imageIds);
   }
 
   public String html() {
@@ -127,10 +134,52 @@ public final class RichTextContent {
     return text;
   }
 
+  public Set<UUID> imageIds() {
+    return imageIds;
+  }
+
+  public static String changeImage(String html, UUID id, String alternative) {
+    Document document = Jsoup.parseBodyFragment(parse(html).html());
+    document.outputSettings().prettyPrint(false);
+    for (Element image : document.body().select("img[src]")) {
+      if (MessageImageLink.url(id).equals(image.attr("src"))) {
+        if (alternative == null) {
+          image.remove();
+        } else {
+          image.attr("alt", alternative);
+        }
+      }
+    }
+    return document.body().html();
+  }
+
+  private static Set<UUID> normalizeImages(Document document) {
+    Set<UUID> imageIds = new LinkedHashSet<>();
+    for (Element image : document.body().select("img")) {
+      UUID id = MessageImageLink.id(image.attr("src"));
+      if (id == null) {
+        image.remove();
+        continue;
+      }
+      String alternative = image.attr("alt").strip();
+      if (alternative.length() > MessageImageLink.DESCRIPTION_LIMIT) {
+        throw new IllegalArgumentException("Image description is too large");
+      }
+      image.clearAttributes();
+      image.attr("src", MessageImageLink.url(id));
+      image.attr("alt", alternative);
+      imageIds.add(id);
+    }
+    return Set.copyOf(imageIds);
+  }
+
   /** Für die Anzeige liefert der Aufrufer nur die im aktuellen Kontext erreichbaren Ticketziele. */
   public String htmlForDisplay(UnaryOperator<String> ticketTarget) {
     Document document = Jsoup.parseBodyFragment(html);
     document.outputSettings().prettyPrint(false);
+    for (Element image : document.body().select("img[src]")) {
+      image.attr("loading", "lazy");
+    }
     for (Element link : document.body().select("a[href]")) {
       String target = link.attr("href");
       if (target.startsWith(TICKET_LINK_PREFIX)) {

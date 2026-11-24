@@ -68,6 +68,7 @@ import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
 import de.derpeterson.app.service.ExternalIdentityService;
+import de.derpeterson.app.service.MessageImageService;
 import de.derpeterson.app.service.RoleService;
 import de.derpeterson.app.service.SmtpHealthService;
 import de.derpeterson.app.service.SupportTicketService;
@@ -266,7 +267,7 @@ class AdminViewNavigationTest {
               0,
               10);
         });
-    adminView.configureSupport(mockSupportTicketService);
+    adminView.configureSupport(mockSupportTicketService, null);
     enter(query);
     Component support =
         (Component) ReflectionTestUtils.getField(adminView, "supportTicketsComponent");
@@ -319,7 +320,7 @@ class AdminViewNavigationTest {
   void notificationsNavigationIsHiddenAndDirectUrlFallsBackForOrdinaryAdmin() {
     UserNotificationService notifications =
         mock(de.derpeterson.app.service.UserNotificationService.class);
-    adminView.configureAdminNotifications(notifications);
+    adminView.configureAdminNotifications(notifications, null);
     enter("?section=notifications");
 
     assertFalse((getNotificationsNavItem()).isVisible());
@@ -335,10 +336,16 @@ class AdminViewNavigationTest {
     when(notifications.targets(any())).thenReturn(List.of());
     when(notifications.sent(any(), eq(0), eq(5)))
         .thenReturn(org.springframework.data.domain.Page.empty());
+    MessageImageService images = mock(MessageImageService.class);
+    when(images.startDraft(any()))
+        .thenReturn(
+            new MessageImageService.Draft(
+                java.util.UUID.randomUUID(), 1L, java.util.UUID.randomUUID()));
     try (AnnotationConfigApplicationContext context =
         new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
       context.registerBean(
           de.derpeterson.app.service.UserNotificationService.class, () -> notifications);
+      context.registerBean(MessageImageService.class, () -> images);
       context.registerBean(ExternalProviderSettings.class, () -> externalProviderSettings);
       context.registerBean(
           AdminAccountMailService.class, () -> mock(AdminAccountMailService.class));

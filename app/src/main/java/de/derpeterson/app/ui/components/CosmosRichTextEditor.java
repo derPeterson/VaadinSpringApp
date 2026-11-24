@@ -27,6 +27,7 @@ import org.vaadin.hugerte.ValueChangeMode;
 @JsModule("./cosmos-link-dialog.js")
 @JsModule("./cosmos-editor-tools.js")
 @JsModule("./cosmos-editor-fullscreen.js")
+@JsModule("./cosmos-message-images.js")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
   private static final int DEFAULT_EDITOR_HEIGHT = 240;
@@ -126,6 +127,9 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         .getElement()
         .setAttribute("data-link-clear-label", messageProperties.getRichEditorClear());
     editorSurface.getElement().setAttribute("data-link-clear-icon", AppIcon.CLOSE.getSource());
+    editorSurface
+        .getElement()
+        .setAttribute("data-image-attach-label", messageProperties.getMessageImageAttach());
     editorSurface
         .getElement()
         .setAttribute("data-format-help-title", messageProperties.getRichEditorFormatHelpTitle());
@@ -313,6 +317,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
             window.cosmosConfigureEditorLinks(editor);
             window.cosmosConfigureEditorFullscreen(editor);
             window.cosmosConfigureEditorCode(editor);
+            window.CosmosMessageImages.configureEditor(editor);
           } }
         """);
     editor.setWidthFull();
@@ -332,7 +337,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         "tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol");
     editor.configure(
         "toolbar",
-        "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosfullscreen cosmosformathelp",
+        "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosattachimage cosmosfullscreen cosmosformathelp",
         "bullist numlist | alignleft aligncenter alignright | link table | blockquote");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");

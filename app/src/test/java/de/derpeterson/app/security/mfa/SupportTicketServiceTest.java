@@ -1433,7 +1433,8 @@ class SupportTicketServiceTest {
               securityService,
               config,
               new UserNotificationBroadcaster(),
-              twoFactorAuthorization));
+              twoFactorAuthorization,
+              mock(de.derpeterson.app.service.MessageImageService.class)));
     }
 
     @Bean
@@ -1465,7 +1466,8 @@ class SupportTicketServiceTest {
           templates,
           emailQueueService,
           new MaintenanceService(config),
-          events);
+          events,
+          mock(de.derpeterson.app.service.MessageImageService.class));
     }
   }
 }

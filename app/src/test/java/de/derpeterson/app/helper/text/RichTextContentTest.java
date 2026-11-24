@@ -4,9 +4,34 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class RichTextContentTest {
+  @Test
+  void imageReferencesRoundTripWithoutForeignSourcesOrImageTextInTheCharacterCount() {
+    UUID id = UUID.fromString("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11");
+    String url = MessageImageLink.url(id);
+    RichTextContent content =
+        RichTextContent.parse(
+            """
+            <p><img src="%s" alt="Screenshot" onerror="ignored" srcset="/foreign.png">
+            <img src="https://example.org/a.png"><img src="%s?foreign"></p>
+            """
+                .formatted(url, url));
+
+    assertEquals(Set.of(id), content.imageIds());
+    assertEquals("", content.text());
+    assertFalse(content.html().contains("foreign"));
+    assertFalse(content.html().contains("onerror"));
+    String markdown = RichTextMarkdown.toMarkdown(content.html());
+    assertEquals("![Screenshot](" + url + ")", markdown);
+    RichTextContent roundTrip = RichTextContent.parse(RichTextMarkdown.fromMarkdown(markdown));
+    assertEquals(Set.of(id), roundTrip.imageIds());
+    assertTrue(roundTrip.html().contains("alt=\"Screenshot\""));
+  }
+
   @Test
   void keepsSupportedStructureAndCountsTheVisibleText() {
     RichTextContent message =

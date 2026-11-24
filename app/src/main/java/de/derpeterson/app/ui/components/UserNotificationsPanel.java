@@ -907,7 +907,9 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
           new CosmosFormattedText(
               openedNotification.body(),
               openedNotification.bodyHtml(),
-              userNotificationService.canOpenTickets(httpSession)));
+              userNotificationService.canOpenTickets(httpSession),
+              userNotificationService.inboxImages(httpSession, openedNotification.id()),
+              messageProperties));
     }
     notificationBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-detail-body");

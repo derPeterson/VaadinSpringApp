@@ -5,7 +5,6 @@ import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -25,27 +24,6 @@ public interface MessageImageRepository extends JpaRepository<MessageImageEntity
 
     int getHeight();
   }
-
-  interface Location {
-    UUID getDraftSessionKey();
-
-    Long getDraftOwnerId();
-
-    Instant getDraftExpiresAt();
-
-    Long getNotificationId();
-
-    Long getSupportReplyId();
-  }
-
-  @Query(
-      """
-      select i.draftSessionKey as draftSessionKey, i.draftOwnerId as draftOwnerId,
-        i.draftExpiresAt as draftExpiresAt, i.notificationId as notificationId,
-        i.supportReplyId as supportReplyId
-      from MessageImageEntity i where i.id = :id
-      """)
-  Optional<Location> location(UUID id);
 
   @Query(
       "select "

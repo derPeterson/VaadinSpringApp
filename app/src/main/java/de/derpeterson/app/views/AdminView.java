@@ -38,6 +38,7 @@ import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
 import de.derpeterson.app.service.ExternalIdentityService;
+import de.derpeterson.app.service.MessageImageService;
 import de.derpeterson.app.service.RoleService;
 import de.derpeterson.app.service.SmtpHealthService;
 import de.derpeterson.app.service.SupportTicketService;
@@ -215,7 +216,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
   }
 
   @Autowired
-  void configureSupport(SupportTicketService supportTicketService) {
+  void configureSupport(
+      SupportTicketService supportTicketService, MessageImageService messageImageService) {
     supportNavItem = createNavigationItem(AppIcon.MESSAGES, AdminSection.SUPPORT, null);
     supportNavItem.setLabel(messageProperties.getSupportTitle());
 
@@ -226,6 +228,7 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
 
     supportTicketsComponent =
         new SupportTicketsComponent(messageProperties, supportTicketService, request, true);
+    supportTicketsComponent.configureImageAttachments(messageImageService);
     supportTicketsComponent.setNavigationListener(this::updateTicketLocation);
   }
 
@@ -240,7 +243,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
   }
 
   @Autowired
-  public void configureAdminNotifications(UserNotificationService userNotificationService) {
+  public void configureAdminNotifications(
+      UserNotificationService userNotificationService, MessageImageService messageImageService) {
     this.userNotificationService = userNotificationService;
 
     notificationsNavItem = createNavigationItem(AppIcon.BELL, AdminSection.NOTIFICATIONS, null);
@@ -249,7 +253,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
     adminPageNavigationComponent.addItem(notificationsNavItem);
 
     notificationsSection =
-        new AdminUserNotificationsSection(messageProperties, userNotificationService, request);
+        new AdminUserNotificationsSection(
+            messageProperties, userNotificationService, request, messageImageService);
   }
 
   @Autowired

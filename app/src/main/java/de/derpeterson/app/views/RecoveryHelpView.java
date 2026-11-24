@@ -16,6 +16,7 @@ import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.security.TwoFactorFlow;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.service.ConfigService;
+import de.derpeterson.app.service.MessageImageService;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosCssClasses;
@@ -23,6 +24,7 @@ import de.derpeterson.app.ui.components.PublicPageComponent;
 import de.derpeterson.app.ui.components.SupportTicketsComponent;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /** Ein erster Anmeldenachweis erlaubt ausschließlich Hilfe zum eigenen Konto. */
 @Route(RecoveryHelpView.ROUTE)
@@ -36,6 +38,7 @@ public final class RecoveryHelpView extends VerticalLayout implements BeforeEnte
   private final transient SecurityService securityService;
   private final transient TwoFactorAuthorization twoFactorAuthorization;
   private final PublicPageComponent recoveryHelpPageComponent;
+  private final SupportTicketsComponent recoveryHelpTicketsComponent;
   private final Button returnFromRecoveryHelpButton;
   private final Button recoveryHelpLogoutButton;
   private final transient MessageProperties messageProperties;
@@ -60,7 +63,7 @@ public final class RecoveryHelpView extends VerticalLayout implements BeforeEnte
     recoveryHelpPageComponent =
         new PublicPageComponent(
             configService, messageProperties, PublicPageComponent.Page.RECOVERY_HELP);
-    SupportTicketsComponent recoveryHelpTicketsComponent =
+    recoveryHelpTicketsComponent =
         new SupportTicketsComponent(
             messageProperties, supportTicketService, httpServletRequest, false);
 
@@ -94,6 +97,11 @@ public final class RecoveryHelpView extends VerticalLayout implements BeforeEnte
           recoveryHelpTicketsComponent.refreshTexts();
           refreshRecoveryHelpActions();
         });
+  }
+
+  @Autowired
+  public void configureImageAttachments(MessageImageService messageImageService) {
+    recoveryHelpTicketsComponent.configureImageAttachments(messageImageService);
   }
 
   @Override

@@ -1,13 +1,13 @@
 # Bilder im Editor
 
 Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
-Stand **Umsetzung begonnen, Abnahme offen**. Bildprüfung und begrenzte
-Neucodierung für Nachrichtenbilder sind vorhanden. Die Datenbank ordnet
-jedes Bild einem Entwurf oder einer Nachricht zu. Gezielte JUnit-Tests
-prüfen PNG-Transparenz, Seitenverhältnis, JPEG und Uploadgrenzen.
-Isolierte H2-Tests prüfen Entwurfszuordnung, Rollback, Veröffentlichung,
-Ablauf und Löschung mit der Mitteilung. Die Anbindung an Editor und
-gesicherte Bildanzeige steht aus.
+Stand **Editor und Bildanzeige angebunden, Abnahme offen**. Die
+vorhandenen Editoransichten akzeptieren Bildanhänge und die Zwischenablage.
+Vorschau, Posteingang, Versandhistorie und Ticketverlauf zeigen Bilder
+entsprechend der Leserechte. Gezielte JUnit- und H2-Tests prüfen die
+Bildgrenzen sowie Entwurfszuordnung, Veröffentlichung, Rollback, Zugriff
+und Löschung. Die Konfiguration der Limits ist das nächste Teilpaket.
+Die Browserprüfung steht im [Testbedarf](../testbedarf.md#browser-tests).
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Erste Ausbaustufe

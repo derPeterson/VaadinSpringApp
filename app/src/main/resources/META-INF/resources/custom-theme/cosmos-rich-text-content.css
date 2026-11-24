@@ -100,6 +100,50 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     overflow-wrap: normal;
 }
 
+:is(body.mce-content-body, .cosmos-formatted-text) img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--cosmos-control-radius);
+}
+
+.cosmos-formatted-text img[role="button"] {
+    cursor: zoom-in;
+}
+
+.cosmos-formatted-text img[role="button"]:focus-visible {
+    outline: var(--cosmos-border-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: var(--cosmos-space-xs);
+}
+
+.cosmos-message-image-thumbnails {
+    flex-wrap: wrap;
+    gap: var(--cosmos-space-s);
+    margin-top: var(--cosmos-space-s);
+}
+
+.cosmos-message-image-thumbnail-button {
+    height: auto;
+}
+
+.cosmos-message-image-thumbnail {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: calc(3 * var(--cosmos-control-height));
+    border-radius: var(--cosmos-control-radius);
+}
+
+.cosmos-message-image-dialog img {
+    display: block;
+    max-width: min(80vw, 100%);
+    max-height: 70vh;
+    object-fit: contain;
+}
+
+.cosmos-message-image-unavailable {
+    color: var(--cosmos-text-secondary-color);
+}
+
 :is(body.mce-content-body, .cosmos-formatted-text) a {
     color: var(--cosmos-primary-text-color);
     text-decoration: underline;

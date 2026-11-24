@@ -21,6 +21,8 @@ import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization.Owner;
+import de.derpeterson.app.service.MessageImageService.Attachment;
+import de.derpeterson.app.service.MessageImageService.DraftImages;
 import de.derpeterson.app.websocket.SupportTicketBroadcaster;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
@@ -66,6 +68,7 @@ public class SupportTicketService {
   private final EmailQueueService emailQueueService;
   private final MaintenanceService maintenanceService;
   private final SupportTicketBroadcaster supportTicketBroadcaster;
+  private final MessageImageService messageImageService;
 
   public record Ticket(
       Long id,
@@ -512,16 +515,22 @@ public class SupportTicketService {
 
   @Transactional
   public Ticket createRecovery(HttpServletRequest httpRequest, String description) {
-    return createRecovery(httpRequest, description, false);
+    return createRecovery(httpRequest, description, false, null);
   }
 
   @Transactional
   public Ticket createFormattedRecovery(HttpServletRequest request, String html) {
-    return createRecovery(request, html, true);
+    return createRecovery(request, html, true, null);
+  }
+
+  @Transactional
+  public Ticket createFormattedRecovery(
+      HttpServletRequest request, String html, DraftImages images) {
+    return createRecovery(request, html, true, images);
   }
 
   private Ticket createRecovery(
-      HttpServletRequest httpRequest, String description, boolean formatted) {
+      HttpServletRequest httpRequest, String description, boolean formatted, DraftImages images) {
     TwoFactorAuthorization.Owner owner = twoFactorAuthorization.owner(httpRequest);
     UserEntity user = requireCurrentTicketOwner(owner);
     if (!owner.verifiedContact()) {
@@ -536,8 +545,7 @@ public class SupportTicketService {
       throw new IllegalStateException("Recovery request already open or rate limited");
     }
     RichTextContent content = formatted ? RichTextContent.parse(description) : null;
-    String body =
-        validateTicketMessageText(content == null ? description : content.text(), MESSAGE_LIMIT);
+    String body = ticketMessageText(httpRequest.getSession(false), description, content, images);
     String subject =
         accountSecurityMail.messagePropertiesForRecipient(user).getSupportRecoverySubject();
     SupportTicketEntity ticket = createTicket(user, Type.RECOVERY, subject);
@@ -550,6 +558,9 @@ public class SupportTicketService {
             false,
             Kind.MESSAGE,
             content == null ? null : content.html());
+    if (images != null) {
+      messageImageService.attachToReply(images, firstReply.getId());
+    }
     userNotificationService.recordRecoveryRequest(ticketNumber(ticket.getId()), firstReply.getId());
     AfterCommitLog.info(
         log,
@@ -603,6 +614,32 @@ public class SupportTicketService {
       HttpServletRequest httpRequest, Long id, boolean administration) {
     requireAccessibleTicketEntity(httpRequest, id, administration);
     return loadTicketConversation(id, administration);
+  }
+
+  @Transactional(readOnly = true)
+  public boolean canReadReplyImage(HttpServletRequest request, Long replyId) {
+    SupportReplyEntity reply = supportReplyRepository.findById(replyId).orElse(null);
+    if (reply == null) {
+      return false;
+    }
+    Long ticketId = reply.getTicket().getId();
+    if (!reply.isInternal()) {
+      try {
+        requireAccessibleTicketEntity(request, ticketId, false);
+        return true;
+      } catch (AccessDeniedException _) {
+        // Berechtigte Administratoren lesen über den Administrationszugang weiter.
+      }
+    }
+    requireAccessibleTicketEntity(request, ticketId, true);
+    return true;
+  }
+
+  @Transactional(readOnly = true)
+  public List<Attachment> replyImages(HttpServletRequest request, Long replyId) {
+    return canReadReplyImage(request, replyId)
+        ? messageImageService.replyAttachments(replyId)
+        : List.of();
   }
 
   private List<Reply> loadTicketConversation(Long id, boolean administration) {
@@ -661,7 +698,7 @@ public class SupportTicketService {
       String text,
       boolean internal,
       boolean administration) {
-    return replyToTicket(httpRequest, id, version, text, internal, administration, false);
+    return replyToTicket(httpRequest, id, version, text, internal, administration, false, null);
   }
 
   @Transactional
@@ -672,7 +709,19 @@ public class SupportTicketService {
       String html,
       boolean internal,
       boolean administration) {
-    return replyToTicket(request, id, version, html, internal, administration, true);
+    return replyToTicket(request, id, version, html, internal, administration, true, null);
+  }
+
+  @Transactional
+  public Ticket replyWithFormattedText(
+      HttpServletRequest request,
+      Long id,
+      Long version,
+      String html,
+      boolean internal,
+      boolean administration,
+      DraftImages images) {
+    return replyToTicket(request, id, version, html, internal, administration, true, images);
   }
 
   private Ticket replyToTicket(
@@ -682,7 +731,8 @@ public class SupportTicketService {
       String text,
       boolean internal,
       boolean administration,
-      boolean formatted) {
+      boolean formatted,
+      DraftImages images) {
     TwoFactorAuthorization.Owner actor = twoFactorAuthorization.owner(httpRequest);
     requireAccessibleTicketEntity(httpRequest, id, administration);
     SupportTicketEntity ticket = lockTicketEntityAtVersion(id, version);
@@ -693,15 +743,31 @@ public class SupportTicketService {
       requireAssignee(ticket, actor);
     }
     RichTextContent content = formatted ? RichTextContent.parse(text) : null;
-    appendTicketReply(
-        ticket,
-        userRepository.getReferenceById(actor.id()),
-        validateTicketMessageText(content == null ? text : content.text(), MESSAGE_LIMIT),
-        administration ? ReplyAuthor.SUPPORT : ReplyAuthor.REQUESTER,
-        internal,
-        Kind.MESSAGE,
-        content == null ? null : content.html());
+    SupportReplyEntity reply =
+        appendTicketReply(
+            ticket,
+            userRepository.getReferenceById(actor.id()),
+            ticketMessageText(httpRequest.getSession(false), text, content, images),
+            administration ? ReplyAuthor.SUPPORT : ReplyAuthor.REQUESTER,
+            internal,
+            Kind.MESSAGE,
+            content == null ? null : content.html());
+    if (images != null) {
+      messageImageService.attachToReply(images, reply.getId());
+    }
     return buildTicketView(ticket, administration);
+  }
+
+  private String ticketMessageText(
+      HttpSession session, String source, RichTextContent content, DraftImages images) {
+    if (content != null) {
+      messageImageService.validateSelection(session, images, content.imageIds());
+    }
+    String text = content == null ? source : content.text();
+    if (images != null && !images.attachments().isEmpty() && text != null && text.isBlank()) {
+      return "";
+    }
+    return validateTicketMessageText(text, MESSAGE_LIMIT);
   }
 
   @Transactional

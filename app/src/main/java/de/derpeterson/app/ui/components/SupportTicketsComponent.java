@@ -42,6 +42,8 @@ import de.derpeterson.app.model.SupportReplyEntity.Kind;
 import de.derpeterson.app.model.SupportTicketEntity.Status;
 import de.derpeterson.app.model.SupportTicketEntity.Type;
 import de.derpeterson.app.model.enums.IconSize;
+import de.derpeterson.app.service.MessageImageService;
+import de.derpeterson.app.service.MessageImageService.DraftImages;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.SupportTicketService.InboxQuery;
 import de.derpeterson.app.service.SupportTicketService.InstructionBlock;
@@ -95,7 +97,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   private record DraftTarget(Long ticketId) implements Serializable {}
 
-  private record Draft(String text, boolean internal) implements Serializable {}
+  private record Draft(String text, boolean internal, DraftImages images) implements Serializable {}
 
   private record TicketWatchNotice(Long ticketId, Notification notification)
       implements Serializable {}
@@ -215,6 +217,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private final HorizontalLayout userFooterActions = new HorizontalLayout();
   private final VerticalLayout userEditorLayout = new VerticalLayout();
   private final Div messageField = new Div();
+  private MessageImageAttachmentEditor imageAttachmentEditor;
 
   // Auswahl, Entwürfe und URL-Zustand
   private Ticket selectedTicket;
@@ -469,6 +472,20 @@ public final class SupportTicketsComponent extends VerticalLayout {
     }
   }
 
+  public void configureImageAttachments(MessageImageService messageImageService) {
+    if (imageAttachmentEditor != null || messageImageService == null) {
+      return;
+    }
+    imageAttachmentEditor =
+        new MessageImageAttachmentEditor(
+            messageImageService, httpRequest, messageProperties, ticketMessageInput);
+    imageAttachmentEditor.addMutationListener(_ -> {
+      ticketMessageInput.setInvalid(false);
+      ticketMessageInput.setRequiredIndicatorVisible(!imageAttachmentEditor.hasAttachments());
+    });
+    messageField.add(imageAttachmentEditor);
+  }
+
   private void configureEditor() {
     ticketMessageInput.setId("support-reply");
     ticketMessageInput.addClassName("support-message-input");
@@ -526,8 +543,13 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private boolean validateMessageInput(boolean creatingRequest) {
+    if (imageAttachmentEditor != null && imageAttachmentEditor.uploading()) {
+      failed(messageProperties::getMessageImageBusy);
+      return false;
+    }
     int textLength = ticketMessageInput.textLength();
-    if (textLength == 0) {
+    if (textLength == 0
+        && (imageAttachmentEditor == null || !imageAttachmentEditor.hasAttachments())) {
       ticketMessageInput.setInvalid(true);
       Supplier<String> errorMessageSupplier = messageProperties::getSupportReplyRequired;
       if (creatingRequest) {
@@ -553,11 +575,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     createRequestButton.addClickListener(event -> {
       if (validateMessageInput(true)) {
         runTicketActionAndRefreshWorkspace(
-            () ->
-                supportTicketService.createFormattedRecovery(
-                    httpRequest, ticketMessageInput.getValue()),
-            messageProperties::getSupportCreated,
-            true);
+            this::createRecoveryFromDraft, messageProperties::getSupportCreated, true);
       }
     });
     claimTicketButton.setId("support-claim");
@@ -575,14 +593,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       if (validateMessageInput(false)) {
         boolean privateNote = administration && isInternalNote();
         runTicketActionAndRefreshWorkspace(
-            () ->
-                supportTicketService.replyWithFormattedText(
-                    httpRequest,
-                    selectedTicket.id(),
-                    selectedTicket.version(),
-                    ticketMessageInput.getValue(),
-                    privateNote,
-                    administration),
+            () -> sendReplyFromDraft(privateNote),
             privateNote
                 ? messageProperties::getSupportInternalSaved
                 : messageProperties::getSupportReplySaved,
@@ -608,6 +619,35 @@ public final class SupportTicketsComponent extends VerticalLayout {
     reloadTicketsButton.addClassName(CosmosCssClasses.ICON_BUTTON);
     reloadTicketsButton.setId("support-reload");
     reloadTicketsButton.addClickListener(event -> refreshTicketWorkspace(true));
+  }
+
+  private Ticket createRecoveryFromDraft() {
+    if (imageAttachmentEditor == null || !imageAttachmentEditor.hasAttachments()) {
+      return supportTicketService.createFormattedRecovery(
+          httpRequest, ticketMessageInput.getValue());
+    }
+    return supportTicketService.createFormattedRecovery(
+        httpRequest, ticketMessageInput.getValue(), imageAttachmentEditor.snapshot());
+  }
+
+  private Ticket sendReplyFromDraft(boolean privateNote) {
+    if (imageAttachmentEditor == null || !imageAttachmentEditor.hasAttachments()) {
+      return supportTicketService.replyWithFormattedText(
+          httpRequest,
+          selectedTicket.id(),
+          selectedTicket.version(),
+          ticketMessageInput.getValue(),
+          privateNote,
+          administration);
+    }
+    return supportTicketService.replyWithFormattedText(
+        httpRequest,
+        selectedTicket.id(),
+        selectedTicket.version(),
+        ticketMessageInput.getValue(),
+        privateNote,
+        administration,
+        imageAttachmentEditor.snapshot());
   }
 
   private void buildAdminWorkspace(HorizontalLayout sensitiveNotice) {
@@ -934,6 +974,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   public void refreshTexts() {
+    if (imageAttachmentEditor != null) {
+      imageAttachmentEditor.refreshTexts();
+    }
     ticketWorkspacePanel.setHeading(
         administration
             ? messageProperties.getSupportTitle()
@@ -1749,15 +1792,24 @@ public final class SupportTicketsComponent extends VerticalLayout {
       return;
     }
     if (draftTarget != null) {
-      if (ticketMessageInput.isEmpty()) {
+      DraftImages images =
+          imageAttachmentEditor == null ? null : imageAttachmentEditor.rememberedDraft();
+      boolean hasImages =
+          imageAttachmentEditor != null
+              && (imageAttachmentEditor.hasAttachments() || imageAttachmentEditor.uploading());
+      if (ticketMessageInput.isEmpty() && !hasImages) {
         drafts.remove(draftTarget);
       } else {
-        drafts.put(draftTarget, new Draft(ticketMessageInput.getValue(), isInternalNote()));
+        drafts.put(draftTarget, new Draft(ticketMessageInput.getValue(), isInternalNote(), images));
       }
     }
     draftTarget = target;
     Draft draft = drafts.remove(target);
     ticketMessageInput.restoreDraft(draft == null ? "" : draft.text());
+    if (imageAttachmentEditor != null) {
+      imageAttachmentEditor.restore(draft == null ? null : draft.images());
+      ticketMessageInput.setRequiredIndicatorVisible(!imageAttachmentEditor.hasAttachments());
+    }
     ticketMessageInput.setInvalid(false);
     replyMode.setSelectedTab(
         draft != null && draft.internal() ? internalNoteMode : publicReplyMode);
@@ -1800,7 +1852,12 @@ public final class SupportTicketsComponent extends VerticalLayout {
         replyBodyComponent = instructionMessage(ticketReply);
       } else if (ticketReply.bodyHtml() != null) {
         replyBodyComponent =
-            new CosmosFormattedText(ticketReply.body(), ticketReply.bodyHtml(), administration);
+            new CosmosFormattedText(
+                ticketReply.body(),
+                ticketReply.bodyHtml(),
+                administration,
+                supportTicketService.replyImages(httpRequest, ticketReply.id()),
+                messageProperties);
       } else {
         replyBodyComponent = new Span(ticketReply.body());
       }
@@ -2087,6 +2144,10 @@ public final class SupportTicketsComponent extends VerticalLayout {
       if (clearDraft) {
         ticketMessageInput.clear();
         ticketMessageInput.setInvalid(false);
+        if (imageAttachmentEditor != null) {
+          imageAttachmentEditor.restore(null);
+          ticketMessageInput.setRequiredIndicatorVisible(true);
+        }
         replyMode.setSelectedTab(publicReplyMode);
       }
 

@@ -33,6 +33,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.shared.Registration;
+import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
@@ -40,6 +41,8 @@ import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.MaintenanceService.State;
+import de.derpeterson.app.service.MessageImageService;
+import de.derpeterson.app.service.MessageImageService.DraftImages;
 import de.derpeterson.app.service.UserNotificationService;
 import de.derpeterson.app.service.UserNotificationService.Preview;
 import de.derpeterson.app.service.UserNotificationService.Rejected;
@@ -56,6 +59,7 @@ import de.derpeterson.app.ui.components.CosmosPagination;
 import de.derpeterson.app.ui.components.CosmosRichTextEditor;
 import de.derpeterson.app.ui.components.CosmosSectionHeaderComponent;
 import de.derpeterson.app.ui.components.DetailsToggleButton;
+import de.derpeterson.app.ui.components.MessageImageAttachmentEditor;
 import de.derpeterson.app.ui.components.NotificationEmptyState;
 import de.derpeterson.app.ui.components.NotificationRecipientPopover;
 import jakarta.servlet.http.HttpServletRequest;
@@ -80,6 +84,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final transient MessageProperties messageProperties;
   private final transient UserNotificationService userNotificationService;
   private final transient HttpServletRequest httpServletRequest;
+  private final transient MessageImageService messageImageService;
+  private final MessageImageAttachmentEditor imageAttachmentEditor;
   private final Span notificationAdminTitleSpan = new Span();
   private final Span notificationAdminDescriptionSpan = new Span();
   private final H2 composeHeadingH2 = new H2();
@@ -121,6 +127,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private final CosmosPagination historyPagination;
   private int historyPageSize = 5;
   private Preview reviewedRecipientPreview;
+  private DraftImages reviewedImages;
   private UUID sendRequestUuid = UUID.randomUUID();
   private int historyPageIndex;
 
@@ -128,9 +135,30 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       MessageProperties messageProperties,
       UserNotificationService userNotificationService,
       HttpServletRequest httpServletRequest) {
+    this(messageProperties, userNotificationService, httpServletRequest, null);
+  }
+
+  public AdminUserNotificationsSection(
+      MessageProperties messageProperties,
+      UserNotificationService userNotificationService,
+      HttpServletRequest httpServletRequest,
+      MessageImageService messageImageService) {
     this.messageProperties = messageProperties;
     this.userNotificationService = userNotificationService;
     this.httpServletRequest = httpServletRequest;
+    this.messageImageService = messageImageService;
+    imageAttachmentEditor =
+        messageImageService == null
+            ? null
+            : new MessageImageAttachmentEditor(
+                messageImageService, httpServletRequest, messageProperties, notificationBodyField);
+    if (imageAttachmentEditor != null) {
+      imageAttachmentEditor.addMutationListener(_ -> {
+        notificationBodyField.setInvalid(false);
+        notificationBodyField.setRequiredIndicatorVisible(!imageAttachmentEditor.hasAttachments());
+        invalidatePreview();
+      });
+    }
 
     setPadding(false);
     setSpacing(false);
@@ -293,12 +321,16 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     previewStatusBadge.setAriaRole("status");
     previewStatusBadge.setVisible(false);
 
+    Div messageField = buildFieldWithCounterDiv(notificationBodyField, bodyCountSpan);
+    if (imageAttachmentEditor != null) {
+      messageField.add(imageAttachmentEditor);
+    }
     VerticalLayout composeLayout =
         new VerticalLayout(
             composeHeaderDiv,
             recipientSelectionDiv,
             buildFieldWithCounterDiv(notificationTitleField, titleCountSpan),
-            buildFieldWithCounterDiv(notificationBodyField, bodyCountSpan),
+            messageField,
             composeFooterDiv);
     composeLayout.setPadding(false);
     composeLayout.setSpacing(false);
@@ -474,6 +506,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
   private void invalidatePreview() {
     reviewedRecipientPreview = null;
+    reviewedImages = null;
     if (notificationPreviewDiv.isVisible()) {
       previewStatusBadge.setText(messageProperties.getNotificationsPreviewNeedsReview());
       previewStatusBadge.setIcon(createDecorativeSvgIcon(AppIcon.BELL));
@@ -513,7 +546,12 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationTitleField.setInvalid(
         notificationTitleField.getValue().isBlank()
             || notificationTitleField.getValue().length() > UserNotificationService.TITLE_LIMIT);
-    notificationBodyField.setInvalid(!notificationBodyField.hasValidText());
+    boolean imagesCanReplaceText =
+        imageAttachmentEditor != null
+            && imageAttachmentEditor.hasAttachments()
+            && notificationBodyField.textLength() == 0;
+    notificationBodyField.setInvalid(
+        !notificationBodyField.hasValidText() && !imagesCanReplaceText);
 
     boolean hasNoRecipients =
         Boolean.TRUE.equals(sendToEveryoneSwitch.getValue())
@@ -565,6 +603,13 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     }
 
     try {
+      if (imageAttachmentEditor != null) {
+        reviewedImages = imageAttachmentEditor.snapshot();
+        messageImageService.validateSelection(
+            httpServletRequest.getSession(false),
+            reviewedImages,
+            RichTextContent.parse(notificationBodyField.getValue()).imageIds());
+      }
       reviewedRecipientPreview =
           userNotificationService.preview(
               httpServletRequest.getSession(false),
@@ -666,7 +711,13 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     Span previewSubjectSpan = new Span(notificationTitleField.getValue());
     previewSubjectSpan.addClassName("cosmos-notification-compose-preview-subject");
-    Div previewBodyDiv = new CosmosFormattedText("", notificationBodyField.getValue(), true);
+    Div previewBodyDiv =
+        new CosmosFormattedText(
+            "",
+            notificationBodyField.getValue(),
+            true,
+            reviewedImages == null ? List.of() : reviewedImages.attachments(),
+            messageProperties);
     previewBodyDiv.addClassName("cosmos-notification-body");
     Div messagePreviewDiv = new Div(previewMetadataDiv, previewSubjectSpan, previewBodyDiv);
     messagePreviewDiv.addClassName("cosmos-notification-compose-preview-content");
@@ -727,12 +778,24 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
     sendNotificationButton.setEnabled(false);
     try {
-      userNotificationService.sendFormatted(
-          httpServletRequest.getSession(false),
-          sendRequestUuid,
-          notificationTitleField.getValue(),
-          notificationBodyField.getValue(),
-          reviewedRecipientPreview);
+      if (reviewedImages == null) {
+        userNotificationService.sendFormatted(
+            httpServletRequest.getSession(false),
+            sendRequestUuid,
+            notificationTitleField.getValue(),
+            notificationBodyField.getValue(),
+            reviewedRecipientPreview);
+      } else {
+        userNotificationService.sendFormatted(
+            httpServletRequest.getSession(false),
+            sendRequestUuid,
+            notificationTitleField.getValue(),
+            notificationBodyField.getValue(),
+            reviewedRecipientPreview,
+            reviewedImages);
+        imageAttachmentEditor.restore(null);
+        notificationBodyField.setRequiredIndicatorVisible(true);
+      }
 
       notificationTitleField.clear();
       notificationBodyField.clear();
@@ -851,7 +914,13 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     sentStatusBadge.addClassName("cosmos-notification-sent-status");
 
     Div sentBodyDiv =
-        new CosmosFormattedText(sentNotification.body(), sentNotification.bodyHtml(), true);
+        new CosmosFormattedText(
+            sentNotification.body(),
+            sentNotification.bodyHtml(),
+            true,
+            userNotificationService.sentImages(
+                httpServletRequest.getSession(false), sentNotification.id()),
+            messageProperties);
     sentBodyDiv.addClassNames("cosmos-notification-body", "cosmos-notification-sent-body");
     Div sentContentHeadingDiv =
         new Div(
@@ -913,6 +982,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
   public void refreshTexts() {
     notificationAdminTitleSpan.setText(messageProperties.getNotificationsTitle());
+    if (imageAttachmentEditor != null) {
+      imageAttachmentEditor.refreshTexts();
+    }
     notificationAdminDescriptionSpan.setText(
         messageProperties.getNotificationsAdminPageDescription());
 

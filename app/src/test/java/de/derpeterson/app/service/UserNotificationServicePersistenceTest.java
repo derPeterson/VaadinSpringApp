@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import de.derpeterson.app.helper.text.MessageImageLink;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.RoleEntity;
@@ -38,6 +39,7 @@ import de.derpeterson.app.security.SessionAdmissionService;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.service.MessageImageService.Attachment;
 import de.derpeterson.app.service.MessageImageService.Draft;
+import de.derpeterson.app.service.MessageImageService.DraftImages;
 import de.derpeterson.app.service.UserNotificationService.Item;
 import de.derpeterson.app.service.UserNotificationService.Preview;
 import de.derpeterson.app.service.UserNotificationService.Problem;
@@ -553,7 +555,8 @@ class UserNotificationServicePersistenceTest {
         () -> messageImageService.remove(adminSession, otherDraft, image.id()));
 
     transactionTemplate.executeWithoutResult(status -> {
-      messageImageService.attachToNotification(draft, Set.of(image.id()), notification.id());
+      messageImageService.attachToNotification(
+          new DraftImages(draft, List.of(image)), notification.id());
       status.setRollbackOnly();
     });
 
@@ -562,7 +565,8 @@ class UserNotificationServicePersistenceTest {
     Attachment described = messageImageService.describe(adminSession, draft, image.id(), " Login ");
     assertEquals("Login", described.description());
 
-    messageImageService.attachToNotification(draft, Set.of(image.id()), notification.id());
+    messageImageService.attachToNotification(
+        new DraftImages(draft, List.of(described)), notification.id());
 
     assertTrue(messageImageService.draftAttachments(adminSession, draft).isEmpty());
     assertEquals(
@@ -601,6 +605,44 @@ class UserNotificationServicePersistenceTest {
 
     assertTrue(messageImageService.draftAttachments(adminSession, draft).isEmpty());
     assertEquals(0, messageImageRepository.count());
+  }
+
+  @Test
+  void sendsImageOnlyMessageOnceAndFollowsTheInboxAndHistoryRights() throws IOException {
+    MockHttpServletRequest request = imageRequest();
+    Draft draft = messageImageService.startDraft(request);
+    Attachment image = messageImageService.upload(request, draft, pngUpload());
+    DraftImages selection = new DraftImages(draft, List.of(image));
+    Preview recipients =
+        userNotificationService.preview(
+            adminSession, new Selection(false, Set.of(ordinary.getId())));
+    String html = "<p><img src=\"" + MessageImageLink.url(image.id()) + "\" alt=\"\"></p>";
+    UUID requestId = UUID.randomUUID();
+    assertProblem(
+        Problem.INVALID_DRAFT,
+        () ->
+            userNotificationService.sendFormatted(
+                adminSession, requestId, "Image", html, recipients));
+
+    Sent sent =
+        userNotificationService.sendFormatted(
+            adminSession, requestId, "Image", html, recipients, selection);
+    assertEquals("", sent.body());
+    assertEquals(
+        sent,
+        userNotificationService.sendFormatted(
+            adminSession, requestId, "Image", html, recipients, selection));
+    assertEquals(1, notificationCount());
+    assertEquals(List.of(image), userNotificationService.sentImages(adminSession, sent.id()));
+
+    Item inbox =
+        userNotificationService.inbox(userSession, ReadFilter.ALL, 0, 5).getContent().getFirst();
+    assertEquals(List.of(image), userNotificationService.inboxImages(userSession, inbox.id()));
+    assertTrue(userNotificationService.canReadNotificationImage(userSession, sent.id()));
+    assertFalse(userNotificationService.canReadNotificationImage(session(guest), sent.id()));
+    userNotificationService.dismiss(userSession, inbox.id());
+    assertFalse(userNotificationService.canReadNotificationImage(userSession, sent.id()));
+    assertTrue(userNotificationService.canReadNotificationImage(adminSession, sent.id()));
   }
 
   private MockHttpServletRequest imageRequest() {

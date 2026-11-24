@@ -5,6 +5,29 @@
     border-radius: var(--cosmos-control-radius);
 }
 
+.cosmos-message-attachments {
+    padding-top: var(--cosmos-space-s);
+    gap: var(--cosmos-space-xs);
+}
+
+.cosmos-message-attachment-row {
+    flex-wrap: wrap;
+    gap: var(--cosmos-space-xs);
+}
+
+.cosmos-message-attachment-row > span {
+    overflow-wrap: anywhere;
+}
+
+.cosmos-message-attachment-row .cosmos-message-image-thumbnail {
+    max-height: var(--cosmos-control-height);
+}
+
+.cosmos-rich-editor:not([data-image-attachments]) [data-mce-name="cosmosattachimage"],
+.cosmos-rich-editor-control:not([data-editor-fullscreen]) [data-mce-name="cosmosattachimage"] {
+    display: none;
+}
+
 .cosmos-rich-editor-control {
     --cosmos-rich-editor-frame-color: var(--cosmos-input-border);
     --cosmos-rich-editor-resize-row-height: var(--cosmos-control-height);

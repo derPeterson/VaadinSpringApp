@@ -4276,6 +4276,42 @@ public class MessageTexts {
     return getTranslation("richEditor.monospace");
   }
 
+  public String getMessageImageAttach() {
+    return getTranslation("messageImage.attach");
+  }
+
+  public String getMessageImageInsert() {
+    return getTranslation("messageImage.insert");
+  }
+
+  public String getMessageImageAttachment() {
+    return getTranslation("messageImage.attachment");
+  }
+
+  public String getMessageImageDescription() {
+    return getTranslation("messageImage.description");
+  }
+
+  public String getMessageImageEdit() {
+    return getTranslation("messageImage.edit");
+  }
+
+  public String getMessageImageUnavailable() {
+    return getTranslation("messageImage.unavailable");
+  }
+
+  public String getMessageImageUploadFailed() {
+    return getTranslation("messageImage.uploadFailed");
+  }
+
+  public String getMessageImageTooMany() {
+    return getTranslation("messageImage.tooMany");
+  }
+
+  public String getMessageImageBusy() {
+    return getTranslation("messageImage.busy");
+  }
+
   public String getNotificationsPreview() {
     return getTranslation("notifications.preview");
   }

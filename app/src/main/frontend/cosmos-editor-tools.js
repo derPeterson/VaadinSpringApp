@@ -87,6 +87,11 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
     tooltip: texts.formatHelpTitle,
     onAction: () => openHelp(false)
   });
+  registry.addButton('cosmosattachimage', {
+    icon: 'image',
+    tooltip: texts.imageAttachLabel,
+    onAction: () => window.CosmosMessageImages.choose(field)
+  });
   editor.addShortcut('Alt+0', texts.formatHelpKeyboard, () => openHelp(true));
 
   const fullscreenTitle = editor.translate('Fullscreen');

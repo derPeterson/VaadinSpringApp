@@ -70,6 +70,11 @@ class RoleMutationPersistenceTest {
   })
   static class Config {
     @Bean
+    MessageImageService messageImageService() {
+      return mock(MessageImageService.class);
+    }
+
+    @Bean
     TwoFactorAuthorization twoFactorAuthorization() {
       return mock(TwoFactorAuthorization.class);
     }

@@ -2,6 +2,7 @@ package de.derpeterson.app.security;
 
 import com.vaadin.flow.server.VaadinService;
 import de.derpeterson.app.config.AppRouteConstants;
+import de.derpeterson.app.helper.text.MessageImageLink;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorDocumentsController;
 import de.derpeterson.app.ui.components.RecoveryCodeDownload;
@@ -25,6 +26,10 @@ public final class TwoFactorHttpFilter implements Filter {
       Pattern.compile(
           "/VAADIN/dynamic/resource/[0-9]+/[0-9a-f-]{36}/"
               + Pattern.quote(RecoveryCodeDownload.RESOURCE_NAME));
+  private static final Pattern RECOVERY_IMAGE_UPLOAD =
+      Pattern.compile(
+          "/VAADIN/dynamic/resource/[0-9]+/[0-9a-f-]{36}/"
+              + Pattern.quote(MessageImageLink.UPLOAD_TARGET));
 
   private final SecurityService securityService;
   private final TwoFactorAuthorization twoFactorAuthorization;
@@ -101,8 +106,22 @@ public final class TwoFactorHttpFilter implements Filter {
         && ("init".equals(vaadinRequestType) || "heartbeat".equals(vaadinRequestType))) {
       return true;
     }
+    if (vaadinRequestType == null
+        && ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()))
+        && twoFactorFlow != null
+        && twoFactorFlow.help()
+        && MessageImageLink.id(servletPath) != null) {
+      // Der Controller prüft Sitzungs- und konkrete Ticketrechte.
+      return true;
+    }
 
     if (twoFactorFlow != null) {
+      if (twoFactorFlow.help()
+          && "POST".equals(httpRequest.getMethod())
+          && RECOVERY_IMAGE_UPLOAD.matcher(servletPath).matches()) {
+        // Flow löst das konkrete Upload-Element der Sitzung auf. Der Handler prüft den Entwurf.
+        return true;
+      }
       return vaadinRequestType == null
           && ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()))
           && (twoFactorFlow.path().equals(servletPath)

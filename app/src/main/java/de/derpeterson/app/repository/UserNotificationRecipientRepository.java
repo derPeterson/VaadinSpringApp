@@ -51,6 +51,8 @@ public interface UserNotificationRecipientRepository
   interface InboxRow {
     Long getId();
 
+    Long getNotificationId();
+
     UserNotificationType getType();
 
     String getTitle();
@@ -101,7 +103,7 @@ public interface UserNotificationRecipientRepository
 
   @Query(
       """
-      select r.id as id, m.type as type, m.title as title, m.body as body, m.bodyHtml as bodyHtml,
+      select r.id as id, m.id as notificationId, m.type as type, m.title as title, m.body as body, m.bodyHtml as bodyHtml,
         m.supportTicketNumber as supportTicketNumber, m.createdAt as createdAt,
         r.readAt as readAt, r.relevance as relevance
       from UserNotificationRecipientEntity r join r.notification m
@@ -109,6 +111,14 @@ public interface UserNotificationRecipientRepository
         and (:cutoff is null or m.createdAt >= :cutoff)
       """)
   Optional<InboxRow> visibleItem(Long owner, Long id, Instant cutoff);
+
+  @Query(
+      """
+      select case when count(r) > 0 then true else false end from UserNotificationRecipientEntity r
+      where r.user.id = :owner and r.notification.id = :notificationId and r.dismissedAt is null
+        and (:cutoff is null or r.notification.createdAt >= :cutoff)
+      """)
+  boolean hasVisibleNotification(Long owner, Long notificationId, Instant cutoff);
 
   @Query(
       "select r.id as id, m.type as type, m.title as title, m.body as body, m.bodyHtml as bodyHtml, m.supportTicketNumber as supportTicketNumber, m.createdAt as createdAt, r.readAt as readAt, r.relevance as relevance from UserNotificationRecipientEntity r join r.notification m where r.user.id = :owner and r.dismissedAt is null and (:cutoff is null or m.createdAt >= :cutoff) and (:read is null or (:read = true and r.readAt is not null) or (:read = false and r.readAt is null and r.relevance = de.derpeterson.app.model.enums.UserNotificationRelevance.ACTIVE)) and (lower(coalesce(m.title, '')) like :pattern escape '!' or lower(coalesce(m.body, '')) like :pattern escape '!' or lower(coalesce(m.supportTicketNumber, '')) like :pattern escape '!' or m.type in :matchingTypes) order by m.createdAt desc, r.id desc")

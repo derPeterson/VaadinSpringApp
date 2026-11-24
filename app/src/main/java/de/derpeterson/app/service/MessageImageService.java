@@ -1,5 +1,6 @@
 package de.derpeterson.app.service;
 
+import de.derpeterson.app.helper.text.MessageImageLink;
 import de.derpeterson.app.model.MessageImageEntity;
 import de.derpeterson.app.repository.MessageImageRepository;
 import de.derpeterson.app.repository.MessageImageRepository.AttachmentRow;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.AccessDeniedException;
@@ -26,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class MessageImageService {
   public static final int MAX_ATTACHMENTS = 3;
-  public static final int DESCRIPTION_LIMIT = 160;
+  public static final int DESCRIPTION_LIMIT = MessageImageLink.DESCRIPTION_LIMIT;
   public static final int DEFAULT_UPLOAD_LIMIT = 5 * 1024 * 1024;
   private static final long DRAFT_BYTES_PER_ACCOUNT = 20L * 1024 * 1024;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
@@ -41,6 +43,16 @@ public class MessageImageService {
       implements Serializable {}
 
   public record Draft(UUID id, Long ownerId, UUID sessionKey) implements Serializable {}
+
+  public record DraftImages(Draft draft, List<Attachment> attachments) implements Serializable {
+    public DraftImages {
+      attachments = List.copyOf(attachments);
+    }
+
+    public Set<UUID> ids() {
+      return attachments.stream().map(Attachment::id).collect(Collectors.toUnmodifiableSet());
+    }
+  }
 
   public enum Problem {
     FULL,
@@ -130,6 +142,34 @@ public class MessageImageService {
     return draftAttachments(draft, Instant.now());
   }
 
+  @Transactional(readOnly = true)
+  public void validateSelection(HttpSession session, DraftImages selection, Set<UUID> inlineIds) {
+    if (selection == null) {
+      if (!inlineIds.isEmpty()) {
+        throw new Rejected(Problem.UNAVAILABLE);
+      }
+      return;
+    }
+    List<Attachment> current = draftAttachments(session, selection.draft());
+    if (!current.equals(selection.attachments()) || !selection.ids().containsAll(inlineIds)) {
+      throw new Rejected(Problem.UNAVAILABLE);
+    }
+  }
+
+  @Transactional(readOnly = true)
+  public List<Attachment> notificationAttachments(Long notificationId) {
+    return messageImageRepository.notificationAttachments(notificationId).stream()
+        .map(MessageImageService::attachment)
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public List<Attachment> replyAttachments(Long replyId) {
+    return messageImageRepository.replyAttachments(replyId).stream()
+        .map(MessageImageService::attachment)
+        .toList();
+  }
+
   private List<Attachment> draftAttachments(Draft draft, Instant now) {
     return messageImageRepository
         .draftAttachments(draft.id(), draft.ownerId(), draft.sessionKey(), now)
@@ -145,6 +185,7 @@ public class MessageImageService {
     if (value.length() > DESCRIPTION_LIMIT) {
       throw new Rejected(Problem.DESCRIPTION);
     }
+    lockAccount(draft.ownerId());
     MessageImageEntity image = lockImages(draft, Set.of(id)).getFirst();
     image.setDescription(value.isEmpty() ? null : value);
     return attachment(image);
@@ -153,6 +194,7 @@ public class MessageImageService {
   @Transactional
   public void remove(HttpSession session, Draft draft, UUID id) {
     requireDraftSession(session, draft);
+    lockAccount(draft.ownerId());
     MessageImageEntity image = lockImages(draft, Set.of(id)).getFirst();
     messageImageRepository.delete(image);
   }
@@ -165,18 +207,22 @@ public class MessageImageService {
   }
 
   @Transactional
-  public void attachToNotification(Draft draft, Set<UUID> attachments, Long notificationId) {
-    finish(draft, attachments, Objects.requireNonNull(notificationId), null);
+  public void attachToNotification(DraftImages selection, Long notificationId) {
+    finish(selection, Objects.requireNonNull(notificationId), null);
   }
 
   @Transactional
-  public void attachToReply(Draft draft, Set<UUID> attachments, Long replyId) {
-    finish(draft, attachments, null, Objects.requireNonNull(replyId));
+  public void attachToReply(DraftImages selection, Long replyId) {
+    finish(selection, null, Objects.requireNonNull(replyId));
   }
 
-  private void finish(Draft draft, Set<UUID> attachments, Long notificationId, Long replyId) {
+  private void finish(DraftImages selection, Long notificationId, Long replyId) {
+    Draft draft = selection.draft();
     lockAccount(draft.ownerId());
-    for (MessageImageEntity image : lockImages(draft, attachments)) {
+    if (!draftAttachments(draft, Instant.now()).equals(selection.attachments())) {
+      throw new Rejected(Problem.UNAVAILABLE);
+    }
+    for (MessageImageEntity image : lockImages(draft, selection.ids())) {
       image.finishDraft(notificationId, replyId);
     }
     // Die übernommenen Bilder müssen vor der Sammellöschung am Elternobjekt hängen.
