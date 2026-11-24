@@ -5,70 +5,44 @@ description: "Eine konkrete Vaadin-Seite als Ausgangspunkt für Google Stitch ve
 
 # Stitch-Entwurf
 
-## Ausgangspunkt und Umfang
+## 1. Die Vaadin-Ausgangsansicht erfassen
 
-README, AGENTS, docs/theme.md und den aktiven Featureplan lesen. Die tatsächlich
-betroffene Vaadin-View, ihre Aufrufer, Texte, Zustände und Berechtigungen prüfen.
-Die gerenderte Vaadin-Ansicht ist die Gestaltungsvorlage.
+- README, AGENTS, [Theme-Anleitung](../../../docs/theme.md) und aktiven Featureplan
+  lesen. Zielseite, Aufrufer, Pflichtfelder, Zustände und Berechtigungen prüfen.
+  Änderungen und Anzahl der Varianten aus dem Auftrag ableiten.
+- Die isolierte Vaadin-Ansicht mit synthetischen Daten in den benötigten Zustand
+  bringen. Mit SingleFile temporäres HTML erfassen und lokal prüfen, ob
+  Komponenten, Schriften und Styles vollständig gerendert sind. Für
+  Anwendungsstarts und Browserprüfungen gelten die Projektfreigaben.
 
-Den Benutzerauftrag in einen konkreten Gestaltungsauftrag übersetzen: Zielseite,
-Probleme, gewünschter Spielraum und Anzahl der Varianten. Bestehende Funktionen
-und Pflichtfelder inventarisieren. Keine Kennzahlen, Charts oder Fachaktionen als
-vorhandene Funktion erfinden. Platzhalter und zusätzliche Muster ausdrücklich markieren.
-Nur wesentliche ungeklärte Entscheidungen erfragen, sonst mit dem vorhandenen Stand arbeiten.
+## 2. Die Vorlage an Stitch übergeben
 
-## Zusammenarbeit mit Stitch
+- Verfügbare Werkzeuge, Canvas-Zugriff und Zielprojekt gemäß der
+  [Stitch-Einrichtung](../../../docs/codex-skills.md#stitch-für-entwürfe) prüfen.
+  Bei fehlendem Zugriff die unabhängige Vorbereitung fortsetzen. Einen nötigen
+  Wechsel zur Webseitensteuerung begründen und vorher abstimmen.
+- Vor dem Upload auch versteckte Inhalte, Tooltips, Formularwerte und Links
+  auf sensible Daten prüfen. Der Stitch-Auftrag umfasst die Übermittlung
+  synthetischer Gestaltungsdaten. Echte Konto- und Konfigurationsdaten auslassen.
+- Mit dem HTML die relevanten Cosmos-Vorgaben übergeben, etwa dunkler Hintergrund,
+  vorhandene Tokens, Inter, Service-Logo, Panels, Bedienelemente, Dialoge und
+  ausdrücklich gesetzte Lucide-Icons. Maße und Farben aus Theme-Anleitung und
+  CSS übernehmen. Der gewünschte Spielraum soll zu unterscheidbaren Varianten
+  führen. Bestehende Funktionen erhalten und zusätzliche Muster kennzeichnen.
 
-Für Projektabfragen, Generierung und Bearbeitung den eingerichteten Stitch-MCP
-oder die vorhandene offizielle Stitch-CLI verwenden. Der MCP läuft über dieselbe
-CLI und deren Anmeldung; Uploads und Downloads weiterhin über die CLI erledigen.
-Vor Aufrufen den tatsächlich verfügbaren Werkzeugkatalog bzw. die CLI-Hilfe und
-Payloadschemas prüfen. Die offiziellen Design-Skills ergänzen diesen Ablauf;
-[Einrichtung und Grenzen](../../../docs/codex-skills.md#stitch-github-und-browserwerkzeuge)
-beachten. Keine zusätzlichen Frameworks, Browseragenten oder Zugangsschlüssel aus
-den Beispielen übernehmen. Fehlende Anmeldung oder ein Werkzeugfehler erlauben
-keinen stillen Wechsel zur Webseitensteuerung. Bei einer tatsächlich fehlenden CLI-Funktion den nötigen
-Browserfallback begründen und vorher mit dem Benutzer abstimmen.
-Auf Wunsch die CLI-Anmeldung selbst mit `stitch login` starten. Kontoauswahl und
-interaktive Freigaben führt der Benutzer durch. Danach den Canvas-Zugriff mit einem
-lesenden Projektaufruf prüfen. Eine erfolgreiche Google-Anmeldung allein belegt ihn
-nicht. Fehlende Canvas-Zugangsdaten konkret benennen, keine Zugangsdaten auslesen oder
-im Chat anfordern. Unabhängige Vorbereitung fortsetzen, bis der Zugriff vorhanden ist.
-Keine lokalen Eigenentwürfe als Stitch-Ergebnis ausgeben.
+## 3. Die gerenderten Varianten vergleichen
 
-Die isolierte Vaadin-Ansicht mit synthetischen Daten in den gewünschten Zustand
-bringen und mit SingleFile als temporäre HTML-Datei erfassen. Lokal prüfen, ob
-Komponenten, Schriften und Styles vollständig gerendert werden. Vor dem Upload
-auch versteckte Inhalte, Tooltips, Formularwerte und Links auf sensible Daten
-prüfen und bei Bedarf durch Platzhalter ersetzen. Stitch die Datei und die
-relevanten Gestaltungsregeln geben: dunkler Cosmos-Hintergrund, gemeinsame Tokens, Inter,
-Service-Logo, vorhandene Panels/Controls/Dialoge und ausdrücklich gesetzte Lucide-Icons.
-Konkrete Maße/Farben aus docs/theme.md beziehungsweise den zuständigen CSS-Quellen
-übernehmen, keine zweite feste Werteliste im Skill führen. Daten für Beispiele
-synthetisch halten. Den gewählten Projekt-/Seitenkontext vor dem Absenden prüfen.
-Der ausdrückliche Stitch-Auftrag umfasst die Übermittlung dieser synthetischen
-Gestaltungsinformationen an Stitch, keine echten Konto- oder Konfigurationsdaten.
+- Entwurfsbilder herunterladen und ansehen. Desktop, schmale Darstellung und
+  relevante Zustände gezielt beurteilen. Prüfen, ob die Entwürfe im richtigen
+  Projekt vorliegen. Bei Bedarf die unveränderten exportierten Entwürfe wie in
+  der [Stitch-Einrichtung](../../../docs/codex-skills.md#stitch-für-entwürfe) ablegen.
+- Die tatsächlichen Stitch-Varianten mit direkten Links zeigen. Unterschiede,
+  einen begründeten Favoriten und die tatsächlich gesichteten Zustände nennen.
+  Exportierte Varianten und Ausgangsansicht temporär für die Sichtung aufbereiten.
 
-Stitch Spielraum im angefragten Bereich geben. Gewünschte Varianten sollen sich
-sichtbar unterscheiden, die vereinbarten Fachverträge und das Referenzsystem aber
-bewahren.
+## 4. Auswahl und Übernahme festhalten
 
-## Ergebnis zur gemeinsamen Sichtung
-
-Vor der Bewertung die tatsächlich gerenderten Entwurfsbilder herunterladen und ansehen.
-Prompt, Titel oder Metadaten allein reichen für einen Favoriten nicht aus. Prüfen, ob
-fertige Entwürfe auf der Projektfläche vorhanden sind. Falls die CLI sie nur als
-Generierungsergebnis liefert, die unveränderten exportierten HTML-Ergebnisse über
-`stitch upload screen` im selben Projekt ablegen und die Links dieser Knoten verwenden.
-Die echten Stitch-Ergebnisse mit direkten Projekt-/Entwurfslinks zeigen. Unterschiede,
-eigenen Favoriten und Gründe kurz erklären. Exportierte Varianten und die
-erfasste Ausgangsansicht temporär aufbereiten.
-
-Browserprüfung und Starts nach den geltenden Projektfreigaben durchführen. Desktop,
-schmale Darstellung und relevante Zustände gezielt prüfen, keine große QA automatisch
-starten. Belege sichern und tatsächlich ausgeführte Prüfungen nennen.
-
-Eine Entwurfswahl ist keine automatische Umsetzung oder Designabnahme. Erst auf
-Übernahmeauftrag die ausgewählte Variante in die Vaadin-Anwendung einarbeiten.
-Globale Themeänderungen gesondert abstimmen.
-Offene Entscheidungen im aktiven Plan erhalten, keine Review-Berichtsserien anlegen.
+- Die Auswahl und offene Entscheidungen im aktiven Plan festhalten.
+- Erst auf Übernahmeauftrag die gewählte Variante in Vaadin einarbeiten.
+  Globale Themeänderungen gesondert abstimmen. Für die Übernahme die bestehenden
+  Vaadin- und Cosmos-Bausteine verwenden.

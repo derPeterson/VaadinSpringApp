@@ -102,18 +102,25 @@
 
 ## 5. Lesbarkeit und Codestil
 
-- Vor Codearbeiten den Abschnitt [Codestil samt Beispielen](docs/entwicklung.md#codestil)
-  lesen und bei Umsetzung sowie Review anwenden. Die Beispiele zeigen Schreibprinzipien,
-  keine neuen Fachverträge; sie passend zur Aufgabe verwenden, nicht blind kopieren.
-- Bei jedem Änderungsreview alle geänderten Klassen einzeln auf Lesbarkeit prüfen.
-  Namen, Methodenzuständigkeiten, Absätze und Kommentare mit dem Codestil abgleichen
-  und Befunde im beauftragten Umfang vor dem Commit korrigieren.
+- Vor Codearbeiten den passenden Codestil samt Beispielen lesen und bei Umsetzung,
+  Review und Abschluss anwenden:
+  [Java](docs/entwicklung.md#codestil),
+  [JavaScript](docs/entwicklung.md#javascript-lesbar-schreiben) und
+  [CSS](docs/entwicklung.md#css-lesbar-schreiben). Die Beispiele zeigen Schreibprinzipien,
+  keine neuen Fachverträge.
+- Bei jedem Änderungsreview und vor Abschluss die geänderten Java-Klassen sowie
+  eigenen JavaScript- und CSS-Dateien einzeln auf Lesbarkeit prüfen. Namen,
+  Zuständigkeiten, Gliederung und Kommentare mit dem passenden Codestil abgleichen
+  und Befunde im beauftragten Umfang korrigieren. Ausdrückliche weitergehende
+  Lesbarkeitsaufträge folgen dem [Lesbarkeitsskill](.agents/skills/lesbarkeit-pruefen/SKILL.md).
 
 ### Schreibprinzipien
 
-- Für Menschen schreiben: verständliche Namen, klar abgegrenzte Methodenaufgaben,
-  wenig Verschachtelung und keine bedeutungslosen Hilfsmethoden oder starren Zeilenlimits.
-- Kontrollblöcke immer mit geschweiften Klammern; `try`/`catch`/`finally` übersichtlich
+- Für Menschen schreiben: verständliche Namen, klar abgegrenzte Zuständigkeiten,
+  wenig Verschachtelung und Kommentare zu Gründen oder Verträgen. Bei reinen
+  Lesbarkeitsänderungen Reihenfolge, Verhalten und Seiteneffekte erhalten. Keine
+  bedeutungslosen Hilfsmethoden oder starren Zeilenlimits einführen.
+- Java: Kontrollblöcke immer mit geschweiften Klammern; `try`/`catch`/`finally` übersichtlich
   gliedern. Explizite lokale Typen sowie normale/statische Einzelimporte sind Standard.
   `var` nur mit konkretem Lesbarkeitsvorteil; bei Service-/Factory-Rückgaben Typ ausschreiben.
 - Kommentare/Javadoc erklären nötige Verträge, Gründe und Besonderheiten. Regex direkt

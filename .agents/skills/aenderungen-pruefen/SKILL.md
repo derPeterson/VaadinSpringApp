@@ -37,10 +37,11 @@ Tests“ begrenzen den Auftrag. Offene oder bereits vorliegende Prüfnachweise b
 - Verhalten und Fehlerfälle hinterfragen: Berechtigungen, Eingabegrenzen,
   Transaktionen, Nebenwirkungen und relevante Sicherheits-/Sitzungsverträge.
   Sonar- oder Vollscans sind nicht automatisch Teil dieses Reviews.
-- Menschenlesbarkeit prüfen: sprechende fachliche Namen, erkennbare lokale Typen,
-  klare Methodenzuständigkeit, verständliche Kontrollflüsse und überschaubare
-  Verschachtelung. Methodennamen müssen ihren tatsächlichen Aktionen entsprechen.
-  Bestehende Stilregeln aus `AGENTS.md` anwenden; keine pauschale Umformatierung.
+- Alle geänderten Java-Klassen und eigenen JavaScript- und CSS-Dateien einzeln
+  auf Lesbarkeit prüfen. Die in [AGENTS.md](../../../AGENTS.md#5-lesbarkeit-und-codestil)
+  verlinkten Sprachregeln anwenden: in Java Namen, Typen und Kontrollfluss, bei
+  JavaScript Zustand und Ereignisse, in CSS Selektoren, Kaskade und Zuständigkeit.
+  Befunde auf den beauftragten Umfang begrenzen.
 - Kommentare/Javadoc ergänzen, wenn sie wichtige Voraussetzungen, Rückgabewerte,
   Seiteneffekte, Fehlerfälle oder besondere Verträge erklären. Selbsterklärenden
   Code nicht mit formelhaften Kommentaren wiederholen. Keine starren Methoden-

@@ -1,9 +1,10 @@
 # Analyse der acht Projektskills
 
 Teil der [Editor- und Cosmos-Folgearbeiten](editor-und-cosmos-folgearbeiten.md#5-projektskills).
-Stand **Bestandsaufnahme abgeschlossen, gemeinsame Besprechung offen**.
-Die Änderungsvorschläge dienen der Abstimmung. Die geltenden Auftragsgrenzen
-stehen in [AGENTS.md](../../AGENTS.md) und in der [Skill-Übersicht](../codex-skills.md).
+Die Bestandsaufnahme hält den Stand vor der Überarbeitung und die Gründe für
+die späteren Änderungen fest. Der Featureplan zeigt den aktuellen Paketstatus.
+Die geltenden Auftragsgrenzen stehen in [AGENTS.md](../../AGENTS.md) und in der
+[Skill-Übersicht](../codex-skills.md).
 
 ## Ausgangslage
 
@@ -64,7 +65,7 @@ Java-Lesbarkeit und Stitch geht es vor allem um lesbarere Gliederung.
   vorhandenen Schritte nach Einstieg, Aufrufern, Methodengrenzen und
   Kontrollfluss gliedern. Die Entwicklungsanleitung bleibt die gemeinsame
   Quelle für Codestil und Beispiele.
-  [Skill](../../.agents/skills/java-lesbarkeit/SKILL.md)
+  [Gemeinsamer Lesbarkeitsskill](../../.agents/skills/lesbarkeit-pruefen/SKILL.md)
 
 ## 4. Stitch-Entwurf
 

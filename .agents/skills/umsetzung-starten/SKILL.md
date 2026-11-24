@@ -57,6 +57,8 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
   festhalten. Erledigte und abgenommene Punkte dort bis zum Abschluss der
   Umsetzung stehen lassen. Kurz zusammenfassen, was geändert und geprüft wurde
   und welche gemeinsame Abnahme aussteht. Geänderte Projekt-Skills benennen.
+  Beispiel: „`aenderungen-pruefen` und `branch-lokal-mergen` überarbeitet.
+  Auftragsbeispiele geprüft. Benutzersichtung offen.“
 
 ## 3. Freigegebenen Umfang umsetzen und prüfen
 
@@ -82,6 +84,9 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
 - Sinnvolle JUnit-/isolierte Regressionstests für das geänderte Verhalten ergänzen
   und passende vorhandene Tests ausführen. Vorgeschriebene Stil-/Formatierungsschritte
   gemäß `AGENTS.md` vor Tests und Abschluss beachten. Keine Implementationskopien als Tests.
+- Geänderte Java-Klassen sowie eigene JavaScript- und CSS-Dateien vor Abschluss
+  anhand der [passenden Lesbarkeitsregeln](../../../AGENTS.md#5-lesbarkeit-und-codestil)
+  prüfen.
 - Bei CSS-Änderungen Prettier und Stylelint gemäß den
   [zentralen Prüfvorgaben](../../../AGENTS.md#5-lesbarkeit-und-codestil) ausführen.
 - Noch nicht erfolgreich geprüften Browser-/anderen Testbedarf zentral in
@@ -104,10 +109,10 @@ beim Erstellen dieses Skills sind keine tatsächlichen Umsetzungsaufträge.
   sofern dieser nicht ebenfalls eindeutig beauftragt ist. Tatsächlich abgeschlossen
   erst nach erforderlicher Bereinigung, erfolgreicher Integration und Nachprüfung melden;
   bei offenen Änderungen oder fehlgeschlagenem Merge/Build den Rest ausdrücklich offen halten.
-- Bei einem Mergeauftrag zuerst den [Merge-Skill](../branch-lokal-mergen/SKILL.md)
-  anwenden, insbesondere dessen Prüfung auf bestehende uncommittierte Änderungen
-  vor jeder Abschlussbereinigung. Die Regeln für einen sauberen Arbeitsstand und
-  den Benutzercommit gelten auch im Featureablauf.
+- Bei einem Mergeauftrag den [Merge-Skill](../branch-lokal-mergen/SKILL.md)
+  anwenden. Der Mergeablauf beginnt mit sauberem Arbeitsstand. Ein ausdrücklich
+  mitbeauftragter Bereinigungscommit erlaubt nach erfolgreichem Review den direkten
+  Übergang zum Merge.
 - Kleine iterative Änderungen bleiben auf demselben Branch. Viele sinnvolle
   Zwischencommits sind möglich; die Zahl bestimmt nicht den fachlichen Abschluss.
   Standardmäßig Commit-Messages liefern. Nur auf entsprechenden Auftrag committen;

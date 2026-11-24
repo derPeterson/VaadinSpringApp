@@ -11,7 +11,7 @@ oder diese Anleitung zu lesen startet keinen Ablauf.
 | Sonar bewerten oder bereinigen | „Sonar analysieren und planen“, „Sonar-Paket X umsetzen“ oder „Sonar komplett bereinigen“ | [sonar-bereinigen](../.agents/skills/sonar-bereinigen/SKILL.md) |
 | ein Feature planen und schrittweise umsetzen | „Umsetzung starten: FEATURE“ | [umsetzung-starten](../.agents/skills/umsetzung-starten/SKILL.md) |
 | den Zwischenstand prüfen und auf Wunsch committen | „Gib mir bitte eine Commit-Message“ oder „Review und committe“ | [aenderungen-pruefen](../.agents/skills/aenderungen-pruefen/SKILL.md) |
-| Java-Code auf Lesbarkeit prüfen oder überarbeiten | „Prüfe die Lesbarkeit von KLASSE“ oder „Überarbeite die Java-Lesbarkeit projektweit“ | [java-lesbarkeit](../.agents/skills/java-lesbarkeit/SKILL.md) |
+| Java, JavaScript oder CSS auf Lesbarkeit prüfen oder überarbeiten | „Prüfe die Java-Lesbarkeit von KLASSE“ oder „Prüfe die Frontend-Lesbarkeit des Editors“ | [lesbarkeit-pruefen](../.agents/skills/lesbarkeit-pruefen/SKILL.md) |
 | einen fertigen Branch lokal integrieren | „Merge BRANCH nach ZIEL“ | [branch-lokal-mergen](../.agents/skills/branch-lokal-mergen/SKILL.md) |
 | einen Entwurf mit Stitch aus der laufenden Vaadin-Oberfläche entwickeln | „Lass Stitch für SEITE zwei Varianten mit ANREGUNGEN erstellen“ | [stitch-entwurf](../.agents/skills/stitch-entwurf/SKILL.md) |
 | einen ausdrücklich freigegebenen lokalen Release erstellen | „Erstelle einen lokalen Release“ | [release-erstellen](../.agents/skills/release-erstellen/SKILL.md) |
@@ -214,6 +214,14 @@ nicht ein. Codex nach der Einrichtung neu laden; das Portal benötigt keinen Bui
 - Die Verbindung ist durch einen lesenden Projektaufruf prüfbar. Ein erfolgreicher
   Werkzeugkatalog allein belegt noch keinen Zugriff auf den Canvas. Einrichtung
   startet keine Entwürfe und überträgt keine Anwendungsdaten.
+- Bei fehlender Anmeldung auf Wunsch `stitch login` starten. Kontoauswahl und
+  interaktive Freigabe übernimmt der Benutzer. Den Canvas-Zugriff anschließend mit
+  dem lesenden Projektaufruf prüfen. Zugangsdaten weder auslesen noch im Chat anfordern.
+- Entwürfe und Varianten mit den zum Auftrag passenden Anleitungen aus
+  `stitch-design` vorbereiten. Vor Aufrufen die angebotenen Werkzeuge, CLI-Hilfe
+  und Eingabeformate prüfen. Liefert die CLI einen Entwurf nur als Export, kann
+  das unveränderte HTML mit `stitch upload screen` im selben Projekt abgelegt
+  und der dadurch entstandene Entwurf verlinkt werden.
 
 ### GitHub für Repository-Arbeit
 
@@ -235,12 +243,16 @@ die aktuellen Aufgaben ab. Bei einer konkreten fehlenden Diagnosefunktion erneut
 bewerten, statt dieselbe Browseraufgabe parallel über mehrere Server anzubinden.
 Browserfreigaben gelten weiterhin je Auftrag.
 
-## Java-Lesbarkeit
+## Lesbarkeit prüfen
 
-Der [Codestil](entwicklung.md#codestil) gilt bei jeder Java-Änderung und jedem
-Java-Review. Der Skill führt durch gezielte Prüfungen ganzer Klassen oder Pakete
-und durch die projektweite Sichtung. Ein Prüfauftrag liefert Fundstellen und
-Vorschläge. Ein Auftrag zur Überarbeitung umfasst Änderungen im benannten Umfang.
+Die Entwicklungsanleitung enthält Regeln und Beispiele für
+[Java](entwicklung.md#codestil), [JavaScript](entwicklung.md#javascript-lesbar-schreiben)
+und [CSS](entwicklung.md#css-lesbar-schreiben). Bei Review und Abschluss gelten
+sie für die geänderten Dateien. Ein ausdrücklicher Lesbarkeitsauftrag kann ganze
+Klassen, Funktionen, Pakete oder die beauftragte Sprache projektweit umfassen.
+„Frontend“ schließt eigenes JavaScript und CSS ein. Ein Prüfauftrag liefert
+Fundstellen und Vorschläge. Ein Überarbeitungsauftrag umfasst Änderungen im
+vereinbarten Bereich.
 
 ## Große Testrunde
 

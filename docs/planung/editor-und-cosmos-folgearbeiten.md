@@ -104,5 +104,5 @@ den Ausgangsstand und die Gründe für die Überarbeitung.
 | Paket | Ergebnis und Prüfung | Abnahme |
 | --- | --- | --- |
 | 1. Review und Merge | `aenderungen-pruefen` und `branch-lokal-mergen` überarbeitet. Auftragsbeispiele und Übergang vom Bereinigungscommit zum Merge mit der Projektanleitung abgeglichen. | Offen |
-| 2. Lesbarkeit, Stitch und Umsetzungsplan | Gemeinsamer Lesbarkeitsskill für Java, JavaScript und CSS mit Beispielen in der Entwicklungsanleitung. Stitch und Paketstatus lesbarer gliedern. | Offen |
+| 2. Lesbarkeit, Stitch und Umsetzungsplan | `lesbarkeit-pruefen` ersetzt `java-lesbarkeit`. Regeln und Beispiele für Java, JavaScript und CSS mit Review und Abschluss verknüpft. `stitch-entwurf` gegliedert und `umsetzung-starten` um ein Statusbeispiel ergänzt. Sprachabschnitte, Beispiele und Verweise geprüft. | Offen |
 | 3. Testrunde, Sonar und Release | Wiederaufnahme und Übergabe der Prüfnachweise präzisieren. | Offen |

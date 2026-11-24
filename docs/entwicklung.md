@@ -571,8 +571,12 @@ Testbefehle stehen in der [Testanleitung](tests.md).
 
 ## Codestil
 
-Diese Regeln gelten beim Schreiben, Ändern und Prüfen von Java-Code. Die Beispiele
-illustrieren Schreibweise und Lesbarkeit, ohne neue fachliche Anforderungen einzuführen.
+Der Codestil gilt beim Schreiben, Ändern und Prüfen. Die Java-Regeln beginnen
+hier. Für die eigenen Frontend-Dateien gelten die Regeln und Beispiele für
+[JavaScript](#javascript-lesbar-schreiben) und [CSS](#css-lesbar-schreiben).
+Verständliche Namen, klar abgegrenzte Zuständigkeiten und nachvollziehbare Absätze
+gelten sprachübergreifend. Bei reinen Lesbarkeitsänderungen bleiben Verhalten,
+Reihenfolge und Seiteneffekte erhalten.
 
 Der Projekt-Codestil baut auf dem [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html),
 Fowlers Beispielen zu [Extract Function](https://refactoring.com/catalog/extractFunction.html)
@@ -852,6 +856,71 @@ Dateien formatieren und prüfen; nach Korrekturen wiederholen:
 `PFAD` durch explizite eigene Dateipfade ersetzen und bei Leerzeichen zitieren.
 Ruff hat hier keinen Git-Ratchet; fremde Dateien nicht mitformatieren.
 `ruff check --fix` ersetzt die Formatierung nicht. OpenCode bleibt eingefroren.
+
+### JavaScript lesbar schreiben
+
+- Namen nach der tatsächlichen Aufgabe wählen. Eingabe lesen, Zustand ändern und
+  Darstellung aktualisieren als eigene Arbeitsschritte erkennbar machen. Funktionen
+  nur dort trennen, wo Namen und Zuständigkeiten den Ablauf verständlicher machen.
+- Listener und Observer an die Komponente binden, der sie gehören. Registrierung
+  und Aufräumen zusammen auffindbar halten. Bei Beobachtern und asynchronen
+  Rückrufen prüfen, welche Arbeit nach dem Entfernen der Komponente noch anfallen
+  kann. Die Reihenfolge von DOM-, Fokus- und Zustandsänderungen bewahren.
+- Gründe für ungewöhnliche Reihenfolgen, Wiederholungen und Fehlerbehandlung am
+  betreffenden Code erklären. Bei Umbauten die Vaadin-Aufrufer und passende
+  [Frontendtests](tests.md) mitprüfen.
+
+Die [Profilanzeige](../app/src/main/frontend/cosmos-profile-identity.js)
+registriert Beobachter und den Listener für nachgeladene Schriften beim Einhängen.
+Die zusammengehörige Aufräumarbeit steht im nächsten Lebenszyklusabschnitt. Hier
+ist der Listener aus den beiden Methoden herausgegriffen.
+
+```js
+connectedCallback() {
+  document.fonts.addEventListener('loadingdone', this.#updateLayout);
+}
+
+disconnectedCallback() {
+  document.fonts.removeEventListener('loadingdone', this.#updateLayout);
+}
+```
+
+Der Handler behält dieselbe Identität. Damit bleibt auch nach erneutem Einhängen
+klar, welcher Listener zur Komponente gehört und wann er wieder entfernt wird.
+
+### CSS lesbar schreiben
+
+- Regeln nach Baustein und Zustand gruppieren. Grundgestaltung, Hover, Fokus,
+  deaktivierte Zustände und Anpassungen an schmale Ansichten in der zuständigen
+  Datei auffindbar halten. Gemeinsame Regeln nach der
+  [Theme-Anleitung](theme.md#dateien-und-ladereihenfolge) verorten.
+- Vorhandene Cosmos-Tokens nach ihrer Bedeutung einsetzen. Fachliche Ausnahmen
+  auf die betroffene Ansicht begrenzen. Selektoren so einfach halten, wie es
+  Komponentengrenzen und die benötigte Spezifität erlauben.
+- Beim Verschieben von Regeln Kaskade, Spezifität und Ladereihenfolge prüfen.
+  Ähnliche Deklarationen nur zusammenführen, wenn ihre Wirkung für alle
+  betroffenen Zustände und Bildschirmgrößen gleich bleibt. Einen notwendigen
+  Vorrang am betroffenen Selektor erklären.
+
+Bei den [segmentierten Tabs](../app/src/main/resources/META-INF/resources/custom-theme/cosmos-segmented-tabs.css)
+zeigen benachbarte Regeln, wann sich der Hintergrund ändert und wann eine
+Fokusmarkierung erscheint. Die vorhandenen Tokens geben den Regeln ihre Bedeutung.
+
+```css
+.cosmos-segmented-tabs vaadin-tab:hover:not([selected], [disabled]) {
+    background: var(--cosmos-hover-background);
+}
+
+.cosmos-segmented-tabs vaadin-tab[focus-ring] {
+    outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: -2px;
+}
+```
+
+Der Hover gilt nur für verfügbare Tabs ohne Auswahl. Die Fokusmarkierung bleibt
+als eigener Zustand erkennbar. [Prettier und Stylelint](#css-prüfen-und-formatieren)
+prüfen Format und formale Vorgaben. Im Review auch die Gliederung und die Wirkung
+in der Kaskade prüfen.
 
 ### CSS prüfen und formatieren
 
