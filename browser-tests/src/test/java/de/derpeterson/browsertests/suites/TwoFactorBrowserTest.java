@@ -149,7 +149,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     RichEditorInput.selectMode(field, true);
     Locator markdown = RichEditorInput.markdown(field);
     assertThat(markdown).isVisible();
-    String source = markdown.inputValue();
+    String source = RichEditorInput.markdownValue(field);
     assertTrue(source.contains("[Reference](" + ticketNumber + ")"), source);
     assertTrue(source.contains("<table>") && source.contains("Touch cell"), source);
     assertThat(fullscreen).isInViewport();

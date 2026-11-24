@@ -2,6 +2,15 @@
 
 ## Browser-Tests
 
+- **Syntaxfarben und Markdown-Quellansicht** · offen. Die vorhandenen
+  Editorfälle auf Deutsch und Englisch mit der hervorgehobenen Syntax prüfen.
+  Markdown-Titel, HTML-Attribute und die Sprachkennung eines Codeblocks sind
+  farblich erkennbar, der enthaltene Code bleibt in „Markdown“ einfarbig.
+  Die Vorschau, gesendete Mitteilung und Ticketansicht heben den Code hervor
+  und erhalten Einrückung und Sonderzeichen beim Kopieren. Wechsel,
+  Größenänderung, Vollbild, Feldhilfe, Löschen und Fokus in der Markdown-
+  Quellansicht auf den vorgesehenen Desktop- und Smartphone-Breiten prüfen.
+
 - **Bildanhänge in Mitteilungen und Tickets** · offen. Auf Deutsch und
   Englisch PNG/JPEG hochladen, ein Bild mit Strg+V am Cursor einfügen und
   zwischen „Formatiert“ und „Markdown“ wechseln. Die Bildaktion auch

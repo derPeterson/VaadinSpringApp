@@ -97,28 +97,63 @@
 }
 
 .cosmos-rich-editor-markdown-surface > .cosmos-rich-editor-markdown {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+    color: var(--cosmos-text-color);
+}
+
+.cosmos-rich-editor-markdown .cm-editor {
     flex: 1;
     min-block-size: 0;
     font-family: var(--cosmos-font-family-mono);
+    font-size: var(--cosmos-input-font-size);
 }
 
-.cosmos-rich-editor-control .cosmos-rich-editor-markdown-surface > vaadin-text-area::part(input-field) {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
+.cosmos-rich-editor-markdown > .cm-editor.cm-focused {
     outline: none;
-    box-shadow: none;
-    background: transparent;
 }
 
-.cosmos-rich-editor-control .cosmos-rich-editor-markdown > textarea {
-    box-sizing: border-box;
-    padding: var(--cosmos-space-m);
-    padding-inline-end: calc(var(--cosmos-space-m) + var(--cosmos-control-height));
-    border: 0;
-    font: inherit;
+.cosmos-rich-editor-markdown .cm-editor .cm-scroller {
+    font-family: inherit;
     line-height: var(--cosmos-line-height-m);
-    resize: none;
+    overflow: auto;
+}
+
+.cosmos-rich-editor-markdown .cm-editor .cm-content {
+    padding-block: var(--cosmos-space-m);
+    caret-color: var(--cosmos-text-color);
+}
+
+.cosmos-rich-editor-markdown .cm-editor .cm-line {
+    padding-inline: var(--cosmos-space-m) calc(var(--cosmos-space-m) + var(--cosmos-control-height));
+}
+
+.cosmos-rich-editor-markdown .cm-placeholder {
+    color: var(--cosmos-input-placeholder-color);
+}
+
+.cosmos-rich-editor-markdown .cosmos-markdown-error {
+    padding: var(--cosmos-space-xs) var(--cosmos-space-m);
+    color: var(--cosmos-color-danger-light);
+}
+
+.cosmos-rich-editor-markdown :is(.cosmos-markdown-heading, .cosmos-markdown-tag) {
+    color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-rich-editor-markdown :is(.cosmos-markdown-mark, .cosmos-markdown-comment) {
+    color: var(--cosmos-text-secondary-color);
+}
+
+.cosmos-rich-editor-markdown :is(.cosmos-markdown-emphasis, .cosmos-markdown-attribute) {
+    color: var(--cosmos-color-violet-light);
+}
+
+.cosmos-rich-editor-markdown .cosmos-markdown-value {
+    color: var(--cosmos-success-text-color);
 }
 
 .cosmos-rich-editor-control[data-editor-mode="markdown"] .tox-toolbar__group[inert] {

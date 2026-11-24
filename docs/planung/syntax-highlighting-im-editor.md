@@ -1,7 +1,28 @@
 # Syntax-Highlighting im Editor
 
 Teil der [Editor- und Cosmos-Folgearbeiten](editor-und-cosmos-folgearbeiten.md#2-syntax-highlighting-im-cosmos-stil).
-Stand **Umfang abgestimmt, Umsetzung und Sichtung offen**.
+Stand **Vorschau, Nachrichtenanzeige und Markdown-Quellansicht umgesetzt,
+gemeinsame Sichtung offen**. Prism hebt Codeblöcke mit den zehn vom Editor
+unterstützten Sprachkennungen hervor. CodeMirror färbt Markdown- und
+HTML-Syntax. Code innerhalb der Backticks bleibt in der Quellansicht
+einfarbig. Die vorhandene serverseitige Konvertierung bleibt die Grundlage
+für Vorschau und Versand.
+
+Zwei Kombinationen aus vorhandenen Cosmos-Farben wurden rechnerisch
+verglichen. Verwendet werden Himmelblau, Grün, Gelb, helles Violett und
+Blaugrau. Die schwächste dieser Farben erreicht 6,09:1 auf der
+Cosmos-Auswahlfläche. Die Variante mit dem dunkleren Violett erreichte
+dort 3,95:1.
+
+In „Formatiert“ bleiben Codeblöcke direkt bearbeitbar. Das geprüfte
+HugeRTE-Plugin sperrt den Block mit `contenteditable="false"` und verwendet
+einen eigenen Dialog zur Bearbeitung. Highlighting beim formatierten
+Tippen würde eine eigene Integration für Cursor, Einrückung und Rückgängig
+erfordern. Dieser Teil bleibt zurückgestellt.
+
+Die automatisierte Prüfung der Sprachkennungen, unveränderter Zeichen und
+der Unterscheidung zwischen Markdown, HTML und Code ist vorhanden.
+Der [Testbedarf](../testbedarf.md#browser-tests) hält die Browserprüfung fest.
 
 ## 1. Codeblöcke in Vorschau und gesendeten Nachrichten
 
@@ -38,7 +59,7 @@ Stand **Umfang abgestimmt, Umsetzung und Sichtung offen**.
 
 ## 3. Markdown und HTML beim Tippen hervorheben
 
-- [CodeMirror mit Markdown-Unterstützung](https://github.com/codemirror/lang-markdown/blob/main/src/index.ts)
+- [CodeMirror mit Markdown-Unterstützung](https://code.haverbeke.berlin/codemirror/lang-markdown)
   als Ersatz für die Vaadin-TextArea innerhalb der gemeinsamen Editoroberfläche
   prüfen. Überschriften, Listen, Formatierungszeichen und Links farblich
   hervorheben. HTML-Tags und Attribute bei Ausrichtungen und komplexen

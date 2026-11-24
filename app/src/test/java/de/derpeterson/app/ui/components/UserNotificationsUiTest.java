@@ -55,7 +55,6 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.sidenav.SideNavItem;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.Query;
@@ -3310,7 +3309,7 @@ class UserNotificationsUiTest {
     AdminDraftFixture fixture = createAdminDraftFixture("de");
     CosmosRichTextEditor editor =
         readComponentField(fixture.adminNotificationsSection(), "notificationBodyField");
-    TextArea markdownInput = readComponentField(editor, "markdownTextArea");
+    CosmosMarkdownSource markdownInput = readComponentField(editor, "markdownSource");
     editor.setValue("<p><strong>Antwort</strong></p>");
     ReflectionTestUtils.invokeMethod(editor, "switchWritingMode", true);
     String alternateSource = "__Antwort__";

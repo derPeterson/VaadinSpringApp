@@ -8,6 +8,12 @@
     "lint:css": "stylelint \"src/main/resources/META-INF/resources/custom-theme/**/*.css\""
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-markdown": "6.5.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@lezer/highlight": "1.2.5",
     "@vaadin/aura": "25.3.5",
     "@vaadin/common-frontend": "0.0.25",
     "@vaadin/field-base": "25.3.5",
@@ -22,6 +28,7 @@
     "hugerte": "1.0.15",
     "lit": "3.3.3",
     "ol": "10.10.0",
+    "prismjs": "1.30.0",
     "proj4": "2.21.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -74,6 +81,7 @@
       "hugerte": "1.0.15",
       "lit": "3.3.3",
       "ol": "10.10.0",
+      "prismjs": "1.30.0",
       "proj4": "2.21.0",
       "react": "19.3.1",
       "react-dom": "19.3.1",
@@ -108,9 +116,15 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "6968df81deef385c9a557461ca46b4661521c700b6adf77604b5f71664f694d7"
+    "hash": "0c9102c2bae4fc59663f0f6d928899276d6ba73f88cf3c033baf332b7076ffea"
   },
   "overrides": {
+    "@codemirror/commands": "$@codemirror/commands",
+    "@codemirror/lang-markdown": "$@codemirror/lang-markdown",
+    "@codemirror/language": "$@codemirror/language",
+    "@codemirror/state": "$@codemirror/state",
+    "@codemirror/view": "$@codemirror/view",
+    "@lezer/highlight": "$@lezer/highlight",
     "@vaadin/a11y-base": "25.3.5",
     "@vaadin/accordion": "25.3.5",
     "@vaadin/app-layout": "25.3.5",
@@ -194,6 +208,7 @@
     "hugerte": "$hugerte",
     "lit": "$lit",
     "ol": "$ol",
+    "prismjs": "$prismjs",
     "proj4": "$proj4",
     "react": "$react",
     "react-dom": "$react-dom",

@@ -24,7 +24,11 @@ public final class RichEditorInput {
   }
 
   public static Locator markdown(Locator field) {
-    return field.locator(".cosmos-rich-editor-markdown textarea");
+    return field.locator("cosmos-markdown-source").getByRole(AriaRole.TEXTBOX);
+  }
+
+  public static String markdownValue(Locator field) {
+    return (String) field.locator("cosmos-markdown-source").evaluate("source => source.value");
   }
 
   public static void selectMode(Locator field, boolean markdown) {

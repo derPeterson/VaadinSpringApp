@@ -100,6 +100,26 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     overflow-wrap: normal;
 }
 
+.cosmos-formatted-text pre .token:is(.comment, .prolog, .doctype) {
+    color: var(--cosmos-text-secondary-color);
+}
+
+.cosmos-formatted-text pre .token:is(.keyword, .tag, .atrule, .important) {
+    color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-formatted-text pre .token:is(.string, .char, .attr-value, .regex) {
+    color: var(--cosmos-success-text-color);
+}
+
+.cosmos-formatted-text pre .token:is(.number, .boolean, .constant, .symbol) {
+    color: var(--cosmos-warning-text-color);
+}
+
+.cosmos-formatted-text pre .token:is(.function, .class-name, .attr-name, .builtin, .property) {
+    color: var(--cosmos-color-violet-light);
+}
+
 :is(body.mce-content-body, .cosmos-formatted-text) img {
     max-width: 100%;
     height: auto;

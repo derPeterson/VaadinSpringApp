@@ -74,14 +74,12 @@ Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben maßgeblich.
 
 ### 2. Upload im gemeinsamen Editor und Markdown
 
-- Eine Bildaktion in der gemeinsamen Editoroberfläche und einen
-  Cosmos-Dialog mit nativem Vaadin-Upload, Bildvorschau und optionalem
-  Feld für die Bildbeschreibung vorsehen. Die Anhangsliste bietet
-  Einfügen am Cursor, Bearbeiten und Löschen. Den dokumentierten UploadHandler der
-  eingesetzten Vaadin-Reihe 25.3 und vorhandene Dialogbausteine verwenden.
-  HugeRTE bringt eine Bildfunktion mit. Die passende Einfüge- und
-  Fokusübergabe mit der Projektversion zuerst in einem kleinen Durchstich
-  prüfen. Die Fachregeln liegen auf dem Server.
+- In Normalgröße liegt die Bildaktion direkt am Editor. Im Vollbild ist
+  sie in der Werkzeugleiste erreichbar. Beide öffnen dieselbe
+  Dateiauswahl des nativen Vaadin-Uploads. Die Anhangsliste zeigt eine
+  Miniatur und bietet Einfügen am Cursor, Bearbeiten und Löschen.
+  Bildbeschreibung und Großansicht verwenden Cosmos-Dialoge. Die
+  Fachregeln liegen auf dem Server.
   [Vaadin Upload](https://vaadin.com/docs/latest/components/upload/file-handling)
   · [HugeRTE](https://hugerte.org/)
 - Den Cursor beim Öffnen merken und nach Einfügen oder Abbrechen wieder

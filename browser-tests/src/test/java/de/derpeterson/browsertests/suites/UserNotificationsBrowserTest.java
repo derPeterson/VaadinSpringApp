@@ -75,13 +75,14 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.review().click();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
     assertMessageContent(preview, "Value");
+    assertThat(preview.locator("pre .token.keyword").first()).hasText("int");
     assertThat(compose.send()).isEnabled();
     compose.editDraft().click();
     RichEditorInput.selectMode(field, true);
 
     Locator markdown = RichEditorInput.markdown(field);
     assertThat(markdown).isVisible();
-    String source = markdown.inputValue();
+    String source = RichEditorInput.markdownValue(field);
     assertTrue(
         source.contains("<h2 class=\"center\"><strong>Editor heading</strong></h2>"), source);
     assertTrue(
@@ -89,6 +90,12 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertTrue(
         source.contains("[**Reference**](https://example.test/docs \"Editor docs\")"), source);
     assertTrue(source.contains("```java\nint count = 3;"), source);
+    assertThat(markdown.locator(".cosmos-markdown-attribute").first()).hasText("class");
+    assertThat(
+            markdown
+                .locator(".cosmos-markdown-tag")
+                .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^java$"))))
+        .isVisible();
     markdown.fill(source.replace("Value", "Updated value"));
     RichEditorInput.selectMode(field, false);
 
@@ -105,6 +112,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       inbox.open();
       inbox.row(inbox.inbox(), subject).locator(".cosmos-notification-row-open").click();
       assertMessageContent(inbox.dialog(), "Updated value");
+      assertThat(inbox.dialog().locator("pre .token.keyword").first()).hasText("int");
     }
   }
 
@@ -256,7 +264,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     RichEditorInput.selectMode(field, true);
     assertFullscreenPanel(surface);
-    assertThat(markdown).hasValue(Pattern.compile("\\|\\s*B\\s*\\|\\s*C\\s*\\|"));
+    assertThat(markdown).containsText(Pattern.compile("\\|\\s*B\\s*\\|\\s*C\\s*\\|"));
     assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
     markdown.press("Alt+0");
     assertThat(fieldHelp.locator(".cosmos-editor-help-keyboard")).isInViewport();

@@ -4,6 +4,7 @@ import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
@@ -21,6 +22,8 @@ import java.util.UUID;
 /** Textanzeige für vom Server geprüfte Formatierungen. */
 @StyleSheet("custom-theme/cosmos-rich-text-content.css")
 @JsModule("./cosmos-message-images.js")
+@JsModule("./cosmos-code-highlight.js")
+@NpmPackage(value = "prismjs", version = "1.30.0")
 public final class CosmosFormattedText extends Div {
   public CosmosFormattedText(String plainText, String html, boolean canOpenAdministration) {
     this(plainText, html, canOpenAdministration, List.of(), null);
@@ -45,6 +48,7 @@ public final class CosmosFormattedText extends Div {
       inlineIds = content.imageIds();
       if (displayHtml.contains("<")) {
         add(new Html("<div class=\"cosmos-formatted-text\">" + displayHtml + "</div>"));
+        addAttachListener(_ -> getElement().executeJs("window.cosmosHighlightCodeBlocks(this)"));
       } else {
         setText(content.text());
       }

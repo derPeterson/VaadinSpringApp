@@ -1,16 +1,14 @@
 # Editor und Cosmos-Folgearbeiten
 
-Stand **Pakete 1 bis 3 zur Umsetzung freigegeben**. Arbeitsbranch ist
+Stand **Pakete 1 bis 3 umgesetzt, gemeinsame Sichtung offen**. Arbeitsbranch ist
 `feature/editor-und-cosmos-folgearbeiten` auf Basis von Release 0.4.0
-mit anschließendem Snapshot. Die Empfängerhistorie kann unabhängig
-vom Editor bearbeitet werden. Für die Arbeiten am Editor zuerst den
-Bildablauf für eine Mitteilung absichern und das Syntax-Highlighting
-in getrennten Schritten ergänzen. Punkte 4 und 5 stehen zur
-gemeinsamen Besprechung aus.
+mit anschließendem Snapshot. Die gezielten Browserprüfungen sind im
+[Testbedarf](../testbedarf.md#browser-tests) erfasst. Punkte 4 und 5
+stehen zur gemeinsamen Besprechung aus.
 
 ## 1. Bilder im Editor
 
-Der [detaillierte Bildplan](bilder-im-editor.md) gehört zu diesem Paket.
+Der [detaillierte Bildplan](bilder-im-editor.md) hält Umfang und Prüfungen fest.
 Er beschreibt Upload, Speicherung, Alternativtext, die Darstellung in beiden
 Schreibansichten und die Rechte beim Abruf in Vorschau, Postfach und Ticket.
 Dateiauswahl, Einfügen aus der Zwischenablage, Nachrichten ohne Text
@@ -19,10 +17,10 @@ sowie eine Großansicht gehören zur ersten Stufe.
 ## 2. Syntax-Highlighting im Cosmos-Stil
 
 Der [Detailplan für Syntax-Highlighting](syntax-highlighting-im-editor.md)
-beginnt mit Codeblöcken in Vorschau und gesendeten Nachrichten.
-Die Hervorhebung in „Formatiert“ hängt davon ab, wie gut das vorhandene
-HugeRTE-Plugin mit der Eingabe zusammenspielt. In einem eigenen Schritt
-folgen Markdown-Syntax und eingebettetes HTML in der Quellansicht.
+beschreibt die Hervorhebung in Vorschau, Nachrichtenanzeige und Markdown.
+In „Formatiert“ bleiben Codeblöcke direkt bearbeitbar. Syntaxfarben in
+dieser Ansicht sind zurückgestellt, weil das HugeRTE-Plugin den Direktmodus
+durch einen Dialog ersetzt.
 
 ## 3. Empfängerliste gesendeter Benachrichtigungen
 

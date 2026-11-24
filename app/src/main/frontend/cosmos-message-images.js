@@ -76,12 +76,9 @@ function insert(field, src, alternative) {
   if (!imagePath.test(src)) return;
   const editorControl = field.querySelector('.cosmos-rich-editor-control');
   if (editorControl?.dataset.editorMode === 'markdown') {
-    const input = field.querySelector('.cosmos-rich-editor-markdown textarea');
-    if (!input) return;
+    const source = field.querySelector('cosmos-markdown-source');
     const escaped = alternative.replace(/[\\[\]]/g, '\\$&');
-    input.setRangeText('![' + escaped + '](' + src + ')', input.selectionStart, input.selectionEnd, 'end');
-    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    input.focus();
+    source?.insertText('![' + escaped + '](' + src + ')');
     return;
   }
   const { editor, bookmark } = stateFor(field);
