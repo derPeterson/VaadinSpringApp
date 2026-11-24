@@ -1,14 +1,16 @@
 package de.derpeterson.app.helper.text;
 
 import com.vladsch.flexmark.ast.HardLineBreak;
+import com.vladsch.flexmark.ast.HtmlBlock;
 import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
 import com.vladsch.flexmark.ext.tables.TablesExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.html2md.converter.FlexmarkHtmlConverter;
 import com.vladsch.flexmark.parser.Parser;
+import com.vladsch.flexmark.util.ast.BlankLine;
 import com.vladsch.flexmark.util.data.MutableDataSet;
+import com.vladsch.flexmark.util.sequence.BasedSequence;
 import java.util.List;
-import java.util.StringJoiner;
 import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -23,6 +25,7 @@ public final class RichTextMarkdown {
       Pattern.compile("(?<![ \u00a0])\u00a0(?![ \u00a0])");
   private static final MutableDataSet MARKDOWN_OPTIONS =
       new MutableDataSet()
+          .set(Parser.BLANK_LINES_IN_AST, true)
           .set(
               Parser.EXTENSIONS,
               List.of(TablesExtension.create(), StrikethroughExtension.create()));
@@ -44,20 +47,24 @@ public final class RichTextMarkdown {
     for (Element link : editorDocument.select("a[href^='#ticket-']")) {
       link.attr("href", "#" + link.attr("href").substring("#ticket-".length()));
     }
-    StringJoiner markdownBlocks = new StringJoiner("\n\n");
+    StringBuilder markdownDraft = new StringBuilder();
     List<Node> editorBlocks = editorDocument.body().childNodes();
     int contentEnd = editorBlocks.size();
     while (contentEnd > 0 && isEmptyEditorLine(editorBlocks.get(contentEnd - 1))) {
       contentEnd--;
     }
+    int blankLines = 0;
     for (Node editorBlock : editorBlocks.subList(0, contentEnd)) {
       if (editorBlock instanceof TextNode literalText && literalText.isBlank()) {
         continue;
       }
       if (isEmptyEditorLine(editorBlock)) {
-        markdownBlocks.add("&nbsp;");
+        blankLines++;
         continue;
       }
+      int separatorLines = markdownDraft.isEmpty() ? 0 : 2;
+      markdownDraft.append("\n".repeat(separatorLines + blankLines));
+      blankLines = 0;
       String originalHtml = editorBlock.outerHtml();
       String markdown =
           normalizeHardLineBreaks(
@@ -65,9 +72,9 @@ public final class RichTextMarkdown {
       // Ausrichtung, verbundene Tabellenzellen und andere Sonderformate bleiben erhalten.
       boolean equivalent =
           equivalentHtml(fromMarkdown(markdown)).equals(equivalentHtml(originalHtml));
-      markdownBlocks.add(equivalent ? markdown : originalHtml);
+      markdownDraft.append(equivalent ? markdown : originalHtml);
     }
-    return markdownBlocks.toString();
+    return markdownDraft.toString();
   }
 
   private static String normalizeHardLineBreaks(String markdown) {
@@ -121,8 +128,26 @@ public final class RichTextMarkdown {
     if (markdown.length() > RichTextContent.MAX_HTML_LENGTH) {
       throw new IllegalArgumentException("Markdown draft is too large");
     }
-    Document renderedDocument =
-        Jsoup.parseBodyFragment(HTML_RENDERER.render(MARKDOWN_PARSER.parse(markdown)));
+    com.vladsch.flexmark.util.ast.Document markdownDocument = MARKDOWN_PARSER.parse(markdown);
+    com.vladsch.flexmark.util.ast.Node lastContentBlock = markdownDocument.getLastChild();
+    while (lastContentBlock instanceof BlankLine) {
+      lastContentBlock = lastContentBlock.getPrevious();
+    }
+    for (com.vladsch.flexmark.util.ast.Node markdownBlock : markdownDocument.getChildren()) {
+      if (markdownBlock == lastContentBlock) {
+        break;
+      }
+      if (markdownBlock instanceof BlankLine
+          && (markdownBlock.getPrevious() == null
+              || markdownBlock.getPrevious() instanceof BlankLine)
+          && lastContentBlock != null) {
+        // Die erste Leerzeile trennt Blöcke. Zusätzliche Leerzeilen bleiben als Absatz sichtbar.
+        HtmlBlock blankParagraph = new HtmlBlock();
+        blankParagraph.setContent(List.of(BasedSequence.of("<p>&nbsp;</p>\n")));
+        markdownBlock.insertBefore(blankParagraph);
+      }
+    }
+    Document renderedDocument = Jsoup.parseBodyFragment(HTML_RENDERER.render(markdownDocument));
     renderedDocument.outputSettings().prettyPrint(false);
     for (Element code : renderedDocument.select("pre > code[class]")) {
       Element codeBlock = code.parent();

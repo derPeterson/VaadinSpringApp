@@ -33,7 +33,7 @@ class RichTextMarkdownTest {
     String markdown =
         RichTextMarkdown.toMarkdown("<p>Erster Absatz</p><p>&nbsp;</p><p>Zweiter Absatz</p>");
 
-    assertEquals("Erster Absatz\n\n&nbsp;\n\nZweiter Absatz", markdown);
+    assertEquals("Erster Absatz\n\n\nZweiter Absatz", markdown);
     assertTrue(RichTextMarkdown.fromMarkdown(markdown).contains("<p>&nbsp;</p>"));
   }
 
