@@ -2,6 +2,7 @@ package de.derpeterson.app.helper.text;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -33,6 +34,14 @@ public final class RichTextContent {
           "language-c",
           "language-csharp",
           "language-cpp");
+  private static final Map<String, String> CODE_LANGUAGE_ALIASES =
+      Map.of(
+          "language-html", "language-markup",
+          "language-xml", "language-markup",
+          "language-js", "language-javascript",
+          "language-py", "language-python",
+          "language-c#", "language-csharp",
+          "language-c++", "language-cpp");
   private static final Safelist ALLOWED_MARKUP =
       new Safelist()
           .addTags(
@@ -135,7 +144,11 @@ public final class RichTextContent {
   private static void retainFormatting(Element element) {
     String codeLanguage =
         element.normalName().equals("pre")
-            ? element.classNames().stream().filter(CODE_LANGUAGES::contains).findFirst().orElse("")
+            ? element.classNames().stream()
+                .map(RichTextContent::canonicalCodeLanguage)
+                .filter(CODE_LANGUAGES::contains)
+                .findFirst()
+                .orElse("")
             : "";
     String alignment =
         element.classNames().stream().filter(ALIGNMENTS::contains).findFirst().orElse("");
@@ -163,6 +176,11 @@ public final class RichTextContent {
     if (!codeLanguage.isEmpty()) {
       element.addClass(codeLanguage);
     }
+  }
+
+  private static String canonicalCodeLanguage(String className) {
+    String lowerCase = className.toLowerCase(Locale.ROOT);
+    return CODE_LANGUAGE_ALIASES.getOrDefault(lowerCase, lowerCase);
   }
 
   private static void retainDecoration(Element element, String decoration) {

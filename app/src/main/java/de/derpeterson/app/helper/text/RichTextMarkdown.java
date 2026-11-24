@@ -113,14 +113,20 @@ public final class RichTextMarkdown {
     if (!(editorBlock.clone() instanceof Element converterBlock)) {
       return editorBlock.outerHtml();
     }
-    // Der Konverter liest die Sprache vom code-Element und akzeptiert del statt s.
-    for (Element code : converterBlock.select("pre[class] > code")) {
-      for (String languageClass : code.parent().classNames()) {
-        if (languageClass.startsWith("language-")) {
-          code.addClass(languageClass);
-        }
+    // Ohne die code-Hülle gibt Flexmark auch sprachlose Codeblöcke mit Backticks aus.
+    for (Element code : converterBlock.select("pre > code")) {
+      String languageClass =
+          code.parent().classNames().stream()
+              .filter(className -> className.startsWith("language-"))
+              .findFirst()
+              .orElse("");
+      if (languageClass.isEmpty()) {
+        code.unwrap();
+      } else {
+        code.addClass(languageClass);
       }
     }
+    // Flexmark erwartet del für durchgestrichenen Text.
     converterBlock.select("s").forEach(struckText -> struckText.tagName("del"));
     return converterBlock.outerHtml();
   }

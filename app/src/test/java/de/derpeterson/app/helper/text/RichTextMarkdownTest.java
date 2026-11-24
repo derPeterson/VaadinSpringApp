@@ -93,6 +93,18 @@ class RichTextMarkdownTest {
   }
 
   @Test
+  void keepsBackticksForUnlabelledCodeAndNormalizesLanguageAliases() {
+    String code = "  a < b\n\n  run();";
+
+    assertEquals(
+        "```\n" + code + "\n```",
+        RichTextMarkdown.toMarkdown("<pre><code>  a &lt; b\n\n  run();</code></pre>"));
+    assertEquals(
+        "```javascript\n" + code + "\n```",
+        RichTextMarkdown.toMarkdown(RichTextMarkdown.fromMarkdown("```js\n" + code + "\n```")));
+  }
+
+  @Test
   void keepsTicketLinksAndCodeAndAppliesTheExistingHtmlSafelist() {
     String markdown =
         "[Ticket](#10001)\n\n```java\nif (left < right) {\n  run();   \n}\n```\n\n~~Alt~~";
