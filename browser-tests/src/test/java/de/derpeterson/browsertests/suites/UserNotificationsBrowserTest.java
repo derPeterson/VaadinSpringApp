@@ -202,7 +202,6 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator clear = field.locator(".cosmos-rich-editor-clear");
     Locator resize = field.locator(".tox-statusbar__resize-handle");
     Locator fullscreen = RichEditorInput.toolbar(field, "cosmosfullscreen");
-    Locator help = RichEditorInput.toolbar(field, "cosmosformathelp");
     Locator markdown = RichEditorInput.markdown(field);
     assertThat(clear).isHidden();
 
@@ -221,18 +220,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertFullscreenPanel(surface);
     assertThat(resize).isHidden();
     assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
-    help.click();
-    Locator fieldHelp = browserPage.locator("vaadin-dialog.cosmos-editor-field-help[opened]");
-    assertThat(fieldHelp.locator(".admin-help-field-title")).isInViewport();
-    fieldHelp.locator("vaadin-button").last().click();
-    assertThat(fieldHelp).isHidden();
-    RichEditorInput.selectMode(field, true);
-    assertFullscreenPanel(surface);
-    assertThat(markdown).hasValue(Pattern.compile("\\|\\s*B\\s*\\|\\s*C\\s*\\|"));
-    assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
-    markdown.press("Alt+0");
-    assertThat(fieldHelp.locator(".cosmos-editor-help-keyboard")).isInViewport();
-    fieldHelp.locator("vaadin-button").last().click();
+    verifyFullscreenMarkdownAndHelp(field, surface, clear, markdown, initialClear);
     markdown.press("Escape");
     assertThat(surface).not().hasAttribute("data-editor-fullscreen", "");
     assertEquals(normalHeight, surface.boundingBox().height, 2);
@@ -256,6 +244,23 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         .hasText("0 / 4000");
     assertThat(compose.title()).hasValue("Resize fixture");
     compose.assertSelectedRecipients(1);
+  }
+
+  private void verifyFullscreenMarkdownAndHelp(
+      Locator field, Locator surface, Locator clear, Locator markdown, ClearInsets initialClear) {
+    RichEditorInput.toolbar(field, "cosmosformathelp").click();
+    Locator fieldHelp = browserPage.locator("vaadin-dialog.cosmos-editor-field-help[opened]");
+    assertThat(fieldHelp.locator(".admin-help-field-title")).isInViewport();
+    fieldHelp.locator("vaadin-button").last().click();
+    assertThat(fieldHelp).isHidden();
+
+    RichEditorInput.selectMode(field, true);
+    assertFullscreenPanel(surface);
+    assertThat(markdown).hasValue(Pattern.compile("\\|\\s*B\\s*\\|\\s*C\\s*\\|"));
+    assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
+    markdown.press("Alt+0");
+    assertThat(fieldHelp.locator(".cosmos-editor-help-keyboard")).isInViewport();
+    fieldHelp.locator("vaadin-button").last().click();
   }
 
   private void dragEditorGrip(Locator grip, int verticalDistance) {

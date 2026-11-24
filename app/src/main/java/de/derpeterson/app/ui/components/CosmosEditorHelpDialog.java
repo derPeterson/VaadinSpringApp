@@ -25,6 +25,8 @@ import de.derpeterson.app.i18n.MessageTexts.RichEditorShortcut;
  * Formatierungsbeispiele und Tastenkürzel in derselben Seitenleiste wie die Konfigurationshilfe.
  */
 final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
+  private static final String HELP_LIST_CLASS = "cosmos-editor-help-list";
+
   private enum ExampleType {
     SYNTAX,
     SHORTCUT
@@ -74,7 +76,7 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
 
   private static Div createSyntaxHelpSection(MessageProperties messageProperties) {
     DescriptionList syntaxHelpList = new DescriptionList();
-    syntaxHelpList.addClassNames("cosmos-editor-help-list", "cosmos-editor-help-icon-list");
+    syntaxHelpList.addClassNames(HELP_LIST_CLASS, "cosmos-editor-help-icon-list");
     syntaxHelpList.add(
         createSyntaxHelpRow(AppIcon.EDITOR_BOLD, messageProperties.getRichEditorFormatHelpBold()),
         createSyntaxHelpRow(
@@ -122,7 +124,7 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
     String controlKey = mac ? "⌘" : messageProperties.getRichEditorControlKey();
     DescriptionList keyboardHelpList = new DescriptionList();
     keyboardHelpList.addClassNames(
-        "cosmos-editor-help-list", "cosmos-editor-help-icon-list", "cosmos-editor-help-keyboard");
+        HELP_LIST_CLASS, "cosmos-editor-help-icon-list", "cosmos-editor-help-keyboard");
     for (RichEditorShortcut shortcut : RichEditorShortcut.values()) {
       Component shortcutIcon =
           switch (shortcut) {
@@ -183,7 +185,7 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
             createToolHelpRow(
                 AppIcon.EDITOR_CLEAR_FORMATTING,
                 messageProperties.getRichEditorFormatHelpClearFormatting()));
-    toolHelpListDiv.addClassNames("cosmos-editor-help-list", "cosmos-editor-help-tools");
+    toolHelpListDiv.addClassNames(HELP_LIST_CLASS, "cosmos-editor-help-tools");
     return createHelpSection(
         messageProperties.getRichEditorFormatHelpToolsTitle(), toolHelpListDiv);
   }
@@ -254,7 +256,7 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
 
   private static DescriptionList createLinkHelpList(String helpText) {
     DescriptionList helpList = new DescriptionList();
-    helpList.addClassName("cosmos-editor-help-list");
+    helpList.addClassName(HELP_LIST_CLASS);
     helpText
         .lines()
         .forEach(line -> {

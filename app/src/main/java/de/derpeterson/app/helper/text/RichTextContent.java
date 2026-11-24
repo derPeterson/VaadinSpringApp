@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
@@ -17,14 +17,18 @@ import org.jsoup.safety.Safelist;
 public final class RichTextContent {
   static final int MAX_HTML_LENGTH = 64 * 1024;
   // Ein Ticketverweis besteht aus einer Raute und der sichtbaren Dezimalnummer.
-  private static final Pattern TICKET_REFERENCE =
-      Pattern.compile("#(?:ticket-)?([1-9][0-9]{0,18})");
+  private static final Pattern TICKET_REFERENCE = Pattern.compile("#(?:ticket-)?([1-9]\\d{0,18})");
+  static final String TICKET_LINK_PREFIX = "#ticket-";
+  static final String LINK_TITLE = "title";
   static final String ALIGNMENT_CLASS_PREFIX = "cosmos-rich-align-";
   static final Set<String> ALIGNMENT_DIRECTIONS = Set.of("left", "center", "right");
+  private static final String COLUMN_SPAN = "colspan";
+  private static final String ROW_SPAN = "rowspan";
   // HugeRTE erwartet genau diese Klassen beim erneuten Öffnen eines Codeblocks.
+  private static final String MARKUP_LANGUAGE_CLASS = "language-markup";
   private static final Set<String> CODE_LANGUAGES =
       Set.of(
-          "language-markup",
+          MARKUP_LANGUAGE_CLASS,
           "language-javascript",
           "language-css",
           "language-php",
@@ -36,8 +40,8 @@ public final class RichTextContent {
           "language-cpp");
   private static final Map<String, String> CODE_LANGUAGE_ALIASES =
       Map.of(
-          "language-html", "language-markup",
-          "language-xml", "language-markup",
+          "language-html", MARKUP_LANGUAGE_CLASS,
+          "language-xml", MARKUP_LANGUAGE_CLASS,
           "language-js", "language-javascript",
           "language-py", "language-python",
           "language-c#", "language-csharp",
@@ -75,9 +79,9 @@ public final class RichTextContent {
               "td",
               "a")
           .addAttributes(":all", "class")
-          .addAttributes("a", "href", "title")
-          .addAttributes("th", "colspan", "rowspan")
-          .addAttributes("td", "colspan", "rowspan")
+          .addAttributes("a", "href", LINK_TITLE)
+          .addAttributes("th", COLUMN_SPAN, ROW_SPAN)
+          .addAttributes("td", COLUMN_SPAN, ROW_SPAN)
           .addProtocols("a", "href", "https", "http", "mailto", "#")
           .preserveRelativeLinks(true);
 
@@ -109,8 +113,8 @@ public final class RichTextContent {
     }
     for (Element cell :
         cleaned.body().select("th[colspan], th[rowspan], td[colspan], td[rowspan]")) {
-      limitTableSpan(cell, "colspan");
-      limitTableSpan(cell, "rowspan");
+      limitTableSpan(cell, COLUMN_SPAN);
+      limitTableSpan(cell, ROW_SPAN);
     }
     return new RichTextContent(cleaned.body().html(), cleaned.body().text());
   }
@@ -124,13 +128,13 @@ public final class RichTextContent {
   }
 
   /** Für die Anzeige liefert der Aufrufer nur die im aktuellen Kontext erreichbaren Ticketziele. */
-  public String htmlForDisplay(Function<String, String> ticketTarget) {
+  public String htmlForDisplay(UnaryOperator<String> ticketTarget) {
     Document document = Jsoup.parseBodyFragment(html);
     document.outputSettings().prettyPrint(false);
     for (Element link : document.body().select("a[href]")) {
       String target = link.attr("href");
-      if (target.startsWith("#ticket-")) {
-        String destination = ticketTarget.apply(target.substring("#ticket-".length()));
+      if (target.startsWith(TICKET_LINK_PREFIX)) {
+        String destination = ticketTarget.apply(target.substring(TICKET_LINK_PREFIX.length()));
         if (destination == null) {
           link.unwrap();
         } else {
@@ -209,7 +213,7 @@ public final class RichTextContent {
       String destination = link.attr("href").strip();
       Matcher reference = TICKET_REFERENCE.matcher(destination);
       if (reference.matches()) {
-        link.attr("href", "#ticket-" + reference.group(1));
+        link.attr("href", TICKET_LINK_PREFIX + reference.group(1));
       } else if (!destination.regionMatches(true, 0, "https://", 0, 8)
           && !destination.regionMatches(true, 0, "http://", 0, 7)
           && !destination.regionMatches(true, 0, "mailto:", 0, 7)) {
@@ -224,7 +228,7 @@ public final class RichTextContent {
     }
     // Tabellengrößen akzeptieren ausschließlich kurze positive Dezimalzahlen.
     String value = cell.attr(attribute);
-    if (!value.matches("[1-9][0-9]?") || Integer.parseInt(value) > 20) {
+    if (!value.matches("[1-9]\\d?") || Integer.parseInt(value) > 20) {
       cell.removeAttr(attribute);
     }
   }

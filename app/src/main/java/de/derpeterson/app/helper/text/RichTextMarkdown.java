@@ -2,6 +2,8 @@ package de.derpeterson.app.helper.text;
 
 import static de.derpeterson.app.helper.text.RichTextContent.ALIGNMENT_CLASS_PREFIX;
 import static de.derpeterson.app.helper.text.RichTextContent.ALIGNMENT_DIRECTIONS;
+import static de.derpeterson.app.helper.text.RichTextContent.LINK_TITLE;
+import static de.derpeterson.app.helper.text.RichTextContent.TICKET_LINK_PREFIX;
 
 import com.vladsch.flexmark.ast.HardLineBreak;
 import com.vladsch.flexmark.ast.HtmlBlock;
@@ -16,6 +18,7 @@ import com.vladsch.flexmark.util.data.MutableDataSet;
 import com.vladsch.flexmark.util.sequence.BasedSequence;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
@@ -57,8 +60,8 @@ public final class RichTextMarkdown {
   public static String toMarkdown(String editorHtml) {
     Document editorDocument = Jsoup.parseBodyFragment(RichTextContent.parse(editorHtml).html());
     editorDocument.outputSettings().prettyPrint(false);
-    for (Element link : editorDocument.select("a[href^='#ticket-']")) {
-      link.attr("href", "#" + link.attr("href").substring("#ticket-".length()));
+    for (Element link : editorDocument.select("a[href^='" + TICKET_LINK_PREFIX + "']")) {
+      link.attr("href", "#" + link.attr("href").substring(TICKET_LINK_PREFIX.length()));
     }
     StringBuilder markdownDraft = new StringBuilder();
     int blankLines = 0;
@@ -68,31 +71,31 @@ public final class RichTextMarkdown {
       }
       if (isEmptyEditorLine(editorBlock)) {
         blankLines++;
-        continue;
-      }
-      int separatorLines = markdownDraft.isEmpty() ? 0 : 2;
-      markdownDraft.append("\n".repeat(separatorLines + blankLines));
-      blankLines = 0;
-      String originalHtml = editorBlock.outerHtml();
-      String markdown =
-          normalizeHardLineBreaks(
-              MARKDOWN_CONVERTER.convert(htmlForMarkdownConverter(editorBlock)).stripTrailing());
-      // Ausrichtung, verbundene Tabellenzellen und andere Sonderformate bleiben erhalten.
-      boolean equivalent =
-          equivalentHtml(fromMarkdown(markdown)).equals(equivalentHtml(originalHtml));
-      if (equivalent) {
-        markdownDraft.append(markdown);
       } else {
-        if (editorBlock instanceof Element htmlBlock) {
-          renameAlignmentClasses(htmlBlock, ALIGNMENT_CLASS_PREFIX, "");
-        }
-        markdownDraft.append(editorBlock.outerHtml());
+        int separatorLines = markdownDraft.isEmpty() ? 0 : 2;
+        markdownDraft.append("\n".repeat(separatorLines + blankLines));
+        markdownDraft.append(exportEditorBlock(editorBlock));
+        blankLines = 0;
       }
     }
     if (!markdownDraft.isEmpty() && blankLines > 0) {
       markdownDraft.append("\n".repeat(2 + blankLines));
     }
     return markdownDraft.toString();
+  }
+
+  private static String exportEditorBlock(Node editorBlock) {
+    String markdown =
+        normalizeHardLineBreaks(
+            MARKDOWN_CONVERTER.convert(htmlForMarkdownConverter(editorBlock)).stripTrailing());
+    // Ausrichtung, verbundene Tabellenzellen und andere Sonderformate bleiben erhalten.
+    if (equivalentHtml(fromMarkdown(markdown)).equals(equivalentHtml(editorBlock.outerHtml()))) {
+      return markdown;
+    }
+    if (editorBlock instanceof Element htmlBlock) {
+      renameAlignmentClasses(htmlBlock, ALIGNMENT_CLASS_PREFIX, "");
+    }
+    return editorBlock.outerHtml();
   }
 
   private static String normalizeHardLineBreaks(String markdown) {
@@ -116,9 +119,6 @@ public final class RichTextMarkdown {
   }
 
   private static boolean isEmptyEditorLine(Node editorBlock) {
-    if (editorBlock instanceof TextNode literalText) {
-      return literalText.isBlank();
-    }
     return editorBlock instanceof Element paragraph
         && paragraph.normalName().equals("p")
         && paragraph.attributesSize() == 0
@@ -133,7 +133,7 @@ public final class RichTextMarkdown {
     // Ohne die code-Hülle gibt Flexmark auch sprachlose Codeblöcke mit Backticks aus.
     for (Element code : converterBlock.select("pre > code")) {
       String languageClass =
-          code.parent().classNames().stream()
+          Objects.requireNonNull(code.parent()).classNames().stream()
               .filter(className -> className.startsWith("language-"))
               .findFirst()
               .orElse("");
@@ -158,7 +158,7 @@ public final class RichTextMarkdown {
     renderedDocument.outputSettings().prettyPrint(false);
     renameAlignmentClasses(renderedDocument.body(), "", ALIGNMENT_CLASS_PREFIX);
     for (Element code : renderedDocument.select("pre > code[class]")) {
-      Element codeBlock = code.parent();
+      Element codeBlock = Objects.requireNonNull(code.parent());
       if (!codeBlock.hasAttr("class")) {
         codeBlock.classNames(code.classNames());
       }
@@ -236,9 +236,9 @@ public final class RichTextMarkdown {
     }
     for (Element link : editorDocument.select("a[href][title]")) {
       // Linkdialog und Markdown-Parser setzen dieselben Attribute in anderer Reihenfolge.
-      String title = link.attr("title");
-      link.removeAttr("title");
-      link.attr("title", title);
+      String title = link.attr(LINK_TITLE);
+      link.removeAttr(LINK_TITLE);
+      link.attr(LINK_TITLE, title);
     }
     return editorDocument;
   }
@@ -249,7 +249,7 @@ public final class RichTextMarkdown {
     editorDocument.select("i").forEach(italicText -> italicText.tagName("em"));
     editorDocument.select("strike").forEach(struckText -> struckText.tagName("s"));
     for (Element emphasis : editorDocument.select("em > strong:only-child")) {
-      Element italic = emphasis.parent();
+      Element italic = Objects.requireNonNull(emphasis.parent());
       if (italic.childNodeSize() == 1) {
         // ***Text*** setzt Kursiv außen. Bei deckungsgleichen Grenzen wirken beide Folgen gleich.
         italic.tagName("strong");

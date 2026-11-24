@@ -227,10 +227,8 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     if (editor != null) {
       editor.setReadOnly(!enabled || isReadOnly());
     }
-    if (markdownTextArea != null) {
-      markdownTextArea.setReadOnly(!enabled || isReadOnly());
-      updateClearDraftButton();
-    }
+    markdownTextArea.setReadOnly(!enabled || isReadOnly());
+    updateClearDraftButton();
   }
 
   private void switchWritingMode(boolean selectMarkdown) {

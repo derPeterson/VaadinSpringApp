@@ -394,11 +394,16 @@ def measure_frontend_coverage():
         raise SonarError(
             "Frontend-Tests oder LCOV-Erzeugung fehlgeschlagen; kein Upload."
         )
-    if not any(
-        line.startswith("SF:")
-        for line in report_path.read_text(encoding="utf-8").splitlines()
-    ):
+    lines = report_path.read_text(encoding="utf-8").splitlines()
+    source_count = 0
+    for index, line in enumerate(lines):
+        if line.startswith("SF:"):
+            source_path = ROOT / Path(line[3:].replace("\\", "/"))
+            lines[index] = f"SF:{source_path.resolve().as_posix()}"
+            source_count += 1
+    if not source_count:
         raise SonarError("Frontend-LCOV enthält keine Quellmessungen; kein Upload.")
+    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def wait_for_analysis(api, task_id, revision, timeout=600):

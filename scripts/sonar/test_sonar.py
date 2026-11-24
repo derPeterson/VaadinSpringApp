@@ -543,7 +543,7 @@ class ScanCompletionContractTest(unittest.TestCase):
                 coverage = self.directory / sonar.FRONTEND_COVERAGE
                 coverage.parent.mkdir(parents=True, exist_ok=True)
                 coverage.write_text(
-                    "SF:app/src/main/frontend/example.js\n", encoding="utf-8"
+                    "SF:app\\src\\main\\frontend\\example.js\n", encoding="utf-8"
                 )
             else:
                 self.events.append(
@@ -629,6 +629,12 @@ class ScanCompletionContractTest(unittest.TestCase):
         self.assertIn(
             f"-Dsonar.javascript.lcov.reportPaths={(self.directory / sonar.FRONTEND_COVERAGE).as_posix()}",
             calls[3],
+        )
+        source_path = self.directory / "app/src/main/frontend/example.js"
+        coverage_report = self.directory / sonar.FRONTEND_COVERAGE
+        self.assertEqual(
+            f"SF:{source_path.resolve().as_posix()}\n",
+            coverage_report.read_text(encoding="utf-8"),
         )
         self.assertFalse(
             any(

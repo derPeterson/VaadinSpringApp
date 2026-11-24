@@ -4,7 +4,7 @@ const codeLanguages = new Set([
 const languageAliases = { html: 'markup', xml: 'markup', js: 'javascript', py: 'python', 'c#': 'csharp', 'c++': 'cpp' };
 
 // Die öffnende Zeile enthält mindestens drei Backticks und optional eine Sprachkennung.
-const openingCodeFence = /^ {0,3}(`{3,})[ \t]*([\w+#-]+)?[ \t]*$/;
+const openingCodeFence = /^ {0,3}(`{3,})[ \t]*(?:([\w+#-]+)[ \t]*)?$/;
 const closingCodeFence = /^ {0,3}(`{3,})[ \t]*$/;
 
 function createCodeBlock(editor, language) {

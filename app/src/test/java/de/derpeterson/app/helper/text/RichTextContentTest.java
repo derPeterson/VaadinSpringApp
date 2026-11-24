@@ -61,8 +61,12 @@ class RichTextContentTest {
   @Test
   void preservesCodeWithIndentationAndOnlyTheKnownBlockLanguage() {
     String storedHtml =
-        "<p>Use <code>example</code>.</p>"
-            + "<pre class=\"language-java\"><code>if (left &lt; right) {\n  run();\n}</code></pre>";
+        """
+        <p>Use <code>example</code>.</p>\
+        <pre class="language-java"><code>if (left &lt; right) {
+          run();
+        }</code></pre>\
+        """;
     RichTextContent content =
         RichTextContent.parse(storedHtml.replace("language-java", "language-java unrelated"));
 

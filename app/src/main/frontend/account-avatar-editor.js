@@ -48,7 +48,7 @@ class AccountAvatarEditor extends HTMLElement {
       this._uploading = false;
       this._activeUpload = null;
       const id = event.detail.xhr.getResponseHeader('X-Avatar-Image');
-      if (id) this._select(event.detail.file, id);
+      if (id) void this._select(event.detail.file, id);
       queueMicrotask(() => { elements.upload.files = []; });
     });
     on(elements.upload, 'upload-error', () => {

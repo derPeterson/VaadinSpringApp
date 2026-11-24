@@ -2,6 +2,7 @@ package de.derpeterson.app.helper.text;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -345,7 +346,7 @@ class RichTextMarkdownTest {
     assertEquals("Verbunden", body.select("td[colspan=2]").text());
     assertEquals(List.of("Fuß", "Summe"), body.select("tfoot td").eachText());
     Element quote = body.select("td blockquote.cosmos-rich-align-center").first();
-    assertTrue(quote != null, editedHtml);
+    assertNotNull(quote, editedHtml);
     assertEquals(
         List.of("#ticket-10002", "https://example.org"), quote.select("a").eachAttr("href"));
     assertEquals("Hilfe", quote.select("a").last().attr("title"));

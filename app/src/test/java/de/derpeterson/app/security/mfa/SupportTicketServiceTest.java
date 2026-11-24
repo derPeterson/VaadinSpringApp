@@ -137,13 +137,14 @@ class SupportTicketServiceTest {
         supportTicketService.listTicketsForViewer(owner, false).stream().map(Ticket::id).toList());
     assertEquals(
         "First question", supportTicketService.findOwnGeneralTicket(owner, first.id()).subject());
+    Long recoveryTicketId = recovery.id();
     assertThrows(
         AccessDeniedException.class,
-        () -> supportTicketService.findOwnGeneralTicket(owner, recovery.id()));
+        () -> supportTicketService.findOwnGeneralTicket(owner, recoveryTicketId));
     assertThrows(
         IllegalStateException.class, () -> supportTicketService.createRecovery(owner, "Duplicate"));
     verify(userNotificationService)
-        .recordRecoveryRequest(eq(SupportTicketService.ticketNumber(recovery.id())), any());
+        .recordRecoveryRequest(eq(SupportTicketService.ticketNumber(recoveryTicketId)), any());
     verify(userNotificationService, times(1)).recordRecoveryRequest(any(), any());
   }
 
@@ -153,6 +154,7 @@ class SupportTicketServiceTest {
     MockHttpServletRequest foreign =
         TwoFactorAuthorizationTest.requestFor(create(RoleType.ROLE_USER).getEmail());
     Long ticketId = ticket.id();
+    Long ticketVersion = ticket.version();
 
     assertTrue(supportTicketService.listOwnGeneralTickets(foreign, 0, 10).isEmpty());
     assertThrows(
@@ -165,15 +167,16 @@ class SupportTicketServiceTest {
         AccessDeniedException.class,
         () ->
             supportTicketService.replyToTicket(
-                foreign, ticketId, ticket.version(), "No", false, false));
+                foreign, ticketId, ticketVersion, "No", false, false));
     assertThrows(
         AccessDeniedException.class,
-        () -> supportTicketService.closeOwnTicket(foreign, ticketId, ticket.version()));
+        () -> supportTicketService.closeOwnTicket(foreign, ticketId, ticketVersion));
     assertThrows(
         AccessDeniedException.class,
-        () -> supportTicketService.claimTicket(owner, ticketId, ticket.version()));
+        () -> supportTicketService.claimTicket(owner, ticketId, ticketVersion));
 
-    Ticket claimed = supportTicketService.claimTicket(administrator, ticketId, ticket.version());
+    Long claimedVersion =
+        supportTicketService.claimTicket(administrator, ticketId, ticketVersion).version();
     assertThrows(
         AccessDeniedException.class,
         () -> supportTicketService.validateInstructionPreview(administrator, ticketId));
@@ -181,10 +184,10 @@ class SupportTicketServiceTest {
         AccessDeniedException.class,
         () ->
             supportTicketService.sendTicketRecoveryInstructions(
-                administrator, ticketId, claimed.version()));
+                administrator, ticketId, claimedVersion));
     Ticket answered =
         supportTicketService.replyToTicket(
-            administrator, ticketId, claimed.version(), "Public reply", false, true);
+            administrator, ticketId, claimedVersion, "Public reply", false, true);
     assertEquals(
         List.of("First message", "Public reply"),
         supportTicketService.loadTicketConversation(owner, ticketId, false).stream()
@@ -192,11 +195,12 @@ class SupportTicketServiceTest {
             .toList());
     Ticket closed = supportTicketService.closeOwnTicket(owner, ticketId, answered.version());
     assertEquals(Status.CLOSED_BY_REQUESTER, closed.status());
+    Long closedVersion = closed.version();
     assertThrows(
         AccessDeniedException.class,
         () ->
             supportTicketService.replyToTicket(
-                owner, ticketId, closed.version(), "Closed", false, false));
+                owner, ticketId, closedVersion, "Closed", false, false));
   }
 
   @Test

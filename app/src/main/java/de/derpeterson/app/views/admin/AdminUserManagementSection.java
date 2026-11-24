@@ -123,6 +123,7 @@ import org.springframework.security.access.AccessDeniedException;
 @Slf4j
 @StyleSheet("custom-theme/cosmos-confirmation.css")
 public class AdminUserManagementSection extends VerticalLayout {
+  private static final String COSMOS_THEME_NAME = "cosmos";
   private static final String COSMOS_PANEL_TITLE_CLASS = PANEL_TITLE;
   private static final String COSMOS_PANEL_DESCRIPTION_CLASS = PANEL_DESCRIPTION;
   private static final String ARIA_HIDDEN = "aria-hidden";
@@ -656,7 +657,7 @@ public class AdminUserManagementSection extends VerticalLayout {
     AtomicBoolean deletionPending = new AtomicBoolean(true);
     deleteUserDialog.addClassNames("cosmos-theme", REFERENCE_OVERLAY, "admin-reference-dialog");
     deleteUserDialog.getElement().getThemeList().add("cosmos-reference");
-    deleteUserDialog.getElement().getThemeList().add("cosmos");
+    deleteUserDialog.getElement().getThemeList().add(COSMOS_THEME_NAME);
     deleteUserDialog.addClassNames("admin-user-delete-dialog", "cosmos-native-confirmation");
     deleteUserDialog.setCancelable(true);
     deleteUserDialog.setCloseOnEsc(true);
@@ -899,7 +900,7 @@ public class AdminUserManagementSection extends VerticalLayout {
       editUserDialog = new Dialog();
       editUserDialog.addClassNames("cosmos-theme", REFERENCE_OVERLAY, "admin-reference-dialog");
       editUserDialog.getThemeNames().add("cosmos-reference");
-      editUserDialog.getElement().getThemeList().add("cosmos");
+      editUserDialog.getElement().getThemeList().add(COSMOS_THEME_NAME);
       editUserDialog.setCloseOnEsc(true);
       editUserDialog.setCloseOnOutsideClick(true);
       editUserDialog.addDialogCloseActionListener(closeEvent -> requestCloseUserEditor());
@@ -1934,7 +1935,7 @@ public class AdminUserManagementSection extends VerticalLayout {
 
     Popover activityPopover = new Popover();
     activityPopover.addClassName("admin-user-activity-popover");
-    activityPopover.getThemeNames().add("cosmos");
+    activityPopover.getThemeNames().add(COSMOS_THEME_NAME);
     activityPopover.setTarget(activityButton);
     activityPopover.setPosition(PopoverPosition.BOTTOM_END);
     activityPopover.setAriaLabel(activityHeading);
