@@ -20,8 +20,7 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
     ui: { registry: { addButton, addToggleButton: addButton } },
     translate: value => value,
     addShortcut: (key, _, action) => {
-      assert.equal(key, 'Alt+0');
-      openKeyboardHelp = action;
+      if (key === 'Alt+0') openKeyboardHelp = action;
     },
     execCommand: (...args) => calls.push(args),
   };
@@ -42,139 +41,90 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
   ]);
 });
 
-test('Escape beendet Vollbild vor dem Shortcut zum Leeren des Entwurfs', () => {
-  let fullscreen = true;
-  let editorKeydown;
-  let toolbarKeydown;
-  const calls = [];
-  const editor = {
-    plugins: { fullscreen: { isFullscreen: () => fullscreen } },
-    on: (_, listener, prepend) => {
-      assert.equal(prepend, true);
-      editorKeydown = listener;
-    },
-    getContainer: () => ({
-      querySelector: () => null,
-      closest: () => null,
-      addEventListener: (_, listener, capture) => {
-        assert.equal(capture, true);
-        toolbarKeydown = listener;
-      }
-    }),
-    execCommand: command => {
-      calls.push(command);
-      fullscreen = false;
+function configureFullscreen() {
+  const attributes = new Set();
+  const styles = new Map();
+  const commands = new Map();
+  const events = new Map();
+  const surfaceEvents = new Map();
+  const markdownEvents = new Map();
+  const normalStyles = new Map();
+  const field = {
+    style: {
+      setProperty: (key, value) => normalStyles.set(key, value),
+      removeProperty: key => normalStyles.delete(key)
     }
   };
-  const context = { window: {} };
-  vm.runInNewContext(fullscreenSource, context);
-  context.window.cosmosConfigureEditorFullscreen(editor);
-
-  function pressEscape(listener, repeat = false) {
-    const event = {
-      key: 'Escape',
-      repeat,
-      preventDefault() { this.defaultPrevented = true; },
-      stopImmediatePropagation() { this.stopped = true; }
-    };
-    listener(event);
-    return event;
-  }
-
-  const escape = pressEscape(editorKeydown);
-  assert.equal(escape.defaultPrevented, true);
-  assert.equal(escape.stopped, true);
-  assert.equal(pressEscape(toolbarKeydown, true).stopped, true);
-  assert.equal(pressEscape(toolbarKeydown).stopped, undefined);
-  assert.deepEqual(calls, ['mceFullScreen']);
-});
-
-test('Das Vollbild-X sitzt in der Schreibfläche und folgt dem Entwurf', () => {
-  let fullscreen = false;
-  let content = 'Nachricht';
-  let focused = false;
-  let clear;
-  const events = new Map();
-  const clearButton = {
-    setAttribute() {},
-    append() {},
-    addEventListener: (_, listener) => { clear = listener; }
-  };
-  const editingArea = { append: button => assert.equal(button, clearButton) };
-  const editor = {
-    getContainer: () => ({
-      querySelector: selector => selector === '.tox-edit-area' ? editingArea : null,
-      closest: () => null,
-      addEventListener() {}
-    }),
-    getElement: () => ({ closest: () => ({ dataset: { linkClearLabel: 'Text leeren', linkClearIcon: 'icons/lucide/x.svg' } }) }),
-    getBody() {},
-    plugins: { fullscreen: { isFullscreen: () => fullscreen } },
-    mode: { isReadOnly: () => false },
-    dom: { isEmpty: () => !content },
-    on: (names, listener) => names.split(' ').forEach(name => events.set(name, listener)),
-    undoManager: { transact: callback => callback() },
-    setContent: value => {
-      content = value;
-      events.get('SetContent')();
-    },
-    focus: () => { focused = true; }
-  };
-  const document = { createElement: tag => tag === 'vaadin-button' ? clearButton : { setAttribute() {} } };
-  const context = { window: {}, document };
-  vm.runInNewContext(fullscreenSource, context);
-  context.window.cosmosConfigureEditorFullscreen(editor);
-
-  assert.equal(clearButton.hidden, true);
-  fullscreen = true;
-  events.get('FullscreenStateChanged')();
-  assert.equal(clearButton.hidden, false);
-  clear();
-  assert.equal(content, '');
-  assert.equal(focused, true);
-  assert.equal(clearButton.hidden, true);
-  content = 'Neuer Entwurf';
-  events.get('input')();
-  assert.equal(clearButton.hidden, false);
-  fullscreen = false;
-  events.get('FullscreenStateChanged')();
-  assert.equal(clearButton.hidden, true);
-});
-
-test('Das Vollbild reicht bis zur sichtbaren Kartenkante', () => {
-  const card = { getBoundingClientRect: () => ({ right: 948 }) };
   const viewport = { clientWidth: 1018 };
-  const styles = new Map();
-  const events = new Map();
-  const observed = new Set();
-  let resize;
-  const editorContainer = {
-    closest: () => card,
-    ownerDocument: { documentElement: viewport },
-    getBoundingClientRect: () => ({ left: 4 }),
-    style: { setProperty: (...args) => styles.set(...args), removeProperty: key => styles.delete(key) },
-    querySelector: () => null,
-    addEventListener() {}
+  const card = { getBoundingClientRect: () => ({ right: 948 }) };
+  const surface = {
+    closest: selector => selector === '.cosmos-rich-editor' ? field : card,
+    querySelector: () => ({
+      addEventListener: (name, listener) => markdownEvents.set(name, listener),
+      removeEventListener: name => markdownEvents.delete(name)
+    }),
+    getBoundingClientRect: () => ({ top: 10, left: 20, height: 240 }),
+    style: { setProperty: (key, value) => styles.set(key, value) },
+    dataset: {},
+    hasAttribute: attribute => attributes.has(attribute),
+    setAttribute: attribute => attributes.add(attribute),
+    removeAttribute: attribute => attributes.delete(attribute),
+    addEventListener: (name, listener) => surfaceEvents.set(name, listener),
+    removeEventListener: name => surfaceEvents.delete(name)
+  };
+  const editingArea = {
+    getBoundingClientRect: () => ({ top: 50, left: 21, width: 500, height: 150 })
   };
   const editor = {
-    getContainer: () => editorContainer,
-    on: (name, listener) => events.set(name, listener)
+    iframeElement: {},
+    getContainer: () => ({
+      querySelector: () => editingArea,
+      querySelectorAll: () => []
+    }),
+    getElement: () => ({ closest: () => surface }),
+    on: (name, listener) => events.set(name, listener),
+    addCommand: (name, command) => commands.set(name, command),
+    execCommand: name => commands.get(name)(),
+    dispatch() {}
   };
-  const context = { window: {}, ResizeObserver: class {
-    constructor(callback) { resize = callback; }
-    observe(element) { observed.add(element); }
-    disconnect() { observed.clear(); }
-  } };
+  const context = {
+    window: { innerHeight: 850, addEventListener() {}, removeEventListener() {} },
+    document: { documentElement: viewport },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    MutationObserver: class { observe() {} disconnect() {} }
+  };
   vm.runInNewContext(fullscreenSource, context);
   context.window.cosmosConfigureEditorFullscreen(editor);
+  return { editor, events, styles, attributes, normalStyles };
+}
 
-  events.get('FullscreenStateChanged')({ state: true });
-  assert.equal(styles.get('--cosmos-rich-editor-fullscreen-width'), '944px');
-  assert.deepEqual([...observed], [card, viewport]);
-  viewport.clientWidth = 900;
-  resize();
-  assert.equal(styles.get('--cosmos-rich-editor-fullscreen-width'), '896px');
-  events.get('FullscreenStateChanged')({ state: false });
-  assert.equal(styles.has('--cosmos-rich-editor-fullscreen-width'), false);
-  assert.equal(observed.size, 0);
+test('Escape beendet den gemeinsamen Vollbildmodus ohne den normalen Leeren-Shortcut', () => {
+  const { editor, events, attributes } = configureFullscreen();
+  editor.execCommand('mceFullScreen');
+  const event = {
+    key: 'Escape',
+    preventDefault() { this.defaultPrevented = true; },
+    stopImmediatePropagation() { this.stopped = true; }
+  };
+
+  events.get('keydown')(event);
+
+  assert.equal(event.defaultPrevented, true);
+  assert.equal(event.stopped, true);
+  assert.equal(attributes.has('data-editor-fullscreen'), false);
+});
+
+test('Der gemeinsame Vollbildrahmen reicht bis zur Kartenkante und reserviert die normale Höhe', () => {
+  const { editor, styles, normalStyles } = configureFullscreen();
+
+  assert.equal(styles.get('--cosmos-editor-input-top'), '40px');
+  assert.equal(styles.get('--cosmos-editor-input-height'), '150px');
+  editor.execCommand('mceFullScreen');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-width'), '948px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-height'), '850px');
+  assert.equal(normalStyles.get('--cosmos-editor-normal-height'), '240px');
+
+  editor.execCommand('mceFullScreen');
+
+  assert.equal(normalStyles.has('--cosmos-editor-normal-height'), false);
 });

@@ -1,5 +1,4 @@
 import 'hugerte';
-import 'hugerte/plugins/fullscreen/plugin.js';
 import './cosmos-editor-code.js';
 
 // Diese Formate bleiben auch in der gespeicherten Nachricht erhalten.
@@ -32,6 +31,7 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
   editor.addShortcut('Alt+0', texts.formatHelpKeyboard, () => openHelp(true));
 
   const fullscreenTitle = editor.translate('Fullscreen');
+  editor.addShortcut('Meta+Shift+F', fullscreenTitle, () => editor.execCommand('mceFullScreen'));
   registry.addButton('cosmosfullscreen', {
     icon: 'fullscreen',
     tooltip: fullscreenTitle,

@@ -996,26 +996,23 @@ Beschriftung. Linkbeispiele stehen unter ihrer Beschriftung. Der Linkdialog
 ist unter den Werkzeugen erklärt. Kurzformen, Werkzeugbeschreibungen und
 Tastenkürzel beginnen mit dem jeweiligen Symbol. Für Aktionen mit einem Symbol
 in der Werkzeugleiste verwendet die Feldhilfe das gleiche Symbol wie der Editor.
-`Alt + 0` öffnet die Feldhilfe und scrollt zur Tastaturhilfe am Ende. Die Schreibfläche und die
-Leiste mit dem Ziehgriff wechseln beim Überfahren gemeinsam zur Hover-Farbe der
-TextArea. Das graue X zum Leeren
-wird beim Überfahren heller und steht bei vorhandenem Text am
-rechten Rand der Schreibfläche. Mit Ankerpositionierung folgt es deren oberer
-Kante, sonst bleibt es unten rechts oberhalb des Ziehgriffs. Der eingebaute
-HugeRTE-Griff ändert die Höhe per Maus
-oder Pfeiltasten. Ohne Maus verwendet der Editor wie die TextArea die native
-Größenänderung des Browsers per `resize: vertical`. Der Editor bietet anfangs
-Platz für etwa fünf Textzeilen. Die Linkbeispiele stehen in der Feldhilfe.
+`Alt + 0` öffnet die Feldhilfe und scrollt zur Tastaturhilfe am Ende. Beim
+Überfahren hellt nur die Schreibfläche auf. Kopf- und Fußleiste behalten ihre
+Grundfarbe. Das graue Lösch-X wird beim Überfahren heller und sitzt bei Inhalt
+oben rechts an derselben Stelle in beiden Ansichten.
+Der eingebaute HugeRTE-Griff ändert die gemeinsame Höhe per Maus oder
+Pfeiltasten. Ohne Maus steht die native Größenänderung des Browsers per
+`resize: vertical` zur Verfügung. Der Editor bietet anfangs Platz für etwa
+fünf Textzeilen. Die Linkbeispiele stehen in der Feldhilfe.
 Die gemeinsame Fußleiste zeigt links „Formatiert“ und „Markdown“ als Text-Tabs
 mit einer Trennlinie. Der aktive Tab ist blau. Eine horizontale Linie grenzt die
 Fußleiste von der Schreibfläche ab. Die Markdown-Ansicht verwendet eine native
-TextArea mit der Cosmos-Monospace-Schrift und der Größenänderung des Browsers
-am rechten unteren Rand.
-Das HugeRTE-Vollbild vergrößert die Schreibhöhe. In einer Cosmos-Karte reicht
-es bis zur sichtbaren rechten Kartenkante. Das Verkleinern-Symbol und Escape
-erhalten den Entwurf. Im Vollbild stehen Verkleinern und Feldhilfe wie in der
-normalen Ansicht rechts in der Werkzeugleiste. Das X steht rechts oben in der
-Schreibfläche.
+TextArea mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die
+Formatierungsgruppen sind darin gedämpft und deaktiviert. Feldhilfe und
+Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
+Das Vollbild vergrößert den gemeinsamen Rahmen mit Kopf- und Fußleiste.
+In einer Cosmos-Karte reicht er bis zur sichtbaren rechten Kartenkante.
+Das Verkleinern-Symbol und Escape stellen die normale Größe wieder her.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
 Absatzmenü und Tabellenauswahl übernehmen Cosmos-Overlaywerte. Deaktivierte

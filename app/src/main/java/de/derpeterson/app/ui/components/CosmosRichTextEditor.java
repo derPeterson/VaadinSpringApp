@@ -57,10 +57,19 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     addClassName("cosmos-rich-editor");
     setWidthFull();
     editorSurface.addClassName("cosmos-rich-editor-control");
+    editorSurface.getElement().setAttribute("data-editor-mode", "formatted");
     clearDraftButton.addClassNames(CosmosCssClasses.ICON_BUTTON, "cosmos-rich-editor-clear");
     clearDraftButton.addThemeVariants(ButtonVariant.TERTIARY);
     clearDraftButton.setVisible(false);
-    clearDraftButton.addClickListener(_ -> clear());
+    clearDraftButton.addClickListener(_ -> {
+      if (markdownDraft == null) {
+        clear();
+      } else {
+        markdownTextArea.clear();
+        updateMarkdownDraft("");
+      }
+      focus();
+    });
     writingModeTabs.addClassName("cosmos-rich-editor-mode");
     writingModeTabs.setVisible(false);
     writingModeTabs.addSelectedChangeListener(event -> {
@@ -69,11 +78,8 @@ public final class CosmosRichTextEditor extends CustomField<String> {
       }
     });
     markdownSurface.addClassName("cosmos-rich-editor-markdown-surface");
-    markdownSurface.setHeight(DEFAULT_EDITOR_HEIGHT + "px");
-    markdownSurface.setVisible(false);
     markdownTextArea.addClassName("cosmos-rich-editor-markdown");
     markdownTextArea.setWidthFull();
-    markdownTextArea.setClearButtonVisible(true);
     markdownTextArea.setValueChangeMode(com.vaadin.flow.data.value.ValueChangeMode.EAGER);
     markdownTextArea.addValueChangeListener(event -> {
       if (event.isFromClient() && markdownDraft != null) {
@@ -83,7 +89,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editorSurface.add(clearDraftButton, markdownSurface, writingModeTabs);
     add(editorSurface);
     installEditor(new EditorTexts("en", "", ""));
-    addValueChangeListener(_ -> clearDraftButton.setVisible(markdownDraft == null && !isEmpty()));
+    addValueChangeListener(_ -> updateClearDraftButton());
     addDetachListener(_ -> {
       if (editorHelpDialog != null) {
         editorHelpDialog.close();
@@ -210,6 +216,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     super.setReadOnly(readOnly);
     editor.setReadOnly(readOnly || !isEnabled());
     markdownTextArea.setReadOnly(readOnly || !isEnabled());
+    updateClearDraftButton();
   }
 
   @Override
@@ -220,6 +227,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     }
     if (markdownTextArea != null) {
       markdownTextArea.setReadOnly(!enabled || isReadOnly());
+      updateClearDraftButton();
     }
   }
 
@@ -244,9 +252,10 @@ public final class CosmosRichTextEditor extends CustomField<String> {
       editor.setValue(markdownDraft.renderedHtml());
       markdownDraft = null;
     }
-    editor.setVisible(!selectMarkdown);
-    markdownSurface.setVisible(selectMarkdown);
-    clearDraftButton.setVisible(!selectMarkdown && !isEmpty());
+    editorSurface
+        .getElement()
+        .setAttribute("data-editor-mode", selectMarkdown ? "markdown" : "formatted");
+    updateClearDraftButton();
     focus();
   }
 
@@ -255,6 +264,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     markdownDraft = new MarkdownDraft(markdown, html, html);
     markdownTextArea.setValue(markdown);
     markdownTextArea.setInvalid(false);
+    updateClearDraftButton();
   }
 
   private void updateMarkdownDraft(String markdown) {
@@ -271,6 +281,12 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     } catch (IllegalArgumentException _) {
       markdownTextArea.setInvalid(true);
     }
+    updateClearDraftButton();
+  }
+
+  private void updateClearDraftButton() {
+    boolean hasContent = markdownDraft == null ? !isEmpty() : !markdownTextArea.isEmpty();
+    clearDraftButton.setVisible(hasContent && isEnabled() && !isReadOnly());
   }
 
   private void installEditor(EditorTexts texts) {
@@ -294,8 +310,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configureStatusbar(true);
     editor.configure("elementpath", false);
     editor.configureResize(ResizeDirection.VERTICALLY);
-    editor.configure("plugins", "lists", "link", "table", "fullscreen", "cosmoseditortools");
-    editor.configure("fullscreen_native", false);
+    editor.configure("plugins", "lists", "link", "table", "cosmoseditortools");
     editor.configure(
         "toolbar",
         "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosfullscreen cosmosformathelp",
@@ -327,10 +342,9 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.setValueChangeTimeout(1);
     editor.setShortcutForwardingEnabled(true);
     editor.setReadOnly(isReadOnly() || !isEnabled());
-    editor.setVisible(markdownDraft == null);
     editor.setValue(getValue());
     editor.addValueChangeListener(event -> {
-      if (event.isFromClient() && event.getSource() == editor) {
+      if (event.isFromClient() && event.getSource() == editor && markdownDraft == null) {
         updateValue();
       }
     });
