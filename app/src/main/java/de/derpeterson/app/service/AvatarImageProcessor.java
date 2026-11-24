@@ -13,9 +13,7 @@ import java.io.InputStream;
 import java.io.Serializable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.Arrays;
 import java.util.Iterator;
-import java.util.Objects;
 import java.util.concurrent.Semaphore;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -33,23 +31,9 @@ public class AvatarImageProcessor {
   /** Dateigröße und Rastermaße des validierten Originals, vor Ausschnitt und Ausrichtung. */
   public record SourceMetadata(AvatarImageFormat format, long sizeBytes, int width, int height) {}
 
-  private record ProcessedImage(SourceMetadata metadata, byte[] normalized) {
-    @Override
-    public boolean equals(Object other) {
-      return other instanceof ProcessedImage(SourceMetadata otherMetadata, byte[] otherNormalized)
-          && Objects.equals(metadata, otherMetadata)
-          && Arrays.equals(normalized, otherNormalized);
-    }
-
-    @Override
-    public int hashCode() {
-      return 31 * Objects.hashCode(metadata) + Arrays.hashCode(normalized);
-    }
-
-    @Override
-    public String toString() {
-      return "Processed avatar image";
-    }
+  @FunctionalInterface
+  interface RasterOperation<T> {
+    T apply(BufferedImage raster, SourceMetadata metadata, int orientation) throws IOException;
   }
 
   public record Crop(double zoom, double x, double y) implements Serializable {
@@ -84,9 +68,13 @@ public class AvatarImageProcessor {
   }
 
   public static byte[] readLimited(InputStream imageInputStream) throws IOException {
-    byte[] uploadedImageBytes = imageInputStream.readNBytes(MAX_UPLOAD + 1);
+    return readLimited(imageInputStream, MAX_UPLOAD);
+  }
 
-    if (uploadedImageBytes.length > MAX_UPLOAD) {
+  static byte[] readLimited(InputStream imageInputStream, int sizeLimit) throws IOException {
+    byte[] uploadedImageBytes = imageInputStream.readNBytes(sizeLimit + 1);
+
+    if (uploadedImageBytes.length > sizeLimit) {
       throw new InvalidImage(Problem.SIZE);
     }
 
@@ -94,19 +82,31 @@ public class AvatarImageProcessor {
   }
 
   public SourceMetadata validate(byte[] data) {
-    return decodeUploadedAvatar(data, Crop.centered(), false).metadata();
+    return validate(data, MAX_UPLOAD);
+  }
+
+  SourceMetadata validate(byte[] data, int sizeLimit) {
+    return decodeRaster(data, sizeLimit, false, (raster, metadata, orientation) -> metadata);
   }
 
   public byte[] normalize(byte[] data, Crop crop) {
-    return decodeUploadedAvatar(data, crop, true).normalized();
+    return normalize(data, crop, MAX_UPLOAD);
+  }
+
+  byte[] normalize(byte[] data, Crop crop, int sizeLimit) {
+    return decodeRaster(
+        data,
+        sizeLimit,
+        true,
+        (raster, metadata, orientation) -> cropAndEncode(raster, crop, orientation));
   }
 
   // Nur Position und Länge im bereits begrenzten Upload; keine Metadatenkopie.
   private record ExifBlock(int offset, int length) {}
 
-  private ProcessedImage decodeUploadedAvatar(
-      byte[] data, Crop crop, boolean encodeNormalizedImage) {
-    boolean png = requireImageType(data);
+  <T> T decodeRaster(
+      byte[] data, int sizeLimit, boolean readOrientation, RasterOperation<T> operation) {
+    boolean png = requireImageType(data, sizeLimit);
     ExifBlock pngExif = png ? inspectPng(data) : null;
     if (!imageDecoderPermits.tryAcquire()) {
       throw new InvalidImage(Problem.BUSY);
@@ -123,11 +123,11 @@ public class AvatarImageProcessor {
                   data.length,
                   image.getWidth(),
                   image.getHeight());
-          if (!encodeNormalizedImage) {
-            return new ProcessedImage(metadata, null);
+          int orientation = 1;
+          if (readOrientation) {
+            orientation = png ? pngOrientation(data, pngExif) : jpegOrientation(data);
           }
-          int orientation = png ? pngOrientation(data, pngExif) : jpegOrientation(data);
-          return new ProcessedImage(metadata, cropAndEncode(image, crop, orientation));
+          return operation.apply(image, metadata, orientation);
         } finally {
           image.flush();
         }
@@ -143,11 +143,11 @@ public class AvatarImageProcessor {
     }
   }
 
-  private boolean requireImageType(byte[] data) {
+  private boolean requireImageType(byte[] data, int sizeLimit) {
     if (data == null || data.length == 0) {
       throw new InvalidImage(Problem.IMAGE);
     }
-    if (data.length > MAX_UPLOAD) {
+    if (data.length > sizeLimit) {
       throw new InvalidImage(Problem.SIZE);
     }
     boolean png = data.length >= 8 && ByteBuffer.wrap(data).getLong() == 0x89504e470d0a1a0aL;
@@ -212,13 +212,14 @@ public class AvatarImageProcessor {
       } finally {
         graphics.dispose();
       }
-      return encodePng(result);
+      return encodeRaster(result, AvatarImageFormat.PNG, MAX_RESULT);
     } finally {
       result.flush();
     }
   }
 
-  private byte[] encodePng(BufferedImage image) throws IOException {
+  static byte[] encodeRaster(BufferedImage image, AvatarImageFormat format, int sizeLimit)
+      throws IOException {
     try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
       try (FilterOutputStream bounded =
           new FilterOutputStream(output) {
@@ -238,13 +239,15 @@ public class AvatarImageProcessor {
 
             private void limit(int length) {
               count += length;
-              if (count > MAX_RESULT) {
+              if (count > sizeLimit) {
                 throw new InvalidImage(Problem.OUTPUT);
               }
             }
           }) {
         try (MemoryCacheImageOutputStream encoded = new MemoryCacheImageOutputStream(bounded)) {
-          ImageIO.write(image, "png", encoded);
+          if (!ImageIO.write(image, format == AvatarImageFormat.PNG ? "png" : "jpeg", encoded)) {
+            throw new InvalidImage(Problem.OUTPUT);
+          }
           encoded.flush();
         }
       }
@@ -269,7 +272,7 @@ public class AvatarImageProcessor {
   }
 
   // Ein double-Literal wählt die double-Matrix statt der float-Überladung.
-  private AffineTransform transform(int o, int w, int h) {
+  static AffineTransform transform(int o, int w, int h) {
     return switch (o) {
       case 2 -> new AffineTransform(-1.0, 0, 0, 1, w, 0);
       case 3 -> new AffineTransform(-1.0, 0, 0, -1, w, h);

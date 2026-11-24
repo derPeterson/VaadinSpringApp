@@ -1,7 +1,10 @@
 # Bilder im Editor
 
 Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
-Stand **Umfang abgestimmt, Umsetzung und Abnahme offen**.
+Stand **Umsetzung begonnen, Abnahme offen**. Bildprüfung und begrenzte
+Neucodierung für Nachrichtenbilder sind vorhanden. Gezielte JUnit-Tests
+prüfen PNG-Transparenz, Seitenverhältnis, JPEG, Uploadgrenze und die
+bestehende Avatarverarbeitung.
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Erste Ausbaustufe
