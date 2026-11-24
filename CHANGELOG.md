@@ -4,6 +4,10 @@
 
 ### DE
 
+#### Nachrichten formatieren
+
+Für Wiederherstellungsanfragen gibt es jetzt einen Editor mit zwei Schreibansichten.
+
 ##### Weitere Verbesserungen
 
 - Im Profilmenü und in der Profilkarte der Seitennavigation bleiben lange Namen
@@ -11,9 +15,9 @@
   unter dem Profilbild.
 - In der Benutzerverwaltung lässt sich der genaue Zeitpunkt der letzten Aktivität per Klick oder Tipp anzeigen. <!-- audience: admin -->
 - Mailtest und Dashboard zeigen den Status der SMTP-Prüfung direkt an. <!-- audience: admin -->
-- In Wiederherstellungsanfragen und Ticketantworten lässt sich
-  derselbe Entwurf formatiert oder als Markdown bearbeiten. Die Feldhilfe
-  erklärt Formatierungen, Tabellen, Links und Tastenkürzel.
+- Beim Wechsel zwischen der formatierten Ansicht und Markdown bleibt der
+  Entwurf für eine Anfrage oder Ticketantwort erhalten. Die Feldhilfe erklärt
+  Formatierungen, Tabellen, Links und Tastenkürzel.
 - Beim Verfassen einer Mitteilung öffnet sich die geprüfte Vorschau über die volle Breite. <!-- audience: admin -->
   Der Entwurf lässt sich formatiert oder als Markdown bearbeiten.
   Empfänger können direkt in der Vorschau geprüft werden. Über „Zurück“
@@ -31,6 +35,10 @@
 
 ### EN
 
+#### Format your messages
+
+Recovery requests now have an editor with two writing modes.
+
 ##### Further improvements
 
 - Long names and email addresses remain fully readable in the profile menu and
@@ -38,9 +46,9 @@
   profile picture.
 - In user management, clicking or tapping the last activity shows its exact date and time. <!-- audience: admin -->
 - Mail Test and the dashboard show the SMTP check status directly. <!-- audience: admin -->
-- Recovery requests and ticket replies can be edited in
-  formatted view or Markdown using the same draft. Field help explains
-  formatting, tables, links, and keyboard shortcuts.
+- Switching between formatted view and Markdown preserves your request or
+  reply draft. Field help explains formatting, tables, links, and keyboard
+  shortcuts.
 - When composing an announcement, the reviewed preview opens at full width. <!-- audience: admin -->
   You can edit the draft in formatted view or Markdown, review recipients
   directly in the preview, and select “Back” to return to the existing draft.

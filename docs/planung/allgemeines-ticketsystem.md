@@ -254,3 +254,12 @@ abschließende Sonar-Nachweis dieselbe Revision wie die große Testrunde des
 Der [gemeinsame Folgeplan](editor-und-cosmos-folgearbeiten.md) bündelt die
 fünf Punkte für die nächste Sichtung. Der detaillierte Bildplan ist dort
 als erstes Arbeitspaket verlinkt.
+
+## Gezielte Nachtests vor dem Merge
+
+- [x] Profilmenü und Profilkarte in `identity-overflow` mit je 2 von 2
+  bestandenen Fällen auf Deutsch und Englisch geprüft.
+- [x] Wartung einschließlich sichtbarem SMTP-Status in `maintenance`
+  mit je 9 von 9 bestandenen Fällen auf Deutsch und Englisch geprüft.
+- [ ] Aktivitätsfilter und Postfachabläufe gemäß [Testbedarf](../testbedarf.md)
+  auf Deutsch und Englisch prüfen.
