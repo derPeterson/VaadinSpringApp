@@ -538,9 +538,17 @@ class ScanCompletionContractTest(unittest.TestCase):
                 )
 
         def process(command, **kwargs):
-            self.events.append(
-                ("java" if "--version" in command else "coverage", command)
-            )
+            if command[0] == "node":
+                self.events.append(("frontend", command))
+                coverage = self.directory / sonar.FRONTEND_COVERAGE
+                coverage.parent.mkdir(parents=True, exist_ok=True)
+                coverage.write_text(
+                    "SF:app/src/main/frontend/example.js\n", encoding="utf-8"
+                )
+            else:
+                self.events.append(
+                    ("java" if "--version" in command else "coverage", command)
+                )
             return Mock(returncode=0, stdout="Java version: 25.0.1")
 
         self.api = Mock()
@@ -603,7 +611,7 @@ class ScanCompletionContractTest(unittest.TestCase):
         self.assertEqual(4, len(calls))
         self.assertEqual(1, sum(sonar.SCANNER in arguments for arguments in calls))
         self.assertEqual(
-            ["java", "maven", "maven", "maven", "coverage", "maven"],
+            ["java", "maven", "maven", "maven", "coverage", "frontend", "maven"],
             [event[0] for event in self.events],
         )
         command = self.events[4][1]
@@ -617,6 +625,10 @@ class ScanCompletionContractTest(unittest.TestCase):
                 str(self.directory / "coverage-report/target/effective-pom.xml"),
             ],
             command,
+        )
+        self.assertIn(
+            f"-Dsonar.javascript.lcov.reportPaths={(self.directory / sonar.FRONTEND_COVERAGE).as_posix()}",
+            calls[3],
         )
         self.assertFalse(
             any(
@@ -650,6 +662,14 @@ class ScanCompletionContractTest(unittest.TestCase):
                         )
                     )
                 self.wait.assert_not_called()
+
+    def test_missing_lcov_prevents_upload(self):
+        self.process.side_effect = lambda command, **kwargs: Mock(
+            returncode=0, stdout="Java version: 25.0.1"
+        )
+        with self.assertRaisesRegex(sonar.SonarError, "LCOV-Erzeugung"):
+            self.run_scan()
+        self.assert_no_upload()
 
     def test_coverage_failure_prevents_upload_even_after_successful_build(self):
         self.process.side_effect = lambda command, **kwargs: Mock(

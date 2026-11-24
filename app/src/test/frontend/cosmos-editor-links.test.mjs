@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../../main/frontend/cosmos-link-dialog.js', import.meta.url), 'utf8');
+const filename = fileURLToPath(new URL('../../main/frontend/cosmos-link-dialog.js', import.meta.url));
+const source = readFileSync(filename, 'utf8');
 
 function editorFixture() {
   const callbacks = new Map();
@@ -54,7 +56,7 @@ function editorFixture() {
     undoManager: { transact: callback => callback() }
   };
   const context = { window: {}, Node: { TEXT_NODE: 3 }, URL, setTimeout: callback => deferred.push(callback) };
-  vm.runInNewContext(source, context);
+  vm.runInNewContext(source, context, { filename });
   context.window.cosmosConfigureEditorLinks(editor);
   return { callbacks, deferred, contents, selectedRange, selectedLink, changedRanges };
 }

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../../main/frontend/cosmos-editor-code.js', import.meta.url), 'utf8');
+const filename = fileURLToPath(new URL('../../main/frontend/cosmos-editor-code.js', import.meta.url));
+const source = readFileSync(filename, 'utf8');
 const window = {};
-vm.runInNewContext(source, { window });
+vm.runInNewContext(source, { window }, { filename });
 
 test('Die Monospace-Kurzform greift bei einfachen Backticks, aber nicht in Codeblöcken', () => {
   const patterns = (text, inCode = false) => window.cosmosEditorInlineCodePatterns({

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+
+const filename = fileURLToPath(new URL('../../main/frontend/notification-recipient-popover.js', import.meta.url));
 
 function createFixture() {
   const window = {};
@@ -11,8 +14,8 @@ function createFixture() {
     observe() { this.active = true; }
     disconnect() { this.active = false; }
   }
-  vm.runInNewContext(readFileSync(new URL('../../main/frontend/notification-recipient-popover.js', import.meta.url), 'utf8'),
-    { window, WeakMap, MutationObserver: Observer, CustomEvent });
+  vm.runInNewContext(readFileSync(filename, 'utf8'),
+    { window, WeakMap, MutationObserver: Observer, CustomEvent }, { filename });
   const listeners = new Map();
   const events = [];
   const avatars = [];

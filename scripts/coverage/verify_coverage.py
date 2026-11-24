@@ -8,6 +8,11 @@ from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 MODULES = ("app", "shared", "browser-tests")
+APP_SONAR_SOURCES = (
+    "src/main/java",
+    "src/main/frontend",
+    "src/main/resources/META-INF/resources/custom-theme",
+)
 
 
 class CoverageError(Exception):
@@ -105,11 +110,14 @@ def verify_coverage(root, model):
     for module in MODULES:
         project = by_id[module]
         properties = project.find("m:properties", NS)
+        configured_sources = properties.findtext("m:sonar.sources", namespaces=NS)
+        expected_sources = ",".join(APP_SONAR_SOURCES) if module == "app" else None
         if (
-            any(
+            configured_sources != expected_sources
+            or any(
                 properties.find(f"m:{name}", NS) is not None
                 for name in (
-                    "sonar.sources",
+                    "sonar.inclusions",
                     "sonar.tests",
                     "sonar.exclusions",
                     "sonar.test.exclusions",

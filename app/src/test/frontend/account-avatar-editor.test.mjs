@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 // Offline-Vertrag der Upload-/Crop-Steuerung, keine Browser- oder Renderingprüfung.
@@ -28,7 +29,8 @@ globalThis.Image = class {
 const nativeURL = globalThis.URL;
 nativeURL.createObjectURL = () => `blob:avatar-${++serial}`;
 nativeURL.revokeObjectURL = value => revoke.push(value);
-vm.runInThisContext(readFileSync(new URL('../../main/frontend/account-avatar-editor.js', import.meta.url), 'utf8'));
+const filename = fileURLToPath(new URL('../../main/frontend/account-avatar-editor.js', import.meta.url));
+vm.runInThisContext(readFileSync(filename, 'utf8'), { filename });
 function editor() {
   const element = new (registered.get('account-avatar-editor'))();
   element.elements = Object.fromEntries(['upload','filename','error','frame','crop','preview','zoom','percent','reset','cancel'].map(name => [name,new FakeElement()]));

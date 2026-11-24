@@ -32,6 +32,7 @@ METRICS = (
 TOOLSETS = "issues,projects,quality-gates,measures,coverage,rules,security-hotspots"
 # Build, Modell und Scanner müssen dieselben Module und Profile verwenden.
 ANALYSIS_BUILD_OPTIONS = ["-Pproduction,coverage", "-Dvaadin.productionMode=true"]
+FRONTEND_COVERAGE = Path("app/target/sonar-frontend.lcov")
 
 
 class SonarError(RuntimeError):
@@ -342,6 +343,7 @@ def scan_arguments(revision, report_path):
         f"-Dsonar.host.url={HOST_URL}",
         f"-Dsonar.scm.revision={revision}",
         f"-Dsonar.scanner.metadataFilePath={report_path.as_posix()}",
+        f"-Dsonar.javascript.lcov.reportPaths={(ROOT / FRONTEND_COVERAGE).as_posix()}",
         "-Dsonar.scanner.skipJreProvisioning=true",
     ]
 
@@ -362,6 +364,41 @@ def check_coverage():
     )
     if result.returncode:
         raise SonarError("Gemeinsame Coverage-Prüfung fehlgeschlagen; kein Upload.")
+
+
+def measure_frontend_coverage():
+    report_path = ROOT / FRONTEND_COVERAGE
+    report_path.unlink(missing_ok=True)
+    try:
+        result = subprocess.run(
+            [
+                "node",
+                "--test",
+                "--experimental-test-coverage",
+                "--test-reporter=spec",
+                "--test-reporter-destination=stdout",
+                "--test-reporter=lcov",
+                f"--test-reporter-destination={report_path.as_posix()}",
+                "--test-coverage-include=app/src/main/frontend/**",
+                "--test-coverage-include=app/src/main/resources/META-INF/resources/custom-theme/*.js",
+                "app/src/test/frontend/*.test.mjs",
+            ],
+            check=False,
+            cwd=ROOT,
+        )
+    except FileNotFoundError as error:
+        raise SonarError(
+            "Node.js für die Frontend-Tests fehlt; kein Upload."
+        ) from error
+    if result.returncode or not report_path.is_file():
+        raise SonarError(
+            "Frontend-Tests oder LCOV-Erzeugung fehlgeschlagen; kein Upload."
+        )
+    if not any(
+        line.startswith("SF:")
+        for line in report_path.read_text(encoding="utf-8").splitlines()
+    ):
+        raise SonarError("Frontend-LCOV enthält keine Quellmessungen; kein Upload.")
 
 
 def wait_for_analysis(api, task_id, revision, timeout=600):
@@ -449,6 +486,7 @@ def scan(api, token):
         token,
     )
     check_coverage()
+    measure_frontend_coverage()
     if require_clean_main() != revision:
         raise SonarError("Quellstand hat sich beim Build verändert; kein Upload.")
     directory = ROOT / ".codex" / "sonar"

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const window = {};
-vm.runInNewContext(readFileSync(new URL('../../main/frontend/compact-time-input.js', import.meta.url), 'utf8'), { window, WeakMap });
+const filename = fileURLToPath(new URL('../../main/frontend/compact-time-input.js', import.meta.url));
+vm.runInNewContext(readFileSync(filename, 'utf8'), { window, WeakMap }, { filename });
 const { install } = window.Vaadin.Flow.compactTimeInput;
 const plain = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 

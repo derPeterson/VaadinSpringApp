@@ -229,13 +229,13 @@ repräsentativer Abläufe für den zentralen Testbedarf.
 
 ## Sonar-Vorbereitung für Release 0.4.0
 
-- [ ] **Vor dem Merge den Analyseumfang erweitern.** Das eigene JavaScript
+- [x] **Vor dem Merge den Analyseumfang erweitert.** Das eigene JavaScript
   unter `app/src/main/frontend` und das Cosmos-CSS unter
   `app/src/main/resources/META-INF/resources/custom-theme` in den bestehenden
-  Sonar-Scan aufnehmen. Die Konfigurationsänderung separat prüfen und
-  committen. Der Maven-Reactor behält seine Java-Module, die bestehende
-  JaCoCo-Coverage und die bisherigen CSS-Prüfungen. Generierte Dateien,
-  Bundles und Abhängigkeiten bleiben außerhalb des Analyseumfangs.
+  Sonar-Scan aufnehmen. Der Maven-Reactor behält seine Java-Module, die
+  bestehende JaCoCo-Coverage und die bisherigen CSS-Prüfungen. Die vorhandenen
+  JavaScript-Tests liefern LCOV. Die Offline-Prüfungen für Sonar, Coverage
+  und Frontend sind bestanden. Der erste Server-Scan auf `main` steht aus.
 
 Nach dem lokalen Merge auf sauberem `main` den ersten Sonar-Lauf mit dem
 erweiterten Umfang ausführen. In der Analyse konkrete JavaScript- und

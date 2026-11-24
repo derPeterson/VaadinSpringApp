@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../../main/resources/META-INF/resources/custom-theme/recovery-code-download.js', import.meta.url), 'utf8');
+const filename = fileURLToPath(new URL('../../main/resources/META-INF/resources/custom-theme/recovery-code-download.js', import.meta.url));
+const source = readFileSync(filename, 'utf8');
 
 function fixture(response) {
   const attributes = new Map([['data-download-url', '/VAADIN/dynamic/resource/own-fixture/']]);
@@ -29,7 +31,7 @@ function fixture(response) {
     },
     URL: { createObjectURL(blob) { urls.push(blob); return 'blob:own-pdf'; }, revokeObjectURL() {} },
     setTimeout: callback => callback()
-  });
+  }, { filename });
   return { button, attributes, clicks, requests, urls, download: window.cosmosRecoveryCodeDownload };
 }
 

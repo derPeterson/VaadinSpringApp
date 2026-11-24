@@ -390,8 +390,14 @@ Technische Grundlagen: [Caddy Local HTTPS](https://caddyserver.com/docs/automati
 Die Root-POM legt den bestehenden Sonar-Projektkey `vaadin-spring-app` fest.
 Der Maven-Scanner übernimmt die Java-Quell-/Testverzeichnisse, Klassen und
 Abhängigkeiten aus den Modulen. Keine globalen `sonar.sources`-/`sonar.tests`-
-Listen oder neuen Quell-/Coverage-Ausschlüsse setzen. Shared bleibt Anwendungscode;
-die vollständigen Browserquellen unter `browser-tests/src/test/java` bleiben Testcode.
+Listen oder neuen Quell-/Coverage-Ausschlüsse setzen. Das App-Modul ergänzt im
+Profil `coverage` seine Java-Quellen um `app/src/main/frontend` und das eigene
+Cosmos-Theme unter `app/src/main/resources/META-INF/resources/custom-theme`.
+Ausgaben des Builds und Abhängigkeiten liegen außerhalb dieser Verzeichnisse.
+Die Versionsverwaltung ignoriert zusätzlich den generierten Vaadin-Ordner innerhalb
+des Frontends, den der Scanner über die regulären Git-Ausschlüsse überspringt.
+Shared bleibt Anwendungscode und die Browserquellen unter
+`browser-tests/src/test/java` bleiben Testcode.
 
 Das optionale Profil `coverage` ergänzt ausschließlich das technische POM-Modul
 `coverage-report`; die drei fachlichen Module bleiben unverändert. Dieses Modul
@@ -516,7 +522,10 @@ optimiertem Frontend einschließlich App-/Shared- und Browser-Helfertests. Das
 Install ist für den separaten Maven-Scanner erforderlich; ein einzelnes Shared-
 Install entfällt. Danach erzeugt er mit denselben Profilen das wirksame Maven-Modell
 und ruft den gemeinsamen Coverage-Prüfer auf. Fehlende Module, Klassen, Berichte
-oder unpassende Messdaten verhindern den Upload. Build, Modell und Scanner verwenden
+oder unpassende Messdaten verhindern den Upload. Die vorhandenen Node.js-Tests
+erzeugen zusätzlich aktuelle LCOV-Messdaten für das eigene JavaScript unter
+`app/target/sonar-frontend.lcov`. SonarQube erhält diese zusammen mit JaCoCo.
+Build, Modell und Scanner verwenden
 denselben Modulumfang. Nur ein Gesamtscan unter `vaadin-spring-app` wird mit fester
 Quellrevision hochgeladen; keine Teiluploads oder Browserjourneys.
 Feature-Branches und uncommittierte Änderungen werden abgewiesen. Eine lokale

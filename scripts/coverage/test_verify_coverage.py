@@ -52,6 +52,12 @@ class CoverageVerificationTest(unittest.TestCase):
                 element(properties, "sonar.skip", "true")
             if module not in ("app", "shared", "browser-tests"):
                 continue
+            if module == "app":
+                element(
+                    properties,
+                    "sonar.sources",
+                    "src/main/java,src/main/frontend,src/main/resources/META-INF/resources/custom-theme",
+                )
             element(
                 properties, "sonar.coverage.jacoco.xmlReportPaths", str(self.report)
             )
@@ -146,6 +152,12 @@ class CoverageVerificationTest(unittest.TestCase):
         element(self.properties["shared"], "sonar.sources", "../app/src/main/java")
         ET.ElementTree(self.projects).write(self.model)
         with self.assertRaisesRegex(CoverageError, "Scope-Override"):
+            self.verify()
+
+    def test_app_scope_cannot_replace_java_with_only_frontend(self):
+        self.properties["app"].find("m:sonar.sources", NS).text = "src/main/frontend"
+        ET.ElementTree(self.projects).write(self.model)
+        with self.assertRaisesRegex(CoverageError, "Scope-Override: app"):
             self.verify()
 
     def test_main_and_test_sources_cannot_be_indexed_twice(self):

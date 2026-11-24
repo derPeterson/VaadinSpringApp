@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../../main/frontend/cosmos-editor-tools.js', import.meta.url), 'utf8');
-const fullscreenSource = readFileSync(new URL('../../main/frontend/cosmos-editor-fullscreen.js', import.meta.url), 'utf8');
+const filename = fileURLToPath(new URL('../../main/frontend/cosmos-editor-tools.js', import.meta.url));
+const fullscreenFilename = fileURLToPath(new URL('../../main/frontend/cosmos-editor-fullscreen.js', import.meta.url));
+// Die Importe werden separat getestet. Leerzeilen erhalten die Zuordnung im Coverage-Bericht.
+const source = readFileSync(filename, 'utf8').replace(/^import .*;$/gm, '');
+const fullscreenSource = readFileSync(fullscreenFilename, 'utf8');
 
 test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', () => {
   const calls = [];
@@ -24,10 +28,10 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
     },
     execCommand: (...args) => calls.push(args),
   };
-  vm.runInNewContext(source.replace(/^import .*;\r?\n/gm, ''), { window: {
+  vm.runInNewContext(source, { window: {
     navigator: { platform: 'Win32' },
     hugerte: { PluginManager: { add: (_, plugin) => plugin(editor) } }
-  } });
+  } }, { filename });
 
   buttons.get('cosmosformathelp').onAction();
   openKeyboardHelp();
@@ -75,9 +79,9 @@ test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
       else rowType = type;
     }
   };
-  vm.runInNewContext(source.replace(/^import .*;\r?\n/gm, ''), { window: {
+  vm.runInNewContext(source, { window: {
     hugerte: { PluginManager: { add: (_, plugin) => plugin(editor) } }
-  } });
+  } }, { filename });
 
   const visibleMenus = [contextMenus.table.update(), ...['cell', 'row', 'column'].map(name =>
     menuItems[name].getSubmenuItems())];
@@ -170,7 +174,7 @@ function configureFullscreen({ panelTop = 100, scrollPort, visualViewport } = {}
     ResizeObserver: class { observe() {} disconnect() {} },
     MutationObserver: class { observe() {} disconnect() {} }
   };
-  vm.runInNewContext(fullscreenSource, context);
+  vm.runInNewContext(fullscreenSource, context, { filename: fullscreenFilename });
   context.window.cosmosConfigureEditorFullscreen(editor);
   return { editor, events, styles, attributes, normalStyles, panelAttributes };
 }
