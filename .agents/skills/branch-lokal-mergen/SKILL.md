@@ -3,7 +3,7 @@ name: branch-lokal-mergen
 description: "Einen ausdrücklich gewünschten lokalen Branch-Merge in VaadinSpringApp mit Abschlussbereinigung und Build-/JUnit-/Startprüfung vorbereiten und durchführen. Bei Mergeaufträgen verwenden; Quelle und Ziel aus dem Auftrag bestimmen. Manuelle Benutzermerges, Beispiele und das Anlegen/Prüfen dieses Skills lösen keinen Merge aus."
 ---
 
-# Branch Lokal Mergen
+# Branch lokal mergen
 
 Lies `README.md`, `AGENTS.md`, relevante aktive Feature-Pläne und `docs/testbedarf.md`.
 Ein ausdrücklicher Mergeauftrag ist Voraussetzung. Keine Hooks, Überwachung oder
@@ -21,7 +21,8 @@ Ein Trocken-/Nur-Prüfauftrag und die Erstellung dieses Skills verändern keine 
   Auch Ziel-/Quellcheckout beachten; keine Änderungen beim Checkout mitnehmen.
 - In diesem Fall nur die betroffenen Pfade und das Hindernis nennen, keine Inhalte
   aus Credentialdateien lesen. Nicht bereinigen, stagen, committen, stashen oder
-  verwerfen. Der Benutzer prüft/committet zuerst. Kein Merge trotz sauberem Teilbereich.
+  verwerfen. Der Merge beginnt erst mit sauberem Arbeitsstand. Ein separat
+  beauftragter Review und Commit darf den eigenen Zwischenstand vorher abschließen.
 - Bereits laufenden Merge/Rebase oder eine anderweitig belegte Zielumgebung nicht
   überschreiben. Bei identischen Branches oder bereits enthaltener Quelle keinen
   neuen Merge erfinden; offen nennen, welche Prüfung noch beauftragt/offen ist.
@@ -42,10 +43,13 @@ Ein Trocken-/Nur-Prüfauftrag und die Erstellung dieses Skills verändern keine 
 
 ### Bereinigung prüfen und committen
 
-- Entstehen Bereinigungsänderungen, diese auf der Quelle belassen, vorgeschriebene
-  Stilprüfungen und passende gezielte Tests ausführen. Zusammenfassung und Commit-
-  Message liefern, dann anhalten. Kein automatischer Bereinigungscommit und kein Merge.
-  Nach Benutzercommit und entsprechendem Weiterauftrag erneut den sauberen Stand prüfen.
+- Bereinigungsänderungen auf der Quelle reviewen, die vorgeschriebenen Stilprüfungen
+  und passende gezielte Tests ausführen. Ist der Bereinigungscommit ausdrücklich
+  mitbeauftragt, den geprüften Umfang committen und bei sauberem Stand mit dem
+  beauftragten Merge fortfahren.
+- Bei einem reinen Mergeauftrag mit neuer Bereinigung zuerst Zusammenfassung und
+  Commit-Message liefern. Nach dem Benutzercommit und Weiterauftrag den sauberen
+  Stand erneut prüfen und lokal integrieren.
 - Größere fachliche Änderungen abstimmen. Erfolgreiche unveränderte Belege berücksichtigen;
   die vor dem Merge nötige Prüfung nicht zu einer ungefragten großen QA ausweiten.
 - Bei CSS-Änderungen die Prettier-/Stylelint-Prüfung gemäß den

@@ -10,7 +10,7 @@ oder diese Anleitung zu lesen startet keinen Ablauf.
 | vollständig testen und sinnvolle Regressionen ergänzen | „Starte die große Testrunde“ | [grosse-testrunde](../.agents/skills/grosse-testrunde/SKILL.md) |
 | Sonar bewerten oder bereinigen | „Sonar analysieren und planen“, „Sonar-Paket X umsetzen“ oder „Sonar komplett bereinigen“ | [sonar-bereinigen](../.agents/skills/sonar-bereinigen/SKILL.md) |
 | ein Feature planen und schrittweise umsetzen | „Umsetzung starten: FEATURE“ | [umsetzung-starten](../.agents/skills/umsetzung-starten/SKILL.md) |
-| den Zwischenstand prüfen und eine Commit-Message erhalten | „Gib mir bitte eine Commit-Message“ | [aenderungen-pruefen](../.agents/skills/aenderungen-pruefen/SKILL.md) |
+| den Zwischenstand prüfen und auf Wunsch committen | „Gib mir bitte eine Commit-Message“ oder „Review und committe“ | [aenderungen-pruefen](../.agents/skills/aenderungen-pruefen/SKILL.md) |
 | Java-Code auf Lesbarkeit prüfen oder überarbeiten | „Prüfe die Lesbarkeit von KLASSE“ oder „Überarbeite die Java-Lesbarkeit projektweit“ | [java-lesbarkeit](../.agents/skills/java-lesbarkeit/SKILL.md) |
 | einen fertigen Branch lokal integrieren | „Merge BRANCH nach ZIEL“ | [branch-lokal-mergen](../.agents/skills/branch-lokal-mergen/SKILL.md) |
 | einen Entwurf mit Stitch aus der laufenden Vaadin-Oberfläche entwickeln | „Lass Stitch für SEITE zwei Varianten mit ANREGUNGEN erstellen“ | [stitch-entwurf](../.agents/skills/stitch-entwurf/SKILL.md) |
@@ -324,8 +324,11 @@ Nur-Lese-/Dateigrenzen beachten und teilweise gestagte Stände klar unterscheide
 
 Erfolgreiche unveränderte Prüfungen berücksichtigen und nach Korrekturen gezielt
 nachtesten. Keine automatische große QA, Browserrunde oder Sonar-Bereinigung.
-Ergebnis nur im Chat: Änderungen, tatsächliche Prüfungen, offene Punkte und eine
-kopierbare deutsche Commit-Message. Kein Commit, Merge, Push oder neuer Bericht.
+„Nur die Commit-Message“ liefert einen Textvorschlag. „Gib mir eine Commit-Message“
+oder „Review mit Commit-Message“ umfasst den Review und die Message. Bei „Review
+und committe“ oder bereits erteilter Commit-Freigabe für dieses Paket wird der
+geprüfte Umfang auch committet. Die Rückmeldung im Chat nennt Änderungen,
+tatsächliche Prüfungen, offene Punkte sowie Message und gegebenenfalls Commit.
 
 ## Branch lokal mergen
 
@@ -335,8 +338,10 @@ bereinigt oder gemergt wird. Kein Stashen, Verwerfen oder automatisches Mitcommi
 
 Bei sauberem Stand featurebezogene Provisorien, überflüssigen Code und erledigte
 Pläne prüfen sowie Dokumentation pflegen. Offene Folge-/Testaufgaben erhalten.
-Erzeugt diese Bereinigung Änderungen, mit Commit-Message zur Benutzerprüfung
-zurückgeben und vor dem Merge auf Commit und Weiterauftrag warten.
+Erzeugt die Bereinigung Änderungen, den Stand auf dem Quellbranch prüfen. Wenn
+der Bereinigungscommit mitbeauftragt ist, den geprüften Umfang committen und bei
+sauberem Stand direkt lokal integrieren. Bei einem reinen Mergeauftrag zuerst
+die Commit-Message liefern und auf Benutzercommit und Weiterauftrag warten.
 
 Den sauberen Stand lokal integrieren; Quellbranch und Commit-Historie behalten.
 Kein Push oder automatisches Löschen. Überschaubare Konflikte lösen, unklare

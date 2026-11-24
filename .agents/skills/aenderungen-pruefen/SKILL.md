@@ -1,14 +1,21 @@
 ---
 name: aenderungen-pruefen
-description: "Aktuelle uncommittierte Änderungen in VaadinSpringApp vor einem Zwischencommit prüfen, überschaubare Fehler und Lesbarkeitsprobleme korrigieren und eine deutsche Commit-Message liefern. Auch bei 'Gib mir eine Commit-Message' verwenden. Ausdrücklich reine Textwünsche, Beispiele und das Erstellen/Prüfen dieses Skills sind kein Änderungsreview."
+description: "Den uncommittierten Stand von VaadinSpringApp vor einem Zwischencommit prüfen, klare Befunde im Auftrag beheben und eine deutsche Commit-Message liefern. Auch bei 'Gib mir eine Commit-Message' verwenden. Bei beauftragtem Commit den geprüften Umfang committen. Reine Textwünsche, Beispiele und Arbeiten an dieser Anleitung lösen keinen Review aus."
 ---
 
-# Aenderungen Pruefen
+# Änderungen prüfen
 
-„Gib mir bitte eine Commit-Message“ beauftragt in diesem Projekt den folgenden
-begrenzten Abschlusscheck. Der Benutzer muss keinen zusätzlichen Review-Befehl
-verwenden. Ein ausdrücklich gewünschter reiner Textvorschlag oder Nur-Lese-Review
-hat Vorrang. Beim Anlegen oder Erklären dieses Skills keine rekursive Prüfung starten.
+## Auftrag und Ergebnis
+
+| Auftrag | Umfang |
+| --- | --- |
+| „Nur die Commit-Message“ | Eine deutsche Message aus dem vereinbarten Stand ableiten. |
+| „Gib mir eine Commit-Message“ oder „Review mit Commit-Message“ | Den Stand wie unten beschrieben prüfen und die Message liefern. |
+| „Review und committe“ | Den Stand prüfen und den vereinbarten Umfang mit der deutschen Message committen. |
+
+Eine ausdrückliche Commit-Freigabe für das aktuelle Arbeitspaket gilt auch für
+seinen Review. Vorgaben wie „nur lesen“, „nur diese Dateien“ oder „keine weiteren
+Tests“ begrenzen den Auftrag. Offene oder bereits vorliegende Prüfnachweise benennen.
 
 ## 1. Tatsächlichen Zwischenstand prüfen
 
@@ -16,9 +23,8 @@ hat Vorrang. Beim Anlegen oder Erklären dieses Skills keine rekursive Prüfung 
   Standard ist der vollständige uncommittierte Änderungsstand: gestagte/ungestagte
   Änderungen sowie relevante neue nicht ignorierte Dateien. Geheimnisse und
   generierte Daten gemäß Projektregeln auslassen, fremde Änderungen erhalten.
-- Einen ausdrücklich eingeschränkten Umfang respektieren, etwa nur gestagte
-  Änderungen oder bestimmte Dateien. Keine Git-Aktionen ausführen: weder stagen,
-  unstagen, committen, Branch wechseln, mergen noch pushen.
+- Bei eingeschränktem Umfang nur die genannten Dateien oder den vereinbarten
+  gestagten Stand prüfen. Index und Arbeitsbaum bis zum Commit-Auftrag getrennt halten.
 - Den Diff und nötige betroffene Aufrufer/Verträge lesen. Bei einer Featurearbeit
   den freigegebenen aktuellen Umfang berücksichtigen. Der Zwischencommit muss
   nicht das gesamte Feature abschließen; aktive Pläne nicht voreilig löschen.
@@ -82,7 +88,15 @@ hat Vorrang. Beim Anlegen oder Erklären dieses Skills keine rekursive Prüfung 
 - Abschließend den eigenen finalen Diff und `git diff --check` prüfen. Nach einer
   weiteren Rückmeldung den Vorschlag auf die tatsächlich neue Version abstimmen.
 
-## 4. Ergebnis ausschließlich im Chat
+## 4. Commit und Rückmeldung
+
+- Bei beauftragtem Commit zuerst vorhandene gestagte Änderungen mit dem Auftrag
+  abgleichen. Nur den geprüften Umfang stagen. Ist nur der Index beauftragt,
+  unstaged Änderungen derselben Datei unberührt lassen. Fremde Änderungen und
+  ihren Indexzustand erhalten. Falls der Commit fremde Änderungen mitnehmen würde,
+  das Hindernis vorab klären. Abschließend den vorgesehenen Commit-Diff und
+  `git diff --cached --check` prüfen, committen und
+  Commit sowie verbleibenden Arbeitsstand mit Git verifizieren.
 
 - Kurz erklären, was sich fachlich geändert hat, welche zusätzlichen Korrekturen
   dieser Review ergab und welche Prüfungen tatsächlich ausgeführt/vorhanden sind.
@@ -93,5 +107,4 @@ hat Vorrang. Beim Anlegen oder Erklären dieses Skills keine rekursive Prüfung 
   noch nicht enthaltenen Änderungen als fertige Arbeit beschreiben.
 - Keinen zusätzlichen Review-Bericht, Plan oder datierte MD-Datei anlegen. Erkannte
   offene Testarbeit bleibt allein in der zentralen Testbedarfsliste.
-- Der anschließende Benutzercommit schließt diesen Zwischenstand ab. Ein aktives
-  Feature kann danach mit normalen Nachrichten auf demselben Branch weitergehen.
+- Ein aktives Feature kann nach dem Zwischencommit auf demselben Branch weitergehen.

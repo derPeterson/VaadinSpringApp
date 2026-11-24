@@ -96,9 +96,13 @@ Editor-Pakete 1 und 2.
 
 ## 5. Projektskills
 
-Stand **Bestandsaufnahme abgeschlossen, gemeinsame Besprechung offen**.
+Stand **Überarbeitung freigegeben, gemeinsame Sichtung offen**.
 
 Die [Analyse der acht Projektskills](projektskills-analyse.md) beschreibt
-Einsatz, Zusammenspiel, Erfahrungen aus dem Projekt und Änderungsvorschläge
-pro Skill. Sie erklärt auch, welche Aufgabe unser Stitch-Skill neben dem
-installierten Plugin hat. Die Vorschläge besprechen wir bei Bedarf gemeinsam.
+den Ausgangsstand und die Gründe für die Überarbeitung.
+
+| Paket | Ergebnis und Prüfung | Abnahme |
+| --- | --- | --- |
+| 1. Review und Merge | `aenderungen-pruefen` und `branch-lokal-mergen` überarbeitet. Auftragsbeispiele und Übergang vom Bereinigungscommit zum Merge mit der Projektanleitung abgeglichen. | Offen |
+| 2. Lesbarkeit, Stitch und Umsetzungsplan | Gemeinsamer Lesbarkeitsskill für Java, JavaScript und CSS mit Beispielen in der Entwicklungsanleitung. Stitch und Paketstatus lesbarer gliedern. | Offen |
+| 3. Testrunde, Sonar und Release | Wiederaufnahme und Übergabe der Prüfnachweise präzisieren. | Offen |
