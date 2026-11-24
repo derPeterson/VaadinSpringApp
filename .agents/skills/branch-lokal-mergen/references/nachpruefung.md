@@ -48,4 +48,4 @@ Keine echten Anwendungsprozesse, Entwicklerdatenbanken oder externen Maildienste
   Zielpfade bereinigen; fremde Prozesse, Volumes und Entwicklungsdaten erhalten.
 - Bei Unterbrechung eigene Prozesskennungen und den echten Prüfstand im Chat oder
   eigenen temporären Arbeitszustand erhalten. Nicht erneut einen laufenden eigenen
-  Prozess starten. Keine automatische Fortsetzungsautomation ohne entsprechenden Auftrag.
+  Prozess starten.

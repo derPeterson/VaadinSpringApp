@@ -371,7 +371,8 @@ Benutzer selbst ausgeführter Merge startet keinen Agentenablauf.
 
 Große Testrunde und Sonar-Bereinigung prüfen das Kontingent beim Start, zwischen
 größeren Abschnitten und gelegentlich im längeren Lauf. Bei Erschöpfung sichern und
-anhalten; kein bewusster längerer Betrieb auf Credits. Nach dem erforderlichen Reset
-über einen eigenen Folgeauftrag nur unvollständige Arbeit fortsetzen, vorhandene
-Prüfungen und Prozesse berücksichtigen. Ein ausdrückliches Stopp hebt die Fortsetzung
-auf. Kein Kauf von Credits, Einlösen eines Resets oder Wechsel zur API-Abrechnung.
+anhalten. Bei Fortsetzung zuerst den aktuellen Stand, laufende eigene Prozesse
+und vorhandene Prüfnachweise zuordnen. Danach die offenen Arbeitsschritte
+weiterführen. Nach einem ausdrücklichen Stopp setzt die Wiederaufnahme eine neue
+Freigabe voraus. Kein Kauf von Credits, Einlösen eines Resets oder Wechsel zur
+API-Abrechnung.

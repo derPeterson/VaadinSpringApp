@@ -156,13 +156,12 @@ Java-Lesbarkeit und Stitch geht es vor allem um lesbarere Gliederung.
   Prüfungen für den tatsächlichen Kandidaten nachholen.
   [Skill](../../.agents/skills/release-erstellen/SKILL.md) · [QA-Freigabe](../releases.md#qa-freigabe)
 
-## Themen für die gemeinsame Besprechung
+## Schwerpunkte aus der Bestandsaufnahme
 
 1. Redaktionelle Gliederung von Java-Lesbarkeit und Stitch und den aktuellen
    Scanumfang im Sonar-Skill abgleichen.
 2. Die Auftragsformulierungen für Review, Commit und anschließenden Merge
-   festlegen. Dabei klären, wann ein bereits beauftragter Ablauf
-   durchgängig weitergehen kann.
+   präzisieren und gemeinsam beauftragte Schritte als zusammenhängenden Ablauf
+   beschreiben.
 3. Die Übergabe zwischen großer Testrunde, Sonar und Release mit einem
-   kurzen Beispiel aus `0.4.0` verständlicher machen. Nach der Besprechung
-   die beschlossenen Änderungen an den betroffenen Skills einzeln vermerken.
+   kurzen Beispiel aus `0.4.0` verständlicher machen.

@@ -53,28 +53,25 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
   `get_usage_limits`. Nicht nach jedem Werkzeugaufruf pollen. Alle relevanten
   Fenster beachten: `usedPercent` ist verbraucht, 100 bedeutet 0 Prozent Rest.
 
-### Unterbrechung und Fortsetzung
+### Unterbrechung vorbereiten
 
-- Bei ausgeschöpftem Kontingent den Zwischenstand sichern und substantive Arbeit
+- Bei ausgeschöpftem Kontingent den Zwischenstand sichern und die Prüfung
   beenden. Kein bewusster längerer Weiterbetrieb auf Credits; ein geringer Verbrauch
   bis zum Erkennen ist toleriert. Keine Credits kaufen, Resets einlösen oder zur
   API-Abrechnung wechseln. Bei fehlenden Statusdaten die Unsicherheit offenlegen.
-- Bei knappem Kontingent die freigegebene Fortsetzung schon vor einem möglichen
-  Abbruch vorbereiten: vorhandenen Folgeauftrag wiederverwenden oder über die
-  App-Automationsfunktion eine Nachkontrolle im selben Chat nach dem relevanten
-  Reset einrichten. Kein eigener Scheduler, kein geratenes Resetdatum.
-- Bei mehreren erschöpften Fenstern den späteren nötigen Reset berücksichtigen;
-  beim Aufwachen Kontingent erneut prüfen. Zwischenstand, Repository, Branch,
-  Befugnisse und nächste Schritte im Folgeauftrag eindeutig benennen.
+- Vor einer Unterbrechung Repository, Branch und Quellstand, freigegebenen Umfang,
+  laufende eigene Prüfprozesse, vorhandene Belege und den nächsten offenen Schritt
+  im [Arbeitszustand](references/zustand.md) sichern. Bei mehreren erschöpften
+  Kontingentfenstern den späteren bekannten Reset berücksichtigen.
 
 ### Wiederanlauf und Stopp
 
-- Ein Folgeauftrag prüft zuerst Fertigstellung und laufende Prozesse. Nur offene
-  Arbeit fortsetzen, keine erfolgreichen unveränderten Prüfungen duplizieren.
-  Nach Abschluss den eigenen Folgeauftrag entfernen. Bei fehlender technischer
-  Unterstützung die nicht eingerichtete Fortsetzung ausdrücklich melden.
-- Ein ausdrückliches Stopp des Benutzers beendet die Arbeit und hebt die automatische
-  Fortsetzung auf. Nicht als Kontingentpause behandeln. Keine Wiederaufnahme erzwingen.
+- Bei der Fortsetzung zuerst Kontingent, Quellstand und laufende Prozesse prüfen.
+  Einen laufenden eigenen Test weiter beobachten. Vorhandene Ergebnisse anhand
+  des geprüften Quellstands und Images zuordnen. Danach die offenen Prüfungen
+  fortsetzen.
+- Ein ausdrücklicher Stopp des Benutzers beendet die Arbeit. Eine Wiederaufnahme
+  setzt seine neue Freigabe voraus.
 
 ## 3. Sinnvolle Regressionen und Pflege
 
@@ -158,6 +155,10 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
   Vergleichs-/Endstand, wichtige Korrekturen, neue/überarbeitete Tests nach Funktion,
   echte Testzahlen je Ebene/Sprache, Nachtests, Sonar und verbleibende Lücken.
   Normalerweise 1–2, höchstens etwa 4 lesbare Seiten; keine Einzelfall-Protokollflut.
+- Für einen späteren Release die Commit-Revision, die tatsächlich erfolgreichen
+  Prüfungen und DE-/EN-Image-IDs sowie die zugehörige Sonar-Revision und das
+  Quality Gate zuordnen. Die [QA-Freigabe](../../../docs/releases.md#qa-freigabe)
+  bindet diese Belege beim Release zusätzlich an die Prüfsumme des Kandidaten-JARs.
 - Übernommene Testaufgaben erst aus `docs/testbedarf.md` entfernen, wenn die passende
   automatisierte Abdeckung vorhanden und im nötigen Umfang (Browser: DE/EN) erfolgreich
   ausgeführt ist. Bei schon vorhandener Abdeckung deren Eignung und Lauf belegen;
@@ -168,6 +169,6 @@ keinen zweiten Testrunner und keine OpenCode-Portierung aufbauen.
   Pläne/TODO-Verweise gemäß `AGENTS.md` entfernen, keine historischen Runberichte
   oder Planarchive hinzufügen. Die optionale serverseitige Coverage aus echten
   Browserläufen bleibt getrennt und benötigt einen eigenen Auftrag.
-- Zustand sichern, nur eigene Testumgebungen abbauen, eigene erledigte Folgeaufträge
-  entfernen, Diff prüfen und knapp auf Deutsch berichten. Die erfolgreiche Baseline
-  nur bei vollständigem belegtem Abschluss ersetzen.
+- Zustand sichern, nur eigene Testumgebungen abbauen, Diff prüfen und knapp auf
+  Deutsch berichten. Die erfolgreiche Baseline nur bei vollständigem belegtem
+  Abschluss ersetzen.

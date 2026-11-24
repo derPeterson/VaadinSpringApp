@@ -155,6 +155,15 @@ Wartende Bugs oder notwendige Tests nicht für einen grünen Abschluss aus den L
 löschen. Ein Git-Rollback setzt keine Datenbank zurück. Bis zum Livebetrieb gelten
 unser aktuelles Schema und austauschbare Testdaten.
 
+### Beispiel aus Release 0.4.0
+
+Der Kandidat war Commit `3415e039`. Die deutsche und englische Browserrunde liefen
+auf demselben Image dieses Stands. Die zugehörige Sonar-Analyse bestätigte das
+grüne Quality Gate für `3415e039`. Der Release-Ablauf ordnete die Prüfsumme des
+geprüften JARs derselben Revision zu. Erst mit diesen zusammengehörigen Nachweisen
+wurde der Kandidat als `v0.4.0` getaggt. Für einen neuen Kandidaten müssen die
+entsprechenden Nachweise wieder zum tatsächlichen Stand passen.
+
 ## Gezielte Helfertests
 
 ```powershell

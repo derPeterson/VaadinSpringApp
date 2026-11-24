@@ -96,7 +96,7 @@ Editor-Pakete 1 und 2.
 
 ## 5. Projektskills
 
-Stand **Überarbeitung freigegeben, gemeinsame Sichtung offen**.
+Stand **Überarbeitung abgeschlossen, gemeinsame Sichtung offen**.
 
 Die [Analyse der acht Projektskills](projektskills-analyse.md) beschreibt
 den Ausgangsstand und die Gründe für die Überarbeitung.
@@ -105,4 +105,8 @@ den Ausgangsstand und die Gründe für die Überarbeitung.
 | --- | --- | --- |
 | 1. Review und Merge | `aenderungen-pruefen` und `branch-lokal-mergen` überarbeitet. Auftragsbeispiele und Übergang vom Bereinigungscommit zum Merge mit der Projektanleitung abgeglichen. | Offen |
 | 2. Lesbarkeit, Stitch und Umsetzungsplan | `lesbarkeit-pruefen` ersetzt `java-lesbarkeit`. Regeln und Beispiele für Java, JavaScript und CSS mit Review und Abschluss verknüpft. `stitch-entwurf` gegliedert und `umsetzung-starten` um ein Statusbeispiel ergänzt. Sprachabschnitte, Beispiele und Verweise geprüft. | Offen |
-| 3. Testrunde, Sonar und Release | Wiederaufnahme und Übergabe der Prüfnachweise präzisieren. | Offen |
+| 3. Testrunde, Sonar und Release | In `grosse-testrunde` und der Merge-Nachprüfung die Wiederaufnahme bereinigt. In `sonar-bereinigen` Scanumfang und Ergebnis präzisiert. In `release-erstellen` Kandidatennachweise vorgezogen. Übergabe am Beispiel von 0.4.0 abgeglichen. | Offen |
+
+Abschlussprüfung: Alle acht Skill-Dateien, die lokalen Markdown-Verweise und
+beide neuen Quellcodebeispiele geprüft. Aufträge zu Review, Commit, Merge,
+Lesbarkeit, Wiederaufnahme und Release anhand der Anleitungen durchgegangen.

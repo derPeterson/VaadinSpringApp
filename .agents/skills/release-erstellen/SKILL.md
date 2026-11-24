@@ -41,10 +41,18 @@ keine fachliche Abnahme und erlaubt nicht automatisch die große Browserrunde.
 
 ## Prüfung und Markierung
 
-4. Den exakten Kandidaten mit dem Root-Reactor und passenden Prüfungen absichern.
-   Bereits erfolgreiche unveränderte Belege nicht grundlos wiederholen. Falls eine
-   Gesamt-QA nötig, aber nicht freigegeben ist, die fehlende Freigabe benennen.
-   Keinen Ersatzrunner anlegen und keine Prüfungen aus einer bloßen Versionsfrage ableiten.
+### Prüfnachweise dem Kandidaten zuordnen
+
+Schon vor dem Kandidatenbuild die [QA-Freigabe](../../../docs/releases.md#qa-freigabe)
+als Prüfliste verwenden. Kandidatencommit und JAR-Prüfsumme zuordnen, die beiden
+Browserläufe am selben Image belegen und das Quality Gate der Sonar-Analyse
+für genau diese Revision nachweisen.
+
+4. Den Kandidaten mit dem Root-Reactor und den vorgesehenen Prüfungen absichern.
+   Vorhandene erfolgreiche Belege übernehmen, wenn sie zum Kandidaten gehören.
+   Fehlende oder veraltete Nachweise für den tatsächlichen Stand nachholen.
+   Falls eine nötige Gesamt-QA nicht freigegeben ist, die fehlende Freigabe
+   benennen. Den vorhandenen Runner verwenden.
 
 ### Artefakt, Tag und Snapshot
 

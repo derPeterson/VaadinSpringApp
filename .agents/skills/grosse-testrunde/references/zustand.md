@@ -34,7 +34,7 @@ Ergebnisbericht gehören nicht in ihren eigenen Quellfingerabdruck.
 - Prüfungen mit Zustand offen/läuft/bestanden/fehlgeschlagen/blockiert, Zählwerten,
   zugehörigem Quellstand/Image und Belegort;
 - eigene laufende Prozesse und Docker-Projekte/Image-IDs zur Wiederaufnahme;
-- Zeitpunkt/Ergebnis der letzten Kontingentprüfung, Reset und eigenen Folgeauftrag;
+- Zeitpunkt und Ergebnis der letzten Kontingentprüfung, bekannter Reset bei Unterbrechung;
 - Sonar-Projekt, Analysestand, Gate, offene größere Finding-Pakete und fehlende Nachweise.
 
 Nur benötigte Metadaten speichern, keine freien Mail-/Formular-/Credentialinhalte.
@@ -53,9 +53,9 @@ erfolgreiche Baseline annehmen.
 | Unterbrochen, eigener Runner lebt noch | Prozess/Metadaten prüfen und weiter beobachten; keinen zweiten starten |
 | Unterbrochen, erfolgreiche Phase unverändert | Beleg und Quell-/Imagebezug prüfen; Phase nicht unnötig erneut ausführen |
 | Nach erfolgreichem DE-Lauf Anwendung geändert | Beide Sprachen am neuen finalen Image absichern; altes DE-Ergebnis nicht als aktuelles ausgeben |
-| Benutzer hat gestoppt | Keine automatische Fortsetzung; eigenen Folgeauftrag entfernen bzw. aufheben |
+| Benutzer hat gestoppt | Arbeit beenden und den Unterbrechungsgrund für eine mögliche spätere Wiederaufnahme festhalten |
 | Tests vollständig erfolgreich, Sonar aktuell geprüft, größere Findings/Gatefehler offen | Test-Baseline darf ersetzt werden; Sonar-Befund und Folgepaket erhalten, Qualitätsstand ausdrücklich nicht insgesamt grün nennen |
-| Vollständig abgeschlossen | `last_success` ersetzen, `current` leeren und eigenen Folgeauftrag entfernen |
+| Vollständig abgeschlossen | `last_success` ersetzen und `current` leeren |
 | Nur teilweise geprüft oder Sonar-Nachweis offen | `current` erhalten; `last_success` unverändert lassen; Bericht als unvollständig kennzeichnen |
 
 Die erfolgreiche Baseline belegt bestandene Tests und die ausgeführte Sonar-Prüfung,

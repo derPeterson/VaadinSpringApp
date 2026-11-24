@@ -70,13 +70,13 @@ um die Zahl zu drücken. Bestehende akzeptierte Ausnahmen nur bei konkretem Anla
 
 Ein lokaler aktueller Zustand unter `.codex/sonar/state.json` hält Modus, Repository,
 Branch/Commit, eigenen Diff, Analyse-/Task-IDs, offene Pakete, eigene Paket-/Mergecommits,
-Testergebnisse, Folgeauftrag und nächsten Schritt fest. Keine Reportgeschichte oder
+Testergebnisse und nächsten Schritt fest. Keine Reportgeschichte oder
 Credentials speichern. Nach größeren Phasen und vor Unterbrechung sicher aktualisieren.
 
 Beim Fortsetzen zuerst Git, eigene Prozesse, Scanaufträge und aktuellen Plan abgleichen.
 Nie einen bereits erzeugten Paketcommit erneut erstellen oder einen erfolgten Merge
-blind wiederholen. Belege nur bei passendem Stand übernehmen. Ein ausdrückliches Stopp
-hebt die automatische Fortsetzung auf; eigene Folgeaufträge entfernen.
+blind wiederholen. Belege nur bei passendem Stand übernehmen. Bei einem
+ausdrücklichen Stopp die Arbeit beenden und den Unterbrechungsgrund festhalten.
 
 Wenn Nachscans keinen Fortschritt zeigen oder eine Korrekturschleife entsteht, Ursache
 untersuchen. Ohne begründeten nächsten Schritt anhalten und den Rest als Paket/Risiko

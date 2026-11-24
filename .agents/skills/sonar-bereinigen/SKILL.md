@@ -40,9 +40,12 @@ hat Vorrang. Das Anlegen oder Prüfen dieses Skills ist kein Sonar-Auftrag.
 - Den geschützten Einstieg `scripts/sonar/sonar.py scan` verwenden: JDK 25,
   zentraler Stil mit `-N`, vollständiger optimierter Reactor-Install mit Profilen
   `production,coverage`, wirksames Maven-Modell und gemeinsamer Coverage-Prüfer vor
-  einem einzigen Upload unter `vaadin-spring-app`. Alle drei Java-Module gehören zur
-  Analyse; App/Shared sind Anwendungscode, Browserquellen bleiben Testcode. Keine
-  Einzeluploads pro Modul, Ersatzkeys oder manuellen Scope-/Coverage-Ausschlüsse.
+  einem einzigen Upload unter `vaadin-spring-app`. Der Scan umfasst Java, eigenes
+  JavaScript und Cosmos-CSS. App/Shared sind Anwendungscode, Browserquellen bleiben
+  Testcode. Java-Coverage stammt aus JaCoCo und JavaScript-Coverage aus LCOV.
+  Pfade und Erzeugung stehen in der
+  [Entwicklungsanleitung](../../../docs/entwicklung.md#sonarqube-und-codex).
+  Keine Einzeluploads pro Modul, Ersatzkeys oder manuellen Scope-/Coverage-Ausschlüsse.
   Fremde/alte Buildartefakte nicht als aktuell übernehmen. Quellstand, Reports und
   Modell müssen zusammenpassen. Reine Planung benötigt keine vollständige Browserrunde.
 - Scannerbericht hochladen lassen und den konkreten Serverauftrag bis zum Abschluss
@@ -87,10 +90,10 @@ mit passenden Regressionen, nicht das Hinzufügen neuer Fachfunktionen.
   Erwartung, Testart und gegebenenfalls Wartegrund. Nicht nur im temporären Bericht nennen.
 - Bei CSS-Korrekturen Prettier und Stylelint gemäß den
   [zentralen Prüfvorgaben](../../../AGENTS.md#5-lesbarkeit-und-codestil) ausführen.
-- Die vereinbarte Kontingent-/Fortsetzungsregel steht unter „Kontingent und Wiederaufnahme“
-  im [QA-Skill](../grosse-testrunde/SKILL.md). Nur diesen Abschnitt dafür lesen: gelegentlich
-  prüfen, bei Erschöpfung sichern/stoppen und nötigen Folgeauftrag nach Reset vorbereiten.
-  Dadurch wird weder der QA-Skill ausgeführt noch dessen Testumfang zusätzlich beauftragt.
+- Für Kontingent und Unterbrechungen den
+  [entsprechenden Abschnitt der Testrunde](../grosse-testrunde/SKILL.md#2-kontingent-und-wiederaufnahme)
+  anwenden. Den Sonar-Zwischenstand gemäß [Ausführung](references/ausfuehrung.md#wiederaufnahme-und-abbruch)
+  sichern und bei Wiederaufnahme zuerst eigene Prozesse, Scan und geprüfte Revision zuordnen.
 
 ## 4. Kurzer Abschluss, keine Berichtssammlung
 
@@ -100,9 +103,11 @@ mit passenden Regressionen, nicht das Hinzufügen neuer Fachfunktionen.
 - Vor dem Ersetzen alle offenen Entscheidungen/Umsetzungspakete im aktiven Plan und
   Testlücken in `docs/testbedarf.md` erhalten. Ein temporärer Bericht ist nie die einzige
   Ablage wichtiger offener Arbeit. Sonar-Ausnahmebegründungen stehen direkt am Finding.
-- Kurz berichten: Ausgangs-/Endanalyse, Pakete erledigt/wartend, tatsächlich durch Code
-  behobene IDs, Accepted, False positives, neue/wiedereröffnete/verbleibende Issues,
-  echte Tests, Gate und offene Browserabnahme. Gesamt- und New-Code-Sicht unterscheiden.
+- Beim Abschluss die geprüfte Revision und zugehörige Analyse samt Quality Gate
+  nennen. Getrennt davon über neue, wiedereröffnete und verbleibende Issues,
+  Hotspots, akzeptierte Ausnahmen, False Positives und durch Code behobene IDs
+  berichten. Gesamt- und New-Code-Sicht unterscheiden. Erledigte/wartende Pakete,
+  tatsächlich ausgeführte Tests und offene Browserabnahme nennen.
 - Behebungen nur durch passenden Nachscan bestätigen. Änderungen an Profil/Scope oder
   Status nicht als Codebehebung zählen; nichts für eine schöne Null unterdrücken.
 - Bei vollständigem Abschluss erledigten Paketplan samt Verweisen entfernen, gültige
