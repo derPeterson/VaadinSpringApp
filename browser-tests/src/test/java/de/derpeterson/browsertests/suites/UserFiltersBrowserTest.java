@@ -31,8 +31,10 @@ import org.junit.jupiter.api.Test;
 @Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 @Feature("Benutzerverwaltung: Filter")
 public class UserFiltersBrowserTest extends BrowserFixture {
-  private static final String ACTIVITY_BUTTON = "vaadin-button.admin-user-activity-trigger";
-  private static final String OPEN_ACTIVITY_POPOVER = "vaadin-popover-overlay[opened]";
+  private static final String ACTIVITY_BUTTON = "vaadin-button.admin-user-activity-trigger:visible";
+  // Das Overlay zeigt den Inhalt aus dem Light DOM des Popovers über einen Slot.
+  private static final String OPEN_ACTIVITY_POPOVER =
+      "vaadin-popover.admin-user-activity-popover[opened]";
   private static final String ACTIVITY_TIMESTAMP = ".admin-user-activity-timestamp";
 
   @Test
@@ -58,6 +60,7 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.search(prefix);
 
     assertThat(users.emailCells(prefix)).hasCount(2);
+    scrollToActivityColumn(users);
     Locator activityButton = users.grid().locator(ACTIVITY_BUTTON).first();
     Locator exactTimestamp = browserPage.locator(OPEN_ACTIVITY_POPOVER).locator(ACTIVITY_TIMESTAMP);
     Locator activityLabel = activityButton.locator("[part~='label']");
@@ -73,9 +76,9 @@ public class UserFiltersBrowserTest extends BrowserFixture {
                 }
                 """),
         "Der relative Zeitwert muss im Button vollständig lesbar sein.");
-    activityButton.click();
+    activityLabel.click();
     assertThat(exactTimestamp).isVisible();
-    activityButton.click();
+    activityLabel.click();
     assertThat(exactTimestamp).not().isVisible();
     users.selectFilter(uiTexts.getAdminUsersGridEnabled(), uiTexts.getAdminUsersYes());
 
@@ -127,6 +130,17 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     users.search(prefix);
 
     assertThat(users.emailCells(prefix)).hasCount(2);
+  }
+
+  private void scrollToActivityColumn(AdminUsersPage users) {
+    // Bei schmalem Viewport liegt die Aktivitätsspalte im horizontalen Grid-Scrollbereich.
+    Locator scroller = users.grid().locator("#scroller");
+    scroller.hover();
+    browserPage.mouse().wheel(1200, 0);
+    browserPage.waitForCondition(() ->
+        Boolean.TRUE.equals(
+            scroller.evaluate(
+                "grid => grid.scrollWidth - grid.clientWidth - grid.scrollLeft <= 1")));
   }
 
   @Test
@@ -188,7 +202,8 @@ public class UserFiltersBrowserTest extends BrowserFixture {
     assertThat(exactTimestamp).isVisible();
     assertEquals(activityHeading.innerText() + "\n" + exactTimestamp.innerText(), fullActivityText);
     assertThat(activityTooltip).not().isVisible();
-    browserPage.keyboard().press("Escape");
+    // Das nicht-modale Popover lässt den Fokus am Auslöser. Die Taste schaltet es wieder zu.
+    activityButton.press("Enter");
     assertThat(exactTimestamp).not().isVisible();
   }
 

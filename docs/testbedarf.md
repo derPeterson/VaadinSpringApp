@@ -1,20 +1,6 @@
 # Offener Testbedarf
 
-## Browser-Tests
-
-Oberflächenprüfungen in DE und EN ausführen. Für jeden Ablauf eine passende
-Breite wählen. Weitere Breiten prüfen, wenn sich dort die Bedienung ändert.
-Typografie, Abstände und die Wirkung von Icons gehören zur
-[visuellen Abnahme](manual-tests/README.md#hum-01).
-
-- **Offen · Letzte Aktivität:** `user-filters` auf DE und EN ausführen. Der
-  Zeitwert bleibt auf schmalen Bildschirmen vollständig lesbar und öffnet das
-  Popover per Tipp oder Tastatur. Der Desktop-Tooltip zeigt dieselbe Überschrift
-  und Zeitangabe wie das Popover und verschwindet beim Öffnen. Im gezielten
-  DE-Lauf blieb das Popover in `USER-05B` geschlossen.
-- **Offen · Postfachabläufe:** `NOTIFY-03` und `NOTIFY-04` auf DE und EN
-  nachprüfen. Im DE-Vorlauf blockierte die offene Empfängerliste den Klick des
-  gemeinsamen Testhelfers auf das Titelfeld. Der Helfer schließt jetzt die Liste.
+Aktuell sind keine zusätzlichen automatisierten Prüfungen vorgemerkt.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).
