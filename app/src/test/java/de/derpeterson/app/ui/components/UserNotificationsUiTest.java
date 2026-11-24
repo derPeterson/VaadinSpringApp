@@ -54,6 +54,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.sidenav.SideNavItem;
+import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.provider.Query;
@@ -3206,6 +3207,60 @@ class UserNotificationsUiTest {
         ((Button) readComponentField(adminNotificationsSection, "sendNotificationButton"))
             .isEnabled());
     verify(userNotificationService, never()).preview(any(), any());
+  }
+
+  @Test
+  void markdownValidationKeepsTheLastValidDraftAndCountsOnlyVisibleText() {
+    AdminDraftFixture fixture = createAdminDraftFixture("de");
+    CosmosRichTextEditor editor =
+        readComponentField(fixture.adminNotificationsSection(), "notificationBodyField");
+    int limit = UserNotificationService.BODY_LIMIT;
+    String atLimit = "x".repeat(limit);
+    editor.setValue("<p><strong>" + atLimit + "</strong></p>");
+    assertEquals(limit, editor.textLength());
+    assertTrue(editor.hasValidText());
+
+    ReflectionTestUtils.invokeMethod(editor, "switchWritingMode", true);
+    String savedHtml = editor.getValue();
+    ReflectionTestUtils.invokeMethod(editor, "updateMarkdownDraft", "x".repeat(limit + 1));
+    assertEquals(limit + 1, editor.textLength());
+    assertFalse(editor.hasValidText());
+
+    ReflectionTestUtils.invokeMethod(editor, "updateMarkdownDraft", "**" + atLimit + "**");
+    assertEquals(savedHtml, editor.getValue());
+    assertTrue(editor.hasValidText());
+    ReflectionTestUtils.invokeMethod(editor, "updateMarkdownDraft", "x".repeat(100_000));
+
+    assertEquals(savedHtml, editor.getValue());
+    assertFalse(editor.hasValidText());
+    ReflectionTestUtils.invokeMethod(editor, "switchWritingMode", false);
+    assertEquals(savedHtml, editor.getValue());
+    ReflectionTestUtils.invokeMethod(editor, "updateMarkdownDraft", "_Short reply_");
+    ReflectionTestUtils.invokeMethod(editor, "switchWritingMode", false);
+
+    assertEquals("Short reply".length(), editor.textLength());
+    assertEquals("<p><em>Short reply</em></p>", editor.getValue().stripTrailing());
+    assertTrue(editor.hasValidText());
+  }
+
+  @Test
+  void restoringAnotherDraftClearsPreviousMarkdownSyntaxEvenForIdenticalRenderedText() {
+    AdminDraftFixture fixture = createAdminDraftFixture("de");
+    CosmosRichTextEditor editor =
+        readComponentField(fixture.adminNotificationsSection(), "notificationBodyField");
+    TextArea markdownInput = readComponentField(editor, "markdownTextArea");
+    editor.setValue("<p><strong>Antwort</strong></p>");
+    ReflectionTestUtils.invokeMethod(editor, "switchWritingMode", true);
+    String alternateSource = "__Antwort__";
+    markdownInput.setValue(alternateSource);
+    ReflectionTestUtils.invokeMethod(editor, "updateMarkdownDraft", alternateSource);
+    String sameRenderedDraft = editor.getValue();
+
+    editor.restoreDraft(sameRenderedDraft);
+
+    assertEquals("**Antwort**", markdownInput.getValue());
+    assertEquals(sameRenderedDraft, editor.getValue());
+    assertTrue(editor.hasValidText());
   }
 
   @Test

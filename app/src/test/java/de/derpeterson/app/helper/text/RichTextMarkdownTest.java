@@ -2,8 +2,12 @@ package de.derpeterson.app.helper.text;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -15,8 +19,7 @@ class RichTextMarkdownTest {
 
     String markdown = RichTextMarkdown.toMarkdown(html);
 
-    assertTrue(markdown.startsWith("**Fett**"));
-    assertTrue(markdown.contains("`Code`"));
+    assertEquals("**Fett** und *kursiv* mit `Code`.", markdown);
     assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
   }
 
@@ -148,6 +151,17 @@ class RichTextMarkdownTest {
   }
 
   @Test
+  void retainsLabelFormattingAndLinkTitleRegardlessOfAttributeOrder() {
+    String dialogHtml =
+        "<p><a title=\"Editorhilfe\" href=\"https://example.org\"><strong>Hilfe</strong></a></p>";
+    String markdown = RichTextMarkdown.toMarkdown(dialogHtml);
+
+    assertEquals("[**Hilfe**](https://example.org \"Editorhilfe\")", markdown);
+    assertTrue(
+        RichTextMarkdown.hasSameEditorContent(dialogHtml, RichTextMarkdown.fromMarkdown(markdown)));
+  }
+
+  @Test
   void distinguishesTableSerializationFromChangesToTheDraft() {
     String compact = "<table><tbody><tr><td>Inhalt</td></tr></tbody></table><p>Danach</p>";
     String spaced =
@@ -161,6 +175,12 @@ class RichTextMarkdownTest {
     assertFalse(
         RichTextMarkdown.hasSameEditorContent(
             "<pre><code>Text</code></pre>", "<pre><code>Text\n</code></pre>"));
+    assertFalse(
+        RichTextMarkdown.hasSameEditorContent(
+            compact, spaced.replace("<td>Inhalt</td>", "<th>Inhalt</th>")));
+    assertFalse(
+        RichTextMarkdown.hasSameEditorContent(
+            "<p><a href=\"#10001\">Ticket</a></p>", "<p><a href=\"#10002\">Ticket</a></p>"));
   }
 
   @Test
@@ -192,5 +212,165 @@ class RichTextMarkdownTest {
     assertTrue(exportedMarkdown.contains("~~Alt~~"), exportedMarkdown);
     assertEquals(
         "<p><u>Text</u></p>", RichTextMarkdown.fromMarkdown("<p><u>Text</u></p>").stripTrailing());
+  }
+
+  @Test
+  void retainsLiteralMarkdownCharactersAndWindowsLineBreaks() {
+    String markdown =
+        "Text mit \\*Stern\\* und \\`Code\\`  \r\nWert: 3 &lt; 4 &amp; 5 &gt; 2\r\n\r\n\r\nAbsatz";
+    String formatted = RichTextMarkdown.fromMarkdown(markdown);
+
+    assertEquals(
+        """
+        <p>Text mit *Stern* und `Code`<br>
+        Wert: 3 &lt; 4 &amp; 5 &gt; 2</p>
+        <p>&nbsp;</p>
+        <p>Absatz</p>
+        """
+            .stripTrailing(),
+        formatted.stripTrailing());
+    assertTrue(
+        RichTextMarkdown.hasSameEditorContent(
+            formatted, RichTextMarkdown.fromMarkdown(RichTextMarkdown.toMarkdown(formatted))));
+  }
+
+  @Test
+  void retainsFormattingBoundariesAroundAnUnformattedWord() {
+    String html =
+        "<p><strong><em>Eins</em></strong> Zwei <strong>Drei</strong>"
+            + " <u>Frist</u> <s>Alt</s> <code>run()</code></p>";
+    String markdown = RichTextMarkdown.toMarkdown(html);
+
+    assertEquals("***Eins*** Zwei **Drei** <u>Frist</u> ~~Alt~~ `run()`", markdown);
+    Element paragraph = Jsoup.parseBodyFragment(RichTextMarkdown.fromMarkdown(markdown)).body();
+    assertEquals("Eins Zwei Drei Frist Alt run()", paragraph.text());
+    assertEquals(List.of("Eins", "Drei"), paragraph.select("strong").eachText());
+    assertEquals(List.of("Eins"), paragraph.select("em").eachText());
+    assertEquals(List.of("Frist"), paragraph.select("u").eachText());
+    assertEquals(List.of("Alt"), paragraph.select("s").eachText());
+    assertEquals(List.of("run()"), paragraph.select("code").eachText());
+  }
+
+  @Test
+  void retainsNestedListAndFormattedQuote() {
+    String markdown =
+        """
+        1. Erster
+           - **Unterpunkt**
+        2. Zweiter
+
+        > *Antwort* mit **Hinweis**
+        """
+            .stripTrailing();
+    String html = RichTextMarkdown.fromMarkdown(markdown);
+    Element body = Jsoup.parseBodyFragment(html).body();
+
+    assertEquals(List.of("Erster Unterpunkt", "Zweiter"), body.select("ol > li").eachText());
+    assertEquals("Unterpunkt", body.select("ol > li > ul > li > strong").text());
+    assertEquals("Antwort", body.select("blockquote em").text());
+    assertEquals("Hinweis", body.select("blockquote strong").text());
+    String exported = RichTextMarkdown.toMarkdown(html);
+    assertTrue(exported.contains("**Unterpunkt**"), exported);
+    assertTrue(exported.contains("> *Antwort* mit **Hinweis**"), exported);
+    assertTrue(
+        RichTextMarkdown.hasSameEditorContent(html, RichTextMarkdown.fromMarkdown(exported)));
+  }
+
+  @Test
+  void convertsHeaderTableToMarkdownAndRetainsPipeInsideCell() {
+    String markdown =
+        """
+        | Name | Wert |
+        | ---- | ---- |
+        | A    | B\\|C |
+        """
+            .stripTrailing();
+    String html = RichTextMarkdown.fromMarkdown(markdown);
+    String exported = RichTextMarkdown.toMarkdown(html);
+    Element table = Jsoup.parseBodyFragment(RichTextMarkdown.fromMarkdown(exported)).body();
+
+    assertTrue(exported.startsWith("|"), exported);
+    assertTrue(exported.contains("B\\|C"), exported);
+    assertEquals(List.of("Name", "Wert"), table.select("thead th").eachText());
+    assertEquals(List.of("A", "B|C"), table.select("tbody td").eachText());
+  }
+
+  @Test
+  void tableBecomesMarkdownWhenMergedCellsReturnToAnOrdinaryHeaderTable() {
+    String html =
+        """
+        <table><thead><tr><th colspan="2">Name</th></tr></thead>
+        <tbody><tr><td>A</td><td>B</td></tr></tbody></table>
+        """;
+    String merged = RichTextMarkdown.toMarkdown(html);
+    assertTrue(merged.contains("<th colspan=\"2\">Name</th>"), merged);
+
+    String split =
+        RichTextMarkdown.toMarkdown(
+            RichTextMarkdown.fromMarkdown(
+                merged.replace("<th colspan=\"2\">Name</th>", "<th>Name</th><th>Wert</th>")));
+    assertTrue(split.startsWith("|"), split);
+    assertTrue(split.contains("Name") && split.contains("Wert"), split);
+    Element table = Jsoup.parseBodyFragment(RichTextMarkdown.fromMarkdown(split)).body();
+
+    assertEquals(List.of("Name", "Wert"), table.select("thead th").eachText());
+    assertEquals(List.of("A", "B"), table.select("tbody td").eachText());
+    assertFalse(RichTextMarkdown.hasSameEditorContent(html, RichTextMarkdown.fromMarkdown(split)));
+  }
+
+  @Test
+  void preservesComplexTableAndOnlyUpdatesTheChosenLinkAndListItem() {
+    String markdown =
+        """
+        <table><tbody><tr><th>Merkmal</th><td><blockquote class="center"><p><a href="#10001">Ticket</a> und <a href="https://example.org" title="Hilfe">Web</a></p></blockquote></td></tr><tr><td colspan="2">Verbunden</td></tr></tbody><tfoot><tr><td>Fuß</td><td>Summe</td></tr></tfoot></table>
+
+        1. Vorgang
+           - Alt
+
+        ```java
+        int level = 2;
+
+          run();
+        ```
+        """
+            .stripTrailing();
+    String originalHtml = RichTextMarkdown.fromMarkdown(markdown);
+    String originalSource = RichTextMarkdown.toMarkdown(originalHtml);
+    String editedSource = originalSource.replace("#10001", "#10002").replace("Alt", "Neu");
+    String editedHtml = RichTextMarkdown.fromMarkdown(editedSource);
+    Element body = Jsoup.parseBodyFragment(editedHtml).body();
+
+    assertEquals(editedSource, RichTextMarkdown.toMarkdown(editedHtml));
+    assertEquals("Merkmal", body.select("tbody th").text());
+    assertEquals("Verbunden", body.select("td[colspan=2]").text());
+    assertEquals(List.of("Fuß", "Summe"), body.select("tfoot td").eachText());
+    Element quote = body.select("td blockquote.cosmos-rich-align-center").first();
+    assertTrue(quote != null, editedHtml);
+    assertEquals(
+        List.of("#ticket-10002", "https://example.org"), quote.select("a").eachAttr("href"));
+    assertEquals("Hilfe", quote.select("a").last().attr("title"));
+    assertEquals("Neu", body.select("ol ul li").text());
+    assertEquals(
+        "int level = 2;\n\n  run();\n", body.expectFirst("pre.language-java > code").wholeText());
+    assertFalse(RichTextMarkdown.hasSameEditorContent(originalHtml, editedHtml));
+  }
+
+  @Test
+  void keepsFormerTicketShorthandAsTextAndDropsUnknownCodeLanguage() {
+    String html =
+        RichTextMarkdown.fromMarkdown("[#10001]\n\n```unknown-lang\n  **unformatted**\n```");
+    Element body = Jsoup.parseBodyFragment(html).body();
+
+    assertEquals("[#10001]", body.select("p").text());
+    assertTrue(body.select("a, pre[class]").isEmpty());
+    assertEquals("  **unformatted**\n", body.expectFirst("pre > code").wholeText());
+    assertTrue(RichTextMarkdown.toMarkdown(html).contains("```\n  **unformatted**\n```"));
+  }
+
+  @Test
+  void rejectsOversizedMarkdownSourceBeforeRendering() {
+    String tooLarge = " ".repeat(RichTextContent.MAX_HTML_LENGTH + 1);
+
+    assertThrows(IllegalArgumentException.class, () -> RichTextMarkdown.fromMarkdown(tooLarge));
   }
 }

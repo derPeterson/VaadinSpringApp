@@ -175,6 +175,8 @@ final class BrowserSuites {
               IdentityOverflowBrowserTest.class,
               SegmentedSelectionBrowserTest.class);
       case "inbox-pagination" -> List.of(NotificationInboxBrowserTest.class);
+      case "editor-regression" ->
+          List.of(UserNotificationsBrowserTest.class, TwoFactorBrowserTest.class);
       case "duration-custom-field" -> List.of(DurationCustomFieldBrowserTest.class);
       case "notification-variants" ->
           List.of(

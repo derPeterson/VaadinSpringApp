@@ -32,6 +32,8 @@ public final class RichTextMarkdown {
   private static final MutableDataSet MARKDOWN_OPTIONS =
       new MutableDataSet()
           .set(Parser.BLANK_LINES_IN_AST, true)
+          // Verbundene Tabellenzellen bleiben HTML. Doppelte Pipes sind kein GFM-Zellverbund.
+          .set(TablesExtension.COLUMN_SPANS, false)
           .set(
               Parser.EXTENSIONS,
               List.of(TablesExtension.create(), StrikethroughExtension.create()));
@@ -189,7 +191,7 @@ public final class RichTextMarkdown {
   }
 
   private static String editorHtmlWithoutStructuralWhitespace(String editorHtml) {
-    Document editorDocument = editorDocumentWithoutTableWhitespace(editorHtml);
+    Document editorDocument = editorDocumentWithNormalizedStructure(editorHtml);
     editorDocument.outputSettings().prettyPrint(false);
     for (TextNode separator : editorDocument.body().textNodes()) {
       if (separator.isBlank()
@@ -226,20 +228,34 @@ public final class RichTextMarkdown {
     }
   }
 
-  private static Document editorDocumentWithoutTableWhitespace(String editorHtml) {
+  private static Document editorDocumentWithNormalizedStructure(String editorHtml) {
     Document editorDocument = Jsoup.parseBodyFragment(RichTextContent.parse(editorHtml).html());
     for (Element tablePart : editorDocument.select("table, thead, tbody, tfoot, tr")) {
       // Der Editor und der Markdown-Parser setzen Strukturumbrüche an verschiedenen Stellen.
       tablePart.textNodes().stream().filter(TextNode::isBlank).toList().forEach(Node::remove);
     }
+    for (Element link : editorDocument.select("a[href][title]")) {
+      // Linkdialog und Markdown-Parser setzen dieselben Attribute in anderer Reihenfolge.
+      String title = link.attr("title");
+      link.removeAttr("title");
+      link.attr("title", title);
+    }
     return editorDocument;
   }
 
   private static String equivalentHtml(String editorHtml) {
-    Document editorDocument = editorDocumentWithoutTableWhitespace(editorHtml);
+    Document editorDocument = editorDocumentWithNormalizedStructure(editorHtml);
     editorDocument.select("b").forEach(boldText -> boldText.tagName("strong"));
     editorDocument.select("i").forEach(italicText -> italicText.tagName("em"));
     editorDocument.select("strike").forEach(struckText -> struckText.tagName("s"));
+    for (Element emphasis : editorDocument.select("em > strong:only-child")) {
+      Element italic = emphasis.parent();
+      if (italic.childNodeSize() == 1) {
+        // ***Text*** setzt Kursiv außen. Bei deckungsgleichen Grenzen wirken beide Folgen gleich.
+        italic.tagName("strong");
+        emphasis.tagName("em");
+      }
+    }
     editorDocument
         .body()
         .forEachNode(node -> {

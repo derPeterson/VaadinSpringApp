@@ -10,8 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.BoundingBox;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
@@ -23,7 +25,9 @@ import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
+import de.derpeterson.browsertests.pages.NotificationInboxPage;
 import de.derpeterson.browsertests.pages.RegistrationPage;
+import de.derpeterson.browsertests.pages.RichEditorInput;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
@@ -32,6 +36,7 @@ import io.qameta.allure.Feature;
 import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -49,6 +54,251 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     new UserMenu(browserPage).selectTestLanguage();
     return new AdminUsersPage(browserPage);
   }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-01: Eine formatierte Mitteilung über Markdown bearbeiten und senden")
+  void formattedNotificationSurvivesMarkdownReviewAndDelivery() {
+    AdminUsersPage users = admin();
+    users.open();
+    String recipient = "editor-" + UUID.randomUUID() + "@example.test";
+    users.createActiveUser(recipient, BrowserTestAccounts.USER_PASSWORD);
+    NotificationComposePage compose = new NotificationComposePage(browserPage);
+    compose.open();
+    compose.select(recipient);
+    String subject = "Editor " + UUID.randomUUID();
+    compose.title().fill(subject);
+    Locator field = compose.root().locator("#admin-notifications-body");
+    Locator body = RichEditorInput.body(field);
+    writeFormattedTestMessage(field, body);
+
+    compose.review().click();
+    Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
+    assertMessageContent(preview, "Value");
+    assertThat(compose.send()).isEnabled();
+    compose.editDraft().click();
+    RichEditorInput.selectMode(field, true);
+
+    Locator markdown = RichEditorInput.markdown(field);
+    assertThat(markdown).isVisible();
+    String source = markdown.inputValue();
+    assertTrue(
+        source.contains("<h2 class=\"center\"><strong>Editor heading</strong></h2>"), source);
+    assertTrue(
+        source.contains("|") && source.contains("Result") && source.contains("Value"), source);
+    assertTrue(
+        source.contains("[**Reference**](https://example.test/docs \"Editor docs\")"), source);
+    assertTrue(source.contains("```java\nint count = 3;"), source);
+    markdown.fill(source.replace("Value", "Updated value"));
+    RichEditorInput.selectMode(field, false);
+
+    assertMessageContent(body, "Updated value");
+    assertThat(compose.send()).isHidden();
+    compose.review().click();
+    assertMessageContent(preview, "Updated value");
+    compose.send().click();
+    compose.notice(uiTexts.getNotificationsSent());
+    try (BrowserActor receiver = new BrowserActor(testBrowser)) {
+      receiver.login(recipient, BrowserTestAccounts.USER_PASSWORD);
+      new UserMenu(receiver.browserPage).selectTestLanguage();
+      NotificationInboxPage inbox = new NotificationInboxPage(receiver.browserPage);
+      inbox.open();
+      inbox.row(inbox.inbox(), subject).locator(".cosmos-notification-row-open").click();
+      assertMessageContent(inbox.dialog(), "Updated value");
+    }
+  }
+
+  private void writeFormattedTestMessage(Locator field, Locator body) {
+    body.fill("Editor heading");
+    body.press("Home");
+    body.press("Shift+End");
+    RichEditorInput.toolbar(field, "blocks").click();
+    RichEditorInput.menuItem(browserPage, "Heading 2", "Überschrift 2").click();
+    RichEditorInput.toolbar(field, "bold").click();
+    RichEditorInput.toolbar(field, "aligncenter").click();
+    assertThat(body.locator("h2[style*='center'] strong, h2.cosmos-rich-align-center strong"))
+        .hasText("Editor heading");
+
+    body.press("Control+End");
+    body.press("Enter");
+    body.pressSequentially("Reference");
+    body.press("Home");
+    body.press("Shift+End");
+    RichEditorInput.toolbar(field, "link").click();
+    Locator linkDialog = browserPage.locator(".tox-hugerte-aux .tox-dialog");
+    linkDialog.locator("input[type='url']").fill("https://example.test/docs");
+    linkDialog.getByPlaceholder(uiTexts.getRichEditorLinkTitlePlaceholder()).fill("Editor docs");
+    linkDialog.locator(".tox-dialog__footer .tox-button:not(.tox-button--secondary)").click();
+    assertThat(body.locator("a")).hasText("Reference");
+
+    body.press("Control+End");
+    body.press("Enter");
+    body.pressSequentially("Keep");
+    body.press("Home");
+    body.press("Shift+End");
+    RichEditorInput.toolbar(field, "italic").click();
+    RichEditorInput.toolbar(field, "removeformat").click();
+    assertThat(body.locator("p em")).hasCount(0);
+    RichEditorInput.toolbar(field, "undo").click();
+    assertThat(body.locator("p em")).hasText("Keep");
+    RichEditorInput.toolbar(field, "redo").click();
+    assertThat(body.locator("p em")).hasCount(0);
+
+    body.press("Control+End");
+    body.press("Enter");
+    body.pressSequentially("```java");
+    body.press("Enter");
+    body.pressSequentially("int count = 3;");
+    body.press("Enter");
+    body.pressSequentially("  use(count);");
+    body.press("Enter");
+    body.pressSequentially("```");
+    body.press("Enter");
+    assertThat(body.locator("pre.language-java")).containsText("use(count);");
+
+    RichEditorInput.toolbar(field, "table").click();
+    RichEditorInput.menuItem(browserPage, "Table", "Tabelle").hover();
+    RichEditorInput.tableGridCell(field, 2, 2).click();
+    Locator cells = body.locator("table td");
+    List<String> cellValues = List.of("Key", "Result", "Test", "Value");
+    for (int index = 0; index < cellValues.size(); index++) {
+      Locator cell = cells.nth(index);
+      cell.click();
+      browserPage.keyboard().type(cellValues.get(index));
+      assertThat(cell).hasText(cellValues.get(index));
+    }
+    cells.first().click();
+    RichEditorInput.toolbar(field, "table").click();
+    RichEditorInput.menuItem(browserPage, "Row", "Zeile").hover();
+    RichEditorInput.menuItem(browserPage, "Row header", "Zeilenkopf").click();
+    assertThat(body.locator("thead th")).hasText(new String[] {"Key", "Result"});
+  }
+
+  private void assertMessageContent(Locator message, String value) {
+    assertThat(message.locator("h2.cosmos-rich-align-center strong, h2[style*='center'] strong"))
+        .hasText("Editor heading");
+    assertThat(message.locator("thead th")).hasText(new String[] {"Key", "Result"});
+    assertThat(message.locator("tbody td")).hasText(new String[] {"Test", value});
+    Locator link = message.locator("a[href='https://example.test/docs']");
+    assertThat(link).hasText("Reference");
+    assertThat(link).hasAttribute("title", "Editor docs");
+    assertThat(message.locator("pre.language-java")).containsText("int count = 3;\n  use(count);");
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-03: Ziehhöhe, Panelgrenzen, Feldhilfe und Löschen in beiden Editoransichten")
+  void modesShareHeightFullscreenBoundsAndClearAction() {
+    browserPage.setViewportSize(1520, 900);
+    admin();
+    NotificationComposePage compose = new NotificationComposePage(browserPage);
+    compose.open();
+    String recipient = BrowserTestAccounts.SUPERADMIN_EMAIL;
+    compose.select(recipient);
+    compose.title().fill("Resize fixture");
+    Locator field = compose.root().locator("#admin-notifications-body");
+    Locator body = RichEditorInput.body(field);
+    Locator surface = field.locator(".cosmos-rich-editor-control");
+    Locator clear = field.locator(".cosmos-rich-editor-clear");
+    Locator resize = field.locator(".tox-statusbar__resize-handle");
+    Locator fullscreen = RichEditorInput.toolbar(field, "cosmosfullscreen");
+    Locator help = RichEditorInput.toolbar(field, "cosmosformathelp");
+    Locator markdown = RichEditorInput.markdown(field);
+    assertThat(clear).isHidden();
+
+    RichEditorInput.selectMode(field, true);
+    markdown.fill(
+        "| Minimum | Second | Third |\n| --- | --- | --- |\n| " + "wide".repeat(60) + " | B | C |");
+    RichEditorInput.selectMode(field, false);
+    assertThat(body.locator("table tbody td")).hasCount(3);
+    double initialHeight = surface.boundingBox().height;
+    dragEditorGrip(resize, 110);
+    browserPage.waitForCondition(() -> surface.boundingBox().height > initialHeight + 80);
+    double normalHeight = surface.boundingBox().height;
+    ClearInsets initialClear = assertClearInWritingArea(field, clear);
+
+    fullscreen.click();
+    assertFullscreenPanel(surface);
+    assertThat(resize).isHidden();
+    assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
+    help.click();
+    Locator fieldHelp = browserPage.locator("vaadin-dialog.cosmos-editor-field-help[opened]");
+    assertThat(fieldHelp.locator(".admin-help-field-title")).isInViewport();
+    fieldHelp.locator("vaadin-button").last().click();
+    assertThat(fieldHelp).isHidden();
+    RichEditorInput.selectMode(field, true);
+    assertFullscreenPanel(surface);
+    assertThat(markdown).hasValue(Pattern.compile("\\|\\s*B\\s*\\|\\s*C\\s*\\|"));
+    assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
+    markdown.press("Alt+0");
+    assertThat(fieldHelp.locator(".cosmos-editor-help-keyboard")).isInViewport();
+    fieldHelp.locator("vaadin-button").last().click();
+    markdown.press("Escape");
+    assertThat(surface).not().hasAttribute("data-editor-fullscreen", "");
+    assertEquals(normalHeight, surface.boundingBox().height, 2);
+    assertThat(resize).isVisible();
+    assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
+    clear.click();
+    assertThat(markdown).hasValue("");
+    assertThat(clear).isHidden();
+
+    RichEditorInput.selectMode(field, false);
+    assertEquals(normalHeight, surface.boundingBox().height, 2);
+    assertThat(body).hasText("");
+    dragEditorGrip(resize, -320);
+    browserPage.waitForCondition(() -> surface.boundingBox().height < normalHeight - 50);
+    assertTrue(surface.boundingBox().height >= initialHeight - 2);
+    body.fill("Clear formatted text");
+    clear.click();
+    assertThat(body).hasText("");
+    assertThat(clear).isHidden();
+    assertThat(compose.root().locator(".cosmos-notification-compose-counter").nth(1))
+        .hasText("0 / 4000");
+    assertThat(compose.title()).hasValue("Resize fixture");
+    compose.assertSelectedRecipients(1);
+  }
+
+  private void dragEditorGrip(Locator grip, int verticalDistance) {
+    grip.scrollIntoViewIfNeeded();
+    BoundingBox bounds = grip.boundingBox();
+    double x = bounds.x + bounds.width / 2;
+    double y = bounds.y + bounds.height / 2;
+    browserPage.mouse().move(x, y);
+    browserPage.mouse().down();
+    browserPage.mouse().move(x, y + verticalDistance, new Mouse.MoveOptions().setSteps(10));
+    browserPage.mouse().up();
+  }
+
+  private void assertFullscreenPanel(Locator surface) {
+    assertThat(surface).hasAttribute("data-editor-fullscreen", "");
+    Locator panel = browserPage.locator("[data-editor-fullscreen-panel]");
+    BoundingBox panelBounds = panel.boundingBox();
+    BoundingBox editorBounds = surface.boundingBox();
+    assertEquals(panelBounds.x, editorBounds.x, 2);
+    assertEquals(panelBounds.x + panelBounds.width, editorBounds.x + editorBounds.width, 2);
+    BoundingBox header = browserPage.locator(".cosmos-frame-header:visible").first().boundingBox();
+    assertTrue(editorBounds.y >= header.y + header.height - 2);
+    assertThat(surface.locator("[data-mce-name='cosmosfullscreen']")).isInViewport();
+    assertThat(surface.locator(".cosmos-rich-editor-mode")).isInViewport();
+  }
+
+  private static ClearInsets assertClearInWritingArea(Locator field, Locator clear) {
+    assertThat(clear).isInViewport();
+    BoundingBox input = field.locator(".tox-edit-area").boundingBox();
+    BoundingBox action = clear.boundingBox();
+    double rightInset = input.x + input.width - action.x - action.width;
+    double topInset = action.y - input.y;
+    assertTrue(rightInset >= -1 && rightInset <= 35, "Lösch-X rechts in der Eingabe");
+    assertTrue(topInset >= -1 && topInset <= 35, "Lösch-X oben in der Eingabe");
+    return new ClearInsets(rightInset, topInset);
+  }
+
+  private static void assertClearNearSameCorner(ClearInsets expected, ClearInsets actual) {
+    assertEquals(expected.right(), actual.right(), 2);
+    assertEquals(expected.top(), actual.top(), 2);
+  }
+
+  private record ClearInsets(double right, double top) {}
 
   @Test
   @DisplayName("NOTIFY-01: Verfassen, Validierung und Vorschau am Smartphone")

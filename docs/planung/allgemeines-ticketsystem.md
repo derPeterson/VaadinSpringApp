@@ -161,8 +161,12 @@ Alle acht Änderungen sind umgesetzt und abgenommen.
 Status **Vom Benutzer im Browser abgenommen**. Die Sichtung umfasste Vollbild
 und den Wechsel zwischen den Schreibansichten an mehreren Beispielen. Die
 früheren DE- und EN-Läufe und die einzeln belegten Prüfschritte stehen im
-Prüfplan. Die vereinbarten dauerhaften [Browserfälle](../testbedarf.md#cosmos-editor)
-und die [JUnit-Ergänzungen](../testbedarf.md#junit-tests) stehen im Testbedarf.
+Prüfplan. Die drei dauerhaften Browserfälle der
+[`editor-regression`-Suite](../../browser-tests/README.md) liefen auf demselben
+Image mit je drei bestandenen Fällen in DE und EN. Die gezielten JUnit-Läufe
+für Formatierung, Mitteilungen und Tickets bestanden mit 221 und 128 Fällen.
+Bei der Prüfung wurden die Kopfzellen, verbundene Zellen, die Markdown-Ausgabe
+von Links mit Titel und das Tabellenraster am Smartphone korrigiert.
 
 **Ziel** ist ein gemeinsamer Cosmos-Editor mit einem Entwurf und zwei
 bearbeitbaren Ansichten. „Formatiert“ verwendet weiterhin HugeRTE. Beim

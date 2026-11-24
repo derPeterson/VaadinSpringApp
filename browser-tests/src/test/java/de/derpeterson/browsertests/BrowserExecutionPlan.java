@@ -97,6 +97,8 @@ final class BrowserExecutionPlan {
 
     if (suiteName.equals("inbox-pagination")) {
       discoveryRequestBuilder.filters(TagFilter.includeTags("inbox-pagination"));
+    } else if (suiteName.equals("editor-regression")) {
+      discoveryRequestBuilder.filters(TagFilter.includeTags("editor-regression"));
     } else if (suiteName.equals("aura-fields")) {
       discoveryRequestBuilder.filters(TagFilter.includeTags("aura-fields"));
     } else if (suiteName.equals("notification-variants")) {

@@ -56,6 +56,7 @@ class BrowserExecutionPlanTest {
         "notification-variants",
         "duration-custom-field",
         "inbox-pagination",
+        "editor-regression",
         "aura-fields",
         "avatar-group",
         "avatars",
@@ -159,6 +160,11 @@ class BrowserExecutionPlanTest {
                   "queueTabUrlsSurviveReloadAndRejectUnauthorizedAssistantAccess",
                   "queueTabsKeepDraftsAndSeparateGeneralSettingsFromSuperadminAssistants");
           case "inbox-pagination" -> Set.of("paginationPreviewLimitAndSentArchive");
+          case "editor-regression" ->
+              Set.of(
+                  "formattedNotificationSurvivesMarkdownReviewAndDelivery",
+                  "mobileRecoveryReplyRetainsItsFormattingAndTicketLink",
+                  "modesShareHeightFullscreenBoundsAndClearAction");
           case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
           case "avatar-group" -> Set.of("recipientAvatarGroupOpensSearchablePreviewWithoutSending");
           case "duration-custom-field" ->
@@ -304,7 +310,7 @@ class BrowserExecutionPlanTest {
       testCaseCount +=
           valueSource == null ? 1 : valueSource.ints().length + valueSource.booleans().length;
     }
-    assertEquals(5, testCaseCount);
+    assertEquals(7, testCaseCount);
     assertTrue(BrowserSuites.select("all").contains(NotificationInboxBrowserTest.class));
     assertEquals(2, BrowserSuites.select("notifications").size());
     assertFalse(BrowserExecutionPlan.classes("fast").contains(NotificationInboxBrowserTest.class));

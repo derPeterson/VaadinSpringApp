@@ -447,10 +447,23 @@ class TwoFactorFlowViewTest {
     assertFalse(messageInput.isInvalid());
     replyButton.click();
     assertTicketValidationMessage(messageProperties.getSupportInternalRequired());
-    messageInput.setValue("x".repeat(SupportTicketService.MESSAGE_LIMIT + 1));
+    int limit = SupportTicketService.MESSAGE_LIMIT;
+    String atLimit = "x".repeat(limit);
+    messageInput.setValue("<p><strong>" + atLimit + "</strong></p>");
+    assertEquals(limit, messageInput.textLength());
+    assertTrue(messageInput.hasValidText());
+    messageInput.setValue(atLimit + "x");
     replyButton.click();
-    assertTicketValidationMessage(
-        messageProperties.getSupportMessageTooLong(SupportTicketService.MESSAGE_LIMIT));
+    assertTicketValidationMessage(messageProperties.getSupportMessageTooLong(limit));
+
+    ReflectionTestUtils.invokeMethod(messageInput, "switchWritingMode", true);
+    ReflectionTestUtils.invokeMethod(messageInput, "updateMarkdownDraft", "**" + atLimit + "**");
+    assertEquals(limit, messageInput.textLength());
+    assertTrue(messageInput.hasValidText());
+    ReflectionTestUtils.invokeMethod(messageInput, "updateMarkdownDraft", "**" + atLimit + "x**");
+    assertEquals(limit + 1, messageInput.textLength());
+    replyButton.click();
+    assertTicketValidationMessage(messageProperties.getSupportMessageTooLong(limit));
     verify(ticketService, never())
         .replyWithFormattedText(
             any(), anyLong(), anyLong(), anyString(), anyBoolean(), anyBoolean());

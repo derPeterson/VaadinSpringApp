@@ -325,6 +325,8 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configureResize(ResizeDirection.VERTICALLY);
     editor.configure("plugins", "lists", "link", "table", "cosmoseditortools");
     editor.configure("table_grid", true);
+    // Kopfzeilen brauchen Kopfzellen, damit sie als Markdown-Tabelle darstellbar sind.
+    editor.configure("table_header_type", "sectionCells");
     editor.configure("table_resize_bars", false);
     editor.configure("object_resizing", false);
     editor.configure(

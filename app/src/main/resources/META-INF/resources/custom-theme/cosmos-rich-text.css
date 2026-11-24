@@ -880,6 +880,14 @@ body .tox.tox-hugerte-aux .tox-menu.tox-collection:has(.tox-insert-table-picker)
     padding: 0;
 }
 
+@media (max-width: 480px) {
+    body .tox.tox-hugerte-aux .tox-menu.tox-collection:has(.tox-insert-table-picker) {
+        /* HugeRTE setzt das Raster neben das Menü und kann es über den Bildschirmrand schieben. */
+        left: var(--cosmos-space-s) !important;
+        right: auto !important;
+    }
+}
+
 body .tox.tox-hugerte-aux .tox-collection__group:has(.tox-insert-table-picker) {
     padding: 0;
 }

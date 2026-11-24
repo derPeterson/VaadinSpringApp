@@ -25,6 +25,9 @@
   Wiederherstellungsanfragen. Pro Konto können mehrere allgemeine Tickets
   gleichzeitig offen sein. Der Ticketdienst prüft Eigentümer- und
   Administrationsrechte sowie die Ticketversion bei Änderungen.
+- Automatisierte Editor-Prüfungen decken den Wechsel zwischen Markdown und
+  formatierter Ansicht, Vollbild und den Versand ab. SonarQube analysiert
+  neben Java auch das eigene JavaScript und Cosmos-CSS.
 
 ### EN
 
@@ -48,6 +51,9 @@
   Each account can have multiple general tickets open at the same time.
   The ticket service checks owner and administrator permissions and verifies
   the ticket version before applying changes.
+- Automated editor checks cover switching between Markdown and formatted view,
+  full-screen editing, and delivery. SonarQube analyzes the application's
+  JavaScript and Cosmos CSS alongside Java.
 
 ## [0.3.0] - 2026-11-23
 

@@ -28,12 +28,21 @@ public final class BrowserActor implements AutoCloseable {
   }
 
   public BrowserActor(Browser testBrowser, String expectedInitialTitle) {
+    this(testBrowser, expectedInitialTitle, false);
+  }
+
+  public BrowserActor(Browser testBrowser, boolean touch) {
+    this(testBrowser, HOME_PAGE_TITLE, touch);
+  }
+
+  private BrowserActor(Browser testBrowser, String expectedInitialTitle, boolean touch) {
     UiTexts uiTexts = UiTexts.selected();
     browserContext =
         testBrowser.newContext(
             new Browser.NewContextOptions()
                 .setBaseURL(System.getProperty("browser.tests.baseUrl"))
-                .setViewportSize(1280, 900)
+                .setViewportSize(touch ? 390 : 1280, 900)
+                .setHasTouch(touch)
                 .setLocale(uiTexts.browserLocale())
                 .setTimezoneId("Europe/Berlin")
                 .setServiceWorkers(ServiceWorkerPolicy.BLOCK));

@@ -75,7 +75,7 @@ public final class RichTextContent {
               "td",
               "a")
           .addAttributes(":all", "class")
-          .addAttributes("a", "href")
+          .addAttributes("a", "href", "title")
           .addAttributes("th", "colspan", "rowspan")
           .addAttributes("td", "colspan", "rowspan")
           .addProtocols("a", "href", "https", "http", "mailto", "#")

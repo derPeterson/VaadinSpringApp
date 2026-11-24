@@ -53,6 +53,120 @@ import org.junit.jupiter.params.provider.CsvSource;
 @Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class TwoFactorBrowserTest extends BrowserFixture {
   @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-02: Ticketantwort am Smartphone in beiden Schreibansichten bearbeiten")
+  void mobileRecoveryReplyRetainsItsFormattingAndTicketLink() {
+    LoginPage administrator = new LoginPage(browserPage);
+    administrator.open();
+    administrator.signIn(
+        BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
+    new UserMenu(browserPage).selectTestLanguage();
+    String email = "editor-recovery-" + UUID.randomUUID() + "@example.test";
+    new AdminUsersPage(browserPage).createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
+
+    try (BrowserActor requester = new BrowserActor(testBrowser, true)) {
+      Page phone = requester.browserPage;
+      requester.login(email, BrowserTestAccounts.USER_PASSWORD);
+      phone.navigate("/account?section=security&tab=portal");
+      phone.locator("#account-two-factor-setup").tap();
+      phone.locator("#two-factor-password input").fill(BrowserTestAccounts.USER_PASSWORD);
+      phone.locator("#two-factor-submit").tap();
+      TwoFactorPage.enrollCurrent(phone, email);
+      assertThat(phone).hasURL(Pattern.compile(".*/account\\?section=security&tab=portal$"));
+      new UserMenu(phone).selectTestLanguage();
+      new UserMenu(phone).signOut();
+      new LoginPage(phone).signInFirstFactor(email, BrowserTestAccounts.USER_PASSWORD);
+      TwoFactorPage.openLoginHelp(phone);
+      phone.locator("#two-factor-help").tap();
+
+      Locator field = phone.locator("#support-reply");
+      Locator body = RichEditorInput.body(field);
+      body.fill("Synthetic recovery request");
+      UiActions.complete(phone, () -> phone.locator("#support-create").tap());
+      Locator ownTicket =
+          phone
+              .locator("#support-ticket-grid .support-user-ticket-button")
+              .filter(new Locator.FilterOptions().setHasText(Pattern.compile("#[0-9]+")));
+      assertThat(ownTicket).hasCount(1);
+      String ticketNumber = ownTicket.getByText(Pattern.compile("^#[0-9]+$")).innerText();
+      if (!"true".equals(ownTicket.getAttribute("aria-pressed"))) {
+        UiActions.complete(phone, ownTicket::tap);
+      }
+
+      writeMobileRecoveryReply(phone, field, body, ticketNumber);
+      assertThat(body.locator("a")).hasAttribute("href", "#ticket-" + ticketNumber.substring(1));
+      UiActions.complete(phone, () -> phone.locator("#support-add-reply").tap());
+
+      Locator message =
+          phone
+              .locator(".support-message-thread .support-message")
+              .filter(new Locator.FilterOptions().setHasText("Second line updated"));
+      assertThat(message.locator("ul li")).containsText("First point");
+      assertThat(message.locator("br")).hasCount(1);
+      assertThat(message).containsText("Reference");
+      assertThat(message.locator("a")).hasCount(0);
+      assertThat(message.locator("table td")).hasText("Touch cell");
+      assertThat(ownTicket).hasAttribute("aria-pressed", "true");
+
+      String adminTicketPath = "/admin?section=support&ticket=" + ticketNumber.substring(1);
+      browserPage.navigate(adminTicketPath);
+      Locator administrativeMessage =
+          browserPage
+              .locator(".support-message-thread .support-message")
+              .filter(new Locator.FilterOptions().setHasText("Second line updated"));
+      assertThat(administrativeMessage.locator("a")).hasText("Reference");
+      assertThat(administrativeMessage.locator("a")).hasAttribute("href", adminTicketPath);
+    }
+  }
+
+  private void writeMobileRecoveryReply(
+      Page phone, Locator field, Locator body, String ticketNumber) {
+    body.fill("First point");
+    RichEditorInput.toolbar(field, "bullist").tap();
+    body.press("End");
+    body.press("Shift+Enter");
+    body.pressSequentially("Second line");
+    body.press("Enter");
+    body.press("Enter");
+    RichEditorInput.toolbar(field, "link").tap();
+    Locator dialog = phone.locator(".tox-hugerte-aux .tox-dialog");
+    dialog.getByPlaceholder(uiTexts.getRichEditorLinkUrlPlaceholder()).fill(ticketNumber);
+    dialog.getByPlaceholder(uiTexts.getRichEditorLinkTextPlaceholder()).fill("Reference");
+    dialog.locator(".tox-dialog__footer .tox-button:not(.tox-button--secondary)").tap();
+    assertThat(body.locator("a")).hasText("Reference");
+    body.press("Control+End");
+    body.press("Enter");
+    RichEditorInput.toolbar(field, "table").tap();
+    RichEditorInput.menuItem(phone, "Table", "Tabelle").tap();
+    RichEditorInput.tableGridCell(field, 1, 1).tap();
+    Locator touchCell = body.locator("td");
+    touchCell.tap();
+    phone.keyboard().type("Touch cell");
+    assertThat(touchCell).hasText("Touch cell");
+
+    Locator fullscreen = RichEditorInput.toolbar(field, "cosmosfullscreen");
+    fullscreen.tap();
+    RichEditorInput.selectMode(field, true);
+    Locator markdown = RichEditorInput.markdown(field);
+    assertThat(markdown).isVisible();
+    String source = markdown.inputValue();
+    assertTrue(source.contains("[Reference](" + ticketNumber + ")"), source);
+    assertTrue(source.contains("<table>") && source.contains("Touch cell"), source);
+    assertThat(fullscreen).isInViewport();
+    RichEditorInput.toolbar(field, "cosmosformathelp").tap();
+    Locator help = phone.locator("vaadin-dialog.cosmos-editor-field-help[opened]");
+    assertThat(help.locator(".admin-help-field-title")).isInViewport();
+    help.locator("vaadin-button").last().tap();
+    assertThat(help).isHidden();
+    markdown.fill(source.replace("Second line", "Second line updated"));
+    RichEditorInput.selectMode(field, false);
+    assertThat(body.locator("ul li")).containsText("Second line updated");
+    fullscreen.tap();
+    assertThat(field.locator("[data-editor-fullscreen]")).hasCount(0);
+    assertThat(body.locator("table td")).hasText("Touch cell");
+  }
+
+  @Test
   @Tag("ticket-filters")
   @Tag("follow-up-regression")
   @Tag("ticket-browser-detail")
