@@ -339,8 +339,10 @@ nachtesten. Keine automatische große QA, Browserrunde oder Sonar-Bereinigung.
 „Nur die Commit-Message“ liefert einen Textvorschlag. „Gib mir eine Commit-Message“
 oder „Review mit Commit-Message“ umfasst den Review und die Message. Bei „Review
 und committe“ oder bereits erteilter Commit-Freigabe für dieses Paket wird der
-geprüfte Umfang auch committet. Die Rückmeldung im Chat nennt Änderungen,
-tatsächliche Prüfungen, offene Punkte sowie Message und gegebenenfalls Commit.
+geprüfte Umfang auch committet. Einschränkungen im aktuellen Auftrag haben Vorrang.
+Bei einem Commit des geprüften Indexstands bleiben ungestagte Änderungen erhalten.
+Die Rückmeldung im Chat nennt Änderungen, tatsächliche Prüfungen, offene Punkte
+sowie Message und gegebenenfalls Commit.
 
 ## Branch lokal mergen
 

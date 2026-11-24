@@ -110,3 +110,8 @@ den Ausgangsstand und die Gründe für die Überarbeitung.
 Abschlussprüfung: Alle acht Skill-Dateien, die lokalen Markdown-Verweise und
 beide neuen Quellcodebeispiele geprüft. Aufträge zu Review, Commit, Merge,
 Lesbarkeit, Wiederaufnahme und Release anhand der Anleitungen durchgegangen.
+
+Im Abschlussreview die Auftragsgrenzen und den Commit des geprüften Indexstands
+in `aenderungen-pruefen` präzisiert. Das Git-Verhalten mit teilweise gestagter
+Datei im isolierten Test-Repository bestätigt. In `stitch-entwurf` den Abgleich
+von Zielprojekt und Zielseite vor der Übergabe ergänzt.

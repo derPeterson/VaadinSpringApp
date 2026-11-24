@@ -14,8 +14,9 @@ description: "Den uncommittierten Stand von VaadinSpringApp vor einem Zwischenco
 | „Review und committe“ | Den Stand prüfen und den vereinbarten Umfang mit der deutschen Message committen. |
 
 Eine ausdrückliche Commit-Freigabe für das aktuelle Arbeitspaket gilt auch für
-seinen Review. Vorgaben wie „nur lesen“, „nur diese Dateien“ oder „keine weiteren
-Tests“ begrenzen den Auftrag. Offene oder bereits vorliegende Prüfnachweise benennen.
+seinen Review. Einschränkungen im aktuellen Auftrag haben Vorrang. „Nur die
+Commit-Message“, „nur lesen“, „nur diese Dateien“ und „keine weiteren Tests“
+begrenzen jeweils die Arbeit. Offene oder bereits vorliegende Prüfnachweise benennen.
 
 ## 1. Tatsächlichen Zwischenstand prüfen
 
@@ -92,12 +93,14 @@ Tests“ begrenzen den Auftrag. Offene oder bereits vorliegende Prüfnachweise b
 ## 4. Commit und Rückmeldung
 
 - Bei beauftragtem Commit zuerst vorhandene gestagte Änderungen mit dem Auftrag
-  abgleichen. Nur den geprüften Umfang stagen. Ist nur der Index beauftragt,
-  unstaged Änderungen derselben Datei unberührt lassen. Fremde Änderungen und
-  ihren Indexzustand erhalten. Falls der Commit fremde Änderungen mitnehmen würde,
-  das Hindernis vorab klären. Abschließend den vorgesehenen Commit-Diff und
-  `git diff --cached --check` prüfen, committen und
-  Commit sowie verbleibenden Arbeitsstand mit Git verifizieren.
+  abgleichen. Nur den geprüften Umfang stagen. Ist nur der Indexstand beauftragt,
+  ihn mit `git diff --cached` prüfen. Liegt der gesamte Index im Auftrag, für
+  den Commit keine Pfade übergeben. Ein Commit mit Pfadangaben kann den Inhalt
+  der Arbeitsdatei einschließlich ungestagter Änderungen übernehmen.
+- Fremde Änderungen und ihren Indexzustand erhalten. Falls der vorgesehene Commit
+  fremde Änderungen mitnehmen würde, das Hindernis vorab klären. Abschließend
+  den vorgesehenen Commit-Diff sowie `git diff --cached --check` prüfen.
+  Nach dem Commit das Ergebnis und den verbleibenden Arbeitsstand verifizieren.
 
 - Kurz erklären, was sich fachlich geändert hat, welche zusätzlichen Korrekturen
   dieser Review ergab und welche Prüfungen tatsächlich ausgeführt/vorhanden sind.

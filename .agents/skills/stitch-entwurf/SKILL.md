@@ -17,10 +17,12 @@ description: "Eine konkrete Vaadin-Seite als Ausgangspunkt für Google Stitch ve
 
 ## 2. Die Vorlage an Stitch übergeben
 
-- Verfügbare Werkzeuge, Canvas-Zugriff und Zielprojekt gemäß der
+- Verfügbare Werkzeuge und Canvas-Zugriff gemäß der
   [Stitch-Einrichtung](../../../docs/codex-skills.md#stitch-für-entwürfe) prüfen.
   Bei fehlendem Zugriff die unabhängige Vorbereitung fortsetzen. Einen nötigen
   Wechsel zur Webseitensteuerung begründen und vorher abstimmen.
+- Vor Upload, Generierung oder Bearbeitung das Zielprojekt und gegebenenfalls
+  die Zielseite mit dem Auftrag abgleichen.
 - Vor dem Upload auch versteckte Inhalte, Tooltips, Formularwerte und Links
   auf sensible Daten prüfen. Der Stitch-Auftrag umfasst die Übermittlung
   synthetischer Gestaltungsdaten. Echte Konto- und Konfigurationsdaten auslassen.
