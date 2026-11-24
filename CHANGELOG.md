@@ -11,8 +11,11 @@
   unter dem Profilbild.
 - In der Benutzerverwaltung lässt sich der genaue Zeitpunkt der letzten Aktivität per Klick oder Tipp anzeigen. <!-- audience: admin -->
 - Mailtest und Dashboard zeigen den Status der SMTP-Prüfung direkt an. <!-- audience: admin -->
+- Für Wiederherstellungsanfragen und Antworten gibt es einen Editor mit
+  Formatierungen, Listen, Links und Zitaten. Das Info-Symbol öffnet die Feldhilfe.
 - Beim Verfassen einer Mitteilung öffnet sich die geprüfte Vorschau über die volle Breite. <!-- audience: admin -->
-  Über „Zurück“ bleibt der Entwurf erhalten.
+  Mitteilungen lassen sich formatieren. Empfänger können direkt in der Vorschau
+  geprüft werden, und über „Zurück“ bleibt der Entwurf erhalten.
 
 ### EN
 
@@ -23,8 +26,11 @@
   profile picture.
 - In user management, clicking or tapping the last activity shows its exact date and time. <!-- audience: admin -->
 - Mail Test and the dashboard show the SMTP check status directly. <!-- audience: admin -->
+- The editor for recovery requests and replies supports formatting, lists, links,
+  and quotes. The info icon opens the formatting help.
 - When composing an announcement, the reviewed preview opens at full width. <!-- audience: admin -->
-  Selecting “Back” returns to the existing draft.
+  Announcements support text formatting. You can review recipients directly in
+  the preview and select “Back” to return to the existing draft.
 
 ## [0.3.0] - 2026-11-23
 

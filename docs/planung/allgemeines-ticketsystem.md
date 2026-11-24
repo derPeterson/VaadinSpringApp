@@ -5,7 +5,10 @@ Die Umsetzung beginnt auf Basis von `0.3.1-SNAPSHOT` im Branch
 2FA-Wiederherstellung bleibt erhalten.
 
 Abgeschlossene Arbeitspakete reviewen, passend prüfen und mit einer
-aussagekräftigen deutschen Nachricht committen.
+aussagekräftigen deutschen Nachricht einzeln committen. Beim Markdown-Editor
+abgrenzbare Änderungen an Rahmen und Bedienung, Konvertierung und Abschluss
+als Zwischenstände sichern. Temporäre Playwright-Dateien und ihre Helfer für
+die Entwicklungsprüfung lokal halten.
 
 ## Stand des Nachtauftrags
 
@@ -31,21 +34,26 @@ aussagekräftigen deutschen Nachricht committen.
 - [x] In der **Tooltip-Bestandsaufnahme** 49 Stellen bewertet und für drei
   Empfehlungen Smartphone-Screenshots mit Entwürfen erstellt.
 
-## Gemeinsame Sichtung und Folgearbeiten
+## Offene Abnahmen und Folgearbeiten
 
-- [ ] Bedienung und Gestaltung des **Cosmos-Editors** gemeinsam abnehmen,
-  insbesondere Werkzeugleiste und Eingabefelder des Linkdialogs auf dem Smartphone.
-- [ ] Entwurf mit grauen Werkzeug-Icons und blauem Hover-/Aktivzustand sichten.
-  Die beiden Werkzeugreihen bleiben wie in Variante B angeordnet.
+- [ ] **Allgemeine Tickets sichten.** Mehrere offene Tickets und die
+  Zugriffsrechte für Eigentümer und Administration gemeinsam durchgehen.
+
+Die weitere Editor-Arbeit steht im
+[Sammelticket für den Markdown-Modus](#sammelticket-für-den-markdown-modus).
+
+## Umgesetzte Editor- und Tooltip-Anpassungen
+
+- [x] Den formatierten Editor auf den Formularen abgenommen, einschließlich
+  Linkdialog, Feldhilfe, Kurzschreibweisen und zusätzlicher Werkzeuge.
+- [x] Entwurf mit grauen Werkzeug-Icons und blauem Hover-/Aktivzustand
+  gesichtet und zur Umsetzung freigegeben. Die beiden Werkzeugreihen folgen
+  Variante B.
 - [x] Werkzeugfarben umgesetzt. Das Info-Symbol rechts oben öffnet die
   Formatierungshilfe mit Beispielen und Tastenkürzeln auf DE und EN.
 - [x] Links mit eigener Beschriftung lassen sich mit `[Text](#10001)` oder
   `[Text](https://example.org)` eingeben. Die Feldhilfe erklärt Linkdialog und
   Ticketkurzform `[#10001]`.
-- [ ] Feldhilfe, Kurzschreibweisen und die zusätzlichen Editorwerkzeuge gemeinsam
-  auf den bestehenden Formularen sichten.
-- [ ] Den bearbeitbaren Markdown-Modus in der Editor-Fußleiste und das Einfügen
-  vollständiger Codeblöcke gemeinsam sichten.
 - [x] Zitatblöcke über die Werkzeugleiste und `>` mit Leerzeichen ergänzt. Zitate
   bleiben in der Vorschau und im gespeicherten Text formatiert.
 - [x] Die Tastaturhilfe steht am Ende der Formatierungshilfe und wird mit
@@ -86,11 +94,10 @@ aussagekräftigen deutschen Nachricht committen.
   Mitteilungsnachricht steht ein Platzhalter.
   [Stitch-Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
 - [x] Der Mitteilungsentwurf und die geprüfte Vorschau nutzen beide die volle
-  Breite. Über „Weiter bearbeiten“ bleibt der Entwurf erhalten.
+  Breite. Über „Zurück“ bleibt der Entwurf erhalten.
 - [x] Den Wechsel zwischen Entwurf und Vorschau gesichtet und abgenommen.
-- [ ] Entwurfs- und Vorschauansicht nach den weiteren Rückmeldungen anpassen.
-- [ ] Mehrere offene **allgemeine Tickets** und die zugehörigen Zugriffsrechte
-  gemeinsam durchgehen.
+- [x] Die weiteren Rückmeldungen zu Entwurf und Vorschau umgesetzt. Die
+  einzelnen Änderungen und Abnahmen stehen im Sammelticket darunter.
 - [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation
   bei Überlauf in die zentrierte Ansicht. Auf Desktop, Tablet und Smartphone
   abgenommen.
@@ -107,12 +114,9 @@ aussagekräftigen deutschen Nachricht committen.
 - [x] Die SMTP-Anzeige in Mailtest und Dashboard ist abgenommen.
   Automatisierte Nachprüfung siehe [Testbedarf](../testbedarf.md).
 
-Die Empfehlungen gemeinsam anhand der Screenshots sichten. Freigegebene
-Änderungen mit Vorher-Nachher-Bildern prüfen.
+## Abgenommenes Sammelticket „Editor und Mitteilungen“
 
-## Sammelticket: Editor und Mitteilungen
-
-Die Punkte sind umgesetzt. Die Abnahmen stehen bei den jeweiligen Punkten.
+Alle acht Änderungen sind umgesetzt und abgenommen.
 
 1. **Lösch-X im Linkdialog.** URL, Anzeigetext und Titel zeigen bei Inhalt ein X
    im Cosmos-Stil. Das X leert nur das zugehörige Feld. **Abgenommen.**
@@ -133,18 +137,20 @@ Die Punkte sind umgesetzt. Die Abnahmen stehen bei den jeweiligen Punkten.
    übrige Breite für den letzten Namen. Beim
    Ausschalten erscheint die manuelle Auswahl wieder. Die Rollenauswahl bei der
    Benutzeranlage und -bearbeitung nutzt dieselbe Darstellung und Bedienung.
+   **Abgenommen.**
 5. **Runder Editorrahmen.** Der Aura-Hintergrund hinter HugeRTE ist transparent.
    Der sichtbare Rahmen und der Fokusrahmen verwenden den Radius der Cosmos-Eingabefelder.
    Das Lösch-X sitzt oben rechts in der Schreibfläche an der Position der normalen Textarea.
+   **Abgenommen.**
 6. **Rückaktion in der Vorschau.** Der vorhandene Pfeil und „Zurück“ (EN „Back“)
    führen zum erhaltenen Entwurf. **Abgenommen.**
 7. **Empfänger und Prüfhinweis in der Vorschau zusammenführen.** Umgesetzt im
    Inhaltsbereich direkt unter der Nachricht. Links stehen Empfängerzahl und
    Hinweis zum Prüfen der Empfänger vor dem Senden, rechts die klickbare Avatargruppe. Auf
    Smartphones stehen Text und Avatare untereinander. Die Fußzeile enthält
-   die beiden Aktionen. Die HTML-Skizze zeigt diese Anordnung.
+   die beiden Aktionen. Die HTML-Skizze zeigt diese Anordnung. **Abgenommen.**
 8. **Zähler der Versandhistorie.** Auf Smartphones passt das Badge seine Breite
-   an den Text an und steht rechtsbündig unter der Kopfzeile.
+   an den Text an und steht rechtsbündig unter der Kopfzeile. **Abgenommen.**
 
 ## Sammelticket für den Markdown-Modus
 
@@ -174,11 +180,32 @@ erhalten.
    Feldhilfe sowie Maximieren oder Verkleinern. Weitere Werkzeuge sind dort
    optional. Das Lösch-X sitzt bei vorhandenem Inhalt oben rechts in der
    Schreibfläche. Kopf- und Fußleiste bleiben auch im Vollbild benutzbar.
+5. **Hover-Farbe der Schreibfläche.** Aktuell hellt die Fußleiste zusammen
+   mit der Schreibfläche auf. Die Hover-Farbe soll nur auf der Schreibfläche
+   erscheinen. Kopf- und Fußleiste behalten beim Überfahren ihren Hintergrund.
 
 ### Entwicklung mit temporären Playwright-Tests
 
 Die [Playwright-Checkliste für den Editor](editor-markdown-pruefplan.md) enthält
 die Reihenfolge, Eingaben und erwarteten Ergebnisse jedes Prüfschritts. Dort den
-Fortschritt bis zur Abnahme festhalten. Die Checkliste beschreibt auch, wann die
-temporären Fälle entfernt werden und welcher Ablauf anschließend in den
-zentralen Testbedarf kommt.
+Fortschritt bis zur Abnahme festhalten. Die Checkliste legt die Kennzeichnung
+und Entfernung der temporären Fälle fest und beschreibt die Auswahl weniger
+repräsentativer Abläufe für den zentralen Testbedarf.
+
+## Bedingter Folgeauftrag „Bilder im Editor“
+
+Wenn der Markdown-Auftrag am Morgen fertig ist und bis dahin keine neue
+Rückmeldung vorliegt, zuerst den Umfang und Aufwand konkretisieren und einen
+Umsetzungsplan schreiben. Danach die Bildfunktion als eigenes Arbeitspaket
+umsetzen, prüfen und getrennt vom Markdown-Editor committen.
+
+Als Einstieg einen lokalen Upload von PNG und JPEG mit Alternativtext prüfen.
+HugeRTE bietet eine Bildaktion, der vorhandene Avatar-Upload liefert ein
+Beispiel für serverseitige Dateiprüfung und begrenzte Uploadentwürfe. Bilder
+im Editor brauchen eine eigene Zuordnung zum Entwurf und später zur Mitteilung
+oder Ticketnachricht. Die Anwendung muss sie nach denselben Zugriffsregeln
+ausliefern wie die zugehörige Nachricht. Das Verhalten beim Entfernen eines
+Bildes, beim Verwerfen eines Entwurfs und beim Löschen der Nachricht gehört
+zum Plan. Bildverweise und Alternativtext müssen beim Wechsel zwischen
+„Formatiert“ und „Markdown“ erhalten bleiben. Die Vorschau und die gesendete
+Nachricht sollen das Bild auch auf schmalen Bildschirmen lesbar anzeigen.

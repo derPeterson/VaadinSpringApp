@@ -15,6 +15,11 @@ nur die Schreibfläche innerhalb des Rahmens.
   mit dem konfigurierten Ablageort und einem Headless-Browser verwenden.
   Die [Browser-Testanleitung](../../browser-tests/README.md) gilt auch für
   temporäre Fälle. DE und EN am selben Stand der Anwendung prüfen.
+- Entwicklungstests und ihre eigenen Helfer beim Anlegen separat halten und
+  im Dateikopf mit „Temporärer Editor-Prüffall – nach dem Nachtest entfernen“
+  kennzeichnen. Die Dateien und etwaige Runner-Einträge im Plan vermerken
+  und über eine gezielte lokale Auswahl ausführen. Schritt 93 prüft ihre
+  vollständige Entfernung.
 - Jeden Schritt mit der angegebenen Eingabe und beobachtbarem Soll aufbauen.
   Einzelfälle beginnen mit einem leeren Entwurf. Kombinationsfälle bauen
   jeweils auf dem angegebenen Schritt auf. Für separat wiederholbare Fälle
@@ -112,6 +117,13 @@ nur die Schreibfläche innerhalb des Rahmens.
 - [ ] **17 · Feldhilfe vom Kopf aus.** In beiden Modi normal und maximiert per
   Klick oder Tipp öffnen. Das Seitenpanel beginnt oben. Über X und
   „Schließen“ jeweils zur gewählten Ansicht und zum Entwurf zurückkehren.
+- [ ] **17a · Hover auf die Schreibfläche begrenzen.** In „Formatiert“ und
+  „Markdown“ normal und maximiert den Mauszeiger nacheinander über die
+  Schreibfläche, auf die Fußleiste, auf die Kopfzeile und aus dem Editor
+  bewegen. Die sichtbaren Hintergrundfarben mit dem Ruhezustand vergleichen.
+  Nur die Schreibfläche hellt beim Überfahren auf und kehrt beim Verlassen
+  zur Grundfarbe zurück. Kopf- und Fußleiste behalten durchgehend ihre
+  Grundfarbe. Der aktive Modus-Tab bleibt an seiner blauen Schrift erkennbar.
 
 ## 18–26 · Text, Absätze und Grenzen
 
@@ -388,15 +400,22 @@ normal und maximiert durchgehen.
   fehlerhafte Schritte am jeweiligen Häkchen dokumentieren. Erst bei
   erfolgreichem Nachtest weiter zur Bereinigung.
 - [ ] **93 · Temporäre Playwright-Fälle entfernen.** Nur die für diese Arbeit
-  angelegten Testdateien und Testhelfer nach dem erfolgreichen Nachtest
-  entfernen. Im Git-Diff prüfen, dass davon nichts in die Testsuite gelangt.
-- [ ] **94 · Einen dauerhaften Testbedarf vormerken.** Den bestehenden
-  [Editor-Eintrag im Testbedarf](../testbedarf.md#browser-tests) um einen
-  zusammenhängenden Browserablauf ergänzen. Ein gemischter Entwurf wird
-  formatiert begonnen, in Markdown bearbeitet, im Vollbild weitergeführt,
-  verkleinert und in Vorschau oder Verlauf kontrolliert. Die Erwartungen an
-  Formatierung, Struktur, Entwurf und erreichbare Bedienelemente in diesem
-  einen Fall festhalten.
+  angelegten Testdateien, Helfer und Runner-Einträge nach dem erfolgreichen
+  Nachtest entfernen. Den endgültigen Stand anhand der markierten Dateien
+  und des Git-Diffs auf temporäre Testreste prüfen.
+- [ ] **94 · Dauerhafte Browserabdeckung auswählen.** Nach dem Nachtest mit
+  der vorhandenen Abdeckung abgleichen und im
+  [Editor-Eintrag im Testbedarf](../testbedarf.md#browser-tests) wenige
+  repräsentative Abläufe vormerken. Richtwert sind drei Fälle. Bestehende
+  Fälle bei passender Abdeckung bevorzugt erweitern.
+  - **Einfach.** Einen kurzen Satz formatieren, den erwarteten Markdown-Text
+    prüfen, dort ändern und die Änderung nach dem Rückwechsel kontrollieren.
+  - **Mittel.** Eine Ticketantwort mit Link, Liste und Umbruch in beiden
+    Ansichten bearbeiten. Auf schmalem Bildschirm Feldhilfe und Moduswechsel
+    im Vollbild prüfen. Die Antwort senden und im Verlauf kontrollieren.
+  - **Umfassend.** Eine Mitteilung mit Tabelle, Zitat, Link und Codeblock
+    beginnen, in Markdown bearbeiten, im Vollbild weiterführen und wieder
+    verkleinern. In der Vorschau Struktur, Inhalt und Linkziele prüfen.
 - [ ] **95 · Zur Abnahme übergeben.** Ergebnisse, überprüfte Breiten,
   verbleibende technische Grenzen und relevante Belege im aktiven Plan
   kurz festhalten. Bei einer Unterbrechung den nächsten offenen Schritt
