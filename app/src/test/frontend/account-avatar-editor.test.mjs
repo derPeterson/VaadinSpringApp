@@ -40,6 +40,7 @@ function editor() {
   element.setAttribute('data-draft-id','first-draft');
   element.setAttribute('data-mode','INITIALS');
   element.setAttribute('data-error-image','image-error');
+  element.setAttribute('data-max-upload', String(5 * 1024 * 1024));
   element.isConnected = true;
   element.connectedCallback();
   return element;
@@ -64,6 +65,15 @@ test('upload binds crop to the server image revision and clamps movements', asyn
   element.elements.zoom.value='2';dispatch(element.elements.zoom,'input',{});
   assert.equal(element.getCrop().zoom,2);
   element.resetDraft();element.disconnectedCallback();
+});
+test('the client honours the upload limit supplied with the form', async () => {
+  const element = editor();
+  element.setAttribute('data-max-upload', '4');
+  element.setAttribute('data-error-size', 'size-error');
+  await upload(element, 'too-large');
+  assert.equal(element.getCrop().imageId, null);
+  assert.equal(element.elements.error.textContent, 'size-error');
+  element.disconnectedCallback();
 });
 test('late upload completion after cancel cannot replace the next dialog draft', async () => {
   const element=editor();const selected=file();let aborted=0;
