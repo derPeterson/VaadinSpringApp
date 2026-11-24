@@ -227,9 +227,26 @@ Fortschritt bis zur Abnahme festhalten. Die Checkliste legt die Kennzeichnung
 und Entfernung der temporären Fälle fest und beschreibt die Auswahl weniger
 repräsentativer Abläufe für den zentralen Testbedarf.
 
-## Folgeauftrag „Bilder im Editor“
+## Sonar-Vorbereitung für Release 0.4.0
 
-Der [Umsetzungsplan für Bilder im Editor](bilder-im-editor.md) beschreibt die
-erste Ausbaustufe, Rechte, Speicherlebensdauer, Prüffälle und Aufwand.
-Nach Abschluss der laufenden Umsetzung folgt „Bilder im Editor“ als eigenes
-Vorhaben. Die Priorität steht im [TODO](../../TODO.md#nächste-umsetzung).
+- [ ] **Vor dem Merge den Analyseumfang erweitern.** Das eigene JavaScript
+  unter `app/src/main/frontend` und das Cosmos-CSS unter
+  `app/src/main/resources/META-INF/resources/custom-theme` in den bestehenden
+  Sonar-Scan aufnehmen. Die Konfigurationsänderung separat prüfen und
+  committen. Der Maven-Reactor behält seine Java-Module, die bestehende
+  JaCoCo-Coverage und die bisherigen CSS-Prüfungen. Generierte Dateien,
+  Bundles und Abhängigkeiten bleiben außerhalb des Analyseumfangs.
+
+Nach dem lokalen Merge auf sauberem `main` den ersten Sonar-Lauf mit dem
+erweiterten Umfang ausführen. In der Analyse konkrete JavaScript- und
+CSS-Dateien nachweisen. Berechtigte Findings aus JavaScript und CSS zusammen
+mit den übrigen Findings beheben und erneut scannen. Ein grünes Quality Gate
+und möglichst null offene Findings sind das Ziel. Für den Tag muss der
+abschließende Sonar-Nachweis dieselbe Revision wie die große Testrunde des
+[Release-Kandidaten](../releases.md#qa-freigabe) verwenden.
+
+## Folgeauftrag „Editor und Cosmos-Folgearbeiten“
+
+Der [gemeinsame Folgeplan](editor-und-cosmos-folgearbeiten.md) bündelt die
+fünf Punkte für die nächste Sichtung. Der detaillierte Bildplan ist dort
+als erstes Arbeitspaket verlinkt.

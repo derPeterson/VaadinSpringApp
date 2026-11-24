@@ -6,8 +6,8 @@
 
 ## Nächste Umsetzung
 
-- [ ] [Bilder im Editor](docs/planung/bilder-im-editor.md) nach Abschluss der
-  laufenden Umsetzung als eigenes Vorhaben starten.
+- [ ] [Editor und Cosmos-Folgearbeiten](docs/planung/editor-und-cosmos-folgearbeiten.md)
+  nach Abschluss der laufenden Umsetzung gemeinsam sichten.
 
 ## Zurückgestellte Planungen
 

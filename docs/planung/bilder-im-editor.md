@@ -1,7 +1,7 @@
 # Bilder im Editor
 
-[Nächste separate Umsetzung](../../TODO.md#nächste-umsetzung) nach Abschluss des
-allgemeinen Ticketsystems. Stand **Vorgemerkt, Umsetzung und Abnahme offen**.
+Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
+Stand **Vorgemerkt, Umsetzung und Abnahme offen**.
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Erste Ausbaustufe
