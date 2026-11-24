@@ -35,6 +35,9 @@ public final class RichTextMarkdown {
       FlexmarkHtmlConverter.builder(
               new MutableDataSet()
                   .set(FlexmarkHtmlConverter.SETEXT_HEADINGS, false)
+                  // Auch wenn Ticketnummer und Linktext übereinstimmen, bleibt das Sprungziel
+                  // erhalten.
+                  .set(FlexmarkHtmlConverter.EXTRACT_AUTO_LINKS, false)
                   .set(FlexmarkHtmlConverter.TYPOGRAPHIC_QUOTES, false)
                   .set(FlexmarkHtmlConverter.TYPOGRAPHIC_SMARTS, false))
           .build();

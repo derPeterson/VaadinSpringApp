@@ -63,6 +63,19 @@ class RichTextMarkdownTest {
   }
 
   @Test
+  void exportsTicketAndWebLinksWithTheirOwnDestinationAsTheLinkText() {
+    String html =
+        "<p><a href=\"#ticket-10001\">#10001</a> weiter und "
+            + "<a href=\"https://example.org\">https://example.org</a></p>";
+
+    String markdown = RichTextMarkdown.toMarkdown(html);
+
+    assertEquals(
+        "[#10001](#10001) weiter und [https://example.org](https://example.org)", markdown);
+    assertEquals(html, RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
+  }
+
+  @Test
   void keepsTicketLinksAndCodeAndAppliesTheExistingHtmlSafelist() {
     String markdown =
         "[Ticket](#10001)\n\n```java\nif (left < right) {\n  run();   \n}\n```\n\n~~Alt~~";
