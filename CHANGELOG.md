@@ -11,11 +11,20 @@
   unter dem Profilbild.
 - In der Benutzerverwaltung lässt sich der genaue Zeitpunkt der letzten Aktivität per Klick oder Tipp anzeigen. <!-- audience: admin -->
 - Mailtest und Dashboard zeigen den Status der SMTP-Prüfung direkt an. <!-- audience: admin -->
-- Für Wiederherstellungsanfragen und Antworten gibt es einen Editor mit
-  Formatierungen, Listen, Links und Zitaten. Das Info-Symbol öffnet die Feldhilfe.
+- In Wiederherstellungsanfragen und Ticketantworten lässt sich
+  derselbe Entwurf formatiert oder als Markdown bearbeiten. Die Feldhilfe
+  erklärt Formatierungen, Tabellen, Links und Tastenkürzel.
 - Beim Verfassen einer Mitteilung öffnet sich die geprüfte Vorschau über die volle Breite. <!-- audience: admin -->
-  Mitteilungen lassen sich formatieren. Empfänger können direkt in der Vorschau
-  geprüft werden, und über „Zurück“ bleibt der Entwurf erhalten.
+  Der Entwurf lässt sich formatiert oder als Markdown bearbeiten.
+  Empfänger können direkt in der Vorschau geprüft werden. Über „Zurück“
+  bleibt der Entwurf erhalten.
+
+#### Technische Änderungen
+
+- Das Backend verwaltet allgemeine Supporttickets zusätzlich zu
+  Wiederherstellungsanfragen. Pro Konto können mehrere allgemeine Tickets
+  gleichzeitig offen sein. Der Ticketdienst prüft Eigentümer- und
+  Administrationsrechte sowie die Ticketversion bei Änderungen.
 
 ### EN
 
@@ -26,11 +35,19 @@
   profile picture.
 - In user management, clicking or tapping the last activity shows its exact date and time. <!-- audience: admin -->
 - Mail Test and the dashboard show the SMTP check status directly. <!-- audience: admin -->
-- The editor for recovery requests and replies supports formatting, lists, links,
-  and quotes. The info icon opens the formatting help.
+- Recovery requests and ticket replies can be edited in
+  formatted view or Markdown using the same draft. Field help explains
+  formatting, tables, links, and keyboard shortcuts.
 - When composing an announcement, the reviewed preview opens at full width. <!-- audience: admin -->
-  Announcements support text formatting. You can review recipients directly in
-  the preview and select “Back” to return to the existing draft.
+  You can edit the draft in formatted view or Markdown, review recipients
+  directly in the preview, and select “Back” to return to the existing draft.
+
+#### Technical changes
+
+- The backend supports general support tickets alongside recovery requests.
+  Each account can have multiple general tickets open at the same time.
+  The ticket service checks owner and administrator permissions and verifies
+  the ticket version before applying changes.
 
 ## [0.3.0] - 2026-11-23
 

@@ -1,12 +1,18 @@
 # Playwright-Prüfplan für den Editor
 
 Teil des [Sammeltickets für den Markdown-Modus](allgemeines-ticketsystem.md#sammelticket-für-den-markdown-modus).
-**Stand** · Haupt- und Nachläufe bestanden, temporäre Prüffälle entfernt.
-**Nächster offener Schritt** · 09, gezogene Höhe nach Verkleinern direkt
-aus „Formatiert“. Die offenen Kästchen zeigen die übrigen Einzelprüfungen.
+**Stand** · Der Benutzer hat den Editor im Browser abgenommen und Vollbild
+und Moduswechsel an seinen Beispielen erfolgreich geprüft.
 
-Der vollständige Editor-Prüfsatz hat in Deutsch und Englisch jeweils 28 von
-28 Fällen bestanden. Beide Läufe nutzten dasselbe Anwendungsimage von
+**Automatisierte Einzelprüfungen** · Der Plan unterscheidet Prüfschritte und
+ausführbare Playwright-Fälle. Ein Fall kann mehrere Prüfschritte abdecken.
+Offene Kästchen kennzeichnen fehlende oder nur teilweise belegte
+Einzelprüfungen. Der erste offene Schritt ist 09. Die drei dauerhaften
+[Browserfälle](../testbedarf.md#cosmos-editor) und die
+[JUnit-Ergänzungen](../testbedarf.md#junit-tests) stehen im Testbedarf.
+
+Im damaligen Hauptlauf haben auf Deutsch und Englisch jeweils 28 von
+28 ausgeführten Fällen bestanden. Beide Läufe nutzten dasselbe Anwendungsimage von
 `9e348158`. Die Berichtskennungen lauten `2026-11-24T04-17-34_UTC__9e348158__cb3d658f`
 und `2026-11-24T04-28-53_UTC__9e348158__b6a8bded`.
 Im Admin-Vorgangsdetail blieben Feldhilfe und Modusleiste im Vollbild
@@ -461,18 +467,10 @@ normal und maximiert durchgehen.
   Nachtest entfernen. Den endgültigen Stand anhand der markierten Dateien
   und des Git-Diffs auf temporäre Testreste prüfen.
 - [x] **94 · Dauerhafte Browserabdeckung auswählen.** Nach dem Nachtest mit
-  der vorhandenen Abdeckung abgleichen und im
-  [Editor-Eintrag im Testbedarf](../testbedarf.md#browser-tests) wenige
-  repräsentative Abläufe vormerken. Richtwert sind drei Fälle. Bestehende
-  Fälle bei passender Abdeckung bevorzugt erweitern.
-  - **Einfach.** Einen kurzen Satz formatieren, den erwarteten Markdown-Text
-    prüfen, dort ändern und die Änderung nach dem Rückwechsel kontrollieren.
-  - **Mittel.** Eine Ticketantwort mit Link, Liste und Umbruch in beiden
-    Ansichten bearbeiten. Auf schmalem Bildschirm Feldhilfe und Moduswechsel
-    im Vollbild prüfen. Die Antwort senden und im Verlauf kontrollieren.
-  - **Umfassend.** Eine Mitteilung mit Tabelle, Zitat, Link und Codeblock
-    beginnen, in Markdown bearbeiten, im Vollbild weiterführen und wieder
-    verkleinern. In der Vorschau Struktur, Inhalt und Linkziele prüfen.
+  der vorhandenen Abdeckung abgeglichen. Vereinbart sind eine Mitteilung
+  am Desktop, eine Ticketantwort am Smartphone und ein eigener Fall für
+  Ziehhöhe, Vollbild und Lösch-X. Die Abläufe und Erwartungen stehen im
+  [Editor-Eintrag im Testbedarf](../testbedarf.md#cosmos-editor).
 - [x] **95 · Zur Abnahme übergeben.** Ergebnisse, überprüfte Breiten,
   verbleibende technische Grenzen und relevante Belege im aktiven Plan
   kurz festhalten. Bei einer Unterbrechung den nächsten offenen Schritt

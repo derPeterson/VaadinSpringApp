@@ -16,8 +16,8 @@ die Entwicklungsprüfung lokal halten.
   in DE und EN sowie Sonar abgeschlossen. `main` steht auf `0.3.1-SNAPSHOT`.
   Ergebnisse im [Prüfstand](../status.md).
 - [x] Den **Cosmos-Hintergrund** untersucht. Die Animationen liefen in frischen
-  Chrome- und Edge-Profilen. Die offene Diagnose für das persönliche Profil
-  steht in [BUGS.md](../../BUGS.md).
+  Chrome- und Edge-Profilen. Im persönlichen Profil waren sie nach einem
+  Chrome-Neustart wieder sichtbar. Der Benutzer hat den Fehlerpunkt geschlossen.
 - [x] Im **Backend für allgemeine Tickets** mehrere offene Tickets pro Konto
   sowie Anlegen, Lesen, Antworten und Schließen mit Eigentümer- und Adminrechten
   umgesetzt. Gezielte JUnit-Tests bestanden. Die spätere Oberfläche steht im
@@ -34,10 +34,12 @@ die Entwicklungsprüfung lokal halten.
 - [x] In der **Tooltip-Bestandsaufnahme** 49 Stellen bewertet und für drei
   Empfehlungen Smartphone-Screenshots mit Entwürfen erstellt.
 
-## Offene Abnahmen und Folgearbeiten
+## Abnahme des Ticket-Backends
 
-- [ ] **Allgemeine Tickets sichten.** Mehrere offene Tickets und die
-  Zugriffsrechte für Eigentümer und Administration gemeinsam durchgehen.
+- [x] **Backend für allgemeine Tickets abgenommen.** Der Benutzer hat den
+  Stand gesichtet. Alle 29 JUnit-Tests des Ticketdienstes bestanden.
+  Die Tests decken mehrere offene Tickets, Zugriffsrechte und Statuswechsel
+  sowie konkurrierende Übernahmen, veraltete Änderungen und Rollbacks ab.
 
 Die weitere Editor-Arbeit steht im
 [Sammelticket für den Markdown-Modus](#sammelticket-für-den-markdown-modus).
@@ -99,7 +101,7 @@ Die weitere Editor-Arbeit steht im
   einzelnen Änderungen und Abnahmen stehen im Sammelticket darunter.
 - [x] Der Details-Schalter gesendeter Mitteilungen verwendet denselben
   rahmenlosen Button wie der Anmeldeblock der Benutzerverwaltung.
-  Die Sichtprüfung steht aus.
+  Der Benutzer hat ihn im Browser gesichtet und abgenommen.
 - [x] Bei **Punkt 7** wechseln die Kontodaten in Profilmenü und Seitennavigation
   bei Überlauf in die zentrierte Ansicht. Auf Desktop, Tablet und Smartphone
   abgenommen.
@@ -156,8 +158,11 @@ Alle acht Änderungen sind umgesetzt und abgenommen.
 
 ## Sammelticket für den Markdown-Modus
 
-Status **Umgesetzt, mit offenen Nachprüfungen aus der Sichtung**. Die Ergebnisse
-der bisherigen DE- und EN-Läufe und die offenen Einzelprüfungen stehen im Prüfplan.
+Status **Vom Benutzer im Browser abgenommen**. Die Sichtung umfasste Vollbild
+und den Wechsel zwischen den Schreibansichten an mehreren Beispielen. Die
+früheren DE- und EN-Läufe und die einzeln belegten Prüfschritte stehen im
+Prüfplan. Die vereinbarten dauerhaften [Browserfälle](../testbedarf.md#cosmos-editor)
+und die [JUnit-Ergänzungen](../testbedarf.md#junit-tests) stehen im Testbedarf.
 
 **Ziel** ist ein gemeinsamer Cosmos-Editor mit einem Entwurf und zwei
 bearbeitbaren Ansichten. „Formatiert“ verwendet weiterhin HugeRTE. Beim
@@ -192,7 +197,7 @@ erhalten.
    Die festen Werkzeugleisten markieren Hover und aktive Formatierungen
    zusätzlich mit der dezenten Cosmos-Hintergrundfläche.
    Menüeinträge und der Kopfzellenwechsel sind im JavaScript-Test geprüft.
-   [Sichtprüfung und Browser-Nachtest](../testbedarf.md#browser-tests) stehen aus.
+   Der [automatisierte Browser-Nachtest](../testbedarf.md#browser-tests) steht aus.
 3. **Gemeinsame Fußleiste.** Beide Modi zeigen links „Formatiert“ und
    „Markdown“ mit Trennlinie und blauem Aktivzustand. Die manuell
    eingestellte Höhe und die Position des Ziehgriffs bleiben erhalten.
@@ -206,8 +211,8 @@ erhalten.
    und die Serviceleiste freilassen. Die Geometrie ist im JavaScript-Test
    abgedeckt. Der gemeinsame Rahmen schließt im Vollbild an allen Ecken.
    „Vollbildmodus verlassen“ zeigt das Verkleinern-Symbol aus dem Ticketsystem.
-   Der Ziehgriff bleibt im Vollbild ausgeblendet. Die Sichtprüfung von Rahmen
-   und Symbol steht aus.
+   Der Ziehgriff bleibt im Vollbild ausgeblendet. Der Benutzer hat das Vollbild
+   im Browser erfolgreich geprüft.
 5. **Hover-Farbe der Schreibfläche.** Beim Überfahren hellt die
    Schreibfläche auf. Kopf- und Fußleiste behalten ihren Hintergrund.
 6. **Vorschau.** Ein Moduswechsel mit unverändertem Entwurf erhält die

@@ -153,6 +153,6 @@ Browserzustände würden die hier geprüften fachlichen Abläufe wiederholen.
 
 ## Offene Nachweise
 
-Der [Testbedarf](testbedarf.md) enthält derzeit keine offenen automatisierten Prüfungen.
+Offene automatisierte Prüfungen stehen im [Testbedarf](testbedarf.md).
 Reale Anbieter, echter SMTP-Versand und menschliche Sonderprüfungen
 stehen im [manuellen Katalog](manual-tests/README.md).
