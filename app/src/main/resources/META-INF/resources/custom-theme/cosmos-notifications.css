@@ -938,6 +938,7 @@ vaadin-app-layout.cosmos-reference-admin
 .cosmos-notification-sent-avatar-group {
     --cosmos-avatar-size: var(--cosmos-icon-size-l);
     width: calc(3 * var(--cosmos-avatar-size) - 2 * var(--vaadin-avatar-group-overlap));
+    margin-inline-start: var(--cosmos-space-xs);
 }
 
 :is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group) vaadin-avatar {
@@ -954,6 +955,11 @@ vaadin-app-layout.cosmos-reference-admin
     font-family: inherit;
     font-size: calc(100px * (var(--cosmos-avatar-size) / 3) / (var(--cosmos-avatar-size) - 4px));
     font-weight: var(--cosmos-font-weight-semibold);
+}
+
+/* Die Schriftgröße bezieht sich auf die 100 Einheiten der nativen Avatar-SVG. */
+.cosmos-notification-sent-avatar-group > vaadin-avatar[slot="overflow"]::part(abbr) {
+    font-size: calc(100px * var(--cosmos-font-size-xs) / (var(--cosmos-avatar-size) - 4px));
 }
 
 /* Ein gemeinsamer Einstieg; Namen-Tooltips bleiben an den nativen Avataren. */
@@ -1263,11 +1269,22 @@ vaadin-app-layout.cosmos-reference-admin
 
 .cosmos-notification-sent-meta {
     flex-wrap: wrap;
-    gap: var(--cosmos-space-s);
+    gap: var(--cosmos-space-xs);
     overflow-wrap: anywhere;
     margin-top: var(--cosmos-space-xs);
     color: var(--cosmos-text-secondary-color);
     font-size: var(--cosmos-font-size-xs);
+}
+
+.cosmos-notification-sent-timestamp {
+    white-space: nowrap;
+}
+
+.cosmos-notification-sent-recipients {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cosmos-space-xs);
+    max-width: 100%;
 }
 
 .cosmos-notification-sent-actions {

@@ -65,6 +65,10 @@ import de.derpeterson.app.ui.components.NotificationRecipientPopover;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.FormatStyle;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -80,6 +84,13 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private static final String COSMOS_PANEL_META_CLASS = "cosmos-panel-meta";
   private static final String ARIA_HIDDEN = "aria-hidden";
   private static final String DATA_STATE = "data-state";
+  private static final String METADATA_SEPARATOR = "·";
+  private static final DateTimeFormatter SENT_TIMESTAMP_FORMATTER =
+      new DateTimeFormatterBuilder()
+          .appendLocalized(FormatStyle.SHORT, null)
+          .appendLiteral(" " + METADATA_SEPARATOR + " ")
+          .appendLocalized(null, FormatStyle.SHORT)
+          .toFormatter();
 
   private final transient MessageProperties messageProperties;
   private final transient UserNotificationService userNotificationService;
@@ -896,8 +907,11 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationTitleH3.addClassName("cosmos-notification-sent-title");
     Span notificationTimestamp =
         new Span(
-            UserNotificationTexts.formatNotificationTimestamp(
-                sentNotification.createdAt(), UI.getCurrent().getLocale()));
+            SENT_TIMESTAMP_FORMATTER
+                .withLocale(UI.getCurrent().getLocale())
+                .withZone(ZoneId.systemDefault())
+                .format(sentNotification.createdAt()));
+    notificationTimestamp.addClassName("cosmos-notification-sent-timestamp");
     HorizontalLayout notificationMetadataLayout = new HorizontalLayout(notificationTimestamp);
     notificationMetadataLayout.setPadding(false);
     notificationMetadataLayout.setSpacing(false);
@@ -958,6 +972,11 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       return;
     }
 
+    Span separator = new Span(METADATA_SEPARATOR);
+    separator.getElement().setAttribute(ARIA_HIDDEN, "true");
+    Span recipientMetadata = new Span(separator);
+    recipientMetadata.addClassName("cosmos-notification-sent-recipients");
+
     Component trigger;
     if (recipients.isEmpty()) {
       Button recipientCountButton =
@@ -967,6 +986,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       recipientCountButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
       trigger = recipientCountButton;
     } else {
+      recipientMetadata.add(new Span(messageProperties.getNotificationsRecipients()));
       AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(recipients, 3);
       recipientAvatarGroup.addClassName("cosmos-notification-sent-avatar-group");
       trigger = recipientAvatarGroup;
@@ -977,7 +997,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     NotificationRecipientPopover recipientPopover =
         new NotificationRecipientPopover(
             trigger, recipients, sentNotification.recipientCount(), id, messageProperties);
-    metadata.add(trigger, recipientPopover);
+    recipientMetadata.add(trigger);
+    metadata.add(recipientMetadata, recipientPopover);
   }
 
   public void refreshTexts() {

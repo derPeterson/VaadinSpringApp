@@ -2617,6 +2617,28 @@ class UserNotificationsUiTest {
     NotificationRecipientPopover secondPopover = recipientPopovers.getLast();
     assertNotEquals(firstPopover.getId(), secondPopover.getId());
     AvatarGroup avatarGroup = assertInstanceOf(AvatarGroup.class, firstPopover.getTarget());
+    Span recipientMetadata = assertInstanceOf(Span.class, avatarGroup.getParent().orElseThrow());
+    List<Span> recipientMetadataTexts =
+        recipientMetadata
+            .getChildren()
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .toList();
+    assertEquals(
+        List.of("·", messageProperties.getNotificationsRecipients()),
+        recipientMetadataTexts.stream().map(Span::getText).toList());
+    assertEquals(
+        "true", recipientMetadataTexts.getFirst().getElement().getAttribute("aria-hidden"));
+    assertTrue(
+        firstPopover
+            .getParent()
+            .orElseThrow()
+            .getChildren()
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .anyMatch(span ->
+                span.hasClassName("cosmos-notification-sent-timestamp")
+                    && span.getText().contains(" · ")));
 
     activateRecipientPopoverTrigger(avatarGroup.getElement());
     assertTrue(firstPopover.isOpened());

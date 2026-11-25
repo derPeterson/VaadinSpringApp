@@ -26,16 +26,23 @@ durch einen Dialog ersetzt.
 
 ## 3. Empfängerliste gesendeter Benachrichtigungen
 
-Stand **Umgesetzt, gemeinsame Sichtung offen**. Die JUnit-Prüfungen
-decken den wiederverwendeten Suchdialog auf Deutsch und Englisch, die
-Zuordnung je Mitteilung und den Umgang mit umbenannten, gelöschten und
-fremden Konten ab. Der [Browser-Nachtest](../testbedarf.md#browser-tests)
+Stand **Funktion und übrige Gestaltung abgenommen**. Für die manuelle
+Abnahme bleibt die Schriftgröße des `+N`-Zählers am Desktop offen.
+Die JUnit-Prüfungen decken die Metadaten und den wiederverwendeten Suchdialog
+auf Deutsch und Englisch, die Zuordnung je Mitteilung und den Umgang mit
+umbenannten, gelöschten und fremden Konten ab. Die gezielte UI-Testsuite
+bestand mit 188 Fällen. Der [automatisierte Browser-Nachtest](../testbedarf.md#browser-tests)
 steht aus.
 
 - In „Eigene gesendete Benachrichtigungen“ die bisherige Empfängerzahl
   durch eine kompakte Avatargruppe mit zwei oder drei Avataren und
   bei Bedarf `+N` ersetzen. Die gesamte Gruppe per Klick, Tipp oder
   Tastatur öffnen können.
+- In der Versandzeile Datum, Uhrzeit und Empfänger mit Mittelpunkten trennen.
+  Ein kleiner Abstand trennt die sekundäre Beschriftung „Empfänger“ von
+  der Avatargruppe. Der
+  Überlaufzähler übernimmt Farben, Rahmen und Schriftgewicht der Vorschau.
+  Die Zahl ist bei unveränderter Avatargröße größer gesetzt.
 - Die Empfängerliste aus der Vorschau wiederverwenden. Sie zeigt die
   ursprüngliche Gesamtzahl und bietet eine Suche nach Name und E-Mail.
   Der Zugriff folgt den bestehenden Rechten für die eigene Versandhistorie.
