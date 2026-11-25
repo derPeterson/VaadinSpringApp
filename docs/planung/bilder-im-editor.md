@@ -14,6 +14,204 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
 
+### Nächste Wünsche aus der Sichtung
+
+#### 1. Bildanhang öffnen
+
+**Variante C ausgewählt, Umsetzung für später vorgemerkt.** In der Großansicht
+berührt das Bild derzeit den Dialogrand. Rund um das Bild soll ein sichtbarer
+Abstand bleiben.
+Hoch- und Querformat sollen auch auf schmalen Bildschirmen vollständig
+und unverzerrt sichtbar sein.
+
+- **A · Klassischer Dialog.** Kopf- und Fußzeile mit gleichmäßigem
+  Innenabstand um das Bild. [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=c2f46ca959194a49b804a36247af3ef5)
+- **B · Kompakter Dialog.** Titel und Schließen-Icon in einer Kopfzeile,
+  Bild mit Innenabstand, keine Fußzeile. [Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=d31ca749ebf44427b2603b937d6e1eb7)
+- **C · Lightbox (ausgewählt).** Das Bild steht mit transparenten Bereichen
+  direkt vor der abgedunkelten Anwendung. Kopf- und Fußzeile entfallen.
+  Oben rechts außerhalb des Motivs steht ein ovaler Cosmos-Button mit dem
+  vorhandenen Schließen-Icon, der Beschriftung „Schließen“ und einem dezenten
+  blauen Glow wie im Stitch-Entwurf. Escape und ein
+  Tipp oder Klick neben dem Bild schließen die Ansicht. [Entwurf C](https://stitch.google.com/projects/8558999063336259907?node-id=28e6be2cfdc44365b0d779d8bc6f27d5)
+
+Das Bild selbst bleibt zum Betrachten und für mögliche Zoomgesten frei
+von einer Schließen-Aktion.
+Die Großansicht kann weiterhin den modalen Vaadin-Dialog mit
+Tastaturbedienung und Fokusrückgabe nutzen.
+
+#### 2. Bild und Datei löschen
+
+**Für später vorgemerkt.** Die Bestätigungsdialoge „Bild löschen“ und
+„Datei löschen“ an „Benutzer löschen“ in der Benutzerverwaltung angleichen.
+
+- **Datei löschen.** Dateisymbol, Dateiname und Metadaten in ein kompaktes
+  Panel unter dem Erklärungstext setzen. Abstände, Oberfläche und Rahmen
+  orientieren sich an der Benutzerkarte in der Referenz.
+- **Bild löschen.** Im gleichen Panel links eine kleine Miniatur neben
+  Dateiname und Metadaten zeigen. Die Miniatur in Breite und Höhe begrenzen
+  und das Seitenverhältnis erhalten. Sie bleibt vollständig im Panel und
+  überdeckt den Erklärungstext und den Footer nicht. Auch größere Fotos
+  und quadratische Logos dürfen den Dialog nicht strecken oder eine
+  Scrollleiste auslösen.
+- **Footer.** Den Bestätigungsbutton „Löschen“ in beiden Dialogen an den
+  Löschbutton aus „Benutzer löschen“ anpassen.
+
+#### 3. Ablagefläche, Upload-Fortschritt und Editorhöhe
+
+**Upload B und Editor A ausgewählt, Umsetzung für später vorgemerkt.** Die
+Vorlagen stammen aus der isolierten Benachrichtigungsansicht. Für den
+Vergleich zeigt der Browserabzug mehr Schreibfläche und alle drei
+Dateizeilen gleichzeitig.
+
+- **Ablage und Upload.** Text in der Ablagefläche mittig ausrichten. Eine
+  sichtbare Aktion „Dateien auswählen“ wie beim Profilbild anbieten.
+  Drag-and-drop und Dateiauswahl erlauben weitere Dateien während eines
+  laufenden Uploads, solange Platz im Anhangslimit ist. Die Warteschlange
+  arbeitet die Dateien nacheinander ab. Für die Gestaltung zeigen, welche
+  Datei gerade hochlädt, welche wartet und wo weitere Dateien abgelegt
+  werden können. Den Fortschrittsbalken passend zur Ablage gestalten.
+- **Editor und Anhangsliste.** Die Referenz zeigt formatierten Beispieltext
+  und drei Anhänge. Auf Desktop rund zehn bis zwölf sichtbare Textzeilen
+  und auf dem Smartphone rund sechs Zeilen vorsehen.
+- **Listenhöhe (entschieden).** Bis zu drei Anhänge vollständig ohne
+  Scrollleiste zeigen. Die Dateiliste wird ab dem vierten Anhang scrollbar.
+  Desktop und Smartphone prüfen, insbesondere umgebrochene Metadaten und
+  Aktionen. Die Zahl drei beschreibt die sichtbare Listenhöhe.
+
+**Ablage und Upload in Stitch**
+
+- **A · Gemeinsames Panel.** Zentrierte Dateiauswahl, Fortschritt und Warteschlange
+  in einer zusammenhängenden Fläche. [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=93eed73d96304328b4120dd58e4d22f0)
+- **B · Ablage über der Warteschlange (ausgewählt).** Die gestrichelte Ablage erinnert an
+  den Profilbild-Upload. Übertragungen und vorhandene Anhänge sind getrennt
+  erkennbar. [Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=5e6ee18f62c34d709c703913cf8f8ec0)
+- **C · Ablage neben der Warteschlange.** Beide Bereiche stehen auf breiten
+  Ansichten nebeneinander. [Entwurf C](https://stitch.google.com/projects/8558999063336259907?node-id=8bec1a17735a4ef48baedd3446c65a6e)
+
+Die Beschriftung und das Aussehen der Dateiauswahl orientieren sich am
+Profilbild. Dateiformate, Limits und Fortschrittswerte in den Entwürfen
+sind Beispieldaten.
+
+**Editor und Anhangsliste in Stitch**
+
+- **A · Untereinander (ausgewählt).** Der Editor nutzt die ganze Breite.
+  Die Ablage aus Upload B und die Dateiliste stehen darunter.
+  [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=cf0c770a41c343ef8bb2a4c0e317d45b)
+- **B · Ablage neben der Dateiliste.** Der Editor bleibt auf ganzer Breite.
+  Unter ihm stehen Ablage und Anhänge auf breiten Bildschirmen nebeneinander.
+  [Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=0cf662aa43044370b1d67e6e6a014d08)
+- **C · Anhänge neben dem Editor.** Die rechte Spalte hält die Dateien auf
+  Desktop in Sichtweite, beansprucht aber Platz von der Schreibfläche.
+  [Entwurf C](https://stitch.google.com/projects/8558999063336259907?node-id=c74b9539d540416a8096852c973a62d5)
+
+Die volle Schreibbreite und die vertraute Reihenfolge passen auch auf
+schmale Ansichten. Die kompakte Dateiliste und die Cosmos-Buttons bleiben
+die Vorlage.
+
+#### 4. Drei-Punkte-Menü der Anhänge
+
+**Menü B mit bestehenden Cosmos-Farben ausgewählt, Umsetzung für später
+vorgemerkt.** Als Vorlage diente das geöffnete Aktionsmenü der Bildzeile
+aus der Browseransicht.
+Die Dateizeile bleibt optisch ruhig. Das Menü hebt sich mit einer
+eigenständigen Oberfläche, dezentem Schatten und klaren Innenabständen
+ab. Als Menüeinträge erscheinen die vorhandenen Aktionen zum Verlinken,
+Bearbeiten der Beschreibung, Herunterladen und Löschen. Die Löschaktion
+bleibt rot und öffnet den Bestätigungsdialog.
+
+- **A · Flaches Menü.** Kompakte, rahmenlose Aktionen und ein dezenter
+  Trenner über „Bild löschen“. Der Entwurf betont die gesamte Dateizeile.
+  [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=035691dd4478449ab91dd78be89bcf10)
+- **B · Kontrastreiches Menü (ausgewählt).** Die Menüfläche ist heller als
+  die Liste. Der Auslöser ist deutlich markiert. Eine dezente Trennlinie
+  setzt die rote Löschaktion von den flachen, rahmenlosen Einträgen ab.
+  [Entwurf B](https://stitch.google.com/projects/8558999063336259907?node-id=7e4ef348e469469c99d206171c3b611a)
+- **C · Menü mit Dateiname.** Über den Aktionen stehen Dateiname und
+  Dateigröße. Das Menü braucht dafür mehr Platz.
+  [Entwurf C](https://stitch.google.com/projects/8558999063336259907?node-id=d4600cc1a3c04d87986e02ca7a33ec14)
+
+Die Variante verwendet die bestehenden Cosmos-Flächen und Akzentfarben.
+Der deckende Blau-Grau-Ton, aus dem sich die Dialogkopfzeile ableitet,
+eignet sich als hellere Menüfläche. Der vorhandene Overlay-Schatten
+trennt sie von der Dateiliste. Die Gestaltung gilt für das Anhangsmenü,
+das derzeit die Popover-Klasse der Benachrichtigungen teilt.
+
+#### 5. Rückgängig und Wiederholen
+
+**Für später vorgemerkt.** In „Formatiert“ richtet sich jeder der beiden
+Buttons nach dem jeweiligen Verlauf des Editors. Ohne passenden Schritt
+ist der Button tatsächlich deaktiviert und ebenso deutlich gedämpft wie
+die deaktivierten Werkzeuge in „Markdown“. Sobald eine Aktion möglich
+ist, erhält der Button wieder den normalen Cosmos-Stil für bedienbare
+Werkzeuge. Leeren Verlauf, die erste Änderung, Rückgängig, Wiederholen
+und eine neue Änderung nach Rückgängig bei der Sichtung durchspielen.
+
+#### 6. Anhänge im maximierten Benachrichtigungseditor
+
+**Entschieden, Umsetzung für später vorgemerkt.** Der Editorrahmen belegt
+derzeit beim Maximieren die sichtbare Innenfläche des Panels und überdeckt
+dabei die darunterliegende Anhangssektion. In der Benachrichtigung bilden
+der Editor und die vorhandene aufklappbare Anhangssektion künftig gemeinsam
+die vergrößerte Arbeitsfläche.
+Die Schreibfläche nimmt den verfügbaren Platz ein. Unter „Formatiert“ und
+„Markdown“ bleibt die Aufklappzeile „Anhänge“ samt Zähler erreichbar.
+Ausgeklappt stehen Dateiauswahl, Ablage, Warteschlange und Dateiliste am
+gewohnten Ort zur Verfügung. Auf kurzen Displays bei Bedarf die
+Arbeitsfläche scrollen lassen, damit Schreibfläche und Anhänge erreichbar
+bleiben. Die Bedienung in beiden Ansichten prüfen, einschließlich eines
+Einfügevorgangs aus der Liste und der Rückkehr zur vorherigen Editorgröße.
+
+#### 7. Markdown-Werkzeuge in der oberen Leiste
+
+**Umfang entschieden, Umsetzung für später vorgemerkt.** In „Markdown“
+alle vorhandenen Werkzeuge anbieten, deren Ergebnis sich im unterstützten
+Markdown ausdrücken lässt. Die Werkzeuge verwenden die Symbole und
+Positionen aus „Formatiert“ und bearbeiten den Quelltext in CodeMirror.
+
+- **Zeichenformate.** Fett, Kursiv, Durchgestrichen und Monospace umschließen
+  markierten Text mit den jeweiligen Markdown-Zeichen. Ohne Auswahl setzen
+  sie beide Begrenzungen und platzieren den Cursor dazwischen. Bei Fett
+  entsteht zum Beispiel `**Text**` oder `****` mit dem Cursor in der Mitte.
+- **Absatzformate.** Absatz, Überschriften der Ebenen 1 bis 6, Aufzählung,
+  nummerierte Liste und Blockzitat an den betroffenen Zeilen anwenden.
+- **Links und Codeblöcke.** Markdown-Vorlagen für Web- und Ticketlinks sowie
+  Codeblöcke einfügen. Eine Auswahl dient als Linktext oder Codeinhalt.
+- **Tabelle.** Als Einstieg eine Vorlage mit zwei Spalten, Kopfzeile,
+  Trennzeile und einer Datenzeile einfügen. Der Cursor landet in der ersten
+  Kopfzelle. Zeilen und Spalten einfacher Markdown-Tabellen bearbeiten,
+  soweit die Tabelle dabei in Markdown ausdrückbar bleibt.
+- **Bearbeitung.** Rückgängig und Wiederholen an den Markdown-Verlauf
+  anbinden. „Formatierung entfernen“ entfernt erkannte Markdown-Zeichen
+  aus der Auswahl und erhält wörtlich gemeinte Zeichen.
+
+Die in der Feldhilfe als „HTML in Markdown“ gekennzeichneten Fälle gehören
+in die formatierte Ansicht. Dazu zählen Unterstreichen, Absatz- und
+Überschriftenausrichtung sowie Tabellen ohne Kopfzeile oder mit verbundenen
+Zellen. Die Feldhilfe bei der späteren Umsetzung an den erweiterten Umfang
+der Markdown-Werkzeuge anpassen.
+
+Die Bedienung mit und ohne Textmarkierung sowie per Tastatur prüfen.
+Jeder Werkzeugeinsatz lässt sich in „Markdown“ als ein Schritt rückgängig
+machen. Beim Wechsel zu „Formatiert“ erscheint die entsprechende Formatierung.
+
+#### 8. Browser-Erkundung nach den Folgearbeiten
+
+**Nach der Umsetzung vorgemerkt.** Die isolierte Anwendung mit Testdaten
+eigenständig im Browser bedienen, bis der Benutzer sich zurückmeldet.
+Zuerst die seit der [Vormittagserkundung](editor-anhang-browser-erkundung.md#fortsetzung-am-vormittag)
+geänderten Bereiche und die umgesetzten Punkte dieser Sammelliste prüfen.
+Editoransichten, Vollbild, Anhänge, Upload und echte Schreibabläufe frei
+kombinieren. Weitere Abläufe ausprobieren, wenn sich beim Bedienen ein
+Anhaltspunkt ergibt.
+
+Beginn und Ende mit Zeitzone sowie die Zahl der geprüften Abläufe,
+bestätigten Fehler und erfolgreichen Nachprüfungen festhalten. Die Prüfung
+erfolgt durch direkte Bedienung im Browser. Aus reproduzierbaren Funden
+bei Bedarf später gezielte automatisierte Fälle ableiten. Der
+[Testbedarf](../testbedarf.md#nachtest-nach-der-editorerkundung) dokumentiert
+offene Prüfszenarien und verweist auf vorhandene Fälle.
+
 ### Vorabaufgabe – Anhangsliste im Editor nach Variante B
 
 **Gestaltung abgenommen, umgesetzt.** Die kompakte Dateiliste aus
