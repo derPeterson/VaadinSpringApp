@@ -20,6 +20,7 @@ import org.vaadin.hugerte.HugeRte;
 import org.vaadin.hugerte.Language;
 import org.vaadin.hugerte.ResizeDirection;
 import org.vaadin.hugerte.ValueChangeMode;
+import tools.jackson.databind.JsonNode;
 
 /** Vaadin-Feld für formatierten Benutzereingabetext mit austauschbarer Sprache. */
 @StyleSheet("custom-theme/cosmos-rich-text.css")
@@ -30,6 +31,9 @@ import org.vaadin.hugerte.ValueChangeMode;
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
   private static final int DEFAULT_EDITOR_HEIGHT = 240;
+  private static final String SELECTED_MODE = "event.detail.value";
+  private static final String MODE_TRANSFER =
+      "window.CosmosMessageImages.recordModeTransfer(element, event.detail.value)";
 
   private record EditorTexts(String language, String label, String prompt)
       implements Serializable {}
@@ -73,11 +77,16 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     });
     writingModeTabs.addClassName("cosmos-rich-editor-mode");
     writingModeTabs.setVisible(false);
-    writingModeTabs.addSelectedChangeListener(event -> {
-      if (event.isFromClient()) {
-        switchWritingMode(event.getSelectedTab() == markdownModeTab);
-      }
-    });
+    writingModeTabs
+        .getElement()
+        .addEventListener(
+            "selected-changed",
+            event ->
+                selectWritingMode(
+                    event.getEventData().path(SELECTED_MODE).asInt(-1),
+                    event.getEventData().path(MODE_TRANSFER)))
+        .addEventData(SELECTED_MODE)
+        .addEventData(MODE_TRANSFER);
     markdownSurface.addClassName("cosmos-rich-editor-markdown-surface");
     markdownSource.addValueChangeListener(event -> {
       if (event.isFromClient() && markdownDraft != null) {
@@ -248,9 +257,49 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     updateClearDraftButton();
   }
 
-  private void switchWritingMode(boolean selectMarkdown) {
-    if (selectMarkdown == (markdownDraft != null)) {
+  private void selectWritingMode(int selectedIndex, JsonNode transfer) {
+    if (selectedIndex != 0 && selectedIndex != 1) {
       return;
+    }
+    boolean selectMarkdown = selectedIndex == 1;
+    boolean switched = switchWritingMode(selectMarkdown);
+    if (transfer.isArray()
+        && transfer.size() == 3
+        && transfer.get(0).isString()
+        && transfer.get(2).isBoolean()) {
+      boolean fromMarkdown = transfer.get(2).asBoolean();
+      boolean accepted = selectMarkdown == (markdownDraft != null);
+      boolean remap = accepted && (switched || fromMarkdown != selectMarkdown);
+      String marked = transfer.get(1).isString() ? transfer.get(1).asString() : null;
+      String converted =
+          remap && marked != null ? convertMarkedDraft(marked, fromMarkdown, selectMarkdown) : null;
+      getElement()
+          .executeJs(
+              "window.CosmosMessageImages.finishModeTransfer(this, $0, $1, $2)",
+              transfer.get(0).asString(),
+              remap,
+              converted);
+    }
+  }
+
+  private static String convertMarkedDraft(
+      String markedDraft, boolean fromMarkdown, boolean toMarkdown) {
+    // Der markierte Inhalt wird nur zum Übertragen der Positionen verwendet.
+    try {
+      if (fromMarkdown == toMarkdown) {
+        return toMarkdown ? markedDraft : RichTextContent.parse(markedDraft).html();
+      }
+      return toMarkdown
+          ? RichTextMarkdown.toMarkdown(markedDraft)
+          : RichTextMarkdown.fromMarkdown(markedDraft);
+    } catch (IllegalArgumentException _) {
+      return null;
+    }
+  }
+
+  private boolean switchWritingMode(boolean selectMarkdown) {
+    if (selectMarkdown == (markdownDraft != null)) {
+      return false;
     }
     if (selectMarkdown) {
       try {
@@ -259,12 +308,12 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         setErrorMessage(messageProperties.getRichEditorMarkdownTooLong());
         setInvalid(true);
         writingModeTabs.setSelectedTab(formattedModeTab);
-        return;
+        return false;
       }
     } else {
       if (markdownSource.isInvalid()) {
         writingModeTabs.setSelectedTab(markdownModeTab);
-        return;
+        return false;
       }
       awaitingFormattedDraftSync = true;
       editor.setValue(markdownDraft.renderedHtml());
@@ -275,6 +324,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         .setAttribute("data-editor-mode", selectMarkdown ? "markdown" : "formatted");
     updateClearDraftButton();
     focus();
+    return true;
   }
 
   private void loadMarkdownDraft(String html) {

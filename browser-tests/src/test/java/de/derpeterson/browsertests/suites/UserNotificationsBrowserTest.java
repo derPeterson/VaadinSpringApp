@@ -50,6 +50,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.zip.ZipOutputStream;
 import javax.imageio.ImageIO;
@@ -554,72 +555,108 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
   @Test
   @Tag("editor-regression")
-  @DisplayName("EDITOR-06: Verzögertes Zwischenablagebild behält Einfügeort und Schreibcursor")
+  @DisplayName(
+      "EDITOR-06: Verzögerter Bild-Upload behält Einfügeort und Schreibcursor beim Wechsel")
   void delayedClipboardImagePreservesItsPositionAndTheCurrentCaret() throws IOException {
     admin();
+    String image = Base64.getEncoder().encodeToString(attachmentImage(0xff715da8).buffer);
+
+    verifyDelayedClipboardImage(image, false, false);
+    verifyDelayedClipboardImage(image, true, true);
+    verifyDelayedClipboardImage(image, false, true);
+    verifyDelayedClipboardImage(image, true, false);
+  }
+
+  private void verifyDelayedClipboardImage(String image, boolean fromMarkdown, boolean toMarkdown) {
     NotificationComposePage compose = new NotificationComposePage(browserPage);
     compose.open();
     Locator editorField = compose.root().locator("#admin-notifications-body");
-    String image = Base64.getEncoder().encodeToString(attachmentImage(0xff715da8).buffer);
+    RichEditorInput.selectMode(editorField, true);
+    Locator markdown = RichEditorInput.markdown(editorField);
+    markdown.fill("First paragraph\n\nInsert image here\n\nKeep writing here");
+    Locator formatted = RichEditorInput.body(editorField);
+    Locator pasteInput = fromMarkdown ? markdown : formatted;
+    if (fromMarkdown) {
+      markdown.press("Control+Home");
+      markdown.press("ArrowDown");
+      markdown.press("ArrowDown");
+    } else {
+      RichEditorInput.selectMode(editorField, false);
+      formatted.locator("p").nth(1).click();
+    }
+    pasteInput.press("End");
+    Locator writingInput = toMarkdown ? markdown : formatted;
+    int expectedImages = fromMarkdown == toMarkdown ? 1 : 2;
+    pasteImageWhileWritingElsewhere(
+        pasteInput,
+        image,
+        expectedImages,
+        () -> {
+          if (fromMarkdown != toMarkdown) {
+            RichEditorInput.selectMode(editorField, toMarkdown);
+            if (toMarkdown) {
+              RichEditorInput.selectMode(editorField, false);
+              RichEditorInput.selectMode(editorField, true);
+            }
+          }
+          return writingInput;
+        });
 
-    for (boolean markdownMode : List.of(false, true)) {
-      RichEditorInput.selectMode(editorField, true);
-      Locator markdownInput = RichEditorInput.markdown(editorField);
-      markdownInput.fill("First paragraph\n\nInsert image here\n\nKeep writing here");
-      Locator activeInput;
-      if (markdownMode) {
-        activeInput = markdownInput;
-        activeInput.press("Control+Home");
-        activeInput.press("ArrowDown");
-        activeInput.press("ArrowDown");
-      } else {
-        RichEditorInput.selectMode(editorField, false);
-        activeInput = RichEditorInput.body(editorField);
-        activeInput.locator("p").nth(1).click();
-      }
-      activeInput.press("End");
-      pasteImageWhileWritingElsewhere(activeInput, image);
-
-      if (markdownMode) {
-        browserPage.waitForCondition(
-            () -> RichEditorInput.markdownValue(editorField).contains("Insert image here![]("));
-        browserPage.keyboard().type(" again");
-        assertTrue(
-            RichEditorInput.markdownValue(editorField).endsWith("Keep writing here later again"));
-      } else {
-        assertThat(activeInput.locator("p").nth(1).locator("img")).isVisible();
-        browserPage.keyboard().type(" again");
-        assertThat(activeInput.locator("p").last()).hasText("Keep writing here later again");
-      }
+    if (toMarkdown) {
+      browserPage.waitForCondition(() ->
+          RichEditorInput.markdownValue(editorField).split("/editor-bilder/", -1).length - 1
+              == expectedImages);
+      browserPage.keyboard().type(" again");
+      String source = RichEditorInput.markdownValue(editorField);
+      assertTrue(source.endsWith("Keep writing here later again"), source);
+      String middleParagraph = source.split("\n\n")[1];
+      assertTrue(middleParagraph.startsWith("Insert image here![]("), source);
+      assertEquals(expectedImages, middleParagraph.split("/editor-bilder/", -1).length - 1, source);
+      assertEquals(
+          expectedImages,
+          Pattern.compile("/editor-bilder/[a-f0-9-]+")
+              .matcher(middleParagraph)
+              .results()
+              .map(match -> match.group())
+              .distinct()
+              .count(),
+          source);
+    } else {
+      Locator images = formatted.locator("p").nth(1).locator("img");
+      assertThat(images).hasCount(expectedImages);
+      assertThat(formatted.locator("img")).hasCount(expectedImages);
+      assertEquals(
+          expectedImages,
+          images.all().stream()
+              .map(imageLocator -> imageLocator.getAttribute("src"))
+              .distinct()
+              .count());
+      browserPage.keyboard().type(" again");
+      assertThat(formatted.locator("p").last()).hasText("Keep writing here later again");
     }
   }
 
-  private void pasteImageWhileWritingElsewhere(Locator activeInput, String image) {
+  private void pasteImageWhileWritingElsewhere(
+      Locator pasteInput, String image, int imageCount, Supplier<Locator> nextInput) {
     AtomicReference<Route> pendingUpload = new AtomicReference<>();
     Consumer<Route> holdClipboardUpload =
         route -> {
-          if ("clipboard".equals(route.request().headers().get("x-message-image-inline"))) {
-            pendingUpload.set(route);
-          } else {
+          boolean clipboardRequest =
+              "clipboard".equals(route.request().headers().get("x-message-image-inline"));
+          if (!clipboardRequest || !pendingUpload.compareAndSet(null, route)) {
             route.resume();
           }
         };
     browserPage.route("**/*", holdClipboardUpload);
     try {
-      activeInput.evaluate(
-          """
-          (input, image) => {
-            const view = input.ownerDocument.defaultView;
-            const bytes = Uint8Array.from(view.atob(image), character => character.charCodeAt(0));
-            const clipboardData = new view.DataTransfer();
-            clipboardData.items.add(new view.File([bytes], 'paste.png', {type: 'image/png'}));
-            input.dispatchEvent(new view.ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData}));
-          }
-          """,
-          image);
+      pasteClipboardImage(pasteInput, image);
       browserPage.waitForCondition(() -> pendingUpload.get() != null);
-      activeInput.press("Control+End");
-      activeInput.pressSequentially(" later");
+      if (imageCount > 1) {
+        pasteClipboardImage(pasteInput, image);
+      }
+      Locator writingInput = nextInput.get();
+      writingInput.press("Control+End");
+      writingInput.pressSequentially(" later");
     } finally {
       Route uploadRoute = pendingUpload.get();
       if (uploadRoute != null) {
@@ -627,6 +664,20 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       }
       browserPage.unroute("**/*", holdClipboardUpload);
     }
+  }
+
+  private static void pasteClipboardImage(Locator input, String image) {
+    input.evaluate(
+        """
+        (input, image) => {
+          const view = input.ownerDocument.defaultView;
+          const bytes = Uint8Array.from(view.atob(image), character => character.charCodeAt(0));
+          const clipboardData = new view.DataTransfer();
+          clipboardData.items.add(new view.File([bytes], 'paste.png', {type: 'image/png'}));
+          input.dispatchEvent(new view.ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData}));
+        }
+        """,
+        image);
   }
 
   private static FilePayload attachmentImage(int color) throws IOException {

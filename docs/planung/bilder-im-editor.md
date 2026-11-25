@@ -148,9 +148,11 @@ Ansichtswechsel, die Bedienung auf schmalen Bildschirmen, Syntaxfarben und
 das Kopieren von Code ab. Dazu kommen Bildmitteilungen und Ticketanhänge,
 getrennte Bildlimits, Dateigrenzen, erneute Uploads und die Abrufrechte.
 Ein bereits geöffneter Entwurf behält seine Sprache, wenn die Kontosprache
-in einem anderen Tab wechselt. Bei einem verzögerten Zwischenablagebild
-bleiben Einfügeort und Schreibcursor in der aktuellen Ansicht erhalten.
-Der Wechsel während dieses Uploads steht weiter im [Testbedarf](../testbedarf.md).
+in einem anderen Tab wechselt. Bei verzögerten Zwischenablagebildern bleiben
+Einfügeort und Schreibcursor auch beim Wechsel zwischen „Formatiert“ und
+„Markdown“ erhalten. Der Fall prüft beide Richtungen, mehrfaches Umschalten
+und zwei wartende Bilder an derselben Stelle. Bei einer mehrdeutigen
+Einfügeposition bleibt das Bild in der Anhangsliste.
 
 ### 8. Editor und Anhänge explorativ im Browser prüfen
 

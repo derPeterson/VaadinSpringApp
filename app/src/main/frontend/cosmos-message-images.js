@@ -1,3 +1,5 @@
+import { formattedPositions, markdownPositions, markFormattedPositions, markTextPositions } from './cosmos-editor-positions.js';
+
 // Nur kanonische interne Bildpfade werden von HugeRTE als Bild geladen.
 const imagePath = /^\/editor-bilder\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const downloadPath = /^\/editor-anhaenge\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -35,6 +37,88 @@ function takeClipboardInsertion(state, id) {
   const insertion = state.clipboardInsertions?.get(id);
   state.clipboardInsertions?.delete(id);
   return insertion;
+}
+
+function recordModeTransfer(tabs, selected) {
+  if (selected !== 0 && selected !== 1) return null;
+  const field = tabs.closest('.cosmos-rich-editor');
+  const state = fields.get(field);
+  const markdown = field?.querySelector('.cosmos-rich-editor-control')?.dataset.editorMode === 'markdown';
+  if (!state?.clipboardInsertions?.size || (!state.modeTransfer && (selected === 1) === markdown)) return null;
+
+  const source = markdown ? field.querySelector('cosmos-markdown-source') : null;
+  const anchors = new Map();
+  const boundaries = [];
+  const mark = position => {
+    // Die zufällige Markierung lebt nur in der Kopie für die Konvertierung.
+    const marker = '\uE000' + crypto.randomUUID().replaceAll('-', '') + '\uE001';
+    boundaries.push({ ...position, marker });
+    return marker;
+  };
+
+  for (const [id, insertion] of state.clipboardInsertions) {
+    if (markdown) {
+      const selection = source?.clipboardSelection(id);
+      if (!selection) continue;
+      const { from, to } = selection;
+      anchors.set(id, [mark({ offset: from }), from === to ? null : mark({ offset: to })]);
+    } else {
+      const { editor, range, selectedText } = insertion;
+      if (editor !== state.editor || !range || !editor.getBody().contains(range.commonAncestorContainer)) continue;
+      const start = mark({ node: range.startContainer, offset: range.startOffset });
+      const end = range.collapsed || range.toString() !== selectedText ? null
+        : mark({ node: range.endContainer, offset: range.endOffset });
+      anchors.set(id, [start, end]);
+    }
+  }
+
+  const transferId = crypto.randomUUID();
+  let marked = null;
+  if (boundaries.length) {
+    marked = markdown ? markTextPositions(source.value, boundaries)
+      : markFormattedPositions(state.editor, boundaries);
+  }
+  state.modeTransfer = { transferId, anchors, queuedImages: state.modeTransfer?.queuedImages ?? [] };
+  return [transferId, marked, markdown];
+}
+
+function finishModeTransfer(field, transferId, remap, marked) {
+  const state = stateFor(field);
+  const transfer = state.modeTransfer;
+  if (transfer?.transferId !== transferId) return;
+  if (remap) {
+    const markdown = field.querySelector('.cosmos-rich-editor-control').dataset.editorMode === 'markdown';
+    const source = markdown ? field.querySelector('cosmos-markdown-source') : null;
+    const markers = [...transfer.anchors.values()].flat().filter(Boolean);
+    let positions = new Map();
+    if (typeof marked === 'string') {
+      positions = markdown ? markdownPositions(marked, source.value, markers)
+        : formattedPositions(state.editor, marked, markers);
+    }
+    for (const [id, insertion] of state.clipboardInsertions) {
+      insertion.source?.forgetClipboardPosition(id);
+      state.clipboardInsertions.set(id, {});
+      const [start, end] = transfer.anchors.get(id) ?? [];
+      const from = positions.get(start);
+      const to = positions.get(end) ?? from;
+      if (from === undefined) continue;
+
+      if (markdown) {
+        source.rememberClipboardPosition(id, from, to);
+        state.clipboardInsertions.set(id, { source });
+      } else {
+        const editor = state.editor;
+        const range = editor.getDoc().createRange();
+        range.setStart(from.node, from.offset);
+        range.setEnd(to.node, to.offset);
+        state.clipboardInsertions.set(id, { editor, range, selectedText: range.toString() });
+      }
+    }
+  }
+
+  state.modeTransfer = null;
+  // Ein Upload kann zwischen Tab-Auswahl und Eintreffen des konvertierten Entwurfs enden.
+  for (const [src, alternative, id] of transfer.queuedImages) insert(field, src, alternative, id);
 }
 
 function pasteImage(field, event) {
@@ -230,7 +314,7 @@ function insertAtCursor(field, markdown, htmlForEditor, clipboardId) {
   const editorControl = field.querySelector('.cosmos-rich-editor-control');
   if (editorControl?.dataset.editorMode === 'markdown') {
     const source = field.querySelector('cosmos-markdown-source');
-    source?.insertText(markdown, clipboard?.source === source ? clipboardId : undefined);
+    if (clipboardId == null || clipboard?.source === source) source?.insertText(markdown, clipboardId);
     return;
   }
   clipboard?.source?.forgetClipboardPosition(clipboardId);
@@ -243,6 +327,7 @@ function insertAtCursor(field, markdown, htmlForEditor, clipboardId) {
     state.bookmark = editor.selection.getBookmark(2, true);
     return;
   }
+  if (clipboardId != null) return;
   editor.focus();
   if (bookmark) editor.selection.moveToBookmark(bookmark);
   editor.insertContent(htmlForEditor(editor));
@@ -284,6 +369,11 @@ function markdownLabel(label) {
 
 function insert(field, src, alternative, clipboardId) {
   if (!imagePath.test(src)) return;
+  const transfer = stateFor(field).modeTransfer;
+  if (clipboardId != null && transfer) {
+    transfer.queuedImages.push([src, alternative, clipboardId]);
+    return;
+  }
   insertAtCursor(field, '![' + markdownLabel(alternative) + '](' + src + ')',
     editor => editor.dom.createHTML('img', { src, alt: alternative }), clipboardId);
 }
@@ -340,5 +430,6 @@ function connectDisplay(container, attachmentLabel, unavailableLabel) {
 }
 
 window.CosmosMessageImages = {
-  configureEditor, configureImageToolbar, connect, choose, insert, insertLink, connectDisplay, download
+  configureEditor, configureImageToolbar, connect, choose, insert, insertLink, connectDisplay, download,
+  recordModeTransfer, finishModeTransfer
 };

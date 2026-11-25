@@ -57,11 +57,20 @@ class CosmosMarkdownSource extends HTMLElement {
     this.#view?.focus();
   }
 
-  rememberClipboardPosition(id) {
+  rememberClipboardPosition(id, from, to) {
     const view = this.#view;
     if (!view || view.state.readOnly) return;
-    const { from, to } = view.state.selection.main;
-    this.#clipboardPositions.set(id, { from, to, selectedText: view.state.sliceDoc(from, to) });
+    const start = from ?? view.state.selection.main.from;
+    const end = to ?? view.state.selection.main.to;
+    this.#clipboardPositions.set(id, { from: start, to: end, selectedText: view.state.sliceDoc(start, end) });
+  }
+
+  clipboardSelection(id) {
+    const position = this.#clipboardPositions.get(id);
+    if (!position) return;
+    const { from, to, selectedText } = position;
+    // Wurde die alte Auswahl verändert, daneben einfügen und die neue Eingabe behalten.
+    return { from, to: selectedText === this.#view.state.sliceDoc(from, to) ? to : from };
   }
 
   forgetClipboardPosition(id) {
@@ -70,23 +79,22 @@ class CosmosMarkdownSource extends HTMLElement {
 
   insertText(text, clipboardId) {
     const view = this.#view;
-    const position = this.#clipboardPositions.get(clipboardId);
+    const position = this.clipboardSelection(clipboardId);
     this.#clipboardPositions.delete(clipboardId);
     if (!view || view.state.readOnly) return;
     if (position) {
-      const { from, to, selectedText } = position;
-      // Wurde die alte Auswahl verändert, daneben einfügen und die neue Eingabe behalten.
-      const insertTo = selectedText === view.state.sliceDoc(from, to) ? to : from;
+      const { from, to } = position;
       const active = view.state.selection.main;
-      const stillAtPastePosition = view.hasFocus && active.from === from && active.to === insertTo;
+      const stillAtPastePosition = view.hasFocus && active.from === from && active.to === to;
       view.dispatch({
-        changes: { from, to: insertTo, insert: text },
+        changes: { from, to, insert: text },
         selection: stillAtPastePosition ? EditorSelection.single(from + text.length) : undefined,
         scrollIntoView: stillAtPastePosition,
         userEvent: 'input.attachment'
       });
       return;
     }
+    if (clipboardId != null) return;
     view.dispatch(view.state.replaceSelection(text), { scrollIntoView: true });
     this.focus();
   }
