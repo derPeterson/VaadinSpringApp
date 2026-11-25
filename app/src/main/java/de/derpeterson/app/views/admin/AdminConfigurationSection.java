@@ -909,6 +909,10 @@ public class AdminConfigurationSection extends VerticalLayout {
           List.of(
               messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MIB),
               messageProperties.getAdminConfigRuleEmptyUsesDefault());
+      case MESSAGE_IMAGE_MAX_COUNT ->
+          List.of(
+              messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
+              messageProperties.getAdminConfigRuleEmptyUsesDefault());
       case EMAIL_QUEUE_MAX_RETRY, SELF_DEACTIVATION_REMINDER_DAYS ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
@@ -1107,6 +1111,10 @@ public class AdminConfigurationSection extends VerticalLayout {
           ImageUploadLimits.valid(trimmedConfigValue)
               ? null
               : messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MIB);
+      case MESSAGE_IMAGE_MAX_COUNT ->
+          ImageUploadLimits.validCount(trimmedConfigValue)
+              ? null
+              : messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           isValidCleanupDuration(trimmedConfigValue)
               ? null

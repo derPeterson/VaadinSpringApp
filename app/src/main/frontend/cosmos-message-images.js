@@ -27,6 +27,8 @@ function connect(field, upload) {
   const state = stateFor(field);
   if (state.upload === upload) return;
   state.upload = upload;
+  // Die Upload-Reihenfolge bestimmt auch bei gleichnamigen Dateien die Listenreihenfolge.
+  upload.maxConcurrentUploads = 1;
   if (!state.uploadConnected) {
     field.addEventListener('paste', event => pasteImage(field, event), true);
     state.uploadConnected = true;
@@ -41,7 +43,33 @@ function connect(field, upload) {
 function choose(field) {
   const { upload } = stateFor(field);
   if (upload && !upload.disabled) {
-    upload.querySelector('vaadin-button')?.click();
+    upload.querySelector('.cosmos-message-image-choose')?.click();
+  }
+}
+
+async function download(src, filename) {
+  if (!imagePath.test(src)) return false;
+  try {
+    const response = await fetch(src + '?download=true', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    const contentType = response.headers.get('content-type');
+    if (!response.ok || !['image/png', 'image/jpeg'].includes(contentType)) return false;
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename || (contentType === 'image/png' ? 'image.png' : 'image.jpg');
+    document.body.append(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -118,4 +146,4 @@ function connectDisplay(container, attachmentLabel, unavailableLabel) {
   }
 }
 
-window.CosmosMessageImages = { configureEditor, connect, choose, insert, connectDisplay };
+window.CosmosMessageImages = { configureEditor, connect, choose, insert, connectDisplay, download };

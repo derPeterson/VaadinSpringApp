@@ -351,6 +351,7 @@ create table if not exists message_images (
  created_at timestamp(6) with time zone not null,
  media_type varchar(16) not null check (media_type in ('image/png', 'image/jpeg')),
  description varchar(160),
+ original_filename varchar(255),
  width integer not null,
  height integer not null,
  byte_count integer not null,

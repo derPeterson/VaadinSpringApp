@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -30,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class MessageImageService {
-  public static final int MAX_ATTACHMENTS = 3;
   public static final int DESCRIPTION_LIMIT = MessageImageLink.DESCRIPTION_LIMIT;
+  private static final int FILENAME_LIMIT = 255;
   private static final long DRAFT_BYTES_PER_ACCOUNT = 20L * 1024 * 1024;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
   private static final String SESSION_KEY = MessageImageService.class.getName() + ".sessionKey";
@@ -43,7 +44,14 @@ public class MessageImageService {
   private final ConfigService configService;
   private final Semaphore imageDecoders = new Semaphore(2);
 
-  public record Attachment(UUID id, String description, int width, int height)
+  public record Attachment(
+      UUID id,
+      String description,
+      int width,
+      int height,
+      String originalFilename,
+      int byteCount,
+      Instant createdAt)
       implements Serializable {}
 
   public record Draft(UUID id, Long ownerId, UUID sessionKey) implements Serializable {}
@@ -111,8 +119,14 @@ public class MessageImageService {
     return ImageUploadLimits.bytes(configService.getString(limit), limit);
   }
 
+  public int maximumAttachmentCount() {
+    return ImageUploadLimits.messageImageCount(
+        configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT));
+  }
+
   @Transactional
-  public Attachment upload(HttpServletRequest request, Draft draft, InputStream stream)
+  public Attachment upload(
+      HttpServletRequest request, Draft draft, InputStream stream, String originalFilename)
       throws IOException {
     requireDraftSession(request.getSession(false), draft);
     if (!imageDecoders.tryAcquire()) {
@@ -127,8 +141,10 @@ public class MessageImageService {
     lockAccount(draft.ownerId());
     requireDraftSession(request.getSession(false), draft);
 
-    Instant now = Instant.now();
-    if (draftAttachments(draft, now).size() >= MAX_ATTACHMENTS) {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+    int maximumAttachmentCount = maximumAttachmentCount();
+    if (maximumAttachmentCount > 0
+        && draftAttachments(draft, now).size() >= maximumAttachmentCount) {
       throw new Rejected(Problem.FULL);
     }
     if (messageImageRepository.activeDraftBytes(draft.ownerId(), now) + image.bytes().length
@@ -143,6 +159,7 @@ public class MessageImageService {
     attachment.setDraftSessionKey(draft.sessionKey());
     attachment.setDraftExpiresAt(now.plus(DRAFT_LIFETIME));
     attachment.setCreatedAt(now);
+    attachment.setOriginalFilename(displayFilename(originalFilename));
     attachment.setMediaType(image.mediaType());
     attachment.setWidth(image.width());
     attachment.setHeight(image.height());
@@ -150,6 +167,29 @@ public class MessageImageService {
     attachment.setImage(image.bytes());
     messageImageRepository.saveAndFlush(attachment);
     return attachment(attachment);
+  }
+
+  private static String displayFilename(String originalFilename) {
+    if (originalFilename == null) {
+      return null;
+    }
+    int lastSeparator =
+        Math.max(originalFilename.lastIndexOf('/'), originalFilename.lastIndexOf('\\'));
+    // Nur der Dateiname bleibt erhalten. Steuerzeichen können Anzeigen und Download-Header
+    // verfälschen.
+    String filename =
+        originalFilename.substring(lastSeparator + 1).replaceAll("\\p{C}", "").strip();
+    if (filename.isEmpty() || filename.equals(".") || filename.equals("..")) {
+      return null;
+    }
+    if (filename.length() > FILENAME_LIMIT) {
+      int endIndex =
+          Character.isHighSurrogate(filename.charAt(FILENAME_LIMIT - 1))
+              ? FILENAME_LIMIT - 1
+              : FILENAME_LIMIT;
+      filename = filename.substring(0, endIndex);
+    }
+    return filename;
   }
 
   @Transactional(readOnly = true)
@@ -271,11 +311,23 @@ public class MessageImageService {
 
   private static Attachment attachment(MessageImageEntity image) {
     return new Attachment(
-        image.getId(), image.getDescription(), image.getWidth(), image.getHeight());
+        image.getId(),
+        image.getDescription(),
+        image.getWidth(),
+        image.getHeight(),
+        image.getOriginalFilename(),
+        image.getByteCount(),
+        image.getCreatedAt());
   }
 
   static Attachment attachment(AttachmentRow image) {
     return new Attachment(
-        image.getId(), image.getDescription(), image.getWidth(), image.getHeight());
+        image.getId(),
+        image.getDescription(),
+        image.getWidth(),
+        image.getHeight(),
+        image.getOriginalFilename(),
+        image.getByteCount(),
+        image.getCreatedAt());
   }
 }

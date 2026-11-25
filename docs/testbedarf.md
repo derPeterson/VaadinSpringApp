@@ -14,7 +14,10 @@
 - **Bildanhänge in Mitteilungen und Tickets** · offen. Auf Deutsch und
   Englisch PNG/JPEG hochladen, ein Bild mit Strg+V am Cursor einfügen und
   zwischen „Formatiert“ und „Markdown“ wechseln. Die Bildaktion auch
-  maximiert prüfen. Beschreibung und Position ändern, einen Anhang
+  maximiert prüfen. Mehrere Bilder gemeinsam auswählen und ablegen.
+  Beim eingestellten Mengenlimit die Anzahl in der Aufklappzeile prüfen.
+  Gleichnamige Bilder getrennt öffnen und herunterladen.
+  Beschreibung und Position ändern, einen Anhang nach Bestätigung
   entfernen und eine Mitteilung oder Ticketantwort nur mit Bild absenden.
   Vorschau, Posteingang, Versandhistorie und Ticketverlauf samt Großansicht
   und Fehlermeldung bei fehlendem Bild prüfen. Im Wiederherstellungsflow

@@ -15,9 +15,10 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ### Vorabaufgabe – Anhangsliste im Editor nach Variante B
 
-**Gestaltung abgenommen, Umsetzung ausstehend.** Die kompakte Dateiliste aus
+**Gestaltung abgenommen, umgesetzt.** Die kompakte Dateiliste aus
 Variante B ist die Vorlage für den gemeinsamen Editor in Mitteilungen und
 Tickets. Die vorhandenen Cosmos-Komponenten, Icons und Farben verwenden.
+Die gezielten Browsernachtests und die gemeinsame Sichtung stehen aus.
 
 - **Dateiauswahl.** Das vorhandene Bildsymbol ohne sichtbaren Text in der
   oberen Werkzeugleiste auch in Normalgröße anzeigen. Es öffnet die
@@ -55,9 +56,9 @@ Tickets. Die vorhandenen Cosmos-Komponenten, Icons und Farben verwenden.
 
 ### 1. Maximale Bildanzahl je Beitrag
 
-**Beschlossen, Umsetzung ausstehend.** Die maximale Bildanzahl je Mitteilung,
-erster Ticketnachricht oder Ticketantwort soll unter „Bild-Uploads“ einstellbar
-werden. Standard und Startwert sind drei Bilder. Eine positive Ganzzahl legt
+**Umgesetzt.** Die maximale Bildanzahl je Mitteilung, erster Ticketnachricht
+oder Ticketantwort ist unter „Bild-Uploads“ einstellbar. Standard und
+Startwert sind drei Bilder. Eine positive Ganzzahl legt
 das Limit pro Beitrag fest, etwa eins für genau einen möglichen Anhang.
 Der Wert null steht für unbegrenzte Bildanzahl.
 
@@ -66,13 +67,13 @@ und das konfigurierte Limit, etwa „Anhänge · 2 von 3“. Bei unbegrenzter
 Bildanzahl steht dort nur die aktuelle Anzahl, etwa „Anhänge · 2“.
 Der Zähler aktualisiert sich nach jedem erfolgreichen Upload und Löschen.
 
-Aktuell erlaubt das Backend drei Bilder je Beitrag. Die Dateiauswahl nimmt
-jeweils ein Bild auf und lässt sich für weitere Anhänge erneut öffnen.
+Gezielte JUnit-Prüfungen mit isolierter H2-Datenbank decken das konfigurierte
+Limit, den Wert null und getrennte Uploads mit demselben Dateinamen ab.
 
 ### 2. Dialoge für Bildanhänge im Cosmos-Stil
 
-**Beschlossen, Umsetzung ausstehend.** Die drei Dialoge an den vorhandenen
-Cosmos-Dialogen ausrichten.
+**Umgesetzt, gemeinsame Sichtung offen.** Die drei Dialoge verwenden die
+vereinbarten Cosmos-Vorlagen.
 
 - **Bild anzeigen.** Referenz ist der Dialog „Benachrichtigung“ mit einem
   eingebetteten Bild. Im Header das vorhandene Bild-Icon mit dem Titel
@@ -178,8 +179,9 @@ festhalten.
 
 Nach der Erkundung einen kurzen Markdown-Bericht unter
 `docs/planung/editor-anhang-browser-erkundung.md` ablegen und hier verlinken.
-Die tatsächlich gemessene Zeit für Browsererkundung und für anschließende
-Korrekturen und Nachtests getrennt angeben.
+Beginn und Ende der Browsererkundung mit Datum, Uhrzeit und Zeitzone
+festhalten. Die gemessene Dauer der Erkundung und die Zeit für Korrekturen
+und Nachtests getrennt angeben.
 
 - **Kurzbilanz.** Anzahl der ausprobierten Abläufe und aussagekräftigen
   Kombinationen, der bestätigten Hinweise, der selbst gefundenen Fehler,
@@ -260,9 +262,10 @@ Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben maßgeblich.
 
 ### 2. Upload im gemeinsamen Editor und Markdown
 
-- In Normalgröße liegt die Bildaktion direkt am Editor. Im Vollbild ist
-  sie in der Werkzeugleiste erreichbar. Beide öffnen dieselbe
-  Dateiauswahl des nativen Vaadin-Uploads. Die Anhangsliste zeigt eine
+- Die Bildaktion liegt in beiden Editorgrößen in der Werkzeugleiste.
+  Sie öffnet die Mehrfachauswahl des nativen Vaadin-Uploads.
+  Die aufklappbare Anhangsliste unter dem Editor nimmt auch abgelegte
+  Dateien entgegen. Sie zeigt eine
   Miniatur und bietet Einfügen am Cursor, Bearbeiten und Löschen.
   Bildbeschreibung und Großansicht verwenden Cosmos-Dialoge. Die
   Fachregeln liegen auf dem Server.

@@ -34,6 +34,9 @@ public class MessageImageEntity {
   @Column(length = 160)
   private String description;
 
+  @Column(length = 255)
+  private String originalFilename;
+
   @Column(nullable = false)
   private int width;
 

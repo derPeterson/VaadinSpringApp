@@ -22,4 +22,20 @@ public final class ImageUploadLimits {
     String mib = valid(configured) ? configured : entry.getDefaultValueString();
     return Integer.parseInt(mib) * BYTES_PER_MIB;
   }
+
+  public static boolean validCount(String value) {
+    try {
+      return Integer.parseInt(value) >= 0;
+    } catch (NumberFormatException _) {
+      return false;
+    }
+  }
+
+  public static int messageImageCount(String configured) {
+    String count =
+        validCount(configured)
+            ? configured
+            : ConfigEntry.MESSAGE_IMAGE_MAX_COUNT.getDefaultValueString();
+    return Integer.parseInt(count);
+  }
 }

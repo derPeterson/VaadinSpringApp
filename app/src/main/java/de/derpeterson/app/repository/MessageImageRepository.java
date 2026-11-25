@@ -13,7 +13,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface MessageImageRepository extends JpaRepository<MessageImageEntity, UUID> {
   String ATTACHMENT_COLUMNS =
-      "i.id as id, i.description as description, i.width as width, i.height as height";
+      "i.id as id, i.description as description, i.width as width, i.height as height,"
+          + " i.originalFilename as originalFilename, i.byteCount as byteCount, i.createdAt as createdAt";
 
   interface AttachmentRow {
     UUID getId();
@@ -23,6 +24,12 @@ public interface MessageImageRepository extends JpaRepository<MessageImageEntity
     int getWidth();
 
     int getHeight();
+
+    String getOriginalFilename();
+
+    int getByteCount();
+
+    Instant getCreatedAt();
   }
 
   @Query(

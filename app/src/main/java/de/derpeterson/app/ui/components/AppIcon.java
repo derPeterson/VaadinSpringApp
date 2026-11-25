@@ -60,6 +60,7 @@ public enum AppIcon {
   EDITOR_STRIKETHROUGH(Library.HUGERTE, "strike-through"),
   EDITOR_TABLE(Library.HUGERTE, "table"),
   EDITOR_UNDERLINE(Library.HUGERTE, "underline"),
+  ELLIPSIS("ellipsis"),
   ENVELOPE("mail"),
   EYE("eye"),
   FILE_DIFF(Library.TABLER, "file-diff"),

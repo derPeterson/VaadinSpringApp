@@ -546,7 +546,7 @@ class UserNotificationServicePersistenceTest {
     MockHttpServletRequest imageRequest = imageRequest();
     Draft draft = messageImageService.startDraft(imageRequest);
     Draft otherDraft = messageImageService.startDraft(imageRequest);
-    Attachment image = messageImageService.upload(imageRequest, draft, pngUpload());
+    Attachment image = messageImageService.upload(imageRequest, draft, pngUpload(), "capture.png");
     Sent notification = broadcast();
 
     assertTrue(messageImageService.draftAttachments(adminSession, otherDraft).isEmpty());
@@ -583,15 +583,15 @@ class UserNotificationServicePersistenceTest {
   void imageDraftLimitsUploadsAndPurgesExpiredImages() throws IOException {
     MockHttpServletRequest imageRequest = imageRequest();
     Draft draft = messageImageService.startDraft(imageRequest);
-    for (int index = 0; index < MessageImageService.MAX_ATTACHMENTS; index++) {
-      messageImageService.upload(imageRequest, draft, pngUpload());
+    for (int index = 0; index < 3; index++) {
+      messageImageService.upload(imageRequest, draft, pngUpload(), "capture.png");
     }
 
     ByteArrayInputStream excessUpload = pngUpload();
     MessageImageService.Rejected rejected =
         assertThrows(
             MessageImageService.Rejected.class,
-            () -> messageImageService.upload(imageRequest, draft, excessUpload));
+            () -> messageImageService.upload(imageRequest, draft, excessUpload, "capture.png"));
     assertEquals(MessageImageService.Problem.FULL, rejected.problem());
 
     transactionTemplate.executeWithoutResult(status ->
@@ -608,10 +608,33 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
+  void imageDraftKeepsDistinctSameNamedAttachmentsAndUsesConfiguredCount() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("1", "1", "0");
+    MockHttpServletRequest request = imageRequest();
+    Draft draft = messageImageService.startDraft(request);
+    Attachment firstImage = messageImageService.upload(request, draft, pngUpload(), "capture.png");
+
+    MessageImageService.Rejected rejected =
+        assertThrows(
+            MessageImageService.Rejected.class,
+            () -> messageImageService.upload(request, draft, pngUpload(), "capture.png"));
+    assertEquals(MessageImageService.Problem.FULL, rejected.problem());
+
+    Attachment secondImage = messageImageService.upload(request, draft, pngUpload(), "capture.png");
+    assertEquals("capture.png", firstImage.originalFilename());
+    assertEquals(firstImage.originalFilename(), secondImage.originalFilename());
+    assertFalse(firstImage.id().equals(secondImage.id()));
+    assertTrue(firstImage.byteCount() > 0);
+    assertEquals(
+        List.of(firstImage, secondImage),
+        messageImageService.draftAttachments(adminSession, draft));
+  }
+
+  @Test
   void sendsImageOnlyMessageOnceAndFollowsTheInboxAndHistoryRights() throws IOException {
     MockHttpServletRequest request = imageRequest();
     Draft draft = messageImageService.startDraft(request);
-    Attachment image = messageImageService.upload(request, draft, pngUpload());
+    Attachment image = messageImageService.upload(request, draft, pngUpload(), "capture.png");
     DraftImages selection = new DraftImages(draft, List.of(image));
     Preview recipients =
         userNotificationService.preview(

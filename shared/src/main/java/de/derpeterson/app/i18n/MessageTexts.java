@@ -1832,6 +1832,14 @@ public class MessageTexts {
     return getTranslation("adminView.config.imageUploads.message.help");
   }
 
+  public String getAdminConfigMessageImageCount() {
+    return getTranslation("adminView.config.imageUploads.message.count");
+  }
+
+  public String getAdminConfigMessageImageCountHelp() {
+    return getTranslation("adminView.config.imageUploads.message.count.help");
+  }
+
   public String getAdminConfigAvatarImageLimit() {
     return getTranslation("adminView.config.imageUploads.avatar");
   }
@@ -4332,6 +4340,46 @@ public class MessageTexts {
 
   public String getMessageImageBusy() {
     return getTranslation("messageImage.busy");
+  }
+
+  public String getMessageImageAttachments() {
+    return getTranslation("messageImage.attachments");
+  }
+
+  public String getMessageImageAttachmentCount(String countText, String maximumText) {
+    return getFormattedTranslation("messageImage.attachmentCount", countText, maximumText);
+  }
+
+  public String getMessageImageDrop() {
+    return getTranslation("messageImage.drop");
+  }
+
+  public String getMessageImageClipboard() {
+    return getTranslation("messageImage.clipboard");
+  }
+
+  public String getMessageImageDownload() {
+    return getTranslation("messageImage.download");
+  }
+
+  public String getMessageImageDelete() {
+    return getTranslation("messageImage.delete");
+  }
+
+  public String getMessageImageDeleteQuestion() {
+    return getTranslation("messageImage.deleteQuestion");
+  }
+
+  public String getMessageImageDeleteExplanation() {
+    return getTranslation("messageImage.deleteExplanation");
+  }
+
+  public String getMessageImageDescriptionPlaceholder() {
+    return getTranslation("messageImage.descriptionPlaceholder");
+  }
+
+  public String getMessageImageDescriptionHint() {
+    return getTranslation("messageImage.descriptionHint");
   }
 
   public String getNotificationsPreview() {

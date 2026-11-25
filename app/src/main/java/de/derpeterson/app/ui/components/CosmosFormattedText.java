@@ -1,6 +1,7 @@
 package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.Html;
+import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.JsModule;
@@ -8,6 +9,7 @@ import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import de.derpeterson.app.config.AppRouteConstants;
@@ -103,10 +105,9 @@ public final class CosmosFormattedText extends Div {
     return open;
   }
 
-  private static void openImage(Attachment attachment, MessageProperties texts) {
-    Dialog dialog = new Dialog();
-    dialog.addClassNames("cosmos-theme", "cosmos-message-image-dialog");
-    dialog.setHeaderTitle(label(attachment, texts));
+  static void openImage(Attachment attachment, MessageProperties texts) {
+    Dialog dialog = imageDialog(texts.getMessageImageAttachment(), AppIcon.PICTURE, texts);
+    dialog.addClassName("cosmos-message-image-dialog");
     Image image = image(attachment, texts);
     dialog.add(image);
     dialog
@@ -120,6 +121,32 @@ public final class CosmosFormattedText extends Div {
             "window.CosmosMessageImages.connectDisplay(this, $0, $1)",
             texts.getMessageImageAttachment(),
             texts.getMessageImageUnavailable());
+  }
+
+  static Dialog imageDialog(String title, AppIcon icon, MessageProperties texts) {
+    Dialog dialog = new Dialog();
+    dialog.addClassNames(
+        "cosmos-theme", "account-change-dialog", CosmosCssClasses.REFERENCE_OVERLAY);
+    dialog.getThemeNames().addAll(List.of("cosmos", "cosmos-reference"));
+    dialog.setModality(ModalityMode.STRICT);
+    dialog.getElement().setProperty("ariaLabel", title);
+    dialog.setCloseOnEsc(true);
+    dialog.setCloseOnOutsideClick(true);
+
+    Div shellIconDiv = new Div(icon.create());
+    shellIconDiv.addClassName(CosmosCssClasses.PANEL_ICON);
+    H2 titleHeading = new H2(title);
+    titleHeading.addClassName(CosmosCssClasses.PANEL_TITLE);
+    Div headingDiv = new Div(titleHeading);
+    headingDiv.addClassName(CosmosCssClasses.PANEL_HEADING);
+
+    Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
+    closeDialogButton.setAriaLabel(texts.getNotificationsClose());
+    closeDialogButton.addClassName("cosmos-overlay-close");
+    Div headerDiv = new Div(shellIconDiv, headingDiv, closeDialogButton);
+    headerDiv.addClassName("account-change-dialog-header");
+    dialog.getHeader().add(headerDiv);
+    return dialog;
   }
 
   private static Image image(Attachment attachment, MessageProperties texts) {
