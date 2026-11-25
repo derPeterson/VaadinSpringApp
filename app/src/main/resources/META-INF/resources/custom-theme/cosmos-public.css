@@ -177,7 +177,7 @@
     margin: 0 auto;
     background: var(--cosmos-page-background);
     border: 1px solid var(--cosmos-border-color);
-    border-radius: 16px;
+    border-radius: var(--cosmos-panel-radius);
     box-shadow: none;
     overflow: hidden;
 }

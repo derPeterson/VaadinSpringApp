@@ -136,7 +136,7 @@
     --vaadin-details-summary-text-color: var(--cosmos-label-color);
     min-width: 0;
     border: var(--cosmos-border-width) solid var(--cosmos-card-border);
-    border-radius: var(--cosmos-card-radius);
+    border-radius: var(--cosmos-panel-radius);
     background: var(--cosmos-card-background);
     font-weight: var(--cosmos-font-weight-semibold);
 }
@@ -152,8 +152,8 @@
     padding: 0;
     overflow: hidden;
     border-block-start: var(--cosmos-border-width) solid var(--cosmos-card-border);
-    border-end-start-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
-    border-end-end-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
+    border-end-start-radius: calc(var(--cosmos-panel-radius) - var(--cosmos-border-width));
+    border-end-end-radius: calc(var(--cosmos-panel-radius) - var(--cosmos-border-width));
     background: var(--cosmos-page-background);
 }
 .admin-queue-cleanup-history-content {

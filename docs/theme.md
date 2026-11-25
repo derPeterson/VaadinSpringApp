@@ -322,6 +322,10 @@ verwenden die gemeinsame Typografie aus `cosmos-cards.css`. Der Titel nutzt
 `--cosmos-heading-color` in 18 px und halbfett. Die Beschreibung steht im
 Sekundärtext-Stil in 12 px mit 2 px Abstand zum Titel.
 
+Referenzpanels und ihre aufklappbaren Gegenstücke verwenden die gemeinsame
+Rundung `--cosmos-panel-radius` von 16 px. Die Fachansichten legen ihre Kopf-
+und Inhaltsflächen mit den vorhandenen Cosmos-Farbwerten fest.
+
 - Sichtbare Überschriften als zugängliche Card-Beschriftung anbinden.
 - Keine zusätzlichen Kartenrahmen um Tabellenzeilen oder illustrative Kompositionen legen.
 - `ComponentTestTree` berücksichtigt in JUnit auch Header-/Footer-Slots;

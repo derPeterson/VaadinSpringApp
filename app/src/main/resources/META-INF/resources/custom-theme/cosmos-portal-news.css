@@ -18,6 +18,7 @@
     min-width: 0;
     gap: var(--cosmos-space-m);
     padding: var(--cosmos-space-xl);
+    border-radius: var(--cosmos-panel-radius);
 }
 
 .cosmos-news-view .cosmos-news-release {
@@ -182,7 +183,7 @@
     --vaadin-details-summary-text-color: var(--cosmos-heading-color);
     box-sizing: border-box;
     border: var(--cosmos-border-width) solid var(--cosmos-card-border);
-    border-radius: var(--cosmos-card-radius);
+    border-radius: var(--cosmos-panel-radius);
     background: var(--cosmos-card-background);
 }
 

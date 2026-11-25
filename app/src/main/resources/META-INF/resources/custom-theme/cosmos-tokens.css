@@ -204,6 +204,7 @@ vaadin-menu-bar-submenu[theme~="cosmos"] {
     --cosmos-page-content-width: 1100px;
     --cosmos-notification-preview-width: 480px;
     --cosmos-notification-preview-max-height: min(720px, 75dvh);
+    --cosmos-panel-radius: 16px;
     --cosmos-card-radius: 18px;
     --cosmos-card-border: var(--cosmos-border-color);
     --cosmos-card-shadow:

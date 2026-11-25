@@ -627,7 +627,7 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-config-card {
     box-sizing: border-box;
     padding: 0;
     border: 1px solid var(--cosmos-border-color);
-    border-radius: 16px;
+    border-radius: var(--cosmos-panel-radius);
     background: var(--cosmos-page-background);
     overflow: hidden;
     box-shadow: none;
@@ -1032,7 +1032,7 @@ vaadin-app-layout.cosmos-reference-admin .admin-smtp-link {
     --vaadin-card-background: var(--cosmos-card-background);
     --vaadin-card-border-color: var(--cosmos-card-border);
     --vaadin-card-border-width: var(--cosmos-border-width);
-    --vaadin-card-border-radius: var(--cosmos-card-radius);
+    --vaadin-card-border-radius: var(--cosmos-panel-radius);
     --vaadin-card-padding: 0px;
     --vaadin-card-gap: 0px;
     min-width: 0;

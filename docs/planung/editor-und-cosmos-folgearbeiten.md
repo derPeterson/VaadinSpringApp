@@ -90,6 +90,9 @@ Glockenvorschau vorgemerkt**.
   und den Handzeiger. Ihre Schrift bleibt blau.
 - **Benutzermenü.** „Startseite“ wechselt von Blaugrau zu Weiß.
   „Abmelden“ wechselt von Hellrot zu einem kräftigeren Rot.
+- **Panelrundung.** Die aktuelle Ausgabe und das Archiv unter „Was ist neu?“,
+  der Bereinigungsverlauf, die Dashboardkarten und die Neuigkeitenkarte auf
+  der Startseite verwenden die gemeinsame Rundung mit 16 px.
 
 Die CSS-Prüfungen bestanden. Für den geänderten Aufbau der
 Zwei-Faktor-Anmeldung bestanden 99 JUnit-Tests. Die Sichtprüfung erfolgt

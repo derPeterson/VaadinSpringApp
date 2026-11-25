@@ -617,7 +617,7 @@ vaadin-dialog.account-change-dialog:is(.external-identity-dialog, .account-avata
     width: 100%;
     min-width: 0;
     padding: 0;
-    border-radius: 16px;
+    border-radius: var(--cosmos-panel-radius);
     overflow: hidden;
     box-shadow: none;
 }

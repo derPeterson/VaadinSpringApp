@@ -1399,7 +1399,7 @@ vaadin-app-layout.cosmos-reference-admin
     padding: 0;
     gap: 0;
     border: 1px solid var(--cosmos-border-color);
-    border-radius: 16px;
+    border-radius: var(--cosmos-panel-radius);
     overflow: hidden;
     background: var(--cosmos-card-background);
 }
