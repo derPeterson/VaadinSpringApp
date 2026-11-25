@@ -141,8 +141,10 @@ function configureToolbarEditor(selectedText = '', detectLanguages = async () =>
 const waitForDetection = () => new Promise(resolve => setImmediate(resolve));
 
 test('Die Werkzeugleiste macht aus markiertem Text einen direkt bearbeitbaren Codeblock', async () => {
-  const code = 'import java.util.List;\n  String marker = "< {$caret} >";\n```';
-  const editor = configureToolbarEditor(code, async () => [{ languageId: 'java' }]);
+  // HugeRTE schützt die Einrückung im Absatz. Das Leerzeichen im String gehört zum Code.
+  const selectedText = 'import java.util.List;\n\u00a0 String marker = "<\u00a0{$caret} >";\n```';
+  const code = 'import java.util.List;\n  String marker = "<\u00a0{$caret} >";\n```';
+  const editor = configureToolbarEditor(selectedText, async () => [{ languageId: 'java' }]);
 
   editor.insertBlock();
 

@@ -336,15 +336,21 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     previewStatusBadge.setVisible(false);
 
     Div messageField = buildFieldWithCounterDiv(notificationBodyField, bodyCountSpan);
+    Component messageComposer = messageField;
     if (attachmentEditor != null) {
+      messageField.addClassName("cosmos-notification-editor-workspace");
       messageField.add(attachmentEditor);
+      Div editorAnchorDiv = new Div(messageField);
+      editorAnchorDiv.addClassNames(
+          "cosmos-notification-compose-field", "cosmos-notification-editor-anchor");
+      messageComposer = editorAnchorDiv;
     }
     VerticalLayout composeLayout =
         new VerticalLayout(
             composeHeaderDiv,
             recipientSelectionDiv,
             buildFieldWithCounterDiv(notificationTitleField, titleCountSpan),
-            messageField,
+            messageComposer,
             composeFooterDiv);
     composeLayout.setPadding(false);
     composeLayout.setSpacing(false);

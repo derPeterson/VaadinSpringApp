@@ -158,14 +158,20 @@ public final class CosmosFormattedText extends Div {
   }
 
   static void openImage(Attachment attachment, MessageProperties texts) {
-    Dialog dialog = imageDialog(texts.getMessageImageAttachment(), AppIcon.PICTURE, texts);
-    dialog.addClassName("cosmos-message-image-dialog");
-    Image image = image(attachment, texts);
-    dialog.add(image);
-    dialog
-        .getFooter()
-        .add(
-            new Button(texts.getNotificationsClose(), AppIcon.CLOSE.create(), _ -> dialog.close()));
+    Dialog dialog = new Dialog();
+    dialog.addClassNames("cosmos-theme", "cosmos-message-image-dialog");
+    dialog.setModality(ModalityMode.STRICT);
+    dialog.setCloseOnEsc(true);
+    dialog.setCloseOnOutsideClick(true);
+    dialog.getElement().setProperty("ariaLabel", texts.getMessageImageAttachment());
+
+    Button closeDialogButton =
+        new Button(
+            texts.getNotificationsClose(), AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
+    closeDialogButton.addClassName("cosmos-message-image-lightbox-close");
+    HorizontalLayout controlsLayout = new HorizontalLayout(closeDialogButton);
+    controlsLayout.addClassName("cosmos-message-image-lightbox-controls");
+    dialog.add(controlsLayout, image(attachment, texts));
     dialog.open();
     dialog
         .getElement()
@@ -201,7 +207,7 @@ public final class CosmosFormattedText extends Div {
     return dialog;
   }
 
-  private static Image image(Attachment attachment, MessageProperties texts) {
+  static Image image(Attachment attachment, MessageProperties texts) {
     return new Image(MessageAttachmentLink.url(attachment.id()), label(attachment, texts));
   }
 

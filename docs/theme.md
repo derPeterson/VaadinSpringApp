@@ -1008,21 +1008,34 @@ dabei ihre Grundfarbe. Das graue Lösch-X wird beim Überfahren heller und sitzt
 oben rechts an derselben Stelle in beiden Ansichten.
 Der eingebaute HugeRTE-Griff ändert die gemeinsame Höhe per Maus oder
 Pfeiltasten. Ohne Maus steht die native Größenänderung des Browsers per
-`resize: vertical` zur Verfügung. Der Editor bietet anfangs Platz für etwa
-fünf Textzeilen. Die Linkbeispiele stehen in der Feldhilfe.
+`resize: vertical` zur Verfügung. Die Schreibfläche bietet anfangs Platz
+für etwa elf Textzeilen auf Desktop und sechs auf schmalen Bildschirmen.
+Die Linkbeispiele stehen in der Feldhilfe.
 Die gemeinsame Fußleiste zeigt links „Formatiert“ und „Markdown“ als Text-Tabs
 mit einer Trennlinie. Der aktive Tab ist blau. Eine horizontale Linie grenzt die
-Fußleiste von der Schreibfläche ab. Die Markdown-Ansicht verwendet eine native
-TextArea mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die
-Formatierungsgruppen sind darin gedämpft und deaktiviert. Feldhilfe und
-Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
+Fußleiste von der Schreibfläche ab. Die Markdown-Ansicht verwendet CodeMirror
+mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die Werkzeuge
+für Markdown-Syntax nehmen dieselben Plätze ein und ändern den Quelltext.
+Unterstreichen und Ausrichtung sind in Markdown gedämpft und deaktiviert.
+Rückgängig und Wiederholen zeigen den Verlauf der jeweiligen Ansicht an.
+Feldhilfe und Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
 Das Vollbild vergrößert den gemeinsamen Rahmen mit Kopf- und Fußleiste.
 Der maximierte Editor füllt die sichtbare Innenfläche seines Panels. Beim
 Scrollen folgt er den Panelgrenzen unterhalb der Serviceleiste.
+Bei Benachrichtigungen gehören Editor und aufklappbare Anhänge zur gemeinsamen
+maximierten Arbeitsfläche. Auf kurzen Ansichten kann diese Fläche scrollen.
 Der gemeinsame Rahmen verwendet im Vollbild die Innenrundung des Panels.
 Der Ziehgriff steht in Normalgröße zur Verfügung. Das Verkleinern-Symbol aus
 dem Ticketsystem und Escape stellen die normale Größe wieder her.
 Die Gestaltung steht in `cosmos-rich-text.css`.
+
+Die Anhangsablage verwendet das native Upload-Feld mit zentriertem Hinweis und
+Dateiauswahl. Unter der Ablage stehen wartende und laufende Übertragungen.
+Die Dateiliste zeigt bis zu drei ganze Zeilen und scrollt ab dem vierten
+Anhang. Ihre Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
+Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit
+abgedunkeltem Hintergrund und einem Schließen-Button über dem Bild.
+Die lokalen Stile stehen in `cosmos-message-attachments.css`.
 
 Das Absatzmenü, das Tabellenmenü und seine Untermenüs übernehmen Fläche,
 Abstände und Auswahlrahmen der Cosmos-ComboBox. Zwischen einer Trennlinie

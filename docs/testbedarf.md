@@ -53,6 +53,20 @@ gezielt ergänzen oder über vorhandene Fälle prüfen.
   Erkennung den Block bearbeiten oder zu Markdown und zurück wechseln.
   Ein verspätetes Ergebnis darf den Block dann nicht ändern. Eine manuell
   gesetzte Sprache bleibt erhalten.
+- **Markdown-Werkzeuge und maximierte Anhänge (offen).** Zeichenformate
+  per Button mit und ohne Auswahl anwenden und als einzelnen Schritt
+  rückgängig machen. Eine Markdown-Tabelle mit leeren Zellen einfügen,
+  Zeilen und Spalten bearbeiten und nach „Formatiert“ wechseln. In der
+  Benachrichtigung auf schmaler Breite maximieren, die Anhänge aufklappen,
+  ein Bild einfügen und normal weiterarbeiten. Die drei ersten Listeneinträge
+  bleiben vollständig sichtbar. Ein vierter Anhang ist durch Scrollen
+  erreichbar. Escape schließt zuerst das Anhangsmenü und bei erneutem
+  Drücken den maximierten Editor. Ein Hochformatbild aus einem frischen
+  Entwurf passt vollständig in die Lightbox. Aus eingefügtem, eingerücktem
+  Java-Text einen Codeblock erstellen und in Markdown die Sprachkennung
+  und Einrückung im Backtick-Block prüfen. Gezielte Browserfälle können aus
+  der [Erkundung](planung/editor-anhang-browser-erkundung.md#erkundung-nach-den-folgearbeiten)
+  abgeleitet werden.
 
 Bei der ergänzenden Erkundung auch eigene Kombinationen ausprobieren.
 Beginn und Ende mit Zeitzone sowie Anzahl der ausprobierten Abläufe,

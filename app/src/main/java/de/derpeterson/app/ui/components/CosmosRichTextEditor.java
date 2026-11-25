@@ -407,8 +407,13 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         "tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol");
     editor.configure(
         "toolbar",
-        "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosattachimage cosmosfullscreen cosmosformathelp",
-        "bullist numlist | alignleft aligncenter alignright | link table | blockquote cosmoscodeblock");
+        "undo cosmosmarkdownundo redo cosmosmarkdownredo | blocks cosmosmarkdownblocks"
+            + " | bold cosmosmarkdownbold italic cosmosmarkdownitalic underline"
+            + " strikethrough cosmosmarkdownstrikethrough cosmosmonospace cosmosmarkdownmonospace"
+            + " | removeformat cosmosmarkdownclear | cosmosattachimage cosmosfullscreen cosmosformathelp",
+        "bullist cosmosmarkdownbullet numlist cosmosmarkdownnumbered | alignleft aligncenter alignright"
+            + " | link cosmosmarkdownlink table cosmosmarkdowntable"
+            + " | blockquote cosmosmarkdownquote cosmoscodeblock cosmosmarkdowncodeblock");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");
     editor.configure(

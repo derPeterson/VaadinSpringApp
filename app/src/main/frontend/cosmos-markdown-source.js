@@ -1,7 +1,8 @@
-import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, isolateHistory, redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
 import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { markdownSourceHighlighting, markdownSourceLanguage } from './cosmos-markdown-language.js';
+import { canEditMarkdownTable, editMarkdownTable, markdownTableAtSelection, markdownToolEdit, selectedTableCells } from './cosmos-markdown-tools.js';
 
 class CosmosMarkdownSource extends HTMLElement {
   static observedAttributes = ['aria-label', 'placeholder', 'readonly', 'disabled', 'invalid', 'data-error-message'];
@@ -11,6 +12,7 @@ class CosmosMarkdownSource extends HTMLElement {
   #inputSettings = new Compartment();
   #errorMessage;
   #clipboardPositions = new Map();
+  #tableClipboard = {};
 
   connectedCallback() {
     if (this.#view) return;
@@ -21,6 +23,7 @@ class CosmosMarkdownSource extends HTMLElement {
     this.#errorMessage.setAttribute('role', 'status');
     this.append(this.#errorMessage);
     this.#updateError();
+    this.#notifyTools();
   }
 
   disconnectedCallback() {
@@ -49,12 +52,74 @@ class CosmosMarkdownSource extends HTMLElement {
       const position = Math.min(this.#view.state.selection.main.head, source.length);
       // Ein vom Server geladener Entwurf bekommt eine eigene Rückgängig-Historie.
       this.#view.setState(this.#state(EditorSelection.single(position)));
+      this.#notifyTools();
     }
   }
 
   focus() {
     this.#view?.requestMeasure();
     this.#view?.focus();
+  }
+
+  canUseTool(tool) {
+    const state = this.#view?.state;
+    if (!state || state.readOnly) return false;
+    if (tool === 'undo') return undoDepth(state) > 0;
+    if (tool === 'redo') return redoDepth(state) > 0;
+    if (tool === 'clear') return !state.selection.main.empty;
+    return true;
+  }
+
+  isInTable() {
+    return this.#view && Boolean(markdownTableAtSelection(this.#view.state));
+  }
+
+  canUseTableAction(action) {
+    return this.canUseTool('table')
+      && (action === 'insert' || canEditMarkdownTable(this.#view.state, action, this.#tableClipboard));
+  }
+
+  #tableEdit(action) {
+    if (!this.canUseTableAction(action)) return null;
+    const state = this.#view.state;
+    if (action.startsWith('copy') || action.startsWith('cut')) {
+      const axis = action.endsWith('Row') ? 'row' : 'column';
+      this.#tableClipboard[axis] = selectedTableCells(state, axis);
+      if (action.startsWith('copy')) return null;
+      action = axis === 'row' ? 'deleteRow' : 'deleteColumn';
+    }
+    return editMarkdownTable(state, action, this.#tableClipboard);
+  }
+
+  applyTool(tool, option) {
+    if (!this.canUseTool(tool)) return;
+    const view = this.#view;
+    if (tool === 'undo') {
+      undo(view);
+    } else if (tool === 'redo') {
+      redo(view);
+    } else {
+      const edit = tool === 'table' && option !== 'insert'
+        ? this.#tableEdit(option)
+        : markdownToolEdit(view.state, tool, option);
+      if (edit) {
+        view.dispatch({
+          ...edit,
+          annotations: isolateHistory.of('full'),
+          scrollIntoView: true,
+          userEvent: 'input.format'
+        });
+      }
+    }
+    // Erst nach dem Schließen des HugeRTE-Menüs Fokus und Auswahl zurückgeben.
+    requestAnimationFrame(() => {
+      const surface = this.closest('.cosmos-rich-editor-control');
+      if (surface?.dataset.editorMode === 'markdown') this.focus();
+    });
+  }
+
+  #notifyTools() {
+    this.dispatchEvent(new CustomEvent('cosmos-markdown-tools-changed'));
   }
 
   rememberClipboardPosition(id, from, to) {
@@ -109,19 +174,30 @@ class CosmosMarkdownSource extends HTMLElement {
         EditorView.lineWrapping,
         history(),
         keymap.of([
+          { key: 'Mod-b', run: () => this.#keyboardTool('bold') },
+          { key: 'Mod-i', run: () => this.#keyboardTool('italic') },
+          { key: 'Mod-k', run: () => this.#keyboardTool('link') },
           { key: 'Mod-Shift-z', run: redo, preventDefault: true },
           ...defaultKeymap,
           ...historyKeymap
         ]),
         this.#inputSettings.of(this.#settings()),
         EditorView.updateListener.of(update => {
-          if (!update.docChanged) return;
-          this.#updateClipboardPositions(update);
-          this.#value = update.state.doc.toString();
-          this.dispatchEvent(new CustomEvent('value-changed'));
+          if (update.docChanged) {
+            this.#updateClipboardPositions(update);
+            this.#value = update.state.doc.toString();
+            this.dispatchEvent(new CustomEvent('value-changed'));
+          }
+          this.#notifyTools();
         })
       ]
     });
+  }
+
+  #keyboardTool(tool) {
+    if (!this.canUseTool(tool)) return false;
+    this.applyTool(tool);
+    return true;
   }
 
   #updateClipboardPositions(update) {

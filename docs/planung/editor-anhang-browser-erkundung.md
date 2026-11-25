@@ -446,3 +446,171 @@ Checkstyle waren erfolgreich. 39 Frontend-Offlinetests und 51 Prüfungen
 der Browserauswahl bestanden ebenfalls.
 
 Das Journal liegt unter `D:/VaadinSpringApp/browser-runs/editor-erkundung-dc401dd6/continuation.json`.
+
+## Erkundung nach den Folgearbeiten
+
+Beginn **25.11.2026, 19:04:06 Uhr MEZ**. Die zweite Browserphase begann um
+**19:16:53 Uhr MEZ** am neu gebauten Stand mit der Korrektur für leere
+Tabellenzellen. Die Erkundung verwendet Chromium und eigene lokale
+Testdaten. Die Abläufe wurden direkt in der Anwendung ausgeführt.
+
+- **Verlauf.** Im leeren formatierten Editor waren Rückgängig und
+  Wiederholen sichtbar gedämpft und deaktiviert. Nach Eingabe, Rückgängig
+  und Wiederholen wechselten die Zustände passend zum Verlauf. In Markdown
+  wurden `****` eingefügt und das folgende Wort stand zwischen den Sternchen.
+- **Markdown.** Überschrift, Aufzählung aus mehreren markierten Zeilen,
+  Tabellenvorlage und die Tastenkürzel für Fett wurden bedient. „Formatierung
+  entfernen“ ließ den markierten Text stehen. Neu eingefügte Tabellen mit
+  leeren Zellen ließen sich zuerst nicht erweitern. Nach der Korrektur
+  einer leeren Zelle eine Datenzeile hinzugefügt, kopiert und eingefügt.
+  Die formatierte Ansicht zeigte die drei resultierenden Datenzeilen.
+- **Anhangsliste.** Am Desktop hatten drei Zeilen 228 px sichtbare Höhe
+  und 228 px Inhalt. Der vierte Anhang erhöhte nur den Inhalt auf 304 px.
+  Bei 390 px Fensterbreite passten drei Zeilen mit zusammen 324 px in die
+  Liste. Die sichtbare Dateiauswahl nahm mehrere Dateien an.
+- **Maximieren.** Auf 390 px blieben die Anhänge aufklappbar. Die
+  Schreibfläche war bei geöffneten Anhängen zunächst kleiner als in
+  Normalgröße. Nach der Korrektur bot sie in der beobachteten Ansicht
+  geöffnet 183 px, geschlossen 519 px und nach Escape wieder 144 px.
+- **Übertragung.** Bei gedrosselter Verbindung übertrug der Browser eine
+  Datei und stellte zwei weitere zurück. Die dritte kam während der
+  laufenden Übertragung hinzu. Im deutschen Tab waren die Vaadin-Texte
+  „Queued“ und „Connecting“ sichtbar. Die Statusübersetzungen sind ergänzt.
+- **Dialoge und Vorschau.** Die Miniatur im Bild-Löschdialog war 36 px
+  hoch und lag innerhalb der Metadatenkarte. Abbrechen ließ den Anhang
+  bestehen. Die Lightbox ließ sich per Escape und Klick neben das Bild
+  schließen. In der Benachrichtigungsvorschau waren Bild und Tabelle sichtbar.
+  Der Menürahmen pro Aktion und die aufgehellte Fläche in der Lightbox
+  wurden im Browser als Kaskadeneffekte erkannt.
+
+Die dritte Browserphase lief von **19:31:47 bis 19:39:09 Uhr MEZ**.
+
+- **Upload-Status und Menü.** Bei einer aktiven und zwei wartenden
+  Übertragungen zeigten die Einträge „Wartet“ und „noch 00:00:16“. Die
+  normalen Menüaktionen hatten keinen Rahmen. Die rote Löschaktion blieb
+  durch eine Linie abgesetzt. Die Lightbox hatte eine transparente Fläche
+  und den ovalen Schließbutton. Escape schloss sie.
+- **Datei löschen und herunterladen.** Die Metadatenkarte war 72 px hoch.
+  Der Dialoginhalt passte ohne Scrollen. Abbrechen behielt die Datei. Der
+  Doppelklick lud sie unter ihrem Originalnamen herunter, Bestätigen
+  entfernte sie aus der Liste.
+- **Vorschau und Versand.** Ein Bild wurde nach einer Tabelle in die
+  Markdown-Quelle eingefügt und blieb beim Wechsel außerhalb der Tabelle.
+  Das Linkwerkzeug setzte die Markdown-Klammern. Der eingegebene Link und
+  der Codeblock erschienen zusammen mit Bild und Tabelle in der Vorschau.
+  Der Versand an die beiden isolierten Testkonten erzeugte den Eintrag
+  unter „Gesendete Benachrichtigungen“ und leerte den Entwurf.
+- **Escape bei Anhangsmenü im maximierten Editor.** Bei 390 px Breite
+  verkleinerte Escape den Editor, während das geöffnete Menü stehen blieb.
+  Der Editor überlässt Escape jetzt dem geöffneten Anhangsmenü.
+
+Die vierte Browserphase lief von **19:40:38 bis 19:42:16 Uhr MEZ**.
+
+- **Escape-Nachtest.** Escape schloss das Anhangsmenü sowohl mit Fokus
+  auf dem Auslöser als auch mit Fokus auf einer Aktion. Der Editor blieb
+  maximiert. Danach kehrte der Fokus zum Menüauslöser zurück und ein
+  weiterer Tastendruck verkleinerte den Editor. Escape in der Lightbox
+  schloss das Bild und erhielt das Vollbild des Editors.
+- **Hochformat in der Lightbox.** Direkt im frischen Entwurf wurde ein
+  Bild mit 400 × 1.200 px bei 390 × 844 px Fenstergröße abgeschnitten.
+  Die Größenbegrenzung wurde erst mit der formatierten Leseansicht geladen.
+  Sie steht jetzt bei den Lightbox-Regeln und wird auch im reinen
+  Entwurf geladen.
+
+Die fünfte Browserphase lief von **19:43:54 bis 19:56:22 Uhr MEZ**.
+
+- **Lightbox-Nachtest.** Im frischen Entwurf bei 390 × 844 px blieben
+  das Hochformatbild mit 243 × 728 px und das Querformatbild mit
+  342 × 114 px vollständig sichtbar. Das Seitenverhältnis stimmte bei
+  beiden. Klick neben das Bild schloss die Lightbox.
+- **Zwischenablage und Ansichtswechsel.** Ein Bild-Upload per Strg+V
+  wurde in beiden Richtungen beim Wechsel der Editoransicht aufgehalten.
+  Nach Freigabe erschien das Bild jeweils zwischen den vorgesehenen
+  Textteilen. Der von Hand eingetippte Alt-Text „Portal-Ansicht“ blieb
+  zusammen und stand in „Formatiert“ am Bild.
+- **Englisch, Tabellen und Feldhilfe.** Die Kontosprache wurde im selben
+  Anwendungsstand gewechselt. Eine kopierte Markdown-Tabellenspalte ließ
+  sich einfügen, löschen und per Undo zurückholen. „Formatted“ zeigte
+  anschließend die drei erwarteten Spalten. Alt+0 scrollte im maximierten
+  Markdown zur Tastaturhilfe, Schließen gab den Fokus an die Quelle zurück.
+- **Höhe und Löschen.** Nach Ziehen von 244 auf 317 px blieb die Schreibhöhe
+  nach Ansichtswechsel und Rückkehr aus dem Vollbild bei 317 px. Das
+  Lösch-X behielt seine Abstände zur Schreibfläche und verschwand nach
+  dem Leeren. Der Bildbeschreibungsdialog änderte den Alt-Text im
+  Editor. Beim Löschen verschwanden Listenzeile und Bild aus dem Entwurf.
+- **Dateien in der Ablage.** Vier Dateien ließen sich gemeinsam in die
+  Ablage ziehen. Die Liste blieb bei drei sichtbaren Zeilen scrollbar.
+  Ein Doppelklick auf das ZIP startete den Download mit Originalnamen.
+- **Dateiversion und Link.** Zwei Dateien mit gleichem Namen und anderem
+  Inhalt erschienen als `Wartung.txt` und `Wartung (2).txt`. Der Link
+  auf die zweite Datei und ein Ticketlink blieben beim Wechsel erhalten.
+  Das Löschen der zweiten Datei entfernte ihren Link und behielt die
+  erste Datei, den Linktext und den Ticketlink. Der Download der zweiten
+  Version hatte den Originalnamen und nach SHA-256 den Inhalt der zweiten
+  Testdatei.
+- **Mengenlimit und Fensterwechsel.** Mit Limit drei waren `0 of 3`,
+  `3 of 3` und nach Löschen `2 of 3` sichtbar. Bei erreichtem Limit war
+  die Auswahl gesperrt und danach wieder nutzbar. Beim Wechsel von
+  390 × 844 auf 844 × 390 px blieben Text und Anhangsmenü im maximierten
+  Editor erreichbar.
+- **Wiederherstellungsanfrage.** Eine Anfrage mit Text, eingebettetem Bild
+  und Textdatei ließ sich über Markdown erstellen. Das erzeugte Testticket
+  `#10001` zeigte die Nachricht mit Bildvorschau.
+- **Markdown-Formate.** Kursiv, Durchgestrichen, Monospace, nummerierte
+  Liste, Zitat, Überschrift 6 und Rückkehr zum Absatz wurden als Quelle
+  und formatiert geprüft. Unterstreichen und Ausrichtung blieben in
+  Markdown deaktiviert.
+- **Codeblock aus eingefügtem Java-Text.** Strg+V übernahm die Methode
+  zunächst als normalen Absatztext. Nach Auswahl und Klick auf Codeblock
+  erkannte der Editor Java. Geschützte Leerzeichen der Absatzeinrückung
+  führten beim Wechsel jedoch zu einem HTML-Block. Das Werkzeug wandelt
+  diese führenden Leerzeichen jetzt beim Erstellen in übliche
+  Einrückung um.
+
+Die sechste Browserphase lief von **19:57:50 bis 20:36:47 Uhr MEZ**.
+
+- **Java-Codeblock-Nachtest.** Strg+V außerhalb eines Blocks blieb eine
+  normale Texteingabe. Das Codeblock-Werkzeug erkannte Java, die Quelle
+  enthielt `` ```java `` mit der ursprünglichen Breite der Einrückung.
+  Nach dem Wechsel zurück blieben die Sprache und der Code erhalten.
+- **320 px Smartphonebreite.** Drei Anhangszeilen passten mit 324 px Höhe
+  ohne Scrollleiste in ihre Liste. Der maximierte Arbeitsbereich passte
+  in das Panel. Sein Anhangsmenü blieb innerhalb des Fensters und ließ
+  sich vor dem Vollbild per Escape schließen. Mit vier Anhängen wuchs
+  der Inhalt auf 432 px. Nach Scrollen und Löschen des vierten sprang
+  die Liste auf 324 px ohne Scrollleiste zurück.
+- **Englischer Nachtest am selben Build.** Das Fett-Werkzeug erzeugte
+  `**Release**`. Undo nahm die Texteingabe zurück und ließ `****`
+  stehen. Redo stellte das Wort zwischen den Sternchen wieder her.
+  Alt+F10 fokussierte die Absatzwahl. Enter öffnete das Menü und Escape
+  schloss es bei unverändertem Quelltext.
+- **Vorschau während eines Uploads.** Der Klick auf die Vorschau meldete
+  „Wait for the upload to finish.“ Nach Abschluss waren der unveränderte
+  Entwurf und beide Dateien in der Vorschau sichtbar.
+- **Fortsetzen nach einer Pause.** Der maximierte Markdown-Entwurf blieb
+  von 20:03:48 bis 20:07:37 Uhr MEZ geöffnet. Danach waren Text und beide
+  Anhänge noch da. Der ergänzte Absatz erschien beim Wechsel zu
+  „Formatted“. Das Vollbild ließ sich danach normal verlassen.
+- **Breiter Desktop.** Bei 2.320 × 1.276 px füllte das Vollbild die
+  Innenbreite des Benachrichtigungspanels aus. Der Seitenkopf blieb frei.
+  Feldhilfe und Lösch-X blieben rechts im Editor sichtbar.
+- **Wartenden Upload abbrechen.** Das X entfernte die zweite Datei aus
+  der Warteschlange. Die aktive erste Datei wurde fertig übertragen und
+  blieb unten in der scrollbaren Liste erreichbar. Die entfernte Datei
+  erschien dort nicht.
+
+### Ergebnis der Prüfungen
+
+Das Erkundungsfenster endete am **25.11.2026 um 20:36:47 Uhr MEZ** und
+umfasst auch Builds und Pausen. 29 Prüfgruppen sind einschließlich der
+Nachprüfungen protokolliert. Acht
+bestätigte Befunde wurden korrigiert und am Browser nachgeprüft. Sie
+betrafen leere Tabellenzellen, die verfügbare Schreibfläche auf dem
+Smartphone, deutsche Upload-Statustexte, die Einzelrahmen im Anhangsmenü,
+die Fläche hinter der Lightbox, Escape bei geöffnetem Anhangsmenü,
+abgeschnittene Hochformate und die Markdown-Ausgabe von Java-Codeblöcken.
+
+Der letzte Produktionsbuild lief mit 44 bestandenen gezielten JUnit-Tests.
+Die CSS- und Java-Stilprüfungen waren erfolgreich. Die Browsererkundung
+wurde direkt auf Deutsch und Englisch ausgeführt. Offene automatisierte
+Prüfungen stehen im [Testbedarf](../testbedarf.md#nachtest-nach-der-editorerkundung).

@@ -137,7 +137,14 @@
     color: var(--cosmos-success-text-color);
 }
 
-.cosmos-rich-editor-control[data-editor-mode="markdown"] .tox-toolbar__group[inert] {
+.cosmos-rich-editor-control:not([data-editor-mode="markdown"]) [data-mce-name^="cosmosmarkdown"],
+.cosmos-rich-editor-control[data-editor-mode="markdown"]
+    .tox-toolbar__group
+    > [data-mce-name]:not([data-mce-name^="cosmosmarkdown"]):has(+ [data-mce-name^="cosmosmarkdown"]) {
+    display: none;
+}
+
+.cosmos-rich-editor-control[data-editor-mode="markdown"] .tox-tbtn[inert] {
     opacity: 0.5;
 }
 
@@ -181,9 +188,15 @@
     min-block-size: min-content;
 }
 
-/* Umgebrochene Werkzeuge sollen der Schreibfläche keine der fünf Zeilen wegnehmen. */
+/* Die Höhe bezieht sich auf die Schreibfläche inklusive ihrer Innenabstände. */
 .cosmos-rich-editor-control:not([data-editor-fullscreen]) .tox.tox-hugerte .tox-sidebar-wrap {
-    min-block-size: calc(5 * var(--cosmos-line-height-m) + 2 * var(--cosmos-space-m));
+    min-block-size: calc(11 * var(--cosmos-line-height-m) + 2 * var(--cosmos-space-m));
+}
+
+@media (max-width: 639px) {
+    .cosmos-rich-editor-control:not([data-editor-fullscreen]) .tox.tox-hugerte .tox-sidebar-wrap {
+        min-block-size: calc(6 * var(--cosmos-line-height-m) + 2 * var(--cosmos-space-m));
+    }
 }
 
 .cosmos-rich-editor[invalid] .cosmos-rich-editor-control,
@@ -278,6 +291,10 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     fill: var(--cosmos-text-secondary-color);
 }
 
+.cosmos-rich-editor .tox-editor-header .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabled) {
+    opacity: 0.5;
+}
+
 .cosmos-rich-editor .tox.tox-hugerte .tox-edit-area {
     background: var(--cosmos-color-input);
 }
@@ -322,17 +339,28 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     fill: currentColor;
 }
 
-.cosmos-rich-editor-control[data-editor-fullscreen] {
-    --cosmos-rich-editor-fullscreen-icon: url("../icons/lucide/minimize.svg");
+:is(.cosmos-rich-editor-control[data-editor-fullscreen], [data-editor-fullscreen-workspace]) {
     position: fixed;
     top: var(--cosmos-editor-fullscreen-top, 0px);
     left: var(--cosmos-editor-fullscreen-left, 0px);
     z-index: 2;
     inline-size: var(--cosmos-editor-fullscreen-width, 100%);
     block-size: var(--cosmos-editor-fullscreen-height, 100%);
-    overflow: hidden;
     border-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
     background: var(--cosmos-color-input);
+}
+
+.cosmos-rich-editor-control[data-editor-fullscreen] {
+    --cosmos-rich-editor-fullscreen-icon: url("../icons/lucide/minimize.svg");
+    overflow: hidden;
+}
+
+[data-editor-fullscreen-workspace] .cosmos-rich-editor-control[data-editor-fullscreen] {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    inline-size: 100%;
+    block-size: max(var(--cosmos-editor-workspace-minimum-height), var(--cosmos-editor-workspace-writing-height));
 }
 
 /* Der gemeinsame Rahmen liegt über der Werkzeugleiste und beiden Schreibflächen. */

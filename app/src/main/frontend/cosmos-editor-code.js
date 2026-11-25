@@ -103,7 +103,9 @@ function insertToolbarCodeBlock(editor, detectLanguages) {
   if (!editor.selection.isEditable()
       || editor.dom.getParent(editor.selection.getNode(), 'pre', editor.getBody())) return;
 
-  const codeText = editor.selection.isCollapsed() ? '' : editor.selection.getContent({ format: 'text' });
+  // HugeRTE schützt die Einrückung im Absatz. Im Codeblock genügen normale Leerzeichen.
+  const codeText = editor.selection.isCollapsed() ? '' : editor.selection.getContent({ format: 'text' })
+    .replace(/^[ \t\u00a0]+/gm, indentation => indentation.replaceAll('\u00a0', ' '));
   editor.undoManager.transact(() => {
     // HugeRTE teilt bestehende Absätze und trägt die Änderung in seinen Undo-Verlauf ein.
     editor.insertContent(`<pre ${newCodeBlockAttribute}="">&nbsp;</pre>`);

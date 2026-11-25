@@ -18,9 +18,8 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 #### 1. Bildanhang öffnen
 
-**Variante C ausgewählt, Umsetzung für später vorgemerkt.** In der Großansicht
-berührt das Bild derzeit den Dialogrand. Rund um das Bild soll ein sichtbarer
-Abstand bleiben.
+**Variante C umgesetzt, gemeinsame Sichtung offen.** Rund um das Bild
+bleibt in der Großansicht ein sichtbarer Abstand.
 Hoch- und Querformat sollen auch auf schmalen Bildschirmen vollständig
 und unverzerrt sichtbar sein.
 
@@ -42,8 +41,9 @@ Tastaturbedienung und Fokusrückgabe nutzen.
 
 #### 2. Bild und Datei löschen
 
-**Für später vorgemerkt.** Die Bestätigungsdialoge „Bild löschen“ und
-„Datei löschen“ an „Benutzer löschen“ in der Benutzerverwaltung angleichen.
+**Umgesetzt, gemeinsame Sichtung offen.** Die Bestätigungsdialoge „Bild
+löschen“ und „Datei löschen“ orientieren sich an „Benutzer löschen“ in
+der Benutzerverwaltung.
 
 - **Datei löschen.** Dateisymbol, Dateiname und Metadaten in ein kompaktes
   Panel unter dem Erklärungstext setzen. Abstände, Oberfläche und Rahmen
@@ -59,7 +59,7 @@ Tastaturbedienung und Fokusrückgabe nutzen.
 
 #### 3. Ablagefläche, Upload-Fortschritt und Editorhöhe
 
-**Upload B und Editor A ausgewählt, Umsetzung für später vorgemerkt.** Die
+**Upload B und Editor A umgesetzt, gemeinsame Sichtung offen.** Die
 Vorlagen stammen aus der isolierten Benachrichtigungsansicht. Für den
 Vergleich zeigt der Browserabzug mehr Schreibfläche und alle drei
 Dateizeilen gleichzeitig.
@@ -111,8 +111,8 @@ die Vorlage.
 
 #### 4. Drei-Punkte-Menü der Anhänge
 
-**Menü B mit bestehenden Cosmos-Farben ausgewählt, Umsetzung für später
-vorgemerkt.** Als Vorlage diente das geöffnete Aktionsmenü der Bildzeile
+**Menü B mit bestehenden Cosmos-Farben umgesetzt, gemeinsame Sichtung
+offen.** Als Vorlage diente das geöffnete Aktionsmenü der Bildzeile
 aus der Browseransicht.
 Die Dateizeile bleibt optisch ruhig. Das Menü hebt sich mit einer
 eigenständigen Oberfläche, dezentem Schatten und klaren Innenabständen
@@ -132,15 +132,13 @@ bleibt rot und öffnet den Bestätigungsdialog.
   [Entwurf C](https://stitch.google.com/projects/8558999063336259907?node-id=d4600cc1a3c04d87986e02ca7a33ec14)
 
 Die Variante verwendet die bestehenden Cosmos-Flächen und Akzentfarben.
-Der deckende Blau-Grau-Ton, aus dem sich die Dialogkopfzeile ableitet,
-eignet sich als hellere Menüfläche. Der vorhandene Overlay-Schatten
-trennt sie von der Dateiliste. Die Gestaltung gilt für das Anhangsmenü,
-das derzeit die Popover-Klasse der Benachrichtigungen teilt.
+Das Anhangsmenü hat eine eigene Popover-Klasse mit einer helleren
+Cosmos-Fläche. Der vorhandene Overlay-Schatten trennt sie von der Dateiliste.
 
 #### 5. Rückgängig und Wiederholen
 
-**Für später vorgemerkt.** In „Formatiert“ richtet sich jeder der beiden
-Buttons nach dem jeweiligen Verlauf des Editors. Ohne passenden Schritt
+**Umgesetzt und gezielt bedient, gemeinsame Sichtung offen.** In
+„Formatiert“ richtet sich jeder Button nach dem Verlauf des Editors. Ohne passenden Schritt
 ist der Button tatsächlich deaktiviert und ebenso deutlich gedämpft wie
 die deaktivierten Werkzeuge in „Markdown“. Sobald eine Aktion möglich
 ist, erhält der Button wieder den normalen Cosmos-Stil für bedienbare
@@ -149,11 +147,9 @@ und eine neue Änderung nach Rückgängig bei der Sichtung durchspielen.
 
 #### 6. Anhänge im maximierten Benachrichtigungseditor
 
-**Entschieden, Umsetzung für später vorgemerkt.** Der Editorrahmen belegt
-derzeit beim Maximieren die sichtbare Innenfläche des Panels und überdeckt
-dabei die darunterliegende Anhangssektion. In der Benachrichtigung bilden
-der Editor und die vorhandene aufklappbare Anhangssektion künftig gemeinsam
-die vergrößerte Arbeitsfläche.
+**Umgesetzt und gezielt bedient, gemeinsame Sichtung offen.** In der
+Benachrichtigung bilden der Editor und die vorhandene aufklappbare
+Anhangssektion gemeinsam die vergrößerte Arbeitsfläche.
 Die Schreibfläche nimmt den verfügbaren Platz ein. Unter „Formatiert“ und
 „Markdown“ bleibt die Aufklappzeile „Anhänge“ samt Zähler erreichbar.
 Ausgeklappt stehen Dateiauswahl, Ablage, Warteschlange und Dateiliste am
@@ -164,9 +160,8 @@ Einfügevorgangs aus der Liste und der Rückkehr zur vorherigen Editorgröße.
 
 #### 7. Markdown-Werkzeuge in der oberen Leiste
 
-**Umfang entschieden, Umsetzung für später vorgemerkt.** In „Markdown“
-alle vorhandenen Werkzeuge anbieten, deren Ergebnis sich im unterstützten
-Markdown ausdrücken lässt. Die Werkzeuge verwenden die Symbole und
+**Umgesetzt, gemeinsame Sichtung offen.** In „Markdown“ sind die Werkzeuge
+für Markdown-Syntax verfügbar. Die Werkzeuge verwenden die Symbole und
 Positionen aus „Formatiert“ und bearbeiten den Quelltext in CodeMirror.
 
 - **Zeichenformate.** Fett, Kursiv, Durchgestrichen und Monospace umschließen
@@ -188,8 +183,7 @@ Positionen aus „Formatiert“ und bearbeiten den Quelltext in CodeMirror.
 Die in der Feldhilfe als „HTML in Markdown“ gekennzeichneten Fälle gehören
 in die formatierte Ansicht. Dazu zählen Unterstreichen, Absatz- und
 Überschriftenausrichtung sowie Tabellen ohne Kopfzeile oder mit verbundenen
-Zellen. Die Feldhilfe bei der späteren Umsetzung an den erweiterten Umfang
-der Markdown-Werkzeuge anpassen.
+Zellen. Die Feldhilfe erklärt die Werkzeuge für beide Ansichten.
 
 Die Bedienung mit und ohne Textmarkierung sowie per Tastatur prüfen.
 Jeder Werkzeugeinsatz lässt sich in „Markdown“ als ein Schritt rückgängig
@@ -197,8 +191,11 @@ machen. Beim Wechsel zu „Formatiert“ erscheint die entsprechende Formatierun
 
 #### 8. Browser-Erkundung nach den Folgearbeiten
 
-**Nach der Umsetzung vorgemerkt.** Die isolierte Anwendung mit Testdaten
-eigenständig im Browser bedienen, bis der Benutzer sich zurückmeldet.
+**Durchgeführt am 25.11.2026 von 19:04:06 bis 20:36:47 Uhr MEZ.**
+Die isolierte Anwendung wurde in 29 Prüfgruppen eigenständig bedient.
+Acht gefundene Befunde sind behoben und nachgeprüft. Die gemeinsame
+Sichtung steht aus. Die Beobachtungen stehen in der
+[Browsererkundung](editor-anhang-browser-erkundung.md#erkundung-nach-den-folgearbeiten).
 Zuerst die seit der [Vormittagserkundung](editor-anhang-browser-erkundung.md#fortsetzung-am-vormittag)
 geänderten Bereiche und die umgesetzten Punkte dieser Sammelliste prüfen.
 Editoransichten, Vollbild, Anhänge, Upload und echte Schreibabläufe frei

@@ -6,26 +6,35 @@ import vm from 'node:vm';
 
 const filename = fileURLToPath(new URL('../../main/frontend/cosmos-editor-tools.js', import.meta.url));
 const fullscreenFilename = fileURLToPath(new URL('../../main/frontend/cosmos-editor-fullscreen.js', import.meta.url));
+const toolbarFilename = fileURLToPath(new URL('../../main/frontend/cosmos-markdown-toolbar.js', import.meta.url));
 // Die Importe werden separat getestet. Leerzeilen erhalten die Zuordnung im Coverage-Bericht.
 const source = readFileSync(filename, 'utf8').replace(/^import .*;$/gm, '');
 const fullscreenSource = readFileSync(fullscreenFilename, 'utf8');
+const toolbarSource = readFileSync(toolbarFilename, 'utf8').replace('export function', 'function');
+const registerMarkdownToolbar = vm.runInNewContext(
+  `${toolbarSource}\nregisterMarkdownToolbar;`, {}, { filename: toolbarFilename }
+);
 
 test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', () => {
   const calls = [];
   const buttons = new Map();
+  const markdownActions = [];
   const field = {
     hasAttribute: () => false,
     $server: { openFormatHelp: (...args) => calls.push(args) }
   };
   const editorSurface = {
     dataset: { formatHelpTitle: 'Formatierungshilfe', formatHelpKeyboard: 'Tastaturhilfe' },
-    closest: () => field
+    closest: () => field,
+    querySelector: () => ({ applyTool: tool => markdownActions.push(tool) })
   };
   let openKeyboardHelp;
   const addButton = (name, button) => buttons.set(name, button);
   const editor = {
     getElement: () => ({ closest: () => editorSurface }),
-    ui: { registry: { addButton, addToggleButton: addButton, getAll: () => ({ buttons: {} }) } },
+    ui: { registry: {
+      addButton, addToggleButton: addButton, addMenuButton: addButton, getAll: () => ({ buttons: {} })
+    } },
     translate: value => value,
     on() {},
     addShortcut: (key, _, action) => {
@@ -33,7 +42,7 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
     },
     execCommand: (...args) => calls.push(args),
   };
-  vm.runInNewContext(source, { window: {
+  vm.runInNewContext(source, { registerMarkdownToolbar, window: {
     navigator: { platform: 'Win32' },
     hugerte: { PluginManager: { add: (_, plugin) => plugin(editor) } }
   } }, { filename });
@@ -43,7 +52,9 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
   buttons.get('cosmosfullscreen').onAction();
   buttons.get('cosmosmonospace').onAction();
   buttons.get('cosmoscodeblock').onAction();
+  buttons.get('cosmosmarkdownbold').onAction();
   assert.equal(buttons.get('cosmosfullscreen').text, undefined);
+  assert.deepEqual(markdownActions, ['bold']);
 
   assert.deepEqual(calls, [
     [false, false], [true, false], ['mceFullScreen'],
@@ -73,7 +84,7 @@ test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
     addToggleButton() {}
   };
   const field = { hasAttribute: () => false };
-  const editorSurface = { dataset: {}, closest: () => field };
+  const editorSurface = { dataset: {}, closest: () => field, querySelector: () => ({}) };
   const editor = {
     ui: { registry },
     getElement: () => ({ closest: () => editorSurface }),
@@ -87,7 +98,7 @@ test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
       else rowType = type;
     }
   };
-  vm.runInNewContext(source, { window: {
+  vm.runInNewContext(source, { registerMarkdownToolbar, window: {
     hugerte: { PluginManager: { add: (_, plugin) => plugin(editor) } }
   } }, { filename });
 
@@ -125,6 +136,7 @@ function configureFullscreen({ panelTop = 100, scrollPort, visualViewport } = {}
   const markdownEvents = new Map();
   const normalStyles = new Map();
   const field = {
+    closest: () => null,
     style: {
       setProperty: (key, value) => normalStyles.set(key, value),
       removeProperty: key => normalStyles.delete(key)

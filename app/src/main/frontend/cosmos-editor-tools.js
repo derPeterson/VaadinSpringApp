@@ -1,6 +1,7 @@
 import 'hugerte';
 import './cosmos-editor-code.js';
 import './cosmos-message-images.js';
+import { registerMarkdownToolbar } from './cosmos-markdown-toolbar.js';
 
 // Diese Formate bleiben auch in der gespeicherten Nachricht erhalten.
 window.cosmosEditorTextPatterns = [
@@ -83,6 +84,7 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
   const registry = editor.ui.registry;
   // Der Vaadin-Adapter übernimmt Eingaben und change, aber keine eigenständigen Undo-/Redo-Ereignisse.
   editor.on('Undo Redo', () => editor.dispatch('change'));
+  registerMarkdownToolbar(editor, surface);
   // Das Tabellen-Plugin wird in der Editorkonfiguration zuerst geladen.
   configureTableMenus(editor);
   if (field.hasAttribute('data-image-attachments')) {

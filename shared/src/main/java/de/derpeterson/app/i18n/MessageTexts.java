@@ -4332,6 +4332,34 @@ public class MessageTexts {
     return getTranslation("messageImage.attach");
   }
 
+  public String getMessageFileChoose() {
+    return getTranslation("messageImage.choose");
+  }
+
+  public String getMessageFileUploadConnecting() {
+    return getTranslation("messageImage.upload.connecting");
+  }
+
+  public String getMessageFileUploadQueued() {
+    return getTranslation("messageImage.upload.queued");
+  }
+
+  public String getMessageFileUploadProcessing() {
+    return getTranslation("messageImage.upload.processing");
+  }
+
+  public String getMessageFileUploadStalled() {
+    return getTranslation("messageImage.upload.stalled");
+  }
+
+  public String getMessageFileUploadRemaining() {
+    return getTranslation("messageImage.upload.remaining");
+  }
+
+  public String getMessageFileUploadRemainingUnknown() {
+    return getTranslation("messageImage.upload.remainingUnknown");
+  }
+
   public String getMessageImageInsert() {
     return getTranslation("messageImage.insert");
   }

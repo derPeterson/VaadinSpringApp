@@ -42,6 +42,9 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
   const field = surface.closest('.cosmos-rich-editor');
   const editingArea = container.querySelector('.tox-edit-area');
   const markdownSurface = surface.querySelector('.cosmos-rich-editor-markdown-surface');
+  const workspace = field.closest('.cosmos-notification-editor-workspace');
+  const attachments = workspace?.querySelector('.cosmos-message-attachments');
+  const fullscreenFrame = workspace ?? surface;
   const panel = surface.closest('.cosmos-panel-card, vaadin-card.cosmos-native-card') ?? field;
   const pageHeader = panel.closest('.cosmos-page-frame')?.querySelector(':scope > .cosmos-frame-header');
   const viewport = window.visualViewport;
@@ -73,15 +76,22 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
         bottom = Math.min(bottom, bounds.bottom);
       }
     }
-    surface.style.setProperty('--cosmos-editor-fullscreen-left', `${left - panelBounds.left}px`);
-    surface.style.setProperty('--cosmos-editor-fullscreen-top', `${top - panelBounds.top}px`);
-    surface.style.setProperty('--cosmos-editor-fullscreen-width', `${Math.max(0, right - left)}px`);
-    surface.style.setProperty('--cosmos-editor-fullscreen-height', `${Math.max(0, bottom - top)}px`);
+    const height = Math.max(0, bottom - top);
+    fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-left', `${left - panelBounds.left}px`);
+    fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-top', `${top - panelBounds.top}px`);
+    fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-width', `${Math.max(0, right - left)}px`);
+    fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-height', `${height}px`);
+    if (attachments) {
+      const editorHeight = Math.max(0, height - attachments.getBoundingClientRect().height);
+      fullscreenFrame.style.setProperty('--cosmos-editor-workspace-writing-height', `${editorHeight}px`);
+    }
   }
 
   function stopFullscreen() {
     surface.removeAttribute('data-editor-fullscreen');
     panel.removeAttribute('data-editor-fullscreen-panel');
+    workspace?.removeAttribute('data-editor-fullscreen-workspace');
+    workspace?.parentElement?.style.removeProperty('--cosmos-editor-workspace-normal-height');
     field.style.removeProperty('--cosmos-editor-normal-height');
     viewportObserver.disconnect();
     for (const { element } of clippingAncestors) {
@@ -97,7 +107,17 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
   editor.addCommand('mceFullScreen', () => {
     const expanded = !isFullscreen();
     if (expanded) {
-      field.style.setProperty('--cosmos-editor-normal-height', `${surface.getBoundingClientRect().height}px`);
+      if (workspace) {
+        const height = workspace.getBoundingClientRect().height;
+        workspace.parentElement.style.setProperty('--cosmos-editor-workspace-normal-height', `${height}px`);
+        fullscreenFrame.style.setProperty(
+          '--cosmos-editor-workspace-minimum-height', `${surface.getBoundingClientRect().height}px`
+        );
+        workspace.setAttribute('data-editor-fullscreen-workspace', '');
+        viewportObserver.observe(attachments);
+      } else {
+        field.style.setProperty('--cosmos-editor-normal-height', `${surface.getBoundingClientRect().height}px`);
+      }
       panel.setAttribute('data-editor-fullscreen-panel', '');
       surface.setAttribute('data-editor-fullscreen', '');
       clippingAncestors = findClippingAncestors(panel);
@@ -121,6 +141,8 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
   const closeFullscreenOnEscape = event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
     if (!event.repeat && !isFullscreen()) return;
+    // Beim geöffneten Anhangsmenü kann der Fokus noch auf dessen Auslöser stehen.
+    if (workspace?.querySelector('.cosmos-message-attachment-popover[opened]')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (!event.repeat) editor.execCommand('mceFullScreen');
@@ -128,14 +150,14 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
   // Vor dem Vaadin-Shortcut zum Leeren behandeln.
   editor.on('keydown', closeFullscreenOnEscape, true);
   surface.addEventListener('keydown', closeFullscreenOnEscape, true);
+  workspace?.addEventListener('keydown', closeFullscreenOnEscape);
 
   const updateWritingMode = () => {
     const markdown = surface.dataset.editorMode === 'markdown';
     editor.iframeElement.inert = markdown;
-    for (const toolbarGroup of container.querySelectorAll('.tox-toolbar__group')) {
-      if (!toolbarGroup.querySelector('[data-mce-name="cosmosformathelp"]')) {
-        toolbarGroup.inert = markdown;
-      }
+    const htmlTools = '[data-mce-name="underline"], [data-mce-name^="align"]';
+    for (const button of container.querySelectorAll(htmlTools)) {
+      button.inert = markdown;
     }
   };
   const modeObserver = new MutationObserver(updateWritingMode);
@@ -147,6 +169,9 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
     if (event.altKey && event.key === '0') {
       event.preventDefault();
       field.$server.openFormatHelp(true, window.navigator.platform.startsWith('Mac'));
+    } else if (event.altKey && event.key === 'F10') {
+      event.preventDefault();
+      container.querySelector('[data-mce-name="cosmosmarkdownblocks"]')?.focus();
     } else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'KeyF') {
       event.preventDefault();
       editor.execCommand('mceFullScreen');
@@ -158,6 +183,7 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
     stopFullscreen();
     modeObserver.disconnect();
     surface.removeEventListener('keydown', closeFullscreenOnEscape, true);
+    workspace?.removeEventListener('keydown', closeFullscreenOnEscape);
     markdownSurface.removeEventListener('keydown', markdownShortcuts);
   });
 };

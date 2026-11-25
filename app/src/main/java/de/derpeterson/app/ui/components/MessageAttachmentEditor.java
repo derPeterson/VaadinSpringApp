@@ -52,7 +52,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final transient HttpServletRequest request;
   private final MessageProperties texts;
   private final CosmosRichTextEditor editor;
-  private final Button chooseImageButton = new Button();
+  private final Button chooseImageButton = new Button(AppIcon.UPLOAD.create());
   private final Span attachmentsTitleSpan = new Span();
   private final Span attachmentCountSpan = new Span();
   private final Details attachmentDetails = new Details();
@@ -161,7 +161,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   public void refreshTexts() {
-    chooseImageButton.setAriaLabel(texts.getMessageImageAttach());
+    chooseImageButton.setText(texts.getMessageFileChoose());
+    chooseImageButton.setAriaLabel(texts.getMessageFileChoose());
     attachmentsTitleSpan.setText(texts.getMessageImageAttachments());
     upload.setI18n(
         new UploadI18N()
@@ -169,6 +170,18 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 new UploadI18N.DropFiles()
                     .setOne(texts.getMessageImageDrop())
                     .setMany(texts.getMessageImageDrop()))
+            .setUploading(
+                new UploadI18N.Uploading()
+                    .setStatus(
+                        new UploadI18N.Uploading.Status()
+                            .setConnecting(texts.getMessageFileUploadConnecting())
+                            .setHeld(texts.getMessageFileUploadQueued())
+                            .setProcessing(texts.getMessageFileUploadProcessing())
+                            .setStalled(texts.getMessageFileUploadStalled()))
+                    .setRemainingTime(
+                        new UploadI18N.Uploading.RemainingTime()
+                            .setPrefix(texts.getMessageFileUploadRemaining())
+                            .setUnknown(texts.getMessageFileUploadRemainingUnknown())))
             .setError(
                 new UploadI18N.Error()
                     .setIncorrectFileType(texts.getMessageImageUploadFailed())
@@ -311,7 +324,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
         .getStyle()
         .set(
             "--cosmos-message-attachment-visible-rows",
-            Integer.toString(Math.min(5, attachmentListItems.size())));
+            Integer.toString(Math.min(3, attachmentListItems.size())));
 
     NumberFormat numbers = NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale());
     String attachedCountText = numbers.format(attachments.size());
@@ -369,7 +382,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     actionsPopover.setTarget(moreActionsButton);
     actionsPopover.setPosition(PopoverPosition.BOTTOM_END);
     actionsPopover.setAriaLabel(texts.getNotificationsMoreActions());
-    actionsPopover.addClassName("cosmos-notification-actions-popover");
+    actionsPopover.addClassName("cosmos-message-attachment-popover");
 
     Button descriptionButton =
         createMenuAction(
@@ -398,12 +411,12 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             actionsPopover,
             () -> confirmDeletion(item));
     deleteButton.addThemeVariants(ButtonVariant.ERROR);
+    deleteButton.addClassName("cosmos-message-attachment-delete-action");
     VerticalLayout menuLayout =
         new VerticalLayout(linkButton, descriptionButton, downloadButton, deleteButton);
     menuLayout.setPadding(false);
     menuLayout.setSpacing(false);
-    menuLayout.addClassNames(
-        "cosmos-notification-detail-tools", "cosmos-theme", CosmosCssClasses.REFERENCE_OVERLAY);
+    menuLayout.addClassNames("cosmos-message-attachment-menu", "cosmos-theme");
     actionsPopover.add(menuLayout);
     return actionsPopover;
   }
@@ -419,6 +432,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
               action.run();
             });
     actionButton.addThemeVariants(ButtonVariant.TERTIARY);
+    actionButton.addClassName(CosmosCssClasses.INLINE_BUTTON);
     return actionButton;
   }
 
@@ -448,14 +462,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             isImage
                 ? texts::getMessageImageDeleteExplanation
                 : texts::getMessageFileDeleteExplanation,
-            () -> {
-              HorizontalLayout contextLayout =
-                  new HorizontalLayout(
-                      CosmosFormattedText.attachmentThumbnail(item.attachment(), texts),
-                      item.metadata());
-              contextLayout.setAlignItems(Alignment.CENTER);
-              return contextLayout;
-            },
+            () -> buildDeletionContext(item),
             () -> "",
             texts::getPortalDeleteAction,
             true),
@@ -464,6 +471,20 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             remove(item.attachment());
           }
         });
+  }
+
+  private Component buildDeletionContext(MessageAttachmentListItem item) {
+    Attachment attachment = item.attachment();
+    Component preview =
+        attachment.isImage()
+            ? CosmosFormattedText.image(attachment, texts)
+            : CosmosFormattedText.attachmentThumbnail(attachment, texts);
+    preview.addClassName("cosmos-message-attachment-delete-preview");
+    HorizontalLayout contextLayout = new HorizontalLayout(preview, item.metadata());
+    contextLayout.setAlignItems(Alignment.CENTER);
+    contextLayout.setWidthFull();
+    contextLayout.addClassName("cosmos-message-attachment-delete-context");
+    return contextLayout;
   }
 
   private void insert(Attachment attachment) {
