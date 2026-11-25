@@ -51,7 +51,6 @@ import com.vaadin.flow.component.textfield.TextFieldBase;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValueContext;
 import com.vaadin.flow.data.value.ValueChangeMode;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.helper.time.UserActivityTime;
 import de.derpeterson.app.helper.ui.CompactDateInput;
 import de.derpeterson.app.helper.ui.CompactText;
@@ -353,10 +352,7 @@ public class AdminUserManagementSection extends VerticalLayout {
 
     roleFilter.setItemLabelGenerator(this::formatRoleType);
     lastActivityFilter.setErrorMessage(messageProperties.getAdminUsersFilterActiveSinceError());
-    Locale locale =
-        VaadinSession.getCurrent() != null
-            ? VaadinSession.getCurrent().getLocale()
-            : Locale.getDefault();
+    Locale locale = CustomI18NProvider.getCurrentLocale();
     lastActivityFilter.setLocale(locale);
     lastActivityFilter.refreshTexts(messageProperties);
     userTablePagination.refreshTexts();
@@ -1079,10 +1075,7 @@ public class AdminUserManagementSection extends VerticalLayout {
     }
 
     private void refreshBirthDatePicker() {
-      birthDatePicker.setLocale(
-          VaadinSession.getCurrent() != null
-              ? VaadinSession.getCurrent().getLocale()
-              : Locale.getDefault());
+      birthDatePicker.setLocale(CustomI18NProvider.getCurrentLocale());
       CompactDateInput.configureDatePickerInput(birthDatePicker, messageProperties);
       birthDatePicker.setLabel(messageProperties.getRegistrationBirthDateField());
       birthDatePicker.setPlaceholder(messageProperties.getRegistrationBirthDatePlaceholder());
@@ -1952,10 +1945,7 @@ public class AdminUserManagementSection extends VerticalLayout {
   }
 
   private String formatDateTime(Instant dateTime) {
-    Locale locale =
-        VaadinSession.getCurrent() != null && VaadinSession.getCurrent().getLocale() != null
-            ? VaadinSession.getCurrent().getLocale()
-            : Locale.getDefault();
+    Locale locale = CustomI18NProvider.getCurrentLocale();
     return LAST_ACTIVITY_FORMATTER.withLocale(locale).format(dateTime);
   }
 

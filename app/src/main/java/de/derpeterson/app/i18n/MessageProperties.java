@@ -15,9 +15,7 @@ import java.util.function.UnaryOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-/**
- * Application adapter: existing getters remain available, with a live session locale by default.
- */
+/** Application adapter with the current UI locale by default. */
 @Component
 public class MessageProperties extends MessageTexts implements Serializable {
   private final Locale fixedLocale;

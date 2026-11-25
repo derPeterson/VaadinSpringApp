@@ -12,8 +12,8 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.events.LanguageChangeEvent;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.security.ExternalLoginFlow;
 import jakarta.servlet.http.HttpServletRequest;
@@ -126,7 +126,7 @@ public final class ExternalLoginButtons extends Card {
                     httpServletRequest,
                     providerName,
                     rememberLoginSupplier.getAsBoolean(),
-                    VaadinSession.getCurrent().getLocale())));
+                    CustomI18NProvider.getCurrentLocale())));
 
     return providerButton;
   }

@@ -14,10 +14,10 @@ import com.vaadin.flow.router.BeforeLeaveEvent;
 import com.vaadin.flow.router.BeforeLeaveObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.UIScope;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.model.enums.UserStatus;
@@ -157,7 +157,7 @@ public class AccountView extends IsAuthenticatedBaseView
     userPopoverMenu.refreshProfileName();
     refreshTrackedUserAvatar();
 
-    if (!savedProfile.language().equals(VaadinSession.getCurrent().getLocale())) {
+    if (!savedProfile.language().equals(CustomI18NProvider.getCurrentLocale())) {
       LanguageChangeEvent.fire(UI.getCurrent(), savedProfile.language());
     }
   }

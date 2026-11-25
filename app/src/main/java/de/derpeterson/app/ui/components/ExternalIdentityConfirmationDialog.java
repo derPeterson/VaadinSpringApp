@@ -23,9 +23,9 @@ import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.function.SerializableRunnable;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.ValidationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.security.ExternalLoginFlow;
 import de.derpeterson.app.security.ExternalLoginFlow.Purpose;
@@ -394,7 +394,7 @@ public final class ExternalIdentityConfirmationDialog extends Dialog {
               httpRequest,
               providerName,
               identityConfirmationPurpose,
-              VaadinSession.getCurrent().getLocale());
+              CustomI18NProvider.getCurrentLocale());
       httpRequest.getSession(false).setAttribute(RETURN_ACTION, identityConfirmationPurpose);
       UI.getCurrent().getPage().setLocation(providerProofRedirectUrl);
     } catch (RuntimeException _) {

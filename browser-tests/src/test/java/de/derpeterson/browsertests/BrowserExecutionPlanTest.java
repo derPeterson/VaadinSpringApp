@@ -167,6 +167,9 @@ class BrowserExecutionPlanTest {
                   "multipleAttachmentsRemainDistinctInTheEditorAndPreview",
                   "unlimitedAttachmentsAcceptTheWholeBatchAndIdentifyFileVersions",
                   "delayedClipboardImagePreservesItsPositionAndTheCurrentCaret",
+                  "draftPreviewRetainsItsTabLanguage",
+                  "remainingFileUploadsCanBeRetriedAndRespectTheDraftBudget",
+                  "imageOnlyNotificationUsesSeparateLimitsAndKeepsItsAttachmentPrivate",
                   "modesShareHeightFullscreenBoundsAndClearAction");
           case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
           case "avatar-group" ->
@@ -316,7 +319,7 @@ class BrowserExecutionPlanTest {
       testCaseCount +=
           valueSource == null ? 1 : valueSource.ints().length + valueSource.booleans().length;
     }
-    assertEquals(10, testCaseCount);
+    assertEquals(13, testCaseCount);
     assertTrue(BrowserSuites.select("all").contains(NotificationInboxBrowserTest.class));
     assertEquals(2, BrowserSuites.select("notifications").size());
     assertFalse(BrowserExecutionPlan.classes("fast").contains(NotificationInboxBrowserTest.class));

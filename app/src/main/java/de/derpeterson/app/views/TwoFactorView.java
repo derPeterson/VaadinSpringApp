@@ -31,12 +31,12 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.ValidationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.TwoFactorChallengeEntity.Kind;
 import de.derpeterson.app.model.TwoFactorChallengeEntity.SetupProof;
@@ -729,7 +729,7 @@ public final class TwoFactorView extends VerticalLayout
                     httpServletRequest,
                     providerKey,
                     ExternalLoginFlow.Purpose.ENROLL_FACTOR,
-                    VaadinSession.getCurrent().getLocale()));
+                    CustomI18NProvider.getCurrentLocale()));
       } catch (RuntimeException providerProofFailure) {
         showTwoFactorFailureNotification(providerProofFailure);
       }
@@ -1202,7 +1202,7 @@ public final class TwoFactorView extends VerticalLayout
   }
 
   private Button buildRecoveryCodesPdfDownloadButton(UUID backupOutputUuid) {
-    Locale downloadLocale = VaadinSession.getCurrent().getLocale();
+    Locale downloadLocale = CustomI18NProvider.getCurrentLocale();
     Button downloadCodesPdfButton =
         new Button(messageProperties.getTwoFactorDownloadPdf(), AppIcon.DOWNLOAD.create());
 

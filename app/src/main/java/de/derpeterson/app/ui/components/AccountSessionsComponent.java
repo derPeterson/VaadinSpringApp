@@ -15,9 +15,9 @@ import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.function.SerializableSupplier;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.security.SessionManagementService.Entry;
 import de.derpeterson.app.security.SessionManagementService.Snapshot;
@@ -249,10 +249,7 @@ public class AccountSessionsComponent extends AccountPanelComponent {
   private List<Span> sessionDetails(Entry entry, String detailClass) {
     DateTimeFormatter formatter =
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-            .withLocale(
-                VaadinSession.getCurrent() == null
-                    ? getLocale()
-                    : VaadinSession.getCurrent().getLocale())
+            .withLocale(CustomI18NProvider.getCurrentLocale())
             .withZone(ZoneId.systemDefault());
     List<Span> details = new ArrayList<>();
     details.add(

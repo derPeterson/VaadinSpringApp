@@ -5,7 +5,15 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FilePayload;
 import de.derpeterson.browsertests.i18n.UiTexts;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
 
 /** Locator für die sichtbare Eingabefläche des eingebetteten Editors. */
 public final class RichEditorInput {
@@ -31,6 +39,50 @@ public final class RichEditorInput {
 
   public static String markdownValue(Locator field) {
     return (String) field.locator("cosmos-markdown-source").evaluate("source => source.value");
+  }
+
+  public static int attachmentStatus(Page page, String attachmentPath) {
+    // Der Abruf verwendet dieselbe HTTPS-Vertrauenskette und Sitzung wie der Browser.
+    return ((Number)
+            page.evaluate(
+                "async path => (await fetch(path, {cache: 'no-store'})).status", attachmentPath))
+        .intValue();
+  }
+
+  public static FilePayload attachmentImage(String filename, String format, int color)
+      throws IOException {
+    BufferedImage image = new BufferedImage(640, 320, BufferedImage.TYPE_INT_RGB);
+    image.setRGB(0, 0, color);
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    ImageIO.write(image, format, bytes);
+    return new FilePayload(filename, "image/" + format, bytes.toByteArray());
+  }
+
+  public static void dropFiles(Locator dropZone, List<FilePayload> files) {
+    List<Map<String, String>> fileData =
+        files.stream()
+            .map(file ->
+                Map.of(
+                    "name",
+                    file.name,
+                    "type",
+                    file.mimeType,
+                    "bytes",
+                    Base64.getEncoder().encodeToString(file.buffer)))
+            .toList();
+    dropZone.evaluate(
+        """
+        (zone, files) => {
+          const window = zone.ownerDocument.defaultView;
+          const dataTransfer = new window.DataTransfer();
+          for (const file of files) {
+            const bytes = Uint8Array.from(atob(file.bytes), character => character.charCodeAt(0));
+            dataTransfer.items.add(new window.File([bytes], file.name, { type: file.type }));
+          }
+          zone.dispatchEvent(new window.DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+        }
+        """,
+        fileData);
   }
 
   public static void selectMode(Locator field, boolean markdown) {

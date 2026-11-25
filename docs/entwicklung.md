@@ -974,7 +974,9 @@ Bei Arbeiten an diesen Bereichen die folgenden Hinweise lesen und anwenden.
   Shared-`MessageTexts` definiert; keine zweite Liste im Anwendungs-/Testmodul pflegen.
 - In Anwendungskomponenten die vorhandenen `MessageProperties`-Getter verwenden.
   Direkte rohe Übersetzungsabfragen bleiben innerhalb der i18n-Schicht.
-- Normales `MessageProperties` folgt bei jedem Zugriff der aktuellen Sitzungssprache.
+- Normales `MessageProperties` folgt der Sprache des aktuellen Tabs. Beim Öffnen
+  liest ein angemeldeter Tab die im Konto gespeicherte Sprache. Ein Sprachwechsel
+  aktualisiert den gewählten Tab und die Kontoeinstellung für neue Tabs.
   `MessageProperties.forLocale(provider, locale)` bindet ausdrücklich eine feste Sprache,
   ohne die Sitzung zu lesen oder zu ändern; nur für entsprechend feste Übersetzungen verwenden.
 - Für Konfigurationsgruppen `AdminConfigGroup` als Identität verwenden, nicht Properties-

@@ -4,7 +4,6 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.ServiceInitEvent;
 import com.vaadin.flow.server.VaadinServiceInitListener;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.events.LanguageChangeEvent;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
@@ -41,29 +40,27 @@ public class UIInitListener implements VaadinServiceInitListener {
         .addUIInitListener(uiInitEvent -> {
           UI initializedUi = uiInitEvent.getUI();
 
-          if (VaadinSession.getCurrent() != null
-              && VaadinSession.getCurrent().getAttribute("locale-set") == null) {
-            Optional<UserDetails> authenticatedUserDetailsOptional =
-                securityService.getAuthenticatedUser(httpRequest);
-            authenticatedUserDetailsOptional.ifPresent(authenticatedUserDetails -> {
-              Optional<UserEntity> accountUserOptional =
-                  userService.findByEmail(authenticatedUserDetails.getUsername());
-              if (accountUserOptional.isPresent()) {
-                Locale preferredUserLocale = accountUserOptional.get().getPreferredLocale();
-                VaadinSession.getCurrent().setLocale(preferredUserLocale);
-                VaadinSession.getCurrent().setAttribute("locale-set", true);
-              }
-            });
-          }
-
-          setDocumentLanguage(initializedUi, CustomI18NProvider.getCurrentLocale());
+          Locale initialLocale =
+              accountLocale().orElseGet(() -> initializedUi.getSession().getLocale());
+          CustomI18NProvider.setUiLocale(initializedUi, initialLocale);
+          setDocumentLanguage(initializedUi, initialLocale);
           ComponentUtil.addListener(
               initializedUi,
               LanguageChangeEvent.class,
               event -> setDocumentLanguage(initializedUi, event.getNewLocale()));
-          initializedUi.addBeforeEnterListener(
-              beforeEnterEvent -> NotificationHelper.getInstance().closeAndClearAllNotifications());
+          initializedUi.addBeforeEnterListener(beforeEnterEvent -> {
+            setDocumentLanguage(initializedUi, initializedUi.getLocale());
+            NotificationHelper.getInstance().closeAndClearAllNotifications();
+          });
         });
+  }
+
+  private Optional<Locale> accountLocale() {
+    return securityService
+        .getAuthenticatedUser(httpRequest)
+        .map(UserDetails::getUsername)
+        .flatMap(userService::findByEmail)
+        .map(UserEntity::getPreferredLocale);
   }
 
   private static void setDocumentLanguage(UI ui, Locale locale) {

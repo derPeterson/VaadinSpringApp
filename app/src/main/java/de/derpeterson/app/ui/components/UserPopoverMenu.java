@@ -22,9 +22,9 @@ import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.events.LanguageChangeEvent;
 import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.IconSize;
@@ -439,7 +439,6 @@ public class UserPopoverMenu {
   private void switchLanguage(Locale locale) {
     userService.updateUserLocale(currentUser.getEmail(), locale);
 
-    VaadinSession.getCurrent().setLocale(locale);
     LanguageChangeEvent.fire(UI.getCurrent(), locale);
   }
 
@@ -461,7 +460,7 @@ public class UserPopoverMenu {
   }
 
   private void refreshLanguageButtons() {
-    Locale selected = VaadinSession.getCurrent().getLocale();
+    Locale selected = CustomI18NProvider.getCurrentLocale();
     for (Button languageButton : new Button[] {germanLanguageButton, englishLanguageButton}) {
       if (languageButton != null) {
         boolean active =

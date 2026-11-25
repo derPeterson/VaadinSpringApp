@@ -18,6 +18,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.events.LanguageChangeEvent;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.MessageTexts;
 import de.derpeterson.app.i18n.PublicLanguagePreference;
@@ -187,13 +188,13 @@ public class PublicPageComponent extends PageFrameComponent {
               .setAttribute(
                   "aria-pressed",
                   Boolean.toString(
-                      "de".equals(VaadinSession.getCurrent().getLocale().getLanguage())));
+                      "de".equals(CustomI18NProvider.getCurrentLocale().getLanguage())));
           englishLanguageButton
               .getElement()
               .setAttribute(
                   "aria-pressed",
                   Boolean.toString(
-                      "en".equals(VaadinSession.getCurrent().getLocale().getLanguage())));
+                      "en".equals(CustomI18NProvider.getCurrentLocale().getLanguage())));
         };
     refreshTexts = refreshPageTextsAction;
     refreshPageTextsAction.run();

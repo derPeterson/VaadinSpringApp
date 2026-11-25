@@ -1,14 +1,18 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
 import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
+import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.ForcedColors;
 import com.microsoft.playwright.options.KeyboardModifier;
 import com.microsoft.playwright.options.ViewportSize;
@@ -31,7 +35,10 @@ import de.derpeterson.browsertests.pages.TwoFactorPage;
 import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
 import io.qameta.allure.Description;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -55,7 +62,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   @Test
   @Tag("editor-regression")
   @DisplayName("EDITOR-02: Ticketantwort am Smartphone in beiden Schreibansichten bearbeiten")
-  void mobileRecoveryReplyRetainsItsFormattingAndTicketLink() {
+  void mobileRecoveryReplyRetainsItsFormattingAndTicketLink() throws IOException {
     LoginPage administrator = new LoginPage(browserPage);
     administrator.open();
     administrator.signIn(
@@ -82,6 +89,14 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       Locator field = phone.locator("#support-reply");
       Locator body = RichEditorInput.body(field);
       body.fill("Synthetic recovery request");
+      byte[] publicPdf = "%PDF-1.7\n% recovery test\n".getBytes(StandardCharsets.US_ASCII);
+      attachToTicket(phone, field, new FilePayload("recovery.pdf", "application/pdf", publicPdf));
+      body.tap();
+      RichEditorInput.dropFiles(
+          body, List.of(RichEditorInput.attachmentImage("recovery.png", "png", 0x885522)));
+      Locator draftImage = body.locator("img");
+      assertThat(draftImage).isVisible();
+      String imagePath = draftImage.getAttribute("src");
       UiActions.complete(phone, () -> phone.locator("#support-create").tap());
       Locator ownTicket =
           phone
@@ -92,6 +107,26 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       if (!"true".equals(ownTicket.getAttribute("aria-pressed"))) {
         UiActions.complete(phone, ownTicket::tap);
       }
+      Locator initialMessage =
+          phone
+              .locator(".support-message-thread .support-message")
+              .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request"));
+      Download accessiblePdf = downloadTicketFile(phone, initialMessage, "recovery.pdf");
+      assertArrayEquals(publicPdf, Files.readAllBytes(accessiblePdf.path()));
+      Locator storedImage = initialMessage.locator(".cosmos-formatted-text img");
+      assertThat(storedImage).hasAttribute("src", imagePath);
+      storedImage.tap();
+      Locator imageDialog = phone.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
+      assertThat(imageDialog.locator("img")).hasAttribute("src", imagePath);
+      imageDialog
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions()
+                  .setName(uiTexts.getNotificationsClose())
+                  .setExact(true))
+          .last()
+          .tap();
+      assertThat(imageDialog).hasCount(0);
 
       writeMobileRecoveryReply(phone, field, body, ticketNumber);
       assertThat(body.locator("a")).hasAttribute("href", "#ticket-" + ticketNumber.substring(1));
@@ -116,7 +151,71 @@ public class TwoFactorBrowserTest extends BrowserFixture {
               .filter(new Locator.FilterOptions().setHasText("Second line updated"));
       assertThat(administrativeMessage.locator("a")).hasText("Reference");
       assertThat(administrativeMessage.locator("a")).hasAttribute("href", adminTicketPath);
+      Locator code = administrativeMessage.locator("pre.language-java code");
+      assertThat(code.locator(".token.keyword").first()).hasText("int");
+      browserContext.grantPermissions(List.of("clipboard-read", "clipboard-write"));
+      browserPage.bringToFront();
+      code.evaluate("code => window.getSelection().selectAllChildren(code)");
+      browserPage.keyboard().press("Control+c");
+      String copiedCode = (String) browserPage.evaluate("navigator.clipboard.readText()");
+      assertEquals(
+          "int count = 3;\n  if (count < 5) print(\"Grüße & Co\");",
+          copiedCode.replace("\r\n", "\n"));
+
+      UiActions.complete(browserPage, () -> browserPage.locator("#support-claim").click());
+      browserPage.locator("#support-internal-note").click();
+      Locator adminEditor = browserPage.locator("#support-reply");
+      RichEditorInput.body(adminEditor).fill("Internal file for the support team");
+      byte[] internalFile = "Private test note".getBytes(StandardCharsets.UTF_8);
+      attachToTicket(
+          browserPage, adminEditor, new FilePayload("internal.txt", "text/plain", internalFile));
+      UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());
+      Locator internalNote =
+          browserPage
+              .locator(".support-internal-message")
+              .filter(new Locator.FilterOptions().setHasText("Internal file for the support team"));
+      String downloadPath = awaitTicketDownloadPath(browserPage, internalNote, "internal.txt");
+      assertEquals(404, RichEditorInput.attachmentStatus(phone, downloadPath));
+      assertThat(phone.locator(".support-message-thread"))
+          .not()
+          .containsText("Internal file for the support team");
     }
+  }
+
+  private void attachToTicket(Page page, Locator editor, FilePayload file) {
+    page.waitForFileChooser(() -> RichEditorInput.toolbar(editor, "cosmosattachimage").click())
+        .setFiles(file);
+    assertThat(
+            page.locator(".cosmos-message-attachment-list .cosmos-message-attachment-filename")
+                .getByText(file.name, new Locator.GetByTextOptions().setExact(true)))
+        .isVisible();
+  }
+
+  private Download downloadTicketFile(Page page, Locator message, String filename) {
+    return page.waitForDownload(() -> openTicketDownload(message, filename));
+  }
+
+  private String awaitTicketDownloadPath(Page page, Locator message, String filename) {
+    Response response =
+        page.waitForResponse(
+            candidate -> candidate.url().contains("/editor-anhaenge/"),
+            () -> openTicketDownload(message, filename));
+    assertEquals(200, response.status());
+    return URI.create(response.url()).getRawPath();
+  }
+
+  private void openTicketDownload(Locator message, String filename) {
+    Locator details = message.locator(".cosmos-message-read-attachments");
+    if (details.getAttribute("opened") == null) {
+      details.locator("vaadin-details-summary").click();
+    }
+    details
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(uiTexts.getMessageImageDownload() + " · " + filename)
+                .setExact(true))
+        .click();
   }
 
   private void writeMobileRecoveryReply(
@@ -159,7 +258,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(help.locator(".admin-help-field-title")).isInViewport();
     help.locator("vaadin-button").last().tap();
     assertThat(help).isHidden();
-    markdown.fill(source.replace("Second line", "Second line updated"));
+    markdown.fill(
+        source.replace("Second line", "Second line updated")
+            + "\n\n```java\nint count = 3;\n  if (count < 5) print(\"Grüße & Co\");\n```");
     RichEditorInput.selectMode(field, false);
     assertThat(body.locator("ul li")).containsText("Second line updated");
     fullscreen.tap();

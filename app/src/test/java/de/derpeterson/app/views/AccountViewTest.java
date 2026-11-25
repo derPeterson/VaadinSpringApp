@@ -692,7 +692,8 @@ class AccountViewTest {
         .save(
             mockHttpRequest,
             new Changes(3L, "Changed", "Account", birthDate, Locale.ENGLISH, Gender.OTHER));
-    assertEquals(Locale.ENGLISH, sessionLocaleReference.get());
+    assertEquals(Locale.ENGLISH, testUi.getLocale());
+    assertEquals(Locale.GERMAN, sessionLocaleReference.get());
     assertEquals("Changed", testAccount.getFirstName());
     List<Component> avatarComponents =
         Stream.concat(
@@ -736,7 +737,7 @@ class AccountViewTest {
     findPreferredLanguageSelector(accountSettingsComponent).setValue(Locale.ENGLISH);
     findSaveProfileButton(accountSettingsComponent).click();
 
-    assertEquals(Locale.GERMAN, sessionLocaleReference.get());
+    assertEquals(Locale.GERMAN, CustomI18NProvider.getCurrentLocale());
     assertEquals("Own", testAccount.getFirstName());
     assertEquals(Locale.GERMAN, testAccount.getPreferredLocale());
     assertEquals("Draft", findFirstNameField(accountSettingsComponent).getValue());

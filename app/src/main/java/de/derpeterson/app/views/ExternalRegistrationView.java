@@ -16,11 +16,11 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinResponse;
-import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import de.derpeterson.app.events.LanguageChangeEvent;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.ValidationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.security.ExternalLoginFlow;
@@ -196,7 +196,7 @@ public final class ExternalRegistrationView extends VerticalLayout
               registrationEmailField.getValue(),
               firstNameField.getValue(),
               lastNameField.getValue(),
-              VaadinSession.getCurrent().getLocale());
+              CustomI18NProvider.getCurrentLocale());
 
       externalLoginFlow.cancel(httpServletRequest);
       if (registeredUserEntity.isEnabled()) {

@@ -12,10 +12,10 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.function.SerializableRunnable;
-import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
 import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.security.ExternalLoginFlow;
@@ -251,7 +251,7 @@ public final class ExternalConnectionsComponent extends Div {
 
   private void link(String providerName) {
     String providerRedirectUrl =
-        externalLoginFlow.beginLink(request, providerName, VaadinSession.getCurrent().getLocale());
+        externalLoginFlow.beginLink(request, providerName, CustomI18NProvider.getCurrentLocale());
     // Nur die Ansichtsposition merken, keinen Anmeldenachweis oder eine weitere Aktion.
     request.getSession(false).setAttribute(LINK_RETURN, true);
     UI.getCurrent().getPage().setLocation(providerRedirectUrl);

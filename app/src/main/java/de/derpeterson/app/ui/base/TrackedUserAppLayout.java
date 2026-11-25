@@ -13,7 +13,6 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.popover.Popover;
-import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.config.AppConstants;
 import de.derpeterson.app.events.LanguageChangeEvent;
@@ -88,8 +87,6 @@ public abstract class TrackedUserAppLayout extends UserActivityAwareView {
         UI.getCurrent(),
         LanguageChangeEvent.class,
         event -> {
-          VaadinSession.getCurrent().setLocale(event.getNewLocale());
-
           onTrackedUserLanguageChanged();
           accountHeaderActions.refreshTexts();
           refreshHeaderIdentity();
