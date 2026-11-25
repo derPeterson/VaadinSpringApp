@@ -42,11 +42,12 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
   openKeyboardHelp();
   buttons.get('cosmosfullscreen').onAction();
   buttons.get('cosmosmonospace').onAction();
+  buttons.get('cosmoscodeblock').onAction();
   assert.equal(buttons.get('cosmosfullscreen').text, undefined);
 
   assert.deepEqual(calls, [
     [false, false], [true, false], ['mceFullScreen'],
-    ['mceToggleFormat', false, 'code']
+    ['mceToggleFormat', false, 'code'], ['cosmosInsertCodeBlock']
   ]);
 });
 

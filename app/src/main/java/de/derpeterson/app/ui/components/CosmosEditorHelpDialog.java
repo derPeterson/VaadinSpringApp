@@ -49,7 +49,7 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
         formatTitleH3,
         helpParagraph(messageProperties.getRichEditorFormatHelpIntro()),
         helpParagraph(messageProperties.getRichEditorFormatHelpParagraphs()),
-        createSyntaxHelpSection(messageProperties),
+        createMarkdownHelpSection(messageProperties),
         createLinkHelpSection(messageProperties),
         createToolHelpSection(messageProperties),
         keyboardHelpDiv);
@@ -74,10 +74,14 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
     return paragraph;
   }
 
-  private static Div createSyntaxHelpSection(MessageProperties messageProperties) {
+  private static Div createMarkdownHelpSection(MessageProperties messageProperties) {
     DescriptionList syntaxHelpList = new DescriptionList();
     syntaxHelpList.addClassNames(HELP_LIST_CLASS, "cosmos-editor-help-icon-list");
     syntaxHelpList.add(
+        createIconHelpRow(
+            createDecorativeIcon(VaadinIcon.HEADER),
+            messageProperties.getRichEditorFormatHelpHeadings(),
+            ExampleType.SYNTAX),
         createSyntaxHelpRow(AppIcon.EDITOR_BOLD, messageProperties.getRichEditorFormatHelpBold()),
         createSyntaxHelpRow(
             AppIcon.EDITOR_ITALIC, messageProperties.getRichEditorFormatHelpItalic()),
@@ -85,31 +89,24 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
             AppIcon.EDITOR_STRIKETHROUGH, messageProperties.getRichEditorFormatHelpStrikethrough()),
         createSyntaxHelpRow(
             AppIcon.EDITOR_MONOSPACE, messageProperties.getRichEditorFormatHelpMonospace()),
-        createIconHelpRow(
-            createDecorativeIcon(VaadinIcon.HEADER),
-            messageProperties.getRichEditorFormatHelpHeadings(),
-            ExampleType.SYNTAX),
         createSyntaxHelpRow(
             AppIcon.EDITOR_BULLET_LIST, messageProperties.getRichEditorFormatHelpBulletList()),
         createSyntaxHelpRow(
             AppIcon.EDITOR_NUMBERED_LIST, messageProperties.getRichEditorFormatHelpNumberedList()),
-        createSyntaxHelpRow(
-            AppIcon.EDITOR_QUOTE, messageProperties.getRichEditorFormatHelpQuote()));
-    Code codeBlockExample = new Code("```java\nint count = 3;\n```");
-    Description codeBlockDescription = new Description(codeBlockExample);
-    Span codeBlockHint = new Span(messageProperties.getRichEditorFormatHelpCodeBlockHint());
-    codeBlockHint.addClassName("admin-help-description");
-    Description codeBlockHintDescription = new Description(codeBlockHint);
-    codeBlockHintDescription.addClassName("cosmos-editor-help-code-block-hint");
-    Div codeBlockRowDiv =
-        new Div(
-            new Term(
-                AppIcon.CODE.create(),
-                new Span(messageProperties.getRichEditorFormatHelpCodeBlock())),
-            codeBlockDescription,
-            codeBlockHintDescription);
-    codeBlockRowDiv.addClassName("cosmos-editor-help-code-block");
-    syntaxHelpList.add(codeBlockRowDiv);
+        createMarkdownBlockRow(
+            AppIcon.EDITOR_TABLE,
+            messageProperties.getRichEditorFormatHelpTableExampleTitle(),
+            """
+            | Name | Status |
+            | ---- | ------ |
+            | SMTP | OK     |\
+            """),
+        createSyntaxHelpRow(AppIcon.EDITOR_QUOTE, messageProperties.getRichEditorFormatHelpQuote()),
+        createMarkdownBlockRow(
+            AppIcon.EDITOR_CODE_BLOCK,
+            messageProperties.getRichEditorFormatHelpCodeBlock(),
+            "```java\nint count = 3;\n```",
+            helpParagraph(messageProperties.getRichEditorFormatHelpCodeBlockHint())));
     return createHelpSection(
         messageProperties.getRichEditorFormatHelpExamplesTitle(),
         helpParagraph(messageProperties.getRichEditorFormatHelpExamplesIntro()),
@@ -120,6 +117,15 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
     return createIconHelpRow(syntaxIcon.create(), syntaxHelpText, ExampleType.SYNTAX);
   }
 
+  private static Div createMarkdownBlockRow(
+      AppIcon syntaxIcon, String title, String example, Component... notes) {
+    Description exampleDescription = new Description(new Code(example));
+    exampleDescription.add(notes);
+    Div exampleRowDiv = new Div(new Term(syntaxIcon.create(), new Span(title)), exampleDescription);
+    exampleRowDiv.addClassName("cosmos-editor-help-markdown-block");
+    return exampleRowDiv;
+  }
+
   private static Div createKeyboardHelpSection(MessageProperties messageProperties, boolean mac) {
     String controlKey = mac ? "⌘" : messageProperties.getRichEditorControlKey();
     DescriptionList keyboardHelpList = new DescriptionList();
@@ -128,17 +134,17 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
     for (RichEditorShortcut shortcut : RichEditorShortcut.values()) {
       Component shortcutIcon =
           switch (shortcut) {
+            case UNDO -> AppIcon.EDITOR_UNDO.create();
+            case REDO -> AppIcon.EDITOR_REDO.create();
             case BOLD -> AppIcon.EDITOR_BOLD.create();
             case ITALIC -> AppIcon.EDITOR_ITALIC.create();
             case UNDERLINE -> AppIcon.EDITOR_UNDERLINE.create();
-            case UNDO -> AppIcon.EDITOR_UNDO.create();
-            case REDO -> AppIcon.EDITOR_REDO.create();
+            case FULLSCREEN -> AppIcon.EXPAND.create();
+            case FULLSCREEN_EXIT -> AppIcon.MINIMIZE.create();
             case LINK_DIALOG -> AppIcon.EDITOR_LINK.create();
             case SELECT_ALL -> createDecorativeIcon(VaadinIcon.AREA_SELECT);
             case FOCUS_TOOLBAR -> createDecorativeIcon(VaadinIcon.MENU);
             case KEYBOARD_HELP -> createDecorativeIcon(VaadinIcon.KEYBOARD_O);
-            case FULLSCREEN -> AppIcon.EXPAND.create();
-            case FULLSCREEN_EXIT -> AppIcon.MINIMIZE.create();
           };
       keyboardHelpList.add(
           createIconHelpRow(
@@ -176,28 +182,24 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
                 messageProperties.getRichEditorFormatHelpUnderline(),
                 createHtmlHelpExample(htmlBadge, "<u>Text</u>")),
             createToolHelpRow(
+                AppIcon.EDITOR_CLEAR_FORMATTING,
+                messageProperties.getRichEditorFormatHelpClearFormatting()),
+            createToolHelpRow(
                 AppIcon.EDITOR_ALIGN_LEFT,
                 messageProperties.getRichEditorFormatHelpAlignment(),
                 createHtmlHelpExample(htmlBadge, "<p class=\"center\">Text</p>")),
-            createTableHelpRow(messageProperties, htmlBadge),
             createToolHelpRow(
                 AppIcon.EDITOR_LINK, messageProperties.getRichEditorFormatHelpLinkDialog()),
+            createTableHelpRow(messageProperties, htmlBadge),
             createToolHelpRow(
-                AppIcon.EDITOR_CLEAR_FORMATTING,
-                messageProperties.getRichEditorFormatHelpClearFormatting()));
+                AppIcon.EDITOR_CODE_BLOCK,
+                messageProperties.getRichEditorFormatHelpCodeBlockTool()));
     toolHelpListDiv.addClassNames(HELP_LIST_CLASS, "cosmos-editor-help-tools");
     return createHelpSection(
         messageProperties.getRichEditorFormatHelpToolsTitle(), toolHelpListDiv);
   }
 
   private static Div createTableHelpRow(MessageProperties messageProperties, String htmlBadge) {
-    Code markdownExample =
-        new Code(
-            """
-            | Name | Status |
-            | ---- | ------ |
-            | SMTP | OK     |\
-            """);
     Div htmlExample =
         createHtmlHelpExample(
             htmlBadge,
@@ -208,15 +210,14 @@ final class CosmosEditorHelpDialog extends AdminSidePanelDialog {
               </tbody>
             </table>\
             """);
-    Div examplesDiv =
-        new Div(
-            helpParagraph(messageProperties.getRichEditorFormatHelpTableMarkdown()),
-            markdownExample,
-            helpParagraph(messageProperties.getRichEditorFormatHelpTableHtml()),
-            htmlExample);
-    examplesDiv.addClassName("cosmos-editor-help-table-examples");
+    Paragraph tableHtmlHintParagraph =
+        helpParagraph(messageProperties.getRichEditorFormatHelpTableHtml());
+    tableHtmlHintParagraph.addClassName("cosmos-editor-help-tool-note");
     return createToolHelpRow(
-        AppIcon.EDITOR_TABLE, messageProperties.getRichEditorFormatHelpTable(), examplesDiv);
+        AppIcon.EDITOR_TABLE,
+        messageProperties.getRichEditorFormatHelpTable(),
+        tableHtmlHintParagraph,
+        htmlExample);
   }
 
   private static Div createHtmlHelpExample(String badgeLabel, String example) {

@@ -73,6 +73,26 @@ Der [Testbedarf](../testbedarf.md#browser-tests) hält die Browserprüfung fest.
   Der Wechsel zwischen den Ansichten muss Text, Zeilenumbrüche, Einrückung
   und Sprachangabe erhalten.
 
+## 4. Codeblock in der Werkzeugleiste
+
+In „Formatiert“ steht neben dem Blockzitat ein Codeblock-Symbol. Es fügt
+einen direkt bearbeitbaren Block ein und übernimmt markierten Text als
+Klartext. Beim Umwandeln einer Auswahl oder beim ersten Einfügen in einen
+leeren Block ermittelt das lokal geladene
+[VS-Code-Modell](https://github.com/microsoft/vscode-languagedetection)
+die wahrscheinlichste unterstützte Sprachkennung. Prism verwendet sie in
+der Vorschau. In der Markdown-Quellansicht lässt sich die Sprache ändern.
+Treffer für inzwischen bearbeiteten Code oder nach einem Ansichtswechsel
+werden verworfen. Ohne verfügbares Modell bleibt der Block bearbeitbar.
+
+Die Feldhilfe zeigt Codeblock und einfache Tabelle mit kurzen Beispielen
+unter „Markdown“. Die Tabelle steht über „Zitat“, das Codeblock-Beispiel
+am rechten Kartenrand. Die Einträge folgen innerhalb ihrer Abschnitte
+der Reihenfolge beider Editorleisten. Unter „Werkzeuge“ erklärt die Feldhilfe
+Auswahl, Einfügen und Spracherkennung sowie das Tabellenmenü und den HTML-Fall.
+Die Java-Beispielmethode wurde mit dem Produktionsbundle als `java` erkannt.
+Die gemeinsame Sichtung im Editor ist offen.
+
 ## Prüfungen und gemeinsame Sichtung
 
 - In einem Entwurf eine Markdown-Überschrift, einen ausgerichteten

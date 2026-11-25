@@ -23,6 +23,7 @@
     "@vaadin/vaadin-lumo-styles": "25.3.5",
     "@vaadin/vaadin-themable-mixin": "25.3.5",
     "@vaadin/vaadin-usage-statistics": "2.1.3",
+    "@vscode/vscode-languagedetection": "1.0.22",
     "date-fns": "4.4.0",
     "diff-match-patch": "1.0.5",
     "hugerte": "1.0.15",
@@ -76,6 +77,7 @@
       "@vaadin/vaadin-lumo-styles": "25.3.5",
       "@vaadin/vaadin-themable-mixin": "25.3.5",
       "@vaadin/vaadin-usage-statistics": "2.1.3",
+      "@vscode/vscode-languagedetection": "1.0.22",
       "date-fns": "4.4.0",
       "diff-match-patch": "1.0.5",
       "hugerte": "1.0.15",
@@ -116,7 +118,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "0c9102c2bae4fc59663f0f6d928899276d6ba73f88cf3c033baf332b7076ffea"
+    "hash": "f1b1c7b111cd13ff4cc9f25f52fe41565b7e69d0454e499758f382639c6ebfb7"
   },
   "overrides": {
     "@codemirror/commands": "$@codemirror/commands",
@@ -203,6 +205,7 @@
     "@vaadin/vaadin-usage-statistics": "$@vaadin/vaadin-usage-statistics",
     "@vaadin/vertical-layout": "25.3.5",
     "@vaadin/virtual-list": "25.3.5",
+    "@vscode/vscode-languagedetection": "$@vscode/vscode-languagedetection",
     "date-fns": "$date-fns",
     "diff-match-patch": "$diff-match-patch",
     "hugerte": "$hugerte",

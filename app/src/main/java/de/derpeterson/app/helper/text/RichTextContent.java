@@ -122,6 +122,10 @@ public final class RichTextContent {
     cleaned.outputSettings().prettyPrint(false);
     for (Element codeBlock : cleaned.body().select("pre")) {
       String codeText = codeBlock.wholeText();
+      // HugeRTE serialisiert leere Blöcke mit einem geschützten Leerzeichen.
+      if (codeText.equals("\u00a0")) {
+        codeText = "";
+      }
       codeBlock.empty().appendElement("code").text(codeText);
     }
     for (Element orderedList : cleaned.body().select("ol[start]")) {

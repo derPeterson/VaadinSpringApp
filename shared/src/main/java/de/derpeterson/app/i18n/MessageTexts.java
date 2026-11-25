@@ -4239,6 +4239,10 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.codeBlock.hint");
   }
 
+  public String getRichEditorFormatHelpTableExampleTitle() {
+    return getTranslation("richEditor.formatHelp.examples.table");
+  }
+
   public String getRichEditorFormatHelpLinksTitle() {
     return getTranslation("richEditor.formatHelp.links.title");
   }
@@ -4263,12 +4267,12 @@ public class MessageTexts {
     return getTranslation("richEditor.formatHelp.tools.alignment");
   }
 
-  public String getRichEditorFormatHelpTable() {
-    return getTranslation("richEditor.formatHelp.tools.table");
+  public String getRichEditorFormatHelpCodeBlockTool() {
+    return getTranslation("richEditor.formatHelp.tools.codeBlock");
   }
 
-  public String getRichEditorFormatHelpTableMarkdown() {
-    return getTranslation("richEditor.formatHelp.tools.table.markdown");
+  public String getRichEditorFormatHelpTable() {
+    return getTranslation("richEditor.formatHelp.tools.table");
   }
 
   public String getRichEditorFormatHelpTableHtml() {
@@ -4293,17 +4297,17 @@ public class MessageTexts {
   }
 
   public enum RichEditorShortcut {
+    UNDO("undo"),
+    REDO("redo"),
     BOLD("bold"),
     ITALIC("italic"),
     UNDERLINE("underline"),
-    UNDO("undo"),
-    REDO("redo"),
+    FULLSCREEN("fullscreen"),
+    FULLSCREEN_EXIT("fullscreenExit"),
     LINK_DIALOG("linkDialog"),
     SELECT_ALL("selectAll"),
     FOCUS_TOOLBAR("focusToolbar"),
-    KEYBOARD_HELP("keyboardHelp"),
-    FULLSCREEN("fullscreen"),
-    FULLSCREEN_EXIT("fullscreenExit");
+    KEYBOARD_HELP("keyboardHelp");
 
     private final String messageKey;
 

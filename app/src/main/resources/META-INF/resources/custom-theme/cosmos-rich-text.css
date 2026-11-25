@@ -602,21 +602,26 @@ vaadin-dialog.cosmos-editor-field-help .admin-help-rules {
     flex-basis: 100%;
 }
 
-.cosmos-editor-field-help .cosmos-editor-help-list > .cosmos-editor-help-code-block {
+.cosmos-editor-field-help .cosmos-editor-help-list > .cosmos-editor-help-markdown-block {
     align-items: flex-start;
 }
 
-.cosmos-editor-field-help :is(.cosmos-editor-help-code-block, .cosmos-editor-help-keyboard) dd {
+.cosmos-editor-field-help :is(.cosmos-editor-help-markdown-block, .cosmos-editor-help-keyboard) dd {
     margin-inline-start: auto;
 }
 
-.cosmos-editor-field-help .cosmos-editor-help-code-block code {
-    white-space: pre-wrap;
+.cosmos-editor-field-help .cosmos-editor-help-markdown-block dd {
+    display: grid;
+    justify-items: end;
 }
 
-.cosmos-editor-field-help .cosmos-editor-help-code-block > .cosmos-editor-help-code-block-hint {
-    flex-basis: 100%;
-    margin-inline-start: 0;
+.cosmos-editor-field-help :is(.cosmos-editor-help-markdown-block, .cosmos-editor-help-html-example) code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cosmos-editor-field-help .cosmos-editor-help-markdown-block p {
+    margin: 0;
 }
 
 .cosmos-editor-field-help .cosmos-editor-help-tools > div {
@@ -664,21 +669,8 @@ vaadin-dialog.cosmos-editor-field-help .admin-help-rules {
     --vaadin-badge-font-weight: var(--cosmos-badge-font-weight);
 }
 
-.cosmos-editor-field-help .cosmos-editor-help-table-examples {
-    display: grid;
-    min-width: 0;
-    justify-items: start;
-    gap: var(--cosmos-space-xs);
-    margin-block-start: var(--cosmos-space-xs);
-
-    & > :is(p, .cosmos-editor-help-html-example) {
-        margin: 0;
-    }
-
-    & code {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
+.cosmos-editor-field-help .cosmos-editor-help-tool-note {
+    margin: var(--cosmos-space-xs) 0 0;
 }
 
 .cosmos-editor-field-help .cosmos-editor-help-list :is(code, kbd) {

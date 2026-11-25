@@ -7,6 +7,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.tabs.Tab;
@@ -28,6 +29,8 @@ import tools.jackson.databind.JsonNode;
 @JsModule("./cosmos-editor-tools.js")
 @JsModule("./cosmos-editor-fullscreen.js")
 @JsModule("./cosmos-message-images.js")
+// Version 1.0.23 lädt das CPU-Modul über Node require nach.
+@NpmPackage(value = "@vscode/vscode-languagedetection", version = "1.0.22")
 public final class CosmosRichTextEditor extends CustomField<String> {
   private static final int MINIMUM_EDITOR_HEIGHT = 195;
   private static final int DEFAULT_EDITOR_HEIGHT = 240;
@@ -158,6 +161,10 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editorSurface
         .getElement()
         .setAttribute("data-monospace-label", messageProperties.getRichEditorMonospace());
+    editorSurface
+        .getElement()
+        .setAttribute(
+            "data-code-block-label", messageProperties.getRichEditorFormatHelpCodeBlock());
 
     EditorTexts texts = new EditorTexts(locale.getLanguage(), label, prompt);
     if (!texts.equals(editorTexts)) {
@@ -401,7 +408,7 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editor.configure(
         "toolbar",
         "undo redo | blocks | bold italic underline strikethrough cosmosmonospace | removeformat | cosmosattachimage cosmosfullscreen cosmosformathelp",
-        "bullist numlist | alignleft aligncenter alignright | link table | blockquote");
+        "bullist numlist | alignleft aligncenter alignright | link table | blockquote cosmoscodeblock");
     editor.configure("toolbar_mode", "wrap");
     editor.configure("skin", "oxide-dark");
     editor.configure(

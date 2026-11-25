@@ -1,18 +1,68 @@
 const codeLanguages = new Set([
   'markup', 'javascript', 'css', 'php', 'ruby', 'python', 'java', 'c', 'csharp', 'cpp'
 ]);
-const languageAliases = { html: 'markup', xml: 'markup', js: 'javascript', py: 'python', 'c#': 'csharp', 'c++': 'cpp' };
+const languageAliases = {
+  html: 'markup', xml: 'markup', js: 'javascript', py: 'python', rb: 'ruby',
+  cs: 'csharp', 'c#': 'csharp', 'c++': 'cpp'
+};
 
 // Die öffnende Zeile enthält mindestens drei Backticks und optional eine Sprachkennung.
 const openingCodeFence = /^ {0,3}(`{3,})[ \t]*(?:([\w+#-]+)[ \t]*)?$/;
 const closingCodeFence = /^ {0,3}(`{3,})[ \t]*$/;
 const openingFenceLengthAttribute = 'data-cosmos-code-fence-length';
+const newCodeBlockAttribute = 'data-cosmos-new-code-block';
 
-function createCodeBlock(editor, language) {
+async function detectLanguagesInEditor(codeText) {
+  const { detectCodeLanguages } = await import('./cosmos-code-language.js');
+  return detectCodeLanguages(codeText);
+}
+
+function canonicalCodeLanguage(language) {
   const languageName = language?.toLowerCase();
   const normalizedLanguage = Object.hasOwn(languageAliases, languageName) ? languageAliases[languageName] : languageName;
-  const attributes = codeLanguages.has(normalizedLanguage) ? { class: `language-${normalizedLanguage}` } : {};
+  return codeLanguages.has(normalizedLanguage) ? normalizedLanguage : null;
+}
+
+function createCodeBlock(editor, language) {
+  const canonicalLanguage = canonicalCodeLanguage(language);
+  const attributes = canonicalLanguage ? { class: `language-${canonicalLanguage}` } : {};
   return editor.dom.create('pre', attributes, '<br data-mce-bogus="1">');
+}
+
+function hasCodeLanguage(codeBlock) {
+  return [...codeBlock.classList].some(className => className.startsWith('language-'));
+}
+
+async function applyDetectedLanguage(editor, codeBlock, codeText, detectLanguages) {
+  const sample = codeText.trim();
+  // Das Modell liefert unter 20 Zeichen keine Kandidaten.
+  if (sample.length < 20) return;
+
+  const editorSurface = editor.getElement()?.closest('.cosmos-rich-editor-control');
+  if (editorSurface?.dataset.editorMode === 'markdown') return;
+  let modeChanged = false;
+  const modeObserver = new MutationObserver(() => { modeChanged = true; });
+  if (editorSurface) {
+    modeObserver.observe(editorSurface, { attributes: true, attributeFilter: ['data-editor-mode'] });
+  }
+  let candidates;
+  try {
+    candidates = await detectLanguages(sample);
+  } catch {
+    // Ohne verfügbares Modell bleibt der eingefügte Block bearbeitbar.
+    return;
+  } finally {
+    // Auch ein Wechsel zu Markdown und zurück lässt das Ergebnis veralten.
+    modeChanged ||= modeObserver.takeRecords().length > 0;
+    modeObserver.disconnect();
+  }
+  const language = candidates.map(({ languageId }) => canonicalCodeLanguage(languageId)).find(Boolean);
+  if (!language || modeChanged || editor.destroyed || !editor.getBody()?.contains(codeBlock)
+      || codeBlock.textContent !== codeText || hasCodeLanguage(codeBlock)) return;
+
+  // Ein verspäteter Treffer darf weder den Schreibcursor noch einen neuen Entwurf verändern.
+  editor.undoManager.transact(() => codeBlock.classList.add(`language-${language}`));
+  editor.dispatch('change');
 }
 
 function readCodeText(clonedCode) {
@@ -25,17 +75,50 @@ function readCodeText(clonedCode) {
 function rememberFencesInLoadedCode(editor) {
   for (const block of editor.getBody().querySelectorAll(`pre:not([${openingFenceLengthAttribute}])`)) {
     // Geladene Blöcke brauchen einen längeren Begrenzer als die Backticks in ihrem Inhalt.
-    let requiredLength = 3;
-    for (const line of readCodeText(block.cloneNode(true)).split('\n')) {
-      const literalFence = closingCodeFence.exec(line);
-      if (literalFence) {
-        requiredLength = Math.max(requiredLength, literalFence[1].length + 1);
-      }
-    }
-    if (requiredLength > 3) {
-      block.setAttribute(openingFenceLengthAttribute, requiredLength);
-    }
+    rememberCodeFenceLength(block, readCodeText(block.cloneNode(true)));
   }
+}
+
+function rememberCodeFenceLength(codeBlock, codeText) {
+  const previousLength = Number(codeBlock.getAttribute(openingFenceLengthAttribute)) || 3;
+  let requiredLength = previousLength;
+  for (const line of codeText.split('\n')) {
+    const literalFence = closingCodeFence.exec(line);
+    if (literalFence) requiredLength = Math.max(requiredLength, literalFence[1].length + 1);
+  }
+  if (requiredLength > previousLength) {
+    codeBlock.setAttribute(openingFenceLengthAttribute, requiredLength);
+  }
+}
+
+function fillCodeBlock(editor, codeBlock, codeText, detectLanguages) {
+  codeBlock.textContent = codeText;
+  rememberCodeFenceLength(codeBlock, codeText);
+  editor.selection.setCursorLocation(codeBlock.firstChild, codeText.length);
+  editor.nodeChanged();
+  void applyDetectedLanguage(editor, codeBlock, codeText, detectLanguages);
+}
+
+function insertToolbarCodeBlock(editor, detectLanguages) {
+  if (!editor.selection.isEditable()
+      || editor.dom.getParent(editor.selection.getNode(), 'pre', editor.getBody())) return;
+
+  const codeText = editor.selection.isCollapsed() ? '' : editor.selection.getContent({ format: 'text' });
+  editor.undoManager.transact(() => {
+    // HugeRTE teilt bestehende Absätze und trägt die Änderung in seinen Undo-Verlauf ein.
+    editor.insertContent(`<pre ${newCodeBlockAttribute}="">&nbsp;</pre>`);
+    const codeBlock = editor.getBody().querySelector(`pre[${newCodeBlockAttribute}]`);
+    if (!codeBlock) return;
+    codeBlock.removeAttribute(newCodeBlockAttribute);
+    if (codeText) {
+      fillCodeBlock(editor, codeBlock, codeText, detectLanguages);
+    } else {
+      codeBlock.replaceChildren(editor.dom.create('br', { 'data-mce-bogus': '1' }));
+      editor.selection.setCursorLocation(codeBlock, 0);
+      editor.nodeChanged();
+    }
+  });
+  editor.dispatch('change');
 }
 
 function codeTextBeforeCaret(codeBlock, caret) {
@@ -84,12 +167,26 @@ function interpretCodeFence(editor, event) {
   });
 }
 
-function pasteCodeBlock(editor, event) {
+function pasteCodeBlock(editor, event, detectLanguages) {
   if (event.defaultPrevented || !event.clipboardData) return;
-  if (editor.dom.getParent(editor.selection.getNode(), 'pre, code', editor.getBody())) return;
+  const selectedNode = editor.selection.getNode();
+  const editorBody = editor.getBody();
+  const codeBlock = editor.dom.getParent(selectedNode, 'pre', editorBody);
+  const clipboardText = event.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n');
 
-  const clipboardText = event.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n').trimEnd();
-  const lines = clipboardText.split('\n');
+  if (codeBlock) {
+    const currentCode = codeBlock.textContent;
+    // HugeRTE kann einen leeren Block mit einem geschützten Leerzeichen darstellen.
+    if (!clipboardText.trim() || (currentCode && currentCode !== '\u00a0')
+        || hasCodeLanguage(codeBlock)) return;
+    event.preventDefault();
+    editor.undoManager.transact(() => fillCodeBlock(editor, codeBlock, clipboardText, detectLanguages));
+    editor.dispatch('change');
+    return;
+  }
+  if (editor.dom.getParent(selectedNode, 'code', editorBody)) return;
+
+  const lines = clipboardText.trimEnd().split('\n');
   if (lines.length < 2) return;
   const openingFence = openingCodeFence.exec(lines[0]);
   const closingFence = closingCodeFence.exec(lines.at(-1));
@@ -97,11 +194,11 @@ function pasteCodeBlock(editor, event) {
   const codeLines = lines.slice(1, -1);
   if (codeLines.some(line => (closingCodeFence.exec(line)?.[1].length ?? 0) >= openingFence[1].length)) return;
 
-  const codeBlock = createCodeBlock(editor, openingFence[2]);
+  const pastedCodeBlock = createCodeBlock(editor, openingFence[2]);
   const codeText = codeLines.join('\n');
-  if (codeText) codeBlock.textContent = codeText;
+  if (codeText) pastedCodeBlock.textContent = codeText;
   event.preventDefault();
-  editor.insertContent(codeBlock.outerHTML);
+  editor.insertContent(pastedCodeBlock.outerHTML);
 }
 
 window.cosmosEditorInlineCodePatterns = function ({ text, block }) {
@@ -109,7 +206,7 @@ window.cosmosEditorInlineCodePatterns = function ({ text, block }) {
   return [{ start: '`', end: '`', format: 'code' }];
 };
 
-window.cosmosConfigureEditorCode = function (editor) {
+window.cosmosConfigureEditorCode = function (editor, detectLanguages = detectLanguagesInEditor) {
   // Rückgängig verwendet die rohe Editorstruktur. Gespeicherte Inhalte brauchen das Attribut nicht.
   editor.serializer.addAttributeFilter(openingFenceLengthAttribute, (nodes, attribute) => {
     for (const node of nodes) node.attr(attribute, null);
@@ -117,5 +214,6 @@ window.cosmosConfigureEditorCode = function (editor) {
   rememberFencesInLoadedCode(editor);
   editor.on('SetContent', () => rememberFencesInLoadedCode(editor));
   editor.on('keydown', event => interpretCodeFence(editor, event), true);
-  editor.on('paste', event => pasteCodeBlock(editor, event), true);
+  editor.on('paste', event => pasteCodeBlock(editor, event, detectLanguages), true);
+  editor.addCommand('cosmosInsertCodeBlock', () => insertToolbarCodeBlock(editor, detectLanguages));
 };

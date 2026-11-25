@@ -196,6 +196,16 @@ class RichTextMarkdownTest {
         RichTextMarkdown.toMarkdown(RichTextMarkdown.fromMarkdown("```js\n" + code + "\n```")));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"<pre></pre>", "<pre>&nbsp;</pre>"})
+  void keepsAnEmptyCodeBlockAsEditableMarkdown(String editorHtml) {
+    String markdown = RichTextMarkdown.toMarkdown(editorHtml);
+
+    assertEquals("```\n```", markdown);
+    assertEquals(
+        "<pre><code></code></pre>", RichTextMarkdown.fromMarkdown(markdown).stripTrailing());
+  }
+
   @Test
   void keepsTicketLinksAndCodeAndAppliesTheExistingHtmlSafelist() {
     String markdown =

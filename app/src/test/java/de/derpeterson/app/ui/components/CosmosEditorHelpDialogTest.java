@@ -8,6 +8,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.html.Code;
 import com.vaadin.flow.component.html.H4;
+import com.vaadin.flow.component.icon.SvgIcon;
 import de.derpeterson.app.helper.text.RichTextMarkdown;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -20,35 +21,32 @@ import org.junit.jupiter.params.provider.ValueSource;
 class CosmosEditorHelpDialogTest {
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void documentsMarkdownAndHtmlExamplesThatTheEditorPreserves(String language) {
+  void showsMarkdownExamplesSeparatelyFromToolHelp(String language) {
     MessageProperties texts = messages(language);
     CosmosEditorHelpDialog help = new CosmosEditorHelpDialog(texts, "Message", false, false);
 
+    List<H4> sectionHeadings =
+        streamComponentTree(help).filter(H4.class::isInstance).map(H4.class::cast).toList();
     assertEquals(
         List.of(
-            texts.getRichEditorFormatHelpExamplesTitle(),
+            "Markdown",
             texts.getRichEditorFormatHelpLinksTitle(),
             texts.getRichEditorFormatHelpToolsTitle(),
             texts.getRichEditorFormatHelpKeyboard()),
-        streamComponentTree(help)
-            .filter(H4.class::isInstance)
-            .map(H4.class::cast)
-            .map(H4::getText)
-            .toList());
+        sectionHeadings.stream().map(H4::getText).toList());
 
-    List<String> examples =
-        streamComponentTree(help)
-            .filter(Code.class::isInstance)
-            .map(Code.class::cast)
-            .map(Code::getText)
-            .toList();
+    Component markdownSection = sectionHeadings.getFirst().getParent().orElseThrow();
+    Component linksSection = sectionHeadings.get(1).getParent().orElseThrow();
+    Component toolsSection = sectionHeadings.get(2).getParent().orElseThrow();
+    List<String> markdownExamples = codeExamples(markdownSection);
+    List<String> toolExamples = codeExamples(toolsSection);
     String markdownTable =
-        examples.stream()
+        markdownExamples.stream()
             .filter(example -> example.startsWith("| Name |"))
             .findFirst()
             .orElseThrow();
     String htmlTable =
-        examples.stream()
+        toolExamples.stream()
             .filter(example -> example.startsWith("<table>"))
             .findFirst()
             .orElseThrow();
@@ -56,19 +54,48 @@ class CosmosEditorHelpDialogTest {
     assertTrue(
         RichTextMarkdown.toMarkdown(RichTextMarkdown.fromMarkdown(htmlTable))
             .startsWith("<table>"));
-    assertTrue(examples.contains("[#10001](#10001)"));
-    assertTrue(examples.contains("<u>Text</u>"));
-    assertTrue(examples.contains("<p class=\"center\">Text</p>"));
+    assertTrue(codeExamples(linksSection).contains("[#10001](#10001)"));
+    assertTrue(toolExamples.contains("<u>Text</u>"));
+    assertTrue(toolExamples.contains("<p class=\"center\">Text</p>"));
+    String codeBlockExample =
+        markdownExamples.stream()
+            .filter(example -> example.startsWith("```java"))
+            .findFirst()
+            .orElseThrow();
+    assertTrue(RichTextMarkdown.fromMarkdown(codeBlockExample).contains("language-java"));
+    assertTrue(
+        markdownSection
+            .getElement()
+            .getTextRecursively()
+            .contains(texts.getRichEditorFormatHelpCodeBlockHint()));
+    assertTrue(
+        toolsSection
+            .getElement()
+            .getTextRecursively()
+            .contains(texts.getRichEditorFormatHelpCodeBlockTool()));
+    assertTrue(
+        streamComponentTree(toolsSection)
+            .filter(SvgIcon.class::isInstance)
+            .map(SvgIcon.class::cast)
+            .anyMatch(icon -> AppIcon.EDITOR_CODE_BLOCK.getSource().equals(icon.getSrc())));
     assertEquals(
         List.of(
             texts.getRichEditorFormatHelpHtmlBadge(),
             texts.getRichEditorFormatHelpHtmlBadge(),
             texts.getRichEditorFormatHelpHtmlBadge()),
-        streamComponentTree(help)
+        streamComponentTree(toolsSection)
             .filter(Badge.class::isInstance)
             .map(Badge.class::cast)
             .map(Badge::getText)
             .toList());
+  }
+
+  private static List<String> codeExamples(Component helpSection) {
+    return streamComponentTree(helpSection)
+        .filter(Code.class::isInstance)
+        .map(Code.class::cast)
+        .map(Code::getText)
+        .toList();
   }
 
   @ParameterizedTest

@@ -85,6 +85,12 @@ public final class RichTextMarkdown {
   }
 
   private static String exportEditorBlock(Node editorBlock) {
+    if (editorBlock instanceof Element codeBlock
+        && codeBlock.normalName().equals("pre")
+        && codeBlock.attributesSize() == 0
+        && codeBlock.wholeText().isEmpty()) {
+      return "```\n```";
+    }
     String markdown =
         normalizeHardLineBreaks(
             MARKDOWN_CONVERTER.convert(htmlForMarkdownConverter(editorBlock)).stripTrailing());

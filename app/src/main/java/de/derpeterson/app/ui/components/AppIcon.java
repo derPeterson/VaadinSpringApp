@@ -50,6 +50,7 @@ public enum AppIcon {
   EDITOR_BOLD(Library.HUGERTE, "bold"),
   EDITOR_BULLET_LIST(Library.HUGERTE, "unordered-list"),
   EDITOR_CLEAR_FORMATTING(Library.HUGERTE, "remove-formatting"),
+  EDITOR_CODE_BLOCK(Library.HUGERTE, "code-sample"),
   EDITOR_ITALIC(Library.HUGERTE, "italic"),
   EDITOR_LINK(Library.HUGERTE, "link"),
   EDITOR_MONOSPACE(Library.HUGERTE, "sourcecode"),

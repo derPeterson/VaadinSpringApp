@@ -137,4 +137,9 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
       return () => editor.off('init NodeChange', update);
     }
   });
+  registry.addButton('cosmoscodeblock', {
+    icon: 'code-sample',
+    tooltip: texts.codeBlockLabel,
+    onAction: () => editor.execCommand('cosmosInsertCodeBlock')
+  });
 });

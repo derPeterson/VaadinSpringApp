@@ -995,11 +995,12 @@ Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
 bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
 Formatierungshilfe im `AdminSidePanelDialog` der Konfiguration. Die Code- und
 Tastenbeispiele verwenden die Cosmos-Monospace-Schrift. Das mehrzeilige
-Codeblock-Beispiel steht kompakt rechts neben seiner oben ausgerichteten
-Beschriftung. Der Hinweis steht darunter in derselben Karte.
-Linkbeispiele stehen unter ihrer Beschriftung. Der Linkdialog
-ist unter den Werkzeugen erklärt. Kurzformen, Werkzeugbeschreibungen und
-Tastenkürzel beginnen mit dem jeweiligen Symbol. Für Aktionen mit einem Symbol
+Codeblock-Beispiel und die einfache Tabelle mit Kopfzeile stehen unter
+„Markdown“ kompakt rechts neben ihrer oben ausgerichteten Beschriftung.
+Linkbeispiele stehen unter ihrer Beschriftung. Die Bedienung von Codeblock,
+Tabelle und Linkdialog ist unter „Werkzeuge“ erklärt. Markdown-Beispiele,
+Werkzeugbeschreibungen und Tastenkürzel beginnen mit dem jeweiligen Symbol.
+Für Aktionen mit einem Symbol
 in der Werkzeugleiste verwendet die Feldhilfe das gleiche Symbol wie der Editor.
 `Alt + 0` öffnet die Feldhilfe und scrollt zur Tastaturhilfe am Ende. Beim
 Überfahren der Eingabe hellt die Schreibfläche auf. Kopf- und Fußleiste behalten
@@ -1035,9 +1036,8 @@ Das Untermenü des Einfügerasters folgt der Rasterbreite ohne zusätzliche Inne
 Editor, Vorschau und gespeicherter Inhalt verwenden den Cosmos-Tabellenstil.
 Die Feldhilfe markiert Unterstreichen und Ausrichtung mit dem Badge
 „HTML in Markdown“ in Größe S und System-Violett. Das Quelltextbeispiel steht
-in einer eigenen Zeile darunter. Die Tabellenhilfe zeigt dieselben Werte in
-zwei Beispielen. Die Tabelle mit Kopfzeile steht in Markdown-Syntax, die
-Tabelle ohne Kopfzeile als HTML unter dem Badge.
+in einer eigenen Zeile darunter. Für Tabellen ohne Kopfzeile zeigt die
+Werkzeughilfe ein HTML-Beispiel unter demselben Badge.
 Die HugeRTE-Dialoge verwenden die Cosmos-Werte für den weichgezeichneten
 Hintergrund, die Abstände, die Eingabefelder und die Typografie. Der Linkdialog
 verwendet die vorhandenen Symbole für Schließen, Abbrechen und Speichern.
