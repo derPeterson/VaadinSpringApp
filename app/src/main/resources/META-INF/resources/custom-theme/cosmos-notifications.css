@@ -877,6 +877,10 @@ vaadin-app-layout.cosmos-reference-admin
     grid-area: 1 / 1 / 2 / -1;
 }
 
+.cosmos-notification-compose-field > .cosmos-message-attachments {
+    grid-column: 1 / -1;
+}
+
 .cosmos-notification-compose-field > :is(vaadin-text-field, .cosmos-rich-editor)::part(label) {
     max-width: calc(100% - 8ch);
     line-height: var(--cosmos-font-size-s);

@@ -94,7 +94,14 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
   registry.addButton('cosmosattachimage', {
     icon: 'image',
     tooltip: texts.imageAttachLabel,
-    onAction: () => window.CosmosMessageImages.choose(field)
+    onAction: () => window.CosmosMessageImages.choose(field),
+    onSetup: api => {
+      const update = () => api.setEnabled(!field.hasAttribute('data-attachment-limit-reached'));
+      const observer = new MutationObserver(update);
+      observer.observe(field, { attributes: true, attributeFilter: ['data-attachment-limit-reached'] });
+      update();
+      return () => observer.disconnect();
+    }
   });
   editor.addShortcut('Alt+0', texts.formatHelpKeyboard, () => openHelp(true));
 

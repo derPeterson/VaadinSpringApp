@@ -1,4 +1,4 @@
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands';
 import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { markdownSourceHighlighting, markdownSourceLanguage } from './cosmos-markdown-language.js';
@@ -13,7 +13,8 @@ class CosmosMarkdownSource extends HTMLElement {
 
   connectedCallback() {
     if (this.#view) return;
-    this.#view = new EditorView({ state: this.#state(), parent: this });
+    // Im Vaadin-Slot liegt der Editor weiter im Dokument. Dort sitzen Stile und Textauswahl.
+    this.#view = new EditorView({ state: this.#state(), parent: this, root: this.getRootNode() });
     this.#errorMessage = this.ownerDocument.createElement('div');
     this.#errorMessage.className = 'cosmos-markdown-error';
     this.#errorMessage.setAttribute('role', 'status');
@@ -69,7 +70,11 @@ class CosmosMarkdownSource extends HTMLElement {
         markdownSourceHighlighting,
         EditorView.lineWrapping,
         history(),
-        keymap.of([...defaultKeymap, ...historyKeymap]),
+        keymap.of([
+          { key: 'Mod-Shift-z', run: redo, preventDefault: true },
+          ...defaultKeymap,
+          ...historyKeymap
+        ]),
         this.#inputSettings.of(this.#settings()),
         EditorView.updateListener.of(update => {
           if (!update.docChanged) return;

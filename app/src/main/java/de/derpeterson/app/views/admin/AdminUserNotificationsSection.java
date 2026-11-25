@@ -452,7 +452,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     }
 
     boolean isDeliveryAvailable = deliveryState == MaintenanceService.State.OPEN;
-    notificationComposeLayout.setEnabled(isDeliveryAvailable);
+    // Jede Änderung am Aktivzustand baut den Renderer der Anhangsliste neu auf.
+    if (notificationComposeLayout.isEnabled() != isDeliveryAvailable) {
+      notificationComposeLayout.setEnabled(isDeliveryAvailable);
+    }
     notificationComposeLayout
         .getElement()
         .setAttribute("aria-disabled", Boolean.toString(!isDeliveryAvailable));
@@ -835,7 +838,13 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   }
 
   private void showNotificationActionFailure(RuntimeException failure) {
-    if (failure instanceof Rejected rejected) {
+    if (failure instanceof MessageAttachmentService.Rejected) {
+      if (attachmentEditor == null || !attachmentEditor.uploading()) {
+        invalidatePreview();
+        setPreviewDisplayed(false);
+        showActionErrorNotification(messageProperties::getMessageFileReferenceUnavailable);
+      }
+    } else if (failure instanceof Rejected rejected) {
       switch (rejected.problem()) {
         case INVALID_DRAFT -> {
           invalidatePreview();

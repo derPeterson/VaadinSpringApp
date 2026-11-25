@@ -635,8 +635,12 @@ public class SupportTicketService {
         // Berechtigte Administratoren lesen über den Administrationszugang weiter.
       }
     }
-    requireAccessibleTicketEntity(request, ticketId, true);
-    return true;
+    try {
+      requireAccessibleTicketEntity(request, ticketId, true);
+      return true;
+    } catch (AccessDeniedException _) {
+      return false;
+    }
   }
 
   @Transactional(readOnly = true)

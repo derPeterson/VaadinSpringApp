@@ -32,6 +32,7 @@ import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import de.derpeterson.app.service.MessageAttachmentService.Draft;
 import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
+import de.derpeterson.app.service.MessageAttachmentService.Problem;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
@@ -109,14 +110,21 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     upload.addClassName("cosmos-message-image-drop");
     upload.setWidthFull();
     upload.addFileRejectedListener(event -> showFeedback(event.getErrorMessage()));
+    upload.getElement().addEventListener("cosmos-upload-selection", _ -> showFeedback(""));
+    upload
+        .getElement()
+        .addEventListener(
+            "upload-error",
+            _ -> {
+              if (feedback.getText().isEmpty()) {
+                showFeedback(texts.getMessageFileTransferFailed());
+              }
+            });
     upload
         .getElement()
         .addEventListener(
             "upload-start",
             _ -> {
-              if (!uploadBatchActive) {
-                showFeedback("");
-              }
               uploadBatchActive = true;
               attachmentDetails.setOpened(true);
             });
@@ -247,24 +255,28 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             }
           });
     } catch (MessageAttachmentService.Rejected failure) {
-      reject(event, uploadDraft, failure.problem() == MessageAttachmentService.Problem.FULL);
+      reject(event, uploadDraft, failure.problem());
     } catch (AvatarImageProcessor.InvalidImage
         | IOException
         | org.springframework.security.access.AccessDeniedException _) {
-      reject(event, uploadDraft, false);
+      reject(event, uploadDraft, Problem.UNAVAILABLE);
     } finally {
       activeUploads.decrementAndGet();
     }
   }
 
-  private void reject(UploadEvent event, Draft uploadDraft, boolean full) {
+  private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
     event.reject();
     event
         .getUI()
         .access(() -> {
           if (uploadDraft.equals(draft)) {
             showFeedback(
-                full ? texts.getMessageImageTooMany() : texts.getMessageImageUploadFailed());
+                switch (problem) {
+                  case FULL -> texts.getMessageImageTooMany();
+                  case QUOTA -> texts.getMessageFileDraftQuota();
+                  default -> texts.getMessageImageUploadFailed();
+                });
           }
         });
   }
@@ -280,14 +292,11 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   private void updateUploadLimit() {
     int maximumCount = messageAttachmentService.maximumAttachmentCount();
-    if (maximumCount == 0) {
-      upload.setMaxFiles(-1);
-      upload.setEnabled(true);
-    } else {
-      int remainingCount = maximumCount - attachments.size();
-      upload.setMaxFiles(Math.max(1, remainingCount));
-      upload.setEnabled(remainingCount > 0);
-    }
+    // Vaadin prüft auch beim Start auf dem Server. Ein negativer Wert lehnt dort Uploads ab.
+    int remainingCount = maximumCount == 0 ? Integer.MAX_VALUE : maximumCount - attachments.size();
+    upload.setMaxFiles(Math.max(1, remainingCount));
+    upload.setEnabled(remainingCount > 0);
+    editor.getElement().setAttribute("data-attachment-limit-reached", remainingCount <= 0);
   }
 
   private void renderRows() {
@@ -321,7 +330,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             : new Button(
                 texts.getMessageImageInsertLink(),
                 AppIcon.EDITOR_LINK.create(),
-                _ -> insertAttachmentLink(attachment));
+                _ -> insertAttachmentLink(item));
+    insertButton.setAriaLabel(insertButton.getText());
+    insertButton.addClassName("cosmos-message-attachment-insert");
     insertButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
     Button moreActionsButton = new Button(AppIcon.ELLIPSIS.create());
     moreActionsButton.setAriaLabel(
@@ -368,7 +379,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             texts.getMessageImageInsertLink(),
             AppIcon.EDITOR_LINK,
             actionsPopover,
-            () -> insertAttachmentLink(item.attachment()));
+            () -> insertAttachmentLink(item));
     Button downloadButton =
         createMenuAction(
             texts.getMessageImageDownload(),
@@ -462,7 +473,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             alternative);
   }
 
-  private void insertAttachmentLink(Attachment attachment) {
+  private void insertAttachmentLink(MessageAttachmentListItem item) {
+    Attachment attachment = item.attachment();
     Draft currentDraft = draft;
     Dialog linkDialog =
         CosmosFormattedText.imageDialog(
@@ -470,9 +482,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     linkDialog.addClassName("cosmos-message-attachment-link-dialog");
     TextField linkTextField = new TextField(texts.getMessageImageLinkText());
     String suggestedText =
-        attachment.isImage()
-            ? texts.getMessageImageLinkPlaceholder()
-            : MessageAttachmentListItem.filename(attachment, texts);
+        attachment.isImage() ? texts.getMessageImageLinkPlaceholder() : item.displayName();
     if (suggestedText.length() > MessageAttachmentService.DESCRIPTION_LIMIT) {
       suggestedText = texts.getMessageImageLinkPlaceholder();
     }
@@ -496,7 +506,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             AppIcon.CHECK.create(),
             _ -> {
               if (currentDraft.equals(draft)
-                  && attachments.stream().anyMatch(item -> item.id().equals(attachment.id()))) {
+                  && attachments.stream()
+                      .anyMatch(
+                          currentAttachment -> currentAttachment.id().equals(attachment.id()))) {
                 String linkText = linkTextField.getValue().strip();
                 editor
                     .getElement()
@@ -589,6 +601,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private void showFeedback(String message) {
     feedback.setText(message);
     feedback.setVisible(!message.isEmpty());
+    if (!message.isEmpty()) {
+      attachmentDetails.setOpened(true);
+    }
   }
 
   private final class AttachmentUploadHandler implements UploadHandler {

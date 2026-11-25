@@ -164,6 +164,13 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editorHelpDialog =
         new CosmosEditorHelpDialog(
             messageProperties, editorTexts.label(), scrollToKeyboardHelp, mac);
+    if (scrollToKeyboardHelp) {
+      editorHelpDialog.addOpenedChangeListener(event -> {
+        if (!event.isOpened() && isAttached() && isEnabled()) {
+          focus();
+        }
+      });
+    }
     editorHelpDialog.open();
   }
 

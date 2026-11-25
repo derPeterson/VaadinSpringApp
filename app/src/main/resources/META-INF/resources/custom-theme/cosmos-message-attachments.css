@@ -7,6 +7,7 @@
     --vaadin-details-summary-height: auto;
     --vaadin-details-summary-padding: var(--cosmos-space-m);
     --vaadin-details-summary-text-color: var(--cosmos-heading-color);
+    box-sizing: border-box;
     border: var(--cosmos-border-width) solid var(--cosmos-card-border);
     border-radius: var(--cosmos-card-radius);
     background: var(--cosmos-card-background);
@@ -35,6 +36,7 @@
 
 .cosmos-message-attachments-content {
     box-sizing: border-box;
+    container: message-attachments / inline-size;
     padding: var(--cosmos-space-m);
     gap: var(--cosmos-space-m);
 }
@@ -63,7 +65,10 @@
 }
 
 .cosmos-message-attachment-list {
-    block-size: calc(var(--cosmos-message-attachment-visible-rows, 1) * var(--cosmos-message-attachment-row-height));
+    block-size: calc(
+        var(--cosmos-message-attachment-visible-rows, 1) * var(--cosmos-message-attachment-row-height) + 2 *
+            var(--cosmos-border-width)
+    );
     border: var(--cosmos-border-width) solid var(--cosmos-card-border);
     border-radius: var(--cosmos-control-radius);
 }
@@ -98,6 +103,13 @@
     font-weight: var(--cosmos-font-weight-semibold);
 }
 
+.cosmos-message-attachment-list .cosmos-message-attachment-filename {
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
 .cosmos-message-attachment-actions {
     align-items: center;
     gap: var(--cosmos-space-xs);
@@ -123,13 +135,21 @@
     color: var(--cosmos-primary-text-color);
 }
 
-@media (max-width: 479px) {
+@container message-attachments (max-width: 34rem) {
+    .cosmos-message-attachment-insert::part(label) {
+        display: none;
+    }
+}
+
+@container message-attachments (max-width: 22rem) {
     .cosmos-message-attachment-list {
-        --cosmos-message-attachment-row-height: calc(2 * var(--cosmos-control-height) + 3 * var(--cosmos-space-s));
+        --cosmos-message-attachment-row-height: calc(2 * var(--cosmos-control-height) + 6 * var(--cosmos-space-s));
     }
 
     .cosmos-message-attachment-list .cosmos-message-attachment-row {
         grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--cosmos-space-xs);
+        padding: var(--cosmos-space-xs);
     }
 
     .cosmos-message-attachment-actions {

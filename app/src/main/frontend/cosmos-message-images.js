@@ -14,6 +14,10 @@ function isRasterImage(file) {
   return file.type === 'image/png' || file.type === 'image/jpeg';
 }
 
+function startUploadSelection(upload) {
+  upload.dispatchEvent(new CustomEvent('cosmos-upload-selection'));
+}
+
 function pasteImage(field, event) {
   const state = stateFor(field);
   const file = Array.from(event.clipboardData?.files ?? []).find(isRasterImage);
@@ -24,6 +28,7 @@ function pasteImage(field, event) {
   const filename = file.type === 'image/png' ? 'clipboard.png' : 'clipboard.jpg';
   const uploadFile = file.name ? file : new File([file], filename, { type: file.type });
   inlineUploads.set(uploadFile, 'clipboard');
+  startUploadSelection(state.upload);
   state.upload.uploadFiles(uploadFile);
 }
 
@@ -50,6 +55,7 @@ function dropImageFiles(field, event) {
   }
   state.bookmark = state.editor.selection.getBookmark(2, true);
   for (const file of files) inlineUploads.set(file, 'drop');
+  startUploadSelection(state.upload);
   state.upload.uploadFiles(files);
 }
 
@@ -63,6 +69,11 @@ function connect(field, upload) {
     field.addEventListener('paste', event => pasteImage(field, event), true);
     state.uploadConnected = true;
   }
+  upload.addEventListener('drop', event => {
+    if (event.dataTransfer?.types.includes('Files') && !upload.disabled) {
+      startUploadSelection(upload);
+    }
+  }, true);
   upload.addEventListener('upload-request', event => {
     const placement = inlineUploads.get(event.detail.file);
     if (placement) {
@@ -74,6 +85,7 @@ function connect(field, upload) {
 function choose(field) {
   const { upload } = stateFor(field);
   if (upload && !upload.disabled) {
+    startUploadSelection(upload);
     upload.querySelector('.cosmos-message-image-choose')?.click();
   }
 }
@@ -236,7 +248,10 @@ function connectDisplay(container, attachmentLabel, unavailableLabel) {
     const onError = () => {
       const replacement = document.createElement('span');
       replacement.className = 'cosmos-message-image-unavailable';
-      replacement.textContent = unavailableLabel;
+      const description = image.alt.trim();
+      replacement.textContent = description && description !== attachmentLabel
+        ? unavailableLabel + ' ' + description
+        : unavailableLabel;
       image.replaceWith(replacement);
     };
     image.addEventListener('error', onError, { once: true });

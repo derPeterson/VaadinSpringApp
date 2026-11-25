@@ -4438,6 +4438,18 @@ public class MessageTexts {
     return getTranslation("messageFile.downloadFailed");
   }
 
+  public String getMessageFileTransferFailed() {
+    return getTranslation("messageFile.transferFailed");
+  }
+
+  public String getMessageFileDraftQuota() {
+    return getTranslation("messageFile.draftQuota");
+  }
+
+  public String getMessageFileReferenceUnavailable() {
+    return getTranslation("messageFile.referenceUnavailable");
+  }
+
   public String getNotificationsPreview() {
     return getTranslation("notifications.preview");
   }
