@@ -15,6 +15,8 @@ Er beschreibt Upload, Speicherung, Alternativtext, die Darstellung in beiden
 Schreibansichten und die Rechte beim Abruf in Vorschau, Postfach und Ticket.
 Dateiauswahl, Einfügen aus der Zwischenablage, Nachrichten ohne Text
 sowie eine Großansicht gehören zur ersten Stufe.
+Offene Fragen aus der Sichtung stehen in der
+[Sammelliste für Bilder](bilder-im-editor.md#sammelliste-zur-sichtung).
 
 ## 2. Syntax-Highlighting im Cosmos-Stil
 

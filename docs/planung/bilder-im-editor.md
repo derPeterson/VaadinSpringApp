@@ -11,6 +11,192 @@ von 1 bis 20 MiB konfigurierbar. Der Standardwert beträgt jeweils 5 MiB.
 Die Browserprüfung steht im [Testbedarf](../testbedarf.md#browser-tests).
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
+## Sammelliste zur Sichtung
+
+### Vorabaufgabe – Anhangsliste im Editor nach Variante B
+
+**Gestaltung abgenommen, Umsetzung ausstehend.** Die kompakte Dateiliste aus
+Variante B ist die Vorlage für den gemeinsamen Editor in Mitteilungen und
+Tickets. Die vorhandenen Cosmos-Komponenten, Icons und Farben verwenden.
+
+- **Dateiauswahl.** Das vorhandene Bildsymbol ohne sichtbaren Text in der
+  oberen Werkzeugleiste auch in Normalgröße anzeigen. Es öffnet die
+  Systemdateiauswahl mit Mehrfachauswahl. Der bisherige Textbutton unter
+  dem Editor entfällt.
+- **Aufklappzeile und Ablagefläche.** Direkt unter dem Editor einen Bereich
+  wie im Archiv von „Was ist neu?“ verwenden. Die Zeile zeigt „Anhänge“
+  in Weiß, einen Mittelpunkt als Trenner, den Zähler aus Punkt 1 und den
+  Aufklapppfeil. Die Ablagefläche „Bilder hierher ziehen“ übernimmt die
+  Gestaltung und die Hervorhebung beim Ziehen vom Profilbilddialog. Sie
+  nimmt mehrere Bilddateien auf und berücksichtigt das Limit pro Beitrag.
+- **Dateiliste.** Eine kompakte Vaadin `VirtualList` mit einer Zeile pro
+  Datei. Links öffnen anklickbare Miniaturen die Großansicht. Daneben
+  steht der Originaldateiname, darunter sekundär die Dateigröße und das
+  Upload-Datum mit Uhrzeit, getrennt durch einen Mittelpunkt. Auf schmalen
+  Geräten darf die Metadatenzeile umbrechen. Ein Doppelklick auf die Zeile
+  außerhalb der Aktionsbuttons öffnet bei Bildern dieselbe Großansicht.
+  Bei weiteren Dateitypen startet der Doppelklick später den Download.
+- **Aktionen.** Bei Bildern bleibt „In Text einfügen“ direkt sichtbar.
+  Rechts stehen im Drei-Punkte-Menü „Beschreibung bearbeiten“,
+  „Herunterladen“ und „Löschen“. Die Aktionen verwenden die gemeinsamen
+  Cosmos-Buttons und -Icons. Die Bestätigung zum Löschen folgt Punkt 2.
+  Die Miniatur und „Herunterladen“ sind auch per Tipp und Tastatur bedienbar.
+  Downloads unterliegen denselben Zugriffsrechten wie die Bildansicht.
+- **Gleichnamige Uploads.** Jeder Upload bleibt ein eigener Anhang mit
+  eigenem Zeitpunkt und eigener Kennung. Ältere Dateien bleiben abrufbar,
+  und vorhandene Verweise öffnen weiterhin den ausgewählten Anhang.
+  Ein nummerierter Namenszusatz bei gleichnamigen Einträgen soll die
+  Unterscheidung neben dem Upload-Zeitpunkt erleichtern, etwa `bericht.pdf`
+  und `bericht (2).pdf`. Der Originaldateiname bleibt gespeichert.
+  Erneutes Hochladen genügt für diesen Ablauf.
+- **Späterer Ausbau.** Beschreibung und Download auch für PDF, ZIP und
+  weitere Dateitypen vorsehen. Gleichnamige Uploads werden dort ebenfalls
+  als eigenständige Anhänge behandelt.
+
+### 1. Maximale Bildanzahl je Beitrag
+
+**Beschlossen, Umsetzung ausstehend.** Die maximale Bildanzahl je Mitteilung,
+erster Ticketnachricht oder Ticketantwort soll unter „Bild-Uploads“ einstellbar
+werden. Standard und Startwert sind drei Bilder. Eine positive Ganzzahl legt
+das Limit pro Beitrag fest, etwa eins für genau einen möglichen Anhang.
+Der Wert null steht für unbegrenzte Bildanzahl.
+
+Die Aufklappzeile zeigt auch im geschlossenen Zustand die aktuelle Anzahl
+und das konfigurierte Limit, etwa „Anhänge · 2 von 3“. Bei unbegrenzter
+Bildanzahl steht dort nur die aktuelle Anzahl, etwa „Anhänge · 2“.
+Der Zähler aktualisiert sich nach jedem erfolgreichen Upload und Löschen.
+
+Aktuell erlaubt das Backend drei Bilder je Beitrag. Die Dateiauswahl nimmt
+jeweils ein Bild auf und lässt sich für weitere Anhänge erneut öffnen.
+
+### 2. Dialoge für Bildanhänge im Cosmos-Stil
+
+**Beschlossen, Umsetzung ausstehend.** Die drei Dialoge an den vorhandenen
+Cosmos-Dialogen ausrichten.
+
+- **Bild anzeigen.** Referenz ist der Dialog „Benachrichtigung“ mit einem
+  eingebetteten Bild. Im Header das vorhandene Bild-Icon mit dem Titel
+  „Bildanhang“ und rechts das gemeinsame Schließen-Icon verwenden. Farben
+  und Hintergrund des Inhaltsbereichs aus der Referenz übernehmen. Eine
+  Sekundärzeile ist bei einem sinnvollen Zusatz möglich. Im Footer steht
+  allein „Schließen“.
+- **Bildbeschreibung bearbeiten.** Referenz ist „Passwort ändern“. Im Header
+  das Icon der Aktion „Bildbeschreibung bearbeiten“ und rechts das
+  Schließen-Icon verwenden. Das Textfeld erhält einen sinnvollen Platzhalter
+  und das gemeinsame X zum Leeren. Optional erklärt ein kurzer Hinweis
+  unter dem Feld, dass die Beschreibung den Bildinhalt für Screenreader
+  vermittelt. Im Footer stehen „Schließen“ und „Änderung speichern“ in
+  gleicher Breite.
+- **Bild löschen.** Den Standarddialog nach der Referenz „Benachrichtigung
+  löschen“ verwenden und Titel und Bestätigungstext auf das Bild beziehen.
+  Im Inhaltsbereich zeigen eine kompakte Miniatur, der Originaldateiname
+  und das Upload-Datum, welches Bild entfernt wird. Im Footer stehen
+  „Abbrechen“ und „Löschen“.
+- **Metadaten.** Das Upload-Datum aus dem vorhandenen `created_at` verwenden.
+  Den Originaldateinamen aus der Dateiauswahl als zusätzliches Anzeigefeld
+  im Bildmodell und H2-Schema speichern. Bilder aus der Zwischenablage ohne
+  Originaldateinamen im Dialog als „Bild aus der Zwischenablage“ bezeichnen.
+
+### 3. Darstellungsgröße eingefügter Bilder
+
+**Offen.** Im Text lässt sich die Darstellungsgröße derzeit nicht einstellen.
+Eine Größenwahl je Platzierung vorsehen und beim Wechsel zwischen „Formatiert“
+und „Markdown“ sowie beim Senden erhalten. Das Seitenverhältnis und die
+Darstellung innerhalb der verfügbaren Breite beibehalten. Ein Klick auf das Bild
+öffnet weiterhin die Großansicht des gespeicherten Bildes.
+
+**Vorschlag.** Zunächst die Größen „Klein“, „Mittel“ und „Groß“ zur Auswahl
+stellen. Standardgröße und Bedienung gemeinsam festlegen.
+
+### 4. Anhänge in Benachrichtigungen und Tickets
+
+**Offen.** Bilder ohne Platzierung im Text erscheinen bereits als anklickbare
+Miniaturen unter der Nachricht. In Vorschau, Postfach, Versandhistorie und
+Ticketverlauf gemeinsam sichten, wie Anhänge angezeigt werden sollen.
+Für Benachrichtigungen einen ausklappbaren Bereich „Anhänge“ unter dem Beitrag
+prüfen. Dabei entscheiden, ob dort auch bereits eingebettete Bilder erscheinen.
+
+### 5. Interne Bildverweise im Text
+
+**Offen.** Einem Text wie „Siehe Anhang“ soll ein Bild aus den Anhängen des
+jeweiligen Beitrags zugeordnet werden können. Beim Öffnen des Verweises
+denselben Bilddialog wie bei eingebetteten Bildern und Miniaturen aufrufen.
+Die bestehenden Zugriffsrechte auf Anhänge gelten auch für Bildverweise.
+
+**Vorschlag.** In der Anhangsliste neben dem Einfügen als Bild eine Aktion
+„Als Link einfügen“ anbieten. Der Linktext soll frei wählbar sein.
+
+### 6. Weitere Dateitypen als Anhänge
+
+**Offen.** Die Anhangsliste später für mehrere Dateien pro Mitteilung oder
+Ticketbeitrag öffnen. PDF, ZIP und Textdateien sind die ersten Kandidaten.
+Dateiauswahl und Drag-and-drop in der Anhangsliste sollen auch für diese
+Dateitypen funktionieren. Bilder bleiben die einzigen Anhänge, die direkt
+in den formatierten Text gezogen und dort angezeigt werden können.
+Für die übrigen Dateien soll ein Textlink auf den Anhang des jeweiligen
+Beitrags verweisen und den Download öffnen. Die Leserechte der Mitteilung
+oder Ticketnachricht gelten auch beim Download. Erlaubte Dateitypen,
+Größenlimits und zusätzliche Bildformate bleiben für die spätere Umsetzung
+zu klären.
+
+### 7. Offenen Testbedarf gezielt abdecken
+
+**Vorgemerkt für nach der Umsetzung.** Den offenen
+[Testbedarf](../testbedarf.md) aus den Änderungen dieser Umsetzung
+abarbeiten. Vorhandene Tests wiederverwenden und fehlende Fälle gezielt
+ergänzen. Die Browserläufe auf die betroffenen Fälle auf Deutsch und
+Englisch begrenzen. Vollständig belegte Punkte aus dem Testbedarf entfernen
+und verbleibende Lücken dort festhalten.
+
+### 8. Editor und Anhänge explorativ im Browser prüfen
+
+**Vorgemerkt nach der Umsetzung und Punkt 7.** Zwei Stunden für die
+eigenständige Bedienung der Anwendung im Browser mit isolierten Testdaten
+einplanen. Mitteilungen und Ticketbeiträge wie im Alltag schreiben. Dabei
+Arbeitsabläufe variieren, etwa mehrere Bilder auswählen, einfügen, gleichnamige
+Dateien erneut hochladen, Beschreibungen bearbeiten, zwischen „Formatiert“
+und „Markdown“ wechseln, den Editor maximieren und anschließend in der
+Vorschau oder im gesendeten Beitrag weiterarbeiten. Desktop- und schmale
+Ansichten einbeziehen. Je nach Beobachtung weitere Kombinationen ausprobieren
+und dabei Inhalt, Cursor, Fokus und die Bedienbarkeit der Aktionen prüfen.
+
+Zwei gemeldete Beobachtungen gezielt reproduzieren und mit anderen Abläufen
+kombinieren.
+
+- Nach dem Einfügen eines Bildes und dem Wechsel zu „Formatiert“ kann bei
+  der Eingabe der Bildbeschreibung nach dem ersten Zeichen der Cursor
+  an eine andere Stelle springen.
+- In der Markdown-Ansicht mit Syntaxfarben kann eine zusätzliche weiße
+  Fläche das Layout verschieben, sodass sich die unteren Schalter überlagern.
+
+Funde mit erwarteter und tatsächlicher Wirkung sowie kurzen Schritten
+festhalten. Fehler im vereinbarten Umfang beheben, denselben Ablauf im
+Browser erneut prüfen und betroffene Fälle aus Punkt 7 gezielt nachtesten.
+Verbleibende bestätigte Fehler und offene automatisierte Nachprüfungen in
+[BUGS.md](../../BUGS.md) beziehungsweise im [Testbedarf](../testbedarf.md)
+festhalten.
+
+Nach der Erkundung einen kurzen Markdown-Bericht unter
+`docs/planung/editor-anhang-browser-erkundung.md` ablegen und hier verlinken.
+Die tatsächlich gemessene Zeit für Browsererkundung und für anschließende
+Korrekturen und Nachtests getrennt angeben.
+
+- **Kurzbilanz.** Anzahl der ausprobierten Abläufe und aussagekräftigen
+  Kombinationen, der bestätigten Hinweise, der selbst gefundenen Fehler,
+  der im Nachtest bestätigten Korrekturen und der offenen Fehler nennen.
+  Wiederholungen desselben Ablaufs zur Bestätigung zählen als Nachtest.
+- **Geprüfte Abläufe.** Pro Ablauf knapp den Ausgangszustand, die wesentlichen
+  Schritte und das beobachtete Ergebnis erfassen. Relevante Unterschiede wie
+  Ansicht, Fensterbreite, Editor-Modus und Eingabeart mitführen. So lässt sich
+  ein später gemeldeter Fehler mit dem tatsächlich geprüften Ablauf abgleichen.
+- **Auswirkungen.** Pro Fund beschreiben, woran er auffiel und was er für die
+  Bedienung bedeutet, etwa eine überlappende Aktion, eine unterbrochene
+  Eingabe oder ein falsches Ergebnis beim Speichern. Technische Ursache
+  und Ergebnis der Korrektur angeben, soweit sie geprüft sind.
+- **Ertrag.** Festhalten, welche Abläufe offen blieben und welchen Mehrwert
+  die Erkundung gegenüber den gezielten Tests aus Punkt 7 hatte. Kurz
+  einschätzen, ob sich ein weiteres solches Zeitfenster lohnt.
+
 ## Erste Ausbaustufe
 
 - PNG und JPEG als Anhänge der konkreten Mitteilung oder Ticketnachricht
@@ -165,17 +351,21 @@ Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben maßgeblich.
   den gleichen Bildablauf. Die Zugriffsprüfung gilt auch bei einer direkt
   aufgerufenen Bildadresse.
 
-## Reihenfolge und Aufwand
+## Reihenfolge und Aufwand der Folgearbeiten
 
-Zuerst lokalen Upload und Markdown-Wechsel im geschützten Entwurf für eine
-Admin-Mitteilung verbinden. Danach die Rechte für gesendete Bilder,
-endgültige Speicherung und Bereinigung ergänzen. Anschließend den Ablauf auf
-Tickets übertragen und prüfen.
-Die Schritte erfolgen auf dem vorhandenen Branch
-`feature/editor-und-cosmos-folgearbeiten`.
+Die Sammelliste baut auf der bereits umgesetzten ersten Ausbaustufe auf.
+Die Folgearbeiten laufen auf `feature/editor-und-cosmos-folgearbeiten`.
 
-Grobe Schätzung für die vollständige erste Stufe mit Tests **zwei bis drei
-Arbeitstage**. Der erste Durchstich ist etwa ein halber Tag. Die größte
-Unsicherheit ist die zuverlässige Cursor- und Dialogübergabe in HugeRTE
-im Vollbild. Der größte Anteil steckt in der Zuordnung, den Rechten und
-den Tests für den Lebenszyklus der Bilder.
+1. Variante B mit Mehrfachupload, einstellbarem Limit und sichtbarem Zähler
+   umsetzen. Metadaten, gleichnamige Uploads, Aktionen und die drei
+   Cosmos-Dialoge ergänzen. Grober Aufwand **ein bis zwei Arbeitstage**.
+2. Darstellungsgröße und interne Bildverweise ergänzen. Die Anhangsanzeige
+   in Vorschau, Postfach, Versandhistorie und Ticketverlauf abstimmen.
+   Grober Aufwand **weitere ein bis zwei Arbeitstage**.
+3. Weitere Dateitypen nach Klärung der zulässigen Formate und Limits als
+   eigenes Paket ergänzen. Grober Aufwand **weitere zwei bis drei Arbeitstage**.
+4. Den offenen Testbedarf gezielt abdecken. Danach zwei Stunden für die
+   Browsererkundung aus Punkt 8 einplanen und die Ergebnisse auswerten.
+
+Die Schätzung hängt vor allem von der Bedienung des Editors im Vollbild,
+den Upload- und Downloadregeln sowie den Funden bei den Browserprüfungen ab.
