@@ -121,6 +121,28 @@ class AvatarDraftStoreTest {
   }
 
   @Test
+  void temporaryOriginalsShareABudgetAndReplacementReusesItsSpace() throws IOException {
+    byte[] original = AvatarImageProcessorTest.image("png", 10, 10);
+    AvatarDraftStore drafts =
+        new AvatarDraftStore(new AvatarImageProcessor(), Clock.systemUTC(), original.length);
+    UUID firstDraft = drafts.begin(1L);
+    UUID secondDraft = drafts.begin(2L);
+    drafts.upload(firstDraft, 1L, new ByteArrayInputStream(original));
+    UUID replacement = drafts.upload(firstDraft, 1L, new ByteArrayInputStream(original));
+
+    InvalidImage full =
+        assertThrows(
+            InvalidImage.class,
+            () -> drafts.upload(secondDraft, 2L, new ByteArrayInputStream(original)));
+    assertEquals(Problem.BUSY, full.problem());
+    assertNotNull(drafts.image(firstDraft, 1L, replacement));
+
+    drafts.release(firstDraft);
+
+    assertNotNull(drafts.upload(secondDraft, 2L, new ByteArrayInputStream(original)));
+  }
+
+  @Test
   void parallelUploadIsRejectedAndLateCompletionCannotRestoreACancelledDraft() throws Exception {
     AvatarDraftStore drafts = new AvatarDraftStore(new AvatarImageProcessor());
     UUID token = drafts.begin(1L);

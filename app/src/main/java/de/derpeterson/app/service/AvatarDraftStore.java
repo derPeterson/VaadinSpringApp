@@ -21,9 +21,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Höchstens 16 Originale, je 5 MiB, maximal zehn Minuten; kein Dateisystemarchiv. */
+/** Höchstens 16 Originale für je zehn Minuten, mit einem gemeinsamen Speicherbudget. */
 @Component
 public class AvatarDraftStore {
+  // Entspricht dem bisherigen Maximum von 16 Originalen zu je 20 MiB.
+  private static final long MAX_STORED_ORIGINAL_BYTES = 320L * 1024 * 1024;
+
   private static final class Draft {
     final Long owner;
     final Instant expires;
@@ -78,6 +81,7 @@ public class AvatarDraftStore {
   private final Semaphore uploadTransferPermits = new Semaphore(2);
   private final AvatarImageProcessor avatarImageProcessor;
   private final Clock avatarDraftClock;
+  private final long storedOriginalByteLimit;
 
   @Autowired
   public AvatarDraftStore(AvatarImageProcessor avatarImageProcessor) {
@@ -85,8 +89,16 @@ public class AvatarDraftStore {
   }
 
   AvatarDraftStore(AvatarImageProcessor avatarImageProcessor, Clock avatarDraftClock) {
+    this(avatarImageProcessor, avatarDraftClock, MAX_STORED_ORIGINAL_BYTES);
+  }
+
+  AvatarDraftStore(
+      AvatarImageProcessor avatarImageProcessor,
+      Clock avatarDraftClock,
+      long storedOriginalByteLimit) {
     this.avatarImageProcessor = avatarImageProcessor;
     this.avatarDraftClock = avatarDraftClock;
+    this.storedOriginalByteLimit = storedOriginalByteLimit;
   }
 
   public synchronized UUID begin(Long owner) {
@@ -133,6 +145,14 @@ public class AvatarDraftStore {
       synchronized (this) {
         if (require(avatarDraftId, ownerUserId) != avatarDraft) {
           throw new InvalidImage(EXPIRED);
+        }
+        long otherOriginalBytes =
+            avatarDraftsById.values().stream()
+                .filter(draft -> draft != avatarDraft && draft.bytes != null)
+                .mapToLong(draft -> draft.bytes.length)
+                .sum();
+        if (otherOriginalBytes + uploadedImageBytes.length > storedOriginalByteLimit) {
+          throw new InvalidImage(BUSY);
         }
         avatarDraft.bytes = uploadedImageBytes;
         avatarDraft.imageId = UUID.randomUUID();

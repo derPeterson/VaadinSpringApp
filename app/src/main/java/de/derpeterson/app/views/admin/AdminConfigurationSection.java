@@ -712,13 +712,15 @@ public class AdminConfigurationSection extends VerticalLayout {
     configIntegerField.setClearButtonVisible(true);
     boolean allowsZero =
         configEntry == ConfigEntry.EMAIL_QUEUE_MAX_RETRY
-            || configEntry == ConfigEntry.SELF_DEACTIVATION_REMINDER_DAYS;
+            || configEntry == ConfigEntry.SELF_DEACTIVATION_REMINDER_DAYS
+            || configEntry == ConfigEntry.MESSAGE_IMAGE_MAX_COUNT;
     configIntegerField.setMin(allowsZero ? 0 : 1);
 
     if (configEntry == ConfigEntry.MAIL_PORT) {
       configIntegerField.setMax(65535);
-    } else if (ConfigurationCatalog.group(configEntry) == AdminConfigGroup.IMAGE_UPLOADS) {
-      configIntegerField.setMax(ImageUploadLimits.MAX_MIB);
+    } else if (configEntry == ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB
+        || configEntry == ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB) {
+      configIntegerField.setMax(ImageUploadLimits.MAX_MB);
     }
 
     return configIntegerField;
@@ -905,14 +907,23 @@ public class AdminConfigurationSection extends VerticalLayout {
           List.of(
               messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE),
               messageProperties.getAdminConfigRuleEmptyUnlimited());
-      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
+      case MESSAGE_IMAGE_UPLOAD_MIB ->
           List.of(
-              messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MIB),
-              messageProperties.getAdminConfigRuleEmptyUsesDefault());
+              messageProperties.getAdminConfigImageSizeRule(ImageUploadLimits.MAX_MB),
+              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
+                  defaultDisplayValue(configEntry)),
+              messageProperties.getAdminConfigOtherAttachmentSizeRule());
+      case AVATAR_IMAGE_UPLOAD_MIB ->
+          List.of(
+              messageProperties.getAdminConfigImageSizeRule(ImageUploadLimits.MAX_MB),
+              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
+                  defaultDisplayValue(configEntry)));
       case MESSAGE_IMAGE_MAX_COUNT ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
-              messageProperties.getAdminConfigRuleEmptyUsesDefault());
+              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
+                  defaultDisplayValue(configEntry)),
+              messageProperties.getAdminConfigAttachmentCountZeroRule());
       case EMAIL_QUEUE_MAX_RETRY, SELF_DEACTIVATION_REMINDER_DAYS ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
@@ -1110,7 +1121,7 @@ public class AdminConfigurationSection extends VerticalLayout {
       case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
           ImageUploadLimits.valid(trimmedConfigValue)
               ? null
-              : messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MIB);
+              : messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MB);
       case MESSAGE_IMAGE_MAX_COUNT ->
           ImageUploadLimits.validCount(trimmedConfigValue)
               ? null
@@ -1308,6 +1319,10 @@ public class AdminConfigurationSection extends VerticalLayout {
     String defaultValue = configuredDefault(configEntry);
     if (configInputs.get(configEntry) instanceof CosmosDurationCustomField durationField) {
       return durationField.displayStoredValue(defaultValue);
+    }
+    if (configEntry == ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB
+        || configEntry == ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB) {
+      return defaultValue + " MB";
     }
 
     String displayValue = defaultValue;

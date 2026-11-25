@@ -30,7 +30,7 @@ class MessageFileUploadTest {
 
   @Test
   void rejectsOversizedFilesAndNonTextBytesInTextFiles() throws IOException {
-    byte[] allowed = new byte[MessageFileUpload.MAXIMUM_BYTES];
+    byte[] allowed = new byte[5_000_000];
     Arrays.fill(allowed, (byte) 'A');
 
     assertArrayEquals(allowed, MessageFileUpload.TEXT.read(new ByteArrayInputStream(allowed)));

@@ -40,7 +40,7 @@ function editor() {
   element.setAttribute('data-draft-id','first-draft');
   element.setAttribute('data-mode','INITIALS');
   element.setAttribute('data-error-image','image-error');
-  element.setAttribute('data-max-upload', String(5 * 1024 * 1024));
+  element.setAttribute('data-max-upload', '5000000');
   element.isConnected = true;
   element.connectedCallback();
   return element;

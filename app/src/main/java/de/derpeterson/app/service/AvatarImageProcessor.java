@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
 /** Begrenztes Raster-Decoding; EXIF-Daten und Originalname werden nie übernommen. */
 @Component
 public class AvatarImageProcessor {
-  public static final int MAX_UPLOAD = 5 * 1024 * 1024;
+  public static final int MAX_UPLOAD = 5_000_000;
   public static final int MAX_RESULT = 1024 * 1024;
   private final Semaphore imageDecoderPermits = new Semaphore(2);
 

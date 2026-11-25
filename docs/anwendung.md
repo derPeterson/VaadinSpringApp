@@ -220,8 +220,12 @@ ein bereinigtes 512×512-PNG. Initialen können gewählt werden, ohne das gespei
 Bild zu löschen. Bestätigtes Löschen wird beim Speichern übernommen; Abbrechen verwirft den Entwurf.
 Für einen neuen Ausschnitt wählen Sie erneut eine Bilddatei vom Gerät aus.
 
-Die Uploadgrenzen sind 5 MiB, 8192 Pixel je Kante und 20 Megapixel; das Ergebnis
-ist auf 1 MiB begrenzt. Originaldateien, Originalnamen und EXIF-Daten werden nicht dauerhaft archiviert.
+Die Uploadgröße ist unter „Konfiguration → Uploads“ zwischen 1 und 100 MB
+einstellbar. Der Standardwert beträgt 5 MB. Ein MB entspricht 1.000.000 Bytes.
+Für Originalbilder gelten höchstens 8192 Pixel je Kante und 20 Megapixel.
+Das Ergebnis ist auf 1 MiB begrenzt.
+Offene Profilbildentwürfe teilen sich 320 MiB für temporär gehaltene Originale.
+Originaldateien, Originalnamen und EXIF-Daten werden nicht dauerhaft archiviert.
 In `user_avatar` liegen neben dem bereinigten PNG der serverseitige Uploadzeitpunkt
 (`uploaded_at`) und die erkannten Originalangaben: `original_format` (JPEG/PNG),
 `original_size_bytes`, `original_width` und `original_height`. Die Rastermaße

@@ -8,13 +8,22 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ImageUploadLimitsTest {
   @ParameterizedTest
-  @CsvSource({"1,1", "12,12", "20,20", "0,5", "21,5", "abc,5", "'',5"})
-  void configuredLimitsStayWithinTheAvailableRange(String setting, int effectiveMiB) {
+  @CsvSource({
+    "1,1000000",
+    "12,12000000",
+    "20,20000000",
+    "21,21000000",
+    "100,100000000",
+    "0,5000000",
+    "101,5000000",
+    "abc,5000000",
+    "'',5000000"
+  })
+  void configuredLimitsUseDecimalMegabytesWithinTheAvailableRange(
+      String setting, int expectedBytes) {
     assertEquals(
-        effectiveMiB * ImageUploadLimits.BYTES_PER_MIB,
-        ImageUploadLimits.bytes(setting, ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB));
+        expectedBytes, ImageUploadLimits.bytes(setting, ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB));
     assertEquals(
-        effectiveMiB * ImageUploadLimits.BYTES_PER_MIB,
-        ImageUploadLimits.bytes(setting, ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB));
+        expectedBytes, ImageUploadLimits.bytes(setting, ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB));
   }
 }

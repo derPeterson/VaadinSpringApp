@@ -198,7 +198,7 @@ public class UserAvatarService {
         avatarImageProcessor.normalize(
             originalAvatarImage.bytes(),
             avatarChange.crop(),
-            ImageUploadLimits.MAX_MIB * ImageUploadLimits.BYTES_PER_MIB);
+            ImageUploadLimits.MAX_MB * ImageUploadLimits.BYTES_PER_MB);
     return new ImageReplacement(
         normalizedAvatarBytes, originalAvatarImage.uploadedAt(), originalAvatarImage.metadata());
   }

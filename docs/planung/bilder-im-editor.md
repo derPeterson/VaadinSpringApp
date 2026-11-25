@@ -6,8 +6,9 @@ vorhandenen Editoransichten akzeptieren Bildanhänge und die Zwischenablage.
 Vorschau, Posteingang, Versandhistorie und Ticketverlauf zeigen Bilder
 entsprechend der Leserechte. Gezielte JUnit- und H2-Tests prüfen die
 Bildgrenzen sowie Entwurfszuordnung, Veröffentlichung, Rollback, Zugriff
-und Löschung. Unter „Bild-Uploads“ sind beide Upload-Limits getrennt
-von 1 bis 20 MiB konfigurierbar. Der Standardwert beträgt jeweils 5 MiB.
+und Löschung. Unter „Uploads“ sind beide Bildgrößenlimits getrennt
+von 1 bis 100 MB konfigurierbar. Der Standardwert beträgt jeweils 5 MB.
+Dateigrößen erscheinen in B, kB oder MB. Ein MB entspricht 1.000.000 Bytes.
 Die Browserprüfung steht im [Testbedarf](../testbedarf.md#browser-tests).
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
@@ -58,11 +59,16 @@ Sichtung steht aus.
 ### 1. Maximale Anhangsanzahl je Beitrag
 
 **Umgesetzt.** Die maximale Anhangsanzahl je Mitteilung, erster Ticketnachricht
-oder Ticketantwort ist unter „Bild-Uploads“ einstellbar. Sie gilt
+oder Ticketantwort ist unter „Uploads“ einstellbar. Sie gilt
 gemeinsam für Bilder und andere Anhänge. Standard und Startwert sind drei
 Anhänge. Eine positive Ganzzahl legt
 das Limit pro Beitrag fest, etwa eins für genau einen möglichen Anhang.
 Der Wert null hebt die Anzahlgrenze innerhalb des Entwurfsbudgets auf.
+
+Die Feldhilfen nennen beim Leeren den hinterlegten Standardwert. Sie erklären
+den Unterschied zwischen dem Wert null beim Mengenlimit und dem zulässigen
+Wertebereich der Bildgrößen. Bei Nachrichtenbildern nennen sie außerdem die
+feste Dateigrenze für PDF, ZIP und TXT. Gemeinsame Sichtung offen.
 
 Die Aufklappzeile zeigt auch im geschlossenen Zustand die aktuelle Anzahl
 und das konfigurierte Limit, etwa „Anhänge · 2 von 3“. Bei unbegrenzter
@@ -126,9 +132,9 @@ JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 ### 6. Weitere Dateitypen als Anhänge
 
-**Im Browser geprüft, gemeinsame Sichtung offen.** Die Anhangsliste unterstützt PDF,
-ZIP und UTF-8-Textdateien.
-Für diese Dateien gilt ein Größenlimit von 5 MiB pro Datei. Die einstellbare
+**Browserabläufe geprüft, Nachtest der dezimalen Dateigrenze und gemeinsame
+Sichtung offen.** Die Anhangsliste unterstützt PDF, ZIP und UTF-8-Textdateien.
+Für diese Dateien gilt ein Größenlimit von 5 MB pro Datei. Die einstellbare
 Anzahl gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.
 Dateiauswahl und Drag-and-drop in der Anhangsliste sollen auch für diese
 Dateitypen funktionieren. Bilder bleiben die einzigen Anhänge, die direkt
@@ -229,15 +235,16 @@ und Nachtests getrennt angeben.
   Vorschau oder Nachricht die Großansicht. Im Editor dient der Klick zur
   Auswahl. Der Editor bleibt im Normal- und Vollbild bedienbar.
 
-Startwerte sind **drei Bilder pro Nachricht**, **5 MiB pro
+Startwerte sind **drei Anhänge pro Beitrag**, **5 MB pro
 Upload**, **höchstens 8192 Pixel pro Eingabekante und 20 Megapixel**,
 **1920 Pixel auf der längsten gespeicherten Kante** sowie **2 MiB je
-verarbeitetem Bild**. Dazu kommen zunächst **20 MiB für gleichzeitig offene
-Bilduploads pro Konto** und **24 Stunden** Ablauffrist für unveröffentlichte
-Bilder. Beide Grenzen gelten auch bei mehreren Tabs.
+verarbeitetem Bild**. Die **20 MB für gleichzeitig offene Entwürfe eines
+Kontos** zählen gespeicherte Anhangsdaten nach der Bildverarbeitung.
+Unveröffentlichte Anhänge laufen nach **24 Stunden** ab.
+Beide Grenzen gelten auch bei mehreren Tabs.
 Die Bildbeschreibung ist auf 160 Zeichen begrenzt. Bilddaten und
 Bildbeschreibung zählen getrennt vom Nachrichtentext. In der bestehenden
-Konfiguration gibt es einen Abschnitt „Bild-Uploads“ mit getrennten
+Konfiguration gibt es einen Abschnitt „Uploads“ mit getrennten
 Upload-Limits für Nachrichtenbilder und Avatare. Die bisherigen
 Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben maßgeblich.
 

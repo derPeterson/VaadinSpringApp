@@ -59,10 +59,15 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     Locale locale = CustomI18NProvider.getCurrentLocale();
     NumberFormat numbers = NumberFormat.getNumberInstance(locale);
     numbers.setMaximumFractionDigits(1);
-    String sizeText =
-        attachment.byteCount() < 1024
-            ? numbers.format(attachment.byteCount()) + " B"
-            : numbers.format(attachment.byteCount() / 1024.0) + " KiB";
+    int byteCount = attachment.byteCount();
+    String sizeText;
+    if (byteCount < 1_000) {
+      sizeText = numbers.format(byteCount) + " B";
+    } else if (byteCount < 1_000_000) {
+      sizeText = numbers.format(byteCount / 1_000.0) + " kB";
+    } else {
+      sizeText = numbers.format(byteCount / 1_000_000.0) + " MB";
+    }
     String dateText =
         UserNotificationTexts.formatNotificationTimestamp(attachment.createdAt(), locale);
     Span sizeAndDate = new Span(sizeText + " · " + dateText);

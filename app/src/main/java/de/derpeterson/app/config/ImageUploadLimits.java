@@ -4,23 +4,23 @@ import de.derpeterson.app.model.enums.ConfigEntry;
 
 /** Gemeinsame Größenprüfung für die Upload-Konfiguration und die Transfergrenzen. */
 public final class ImageUploadLimits {
-  public static final int BYTES_PER_MIB = 1024 * 1024;
-  public static final int MAX_MIB = 20;
+  public static final int BYTES_PER_MB = 1_000_000;
+  public static final int MAX_MB = 100;
 
   private ImageUploadLimits() {}
 
   public static boolean valid(String value) {
     try {
-      int mib = Integer.parseInt(value);
-      return mib >= 1 && mib <= MAX_MIB;
+      int megabytes = Integer.parseInt(value);
+      return megabytes >= 1 && megabytes <= MAX_MB;
     } catch (NumberFormatException _) {
       return false;
     }
   }
 
   public static int bytes(String configured, ConfigEntry entry) {
-    String mib = valid(configured) ? configured : entry.getDefaultValueString();
-    return Integer.parseInt(mib) * BYTES_PER_MIB;
+    String megabytes = valid(configured) ? configured : entry.getDefaultValueString();
+    return Integer.parseInt(megabytes) * BYTES_PER_MB;
   }
 
   public static boolean validCount(String value) {

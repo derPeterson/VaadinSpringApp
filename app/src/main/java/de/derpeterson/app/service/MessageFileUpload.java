@@ -12,7 +12,7 @@ enum MessageFileUpload {
   ZIP(".zip", "application/zip"),
   TEXT(".txt", "text/plain");
 
-  static final int MAXIMUM_BYTES = 5 * 1024 * 1024;
+  static final int MAXIMUM_BYTES = 5_000_000;
 
   private final String extension;
   private final String mediaType;

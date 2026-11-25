@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessageAttachmentService {
   public static final int DESCRIPTION_LIMIT = MessageAttachmentLink.DESCRIPTION_LIMIT;
   private static final int FILENAME_LIMIT = 255;
-  private static final long DRAFT_BYTES_PER_ACCOUNT = 20L * 1024 * 1024;
+  private static final long DRAFT_BYTES_PER_ACCOUNT = 20_000_000L;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
   private static final String SESSION_KEY =
       MessageAttachmentService.class.getName() + ".sessionKey";

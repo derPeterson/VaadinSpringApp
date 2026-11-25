@@ -235,7 +235,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
 
   String uploadSizeError() {
     return messageProperties.getAccountAvatarSizeError(
-        uploadLimit / ImageUploadLimits.BYTES_PER_MIB);
+        uploadLimit / ImageUploadLimits.BYTES_PER_MB);
   }
 
   public void setUploadEnabled(boolean enabled) {
@@ -276,8 +276,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
                     .setIncorrectFileType(messageProperties.getAccountAvatarTypeError())
                     .setTooManyFiles(messageProperties.getAccountAvatarBusy())));
     avatarUploadHintSpan.setText(
-        messageProperties.getAccountAvatarUploadHint(
-            uploadLimit / ImageUploadLimits.BYTES_PER_MIB));
+        messageProperties.getAccountAvatarUploadHint(uploadLimit / ImageUploadLimits.BYTES_PER_MB));
     getElement().setAttribute("data-max-upload", Integer.toString(uploadLimit));
     avatarCropHintSpan.setText(messageProperties.getAccountAvatarCropHint());
     avatarZoomLabelSpan.setText(messageProperties.getAccountAvatarZoom());

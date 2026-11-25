@@ -934,6 +934,55 @@ class AdminConfigurationGroupTest {
     verify(configService, never()).set(any(ConfigEntry.class), anyString());
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "de, MESSAGE_IMAGE_UPLOAD_MIB, 8, Bei leerem Feld gilt der Standardwert von 8 MB.",
+    "en, MESSAGE_IMAGE_UPLOAD_MIB, 8, An empty field uses the default of 8 MB.",
+    "de, AVATAR_IMAGE_UPLOAD_MIB, 6, Bei leerem Feld gilt der Standardwert von 6 MB.",
+    "en, AVATAR_IMAGE_UPLOAD_MIB, 6, An empty field uses the default of 6 MB.",
+    "de, MESSAGE_IMAGE_MAX_COUNT, 4, Bei leerem Feld gilt der Standardwert von 4.",
+    "en, MESSAGE_IMAGE_MAX_COUNT, 4, An empty field uses the default of 4."
+  })
+  void uploadFieldHelpExplainsTheConfiguredDefault(
+      String language, ConfigEntry configEntry, String configuredDefault, String expectedRule) {
+    when(configService.getDefaultValue(configEntry)).thenReturn(configuredDefault);
+    localeReference.set(Locale.forLanguageTag(language));
+    configurationSection.showGroup(AdminConfigGroup.IMAGE_UPLOADS);
+
+    fieldHelpButton(configEntry).click();
+
+    String helpText = fieldHelpPanel().getElement().getTextRecursively();
+    assertTrue(helpText.contains(expectedRule), helpText);
+  }
+
+  @Test
+  void uploadSizeAndAttachmentCountHaveIndependentLimits() {
+    configurationSection.showGroup(AdminConfigGroup.IMAGE_UPLOADS);
+    Map<?, ?> configInputs = getConfigInputsByEntry();
+    IntegerField messageImageSize =
+        (IntegerField) configInputs.get(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB);
+    IntegerField avatarImageSize =
+        (IntegerField) configInputs.get(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB);
+    IntegerField attachmentCount =
+        (IntegerField) configInputs.get(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT);
+
+    assertEquals(1, messageImageSize.getMin());
+    assertEquals(100, messageImageSize.getMax());
+    assertEquals(1, avatarImageSize.getMin());
+    assertEquals(100, avatarImageSize.getMax());
+    assertEquals(0, attachmentCount.getMin());
+    assertEquals(Integer.MAX_VALUE, attachmentCount.getMax());
+
+    messageImageSize.setValue(100);
+    avatarImageSize.setValue(100);
+    attachmentCount.setValue(0);
+    ReflectionTestUtils.invokeMethod(configurationSection, "saveConfigValues");
+
+    verify(configService).set(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB, "100");
+    verify(configService).set(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB, "100");
+    verify(configService).set(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT, "0");
+  }
+
   private ConfigInfoButton fieldHelpButton(ConfigEntry entry) {
     Component input = (Component) getConfigInputsByEntry().get(entry);
     return input

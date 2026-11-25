@@ -1840,6 +1840,19 @@ public class MessageTexts {
     return getTranslation("adminView.config.imageUploads.message.count.help");
   }
 
+  public String getAdminConfigAttachmentCountZeroRule() {
+    return getTranslation("adminView.config.imageUploads.message.count.zero_rule");
+  }
+
+  public String getAdminConfigImageSizeRule(int maximumMegabytes) {
+    return getFormattedTranslation(
+        "adminView.config.imageUploads.image_size_rule", Integer.toString(maximumMegabytes));
+  }
+
+  public String getAdminConfigOtherAttachmentSizeRule() {
+    return getTranslation("adminView.config.imageUploads.other_attachment_size_rule");
+  }
+
   public String getAdminConfigAvatarImageLimit() {
     return getTranslation("adminView.config.imageUploads.avatar");
   }
@@ -2140,6 +2153,11 @@ public class MessageTexts {
 
   public String getAdminConfigRuleEmptyUsesDefault() {
     return getTranslation("adminView.config.rule.empty_uses_default");
+  }
+
+  public String getAdminConfigRuleEmptyUsesConfiguredDefault(String defaultDisplayValue) {
+    return getFormattedTranslation(
+        "adminView.config.rule.empty_uses_configured_default", defaultDisplayValue);
   }
 
   public String getAdminConfigRuleBoolean() {
@@ -3689,8 +3707,8 @@ public class MessageTexts {
     return getTranslation("account.avatar.choose");
   }
 
-  public String getAccountAvatarUploadHint(int limitMiB) {
-    return getFormattedTranslation("account.avatar.upload.hint", limitMiB);
+  public String getAccountAvatarUploadHint(int limitMegabytes) {
+    return getFormattedTranslation("account.avatar.upload.hint", limitMegabytes);
   }
 
   public String getAccountAvatarCropHint() {
@@ -3729,8 +3747,8 @@ public class MessageTexts {
     return getTranslation("account.avatar.error.type");
   }
 
-  public String getAccountAvatarSizeError(int limitMiB) {
-    return getFormattedTranslation("account.avatar.error.size", limitMiB);
+  public String getAccountAvatarSizeError(int limitMegabytes) {
+    return getFormattedTranslation("account.avatar.error.size", limitMegabytes);
   }
 
   public String getAccountAvatarImageError() {

@@ -488,7 +488,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       Locator feedback = attachments.locator("[role=status]");
       verifyInterruptedFileTransfer(attach, list, feedback);
 
-      int limit = 5 * 1024 * 1024;
+      int limit = 5_000_000;
       byte[] content = new byte[limit];
       Arrays.fill(content, (byte) 'A');
       browserPage
@@ -791,7 +791,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     }
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     ImageIO.write(image, "png", bytes);
-    assertTrue(bytes.size() > 1024 * 1024 && bytes.size() < 2 * 1024 * 1024);
+    assertTrue(bytes.size() > 1_000_000 && bytes.size() < 2_000_000);
     return new FilePayload("larger.png", "image/png", bytes.toByteArray());
   }
 
