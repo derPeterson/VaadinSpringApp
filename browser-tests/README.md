@@ -111,7 +111,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | Suite | Inhalt | Fälle |
 | --- | --- | ---: |
 | `inbox-pagination` | Versandhistorie und Postfach am Smartphone mit zweiter Seite, Größenwechsel, Suche und begrenzter Glockenvorschau | 1 |
-| `editor-regression` | Mitteilung, Ticketantwort am Smartphone, Bildanhänge und Editorlayout beim Moduswechsel | 4 |
+| `editor-regression` | Mitteilung, Ticketantwort am Smartphone, Anhänge und Editorlayout beim Moduswechsel | 5 |
 | `optimization-pilot` | Anmeldung, Konfigurations- und Kontoformulare, Reiter, Benachrichtigungen, Kontoaktionen, lange Kontodaten und segmentierte Auswahl | 35 |
 | `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, bedienbare Überlaufpfeile und Auswahl | 4 |
 | `identity-overflow` | Lange Benutzerangaben in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 2 |
@@ -205,7 +205,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
-| `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 10 |
+| `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 11 |
 | `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 12 |
 | `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 8 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |

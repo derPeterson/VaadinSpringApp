@@ -18,7 +18,8 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 **Gestaltung abgenommen, umgesetzt.** Die kompakte Dateiliste aus
 Variante B ist die Vorlage für den gemeinsamen Editor in Mitteilungen und
 Tickets. Die vorhandenen Cosmos-Komponenten, Icons und Farben verwenden.
-Die gezielten Browsernachtests und die gemeinsame Sichtung stehen aus.
+Die gezielten Browsernachtests waren erfolgreich. Die gemeinsame
+Sichtung steht aus.
 
 - **Dateiauswahl.** Das vorhandene Bildsymbol ohne sichtbaren Text in der
   oberen Werkzeugleiste auch in Normalgröße anzeigen. Es öffnet die
@@ -54,17 +55,18 @@ Die gezielten Browsernachtests und die gemeinsame Sichtung stehen aus.
   weitere Dateitypen vorsehen. Gleichnamige Uploads werden dort ebenfalls
   als eigenständige Anhänge behandelt.
 
-### 1. Maximale Bildanzahl je Beitrag
+### 1. Maximale Anhangsanzahl je Beitrag
 
-**Umgesetzt.** Die maximale Bildanzahl je Mitteilung, erster Ticketnachricht
-oder Ticketantwort ist unter „Bild-Uploads“ einstellbar. Standard und
-Startwert sind drei Bilder. Eine positive Ganzzahl legt
+**Umgesetzt.** Die maximale Anhangsanzahl je Mitteilung, erster Ticketnachricht
+oder Ticketantwort ist unter „Bild-Uploads“ einstellbar. Sie gilt
+gemeinsam für Bilder und andere Anhänge. Standard und Startwert sind drei
+Anhänge. Eine positive Ganzzahl legt
 das Limit pro Beitrag fest, etwa eins für genau einen möglichen Anhang.
-Der Wert null steht für unbegrenzte Bildanzahl.
+Der Wert null hebt die Anzahlgrenze innerhalb des Entwurfsbudgets auf.
 
 Die Aufklappzeile zeigt auch im geschlossenen Zustand die aktuelle Anzahl
 und das konfigurierte Limit, etwa „Anhänge · 2 von 3“. Bei unbegrenzter
-Bildanzahl steht dort nur die aktuelle Anzahl, etwa „Anhänge · 2“.
+Anhangsanzahl steht dort nur die aktuelle Anzahl, etwa „Anhänge · 2“.
 Der Zähler aktualisiert sich nach jedem erfolgreichen Upload und Löschen.
 
 Gezielte JUnit-Prüfungen mit isolierter H2-Datenbank decken das konfigurierte
@@ -100,7 +102,7 @@ vereinbarten Cosmos-Vorlagen.
 
 ### 3. Darstellungsgröße eingefügter Bilder
 
-**Umgesetzt, Browsersichtung ausstehend.** Die Werkzeugleiste am ausgewählten
+**Im Browser geprüft, gemeinsame Sichtung offen.** Die Werkzeugleiste am ausgewählten
 Bild bietet „Klein“, „Mittel“ und „Groß“ je Platzierung. „Groß“ entspricht
 der bisherigen Darstellung. Das Seitenverhältnis und die Größenwahl bleiben
 beim Wechsel zwischen „Formatiert“ und „Markdown“ und beim Senden erhalten.
@@ -116,7 +118,7 @@ Liste zunächst aufgeklappt.
 
 ### 5. Interne Bildverweise im Text
 
-**Umgesetzt, Browserprüfung ausstehend.** „Als Link einfügen“ im Aktionenmenü
+**Im Browser geprüft, gemeinsame Sichtung offen.** „Als Link einfügen“ im Aktionenmenü
 verknüpft einen frei wählbaren Text wie „Siehe Anhang“ mit dem ausgewählten
 Bild des Beitrags. Der Link öffnet denselben Bilddialog wie die Miniatur.
 Server und Nachrichtenanzeige prüfen die Zuordnung zum jeweiligen Beitrag.
@@ -124,7 +126,7 @@ JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 ### 6. Weitere Dateitypen als Anhänge
 
-**Umgesetzt, Browserprüfung ausstehend.** Die Anhangsliste unterstützt PDF,
+**Im Browser geprüft, gemeinsame Sichtung offen.** Die Anhangsliste unterstützt PDF,
 ZIP und UTF-8-Textdateien.
 Für diese Dateien gilt ein Größenlimit von 5 MiB pro Datei. Die einstellbare
 Anzahl gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.
@@ -141,16 +143,17 @@ Zusätzliche Bildformate bleiben ein eigener Ausbau.
 ### 7. Offenen Testbedarf gezielt abdecken
 
 **Gezielt geprüft.** Der Editorlauf bestand auf demselben Image mit
-jeweils vier Fällen auf Deutsch und Englisch. Geprüft wurden Moduswechsel,
+jeweils fünf Fällen auf Deutsch und Englisch. Geprüft wurden Moduswechsel,
 Panelgrenzen, Feldhilfe, Ziehhöhe, harte Markdown-Umbrüche, getrennte
 gleichnamige Bildanhänge und ein Dateidownload aus der Vorschau samt
-Originalname und Inhalt. Für den dabei gefundenen Verlust harter Umbrüche
-und den fehlerhaften Dateilink war der Nachlauf in beiden Sprachen grün.
+Originalname und Inhalt. Die dauerhaften Fälle prüfen auch Zeicheneingabe
+im Alternativtext, Wiederholen, unbegrenzte Anzahl, eine gemischte
+Dateiauswahl und den Linktext einer Dateiversion.
 Die weiteren automatisierten Varianten stehen im [Testbedarf](../testbedarf.md).
 
 ### 8. Editor und Anhänge explorativ im Browser prüfen
 
-**Vorgemerkt nach der Umsetzung und Punkt 7.** Zwei Stunden für die
+**Erkundung und gezielte Korrekturen abgeschlossen.** Zwei Stunden für die
 eigenständige Bedienung der Anwendung im Browser mit isolierten Testdaten
 einplanen. Mitteilungen und Ticketbeiträge wie im Alltag schreiben. Dabei
 Arbeitsabläufe variieren, etwa mehrere Bilder auswählen, einfügen, gleichnamige
@@ -176,8 +179,7 @@ Verbleibende bestätigte Fehler und offene automatisierte Nachprüfungen in
 [BUGS.md](../../BUGS.md) beziehungsweise im [Testbedarf](../testbedarf.md)
 festhalten.
 
-Nach der Erkundung einen kurzen Markdown-Bericht unter
-`docs/planung/editor-anhang-browser-erkundung.md` ablegen und hier verlinken.
+Die Ergebnisse stehen im [Bericht zur Browsererkundung](editor-anhang-browser-erkundung.md).
 Beginn und Ende der Browsererkundung mit Datum, Uhrzeit und Zeitzone
 festhalten. Die gemessene Dauer der Erkundung und die Zeit für Korrekturen
 und Nachtests getrennt angeben.

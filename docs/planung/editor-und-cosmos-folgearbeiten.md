@@ -36,8 +36,8 @@ umbenannten, gelöschten und fremden Konten ab. Die gezielte UI-Testsuite
 bestand mit 188 Fällen. Der Browserlauf für Vorschau und Versandhistorie
 bestand auf demselben Image mit je zwei Fällen auf Deutsch und Englisch.
 Die historische Empfängerzahl bleibt nach einer Kontolöschung erhalten.
-Die zusätzliche Prüfung mit Touch-Eingabe steht im
-[Testbedarf](../testbedarf.md#browser-tests).
+Der Nachtest mit emuliertem Touch bestand auf Deutsch und Englisch.
+Ein Tipp öffnete auf 390 px die Empfängersuche für die ausgewählte Mitteilung.
 
 - In „Eigene gesendete Benachrichtigungen“ die bisherige Empfängerzahl
   durch eine kompakte Avatargruppe mit zwei oder drei Avataren und

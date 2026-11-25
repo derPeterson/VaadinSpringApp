@@ -202,8 +202,6 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.title().fill("Attachment example");
     Locator editorField = compose.root().locator("#admin-notifications-body");
     Locator editorBody = RichEditorInput.body(editorField);
-    editorBody.fill("See the attachments.");
-    editorBody.press("End");
 
     Locator uploadButton = RichEditorInput.toolbar(editorField, "cosmosattachimage");
     browserPage
@@ -249,8 +247,18 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     RichEditorInput.selectMode(editorField, true);
     String markdownWithImage = RichEditorInput.markdownValue(editorField);
     assertTrue(markdownWithImage.contains("![Second screenshot]("), markdownWithImage);
+    Locator markdown = RichEditorInput.markdown(editorField);
+    markdown.press("Control+Home");
+    markdown.press("ArrowRight");
+    markdown.press("ArrowRight");
+    markdown.pressSequentially("New ");
+    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
+    markdown.press("Control+z");
+    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![Second screenshot]("));
+    markdown.press("Control+Shift+KeyZ");
+    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
     RichEditorInput.selectMode(editorField, false);
-    assertThat(insertedImage).isVisible();
+    assertThat(editorBody.locator("img[alt='New Second screenshot']")).isVisible();
 
     byte[] fileBytes = "First line\nSecond line".getBytes(StandardCharsets.UTF_8);
     browserPage
@@ -285,7 +293,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     compose.review().click();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
-    assertThat(preview.locator(".cosmos-formatted-text img[alt='Second screenshot']")).isVisible();
+    assertThat(preview.locator(".cosmos-formatted-text img[alt='New Second screenshot']"))
+        .isVisible();
     assertThat(
             preview.getByText(
                 uiTexts.getMessageImageAttachments() + " · 3",
@@ -298,6 +307,64 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 .click());
     assertEquals("readme.txt", fileDownload.suggestedFilename());
     assertEquals("First line\nSecond line", Files.readString(fileDownload.path()));
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-05: Unbegrenzte Anhänge und gleichnamige Dateien im Editor")
+  void unlimitedAttachmentsAcceptTheWholeBatchAndIdentifyFileVersions() {
+    admin();
+    AdminConfigurationPage configuration = new AdminConfigurationPage(browserPage);
+    String limitLabel = uiTexts.getAdminConfigMessageImageCount();
+    configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
+    String originalLimit = configuration.value(limitLabel);
+    configuration.enter(limitLabel, "0");
+    configuration.save();
+    try {
+      NotificationComposePage compose = new NotificationComposePage(browserPage);
+      compose.open();
+      Locator editor = compose.root().locator("#admin-notifications-body");
+      Locator attachmentList = compose.root().locator(".cosmos-message-attachment-list");
+      Locator attach = RichEditorInput.toolbar(editor, "cosmosattachimage");
+      browserPage
+          .waitForFileChooser(attach::click)
+          .setFiles(
+              new FilePayload[] {
+                new FilePayload("discard.bin", "application/octet-stream", new byte[] {1}),
+                new FilePayload("report.txt", "text/plain", new byte[] {'1'}),
+                new FilePayload("report.txt", "text/plain", new byte[] {'2'}),
+                new FilePayload("context.txt", "text/plain", new byte[] {'3'}),
+                new FilePayload("appendix.txt", "text/plain", new byte[] {'4'})
+              });
+      assertThat(attachmentRow(attachmentList, "report.txt")).isVisible();
+      Locator secondVersion = attachmentRow(attachmentList, "report (2).txt");
+      assertThat(secondVersion).isVisible();
+      assertThat(attachmentRow(attachmentList, "appendix.txt")).isVisible();
+      assertThat(compose.root().locator(".cosmos-message-attachments-summary > span").last())
+          .hasText("4");
+      assertThat(compose.root().locator(".cosmos-message-attachments [role='status']"))
+          .containsText(uiTexts.getMessageImageUploadFailed());
+      secondVersion
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageInsertLink()))
+          .filter(new Locator.FilterOptions().setVisible(true))
+          .click();
+      Locator dialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
+      assertThat(dialog.getByRole(AriaRole.TEXTBOX)).hasValue("report (2).txt");
+      dialog
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions()
+                  .setName(uiTexts.getNotificationsClose())
+                  .setExact(true))
+          .last()
+          .click();
+    } finally {
+      configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
+      configuration.enter(limitLabel, originalLimit);
+      configuration.save();
+    }
   }
 
   private static FilePayload attachmentImage(int color) throws IOException {

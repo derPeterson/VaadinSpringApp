@@ -4,7 +4,10 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.KeyboardModifier;
 import de.derpeterson.browsertests.BrowserFixture;
@@ -76,17 +79,28 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     assertThat(recipients).not().containsText(otherEmail);
     recipients.locator(".cosmos-overlay-close").click();
 
-    browserPage.setViewportSize(390, 844);
-    Locator secondRow =
-        browserPage
-            .locator(".cosmos-notification-sent-row")
-            .filter(new Locator.FilterOptions().setHasText("History recipients B"));
-    secondRow.locator(".cosmos-notification-sent-avatar-group").click();
-    assertThat(recipients).containsText(uiTexts.getNotificationsHistoryRecipients(1));
-    Locator search = recipients.getByRole(AriaRole.TEXTBOX);
-    search.fill(otherEmail);
-    assertThat(recipients.locator(".cosmos-recipient-button")).containsText(otherEmail);
-    assertThat(recipients).not().containsText(retainedEmail);
+    try (BrowserContext phoneContext =
+        testBrowser.newContext(
+            new Browser.NewContextOptions()
+                .setBaseURL(System.getProperty("browser.tests.baseUrl"))
+                .setStorageState(browserContext.storageState())
+                .setLocale(uiTexts.browserLocale())
+                .setViewportSize(390, 844)
+                .setIsMobile(true)
+                .setHasTouch(true))) {
+      Page phone = phoneContext.newPage();
+      new NotificationComposePage(phone).open();
+      Locator secondRow =
+          phone
+              .locator(".cosmos-notification-sent-row")
+              .filter(new Locator.FilterOptions().setHasText("History recipients B"));
+      secondRow.locator(".cosmos-notification-sent-avatar-group").tap();
+      Locator phoneRecipients = phone.locator("vaadin-popover.cosmos-recipient-popover[opened]");
+      assertThat(phoneRecipients).containsText(uiTexts.getNotificationsHistoryRecipients(1));
+      phoneRecipients.getByRole(AriaRole.TEXTBOX).fill(otherEmail);
+      assertThat(phoneRecipients.locator(".cosmos-recipient-button")).containsText(otherEmail);
+      assertThat(phoneRecipients).not().containsText(retainedEmail);
+    }
   }
 
   @Test

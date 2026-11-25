@@ -41,13 +41,15 @@ class AdminTwoFactorSectionTest {
   private final TwoFactorAuthorization twoFactorAuthorization = mock(TwoFactorAuthorization.class);
   private final HttpServletRequest httpServletRequest = mock(HttpServletRequest.class);
   private MessageProperties messageProperties;
+  // Vaadin hält die aktuelle UI nur über eine schwache Referenz.
+  private UI testUi;
 
   private AdminTwoFactorSection openSection(String language) {
     localeReference.set(Locale.forLanguageTag(language));
     VaadinSession vaadinSession = mock(VaadinSession.class);
     when(vaadinSession.hasLock()).thenReturn(true);
     when(vaadinSession.getLocale()).thenAnswer(_ -> localeReference.get());
-    UI testUi = new UI();
+    testUi = new UI();
     testUi.getInternals().setSession(vaadinSession);
     UI.setCurrent(testUi);
     VaadinSession.setCurrent(vaadinSession);
@@ -68,6 +70,7 @@ class AdminTwoFactorSectionTest {
     }
     UI.setCurrent(null);
     VaadinSession.setCurrent(null);
+    testUi = null;
   }
 
   @ParameterizedTest

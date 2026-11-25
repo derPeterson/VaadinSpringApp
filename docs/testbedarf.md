@@ -23,13 +23,10 @@
   nächsten Upload samt Rückmeldung bei zu großen Dateien prüfen.
 
 - **PDF-, ZIP- und Textanhänge** · offen. PDF und ZIP per Drag-and-drop
-  ablegen. Das Dateilimit von 5 MiB, gleichnamige Uploads und die
-  Abrufrechte im Ticketverlauf nachprüfen.
-
-- **Empfänger in gesendeten Benachrichtigungen** · offen. Die kompakte
-  Avatargruppe im Versandarchiv auch mit emulierter Touch-Eingabe prüfen.
-  Ein Tipp auf die Gruppe öffnet in der schmalen Ansicht die Suche für die
-  ausgewählte Mitteilung.
+  ablegen. Das Dateilimit von 5 MiB und die Abrufrechte für öffentliche
+  und interne Anhänge im Ticketverlauf dauerhaft absichern. Rückmeldung
+  und erneute Dateiauswahl nach Transferfehler und erschöpftem
+  Entwurfsbudget prüfen.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).
