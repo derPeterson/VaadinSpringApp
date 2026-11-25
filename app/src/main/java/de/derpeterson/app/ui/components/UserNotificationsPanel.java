@@ -908,7 +908,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
               openedNotification.body(),
               openedNotification.bodyHtml(),
               userNotificationService.canOpenTickets(httpSession),
-              userNotificationService.inboxImages(httpSession, openedNotification.id()),
+              userNotificationService.inboxAttachments(httpSession, openedNotification.id()),
               messageProperties));
     }
     notificationBodyDiv.addClassNames(

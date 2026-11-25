@@ -16,7 +16,8 @@ import static org.mockito.Mockito.when;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import de.derpeterson.app.helper.text.MessageImageLink;
+import de.derpeterson.app.helper.text.MessageAttachmentLink;
+import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.RoleEntity;
@@ -28,7 +29,7 @@ import de.derpeterson.app.model.enums.Gender;
 import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.model.enums.UserStatus;
-import de.derpeterson.app.repository.MessageImageRepository;
+import de.derpeterson.app.repository.MessageAttachmentRepository;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository;
 import de.derpeterson.app.repository.UserNotificationRepository;
 import de.derpeterson.app.repository.UserRepository;
@@ -37,9 +38,9 @@ import de.derpeterson.app.security.CustomUserDetailsService;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.SessionAdmissionService;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
-import de.derpeterson.app.service.MessageImageService.Attachment;
-import de.derpeterson.app.service.MessageImageService.Draft;
-import de.derpeterson.app.service.MessageImageService.DraftImages;
+import de.derpeterson.app.service.MessageAttachmentService.Attachment;
+import de.derpeterson.app.service.MessageAttachmentService.Draft;
+import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
 import de.derpeterson.app.service.UserNotificationService.Item;
 import de.derpeterson.app.service.UserNotificationService.Preview;
 import de.derpeterson.app.service.UserNotificationService.Problem;
@@ -55,6 +56,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -108,7 +110,7 @@ class UserNotificationServicePersistenceTest {
   @Import({
     UserServicePersistenceTest.Config.class,
     UserNotificationService.class,
-    MessageImageService.class,
+    MessageAttachmentService.class,
     MessageImageProcessor.class,
     AvatarImageProcessor.class,
     UserNotificationBroadcaster.class,
@@ -143,8 +145,8 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Autowired UserNotificationService userNotificationService;
-  @Autowired MessageImageService messageImageService;
-  @Autowired MessageImageRepository messageImageRepository;
+  @Autowired MessageAttachmentService messageAttachmentService;
+  @Autowired MessageAttachmentRepository messageAttachmentRepository;
   @Autowired UserNotificationRepository userNotificationRepository;
   @Autowired UserNotificationRecipientRepository userNotificationRecipientRepository;
   @Autowired UserRepository userRepository;
@@ -544,102 +546,104 @@ class UserNotificationServicePersistenceTest {
   @Test
   void imageDraftKeepsOwnershipAndRemainsAvailableWhenSendingRollsBack() throws IOException {
     MockHttpServletRequest imageRequest = imageRequest();
-    Draft draft = messageImageService.startDraft(imageRequest);
-    Draft otherDraft = messageImageService.startDraft(imageRequest);
-    Attachment image = messageImageService.upload(imageRequest, draft, pngUpload(), "capture.png");
+    Draft draft = messageAttachmentService.startDraft(imageRequest);
+    Draft otherDraft = messageAttachmentService.startDraft(imageRequest);
+    Attachment image =
+        messageAttachmentService.upload(imageRequest, draft, pngUpload(), "capture.png");
     Sent notification = broadcast();
 
-    assertTrue(messageImageService.draftAttachments(adminSession, otherDraft).isEmpty());
+    assertTrue(messageAttachmentService.draftAttachments(adminSession, otherDraft).isEmpty());
     assertThrows(
-        MessageImageService.Rejected.class,
-        () -> messageImageService.remove(adminSession, otherDraft, image.id()));
+        MessageAttachmentService.Rejected.class,
+        () -> messageAttachmentService.remove(adminSession, otherDraft, image.id()));
 
     transactionTemplate.executeWithoutResult(status -> {
-      messageImageService.attachToNotification(
-          new DraftImages(draft, List.of(image)), notification.id());
+      messageAttachmentService.attachToNotification(
+          new DraftAttachments(draft, List.of(image)), notification.id());
       status.setRollbackOnly();
     });
 
-    assertEquals(List.of(image), messageImageService.draftAttachments(adminSession, draft));
-    assertTrue(messageImageRepository.notificationAttachments(notification.id()).isEmpty());
-    Attachment described = messageImageService.describe(adminSession, draft, image.id(), " Login ");
+    assertEquals(List.of(image), messageAttachmentService.draftAttachments(adminSession, draft));
+    assertTrue(messageAttachmentRepository.notificationAttachments(notification.id()).isEmpty());
+    Attachment described =
+        messageAttachmentService.describe(adminSession, draft, image.id(), " Login ");
     assertEquals("Login", described.description());
 
-    messageImageService.attachToNotification(
-        new DraftImages(draft, List.of(described)), notification.id());
+    messageAttachmentService.attachToNotification(
+        new DraftAttachments(draft, List.of(described)), notification.id());
 
-    assertTrue(messageImageService.draftAttachments(adminSession, draft).isEmpty());
+    assertTrue(messageAttachmentService.draftAttachments(adminSession, draft).isEmpty());
     assertEquals(
-        List.of(described),
-        messageImageRepository.notificationAttachments(notification.id()).stream()
-            .map(MessageImageService::attachment)
-            .toList());
+        List.of(described), messageAttachmentService.notificationAttachments(notification.id()));
 
     userNotificationRepository.deleteById(notification.id());
-    assertFalse(messageImageRepository.existsById(image.id()));
+    assertFalse(messageAttachmentRepository.existsById(image.id()));
   }
 
   @Test
   void imageDraftLimitsUploadsAndPurgesExpiredImages() throws IOException {
     MockHttpServletRequest imageRequest = imageRequest();
-    Draft draft = messageImageService.startDraft(imageRequest);
+    Draft draft = messageAttachmentService.startDraft(imageRequest);
     for (int index = 0; index < 3; index++) {
-      messageImageService.upload(imageRequest, draft, pngUpload(), "capture.png");
+      messageAttachmentService.upload(imageRequest, draft, pngUpload(), "capture.png");
     }
 
     ByteArrayInputStream excessUpload = pngUpload();
-    MessageImageService.Rejected rejected =
+    MessageAttachmentService.Rejected rejected =
         assertThrows(
-            MessageImageService.Rejected.class,
-            () -> messageImageService.upload(imageRequest, draft, excessUpload, "capture.png"));
-    assertEquals(MessageImageService.Problem.FULL, rejected.problem());
+            MessageAttachmentService.Rejected.class,
+            () ->
+                messageAttachmentService.upload(imageRequest, draft, excessUpload, "capture.png"));
+    assertEquals(MessageAttachmentService.Problem.FULL, rejected.problem());
 
     transactionTemplate.executeWithoutResult(status ->
         entityManager
             .createQuery(
-                "update MessageImageEntity i set i.draftExpiresAt = :expiry where i.draftId = :draftId")
+                "update MessageAttachmentEntity i set i.draftExpiresAt = :expiry where i.draftId = :draftId")
             .setParameter("expiry", Instant.now().minusSeconds(60))
             .setParameter("draftId", draft.id())
             .executeUpdate());
-    messageImageService.removeExpiredDraftImages();
+    messageAttachmentService.removeExpiredDraftAttachments();
 
-    assertTrue(messageImageService.draftAttachments(adminSession, draft).isEmpty());
-    assertEquals(0, messageImageRepository.count());
+    assertTrue(messageAttachmentService.draftAttachments(adminSession, draft).isEmpty());
+    assertEquals(0, messageAttachmentRepository.count());
   }
 
   @Test
   void imageDraftKeepsDistinctSameNamedAttachmentsAndUsesConfiguredCount() throws IOException {
     when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("1", "1", "0");
     MockHttpServletRequest request = imageRequest();
-    Draft draft = messageImageService.startDraft(request);
-    Attachment firstImage = messageImageService.upload(request, draft, pngUpload(), "capture.png");
+    Draft draft = messageAttachmentService.startDraft(request);
+    Attachment firstImage =
+        messageAttachmentService.upload(request, draft, pngUpload(), "capture.png");
 
-    MessageImageService.Rejected rejected =
+    MessageAttachmentService.Rejected rejected =
         assertThrows(
-            MessageImageService.Rejected.class,
-            () -> messageImageService.upload(request, draft, pngUpload(), "capture.png"));
-    assertEquals(MessageImageService.Problem.FULL, rejected.problem());
+            MessageAttachmentService.Rejected.class,
+            () -> messageAttachmentService.upload(request, draft, pngUpload(), "capture.png"));
+    assertEquals(MessageAttachmentService.Problem.FULL, rejected.problem());
 
-    Attachment secondImage = messageImageService.upload(request, draft, pngUpload(), "capture.png");
+    Attachment secondImage =
+        messageAttachmentService.upload(request, draft, pngUpload(), "capture.png");
     assertEquals("capture.png", firstImage.originalFilename());
     assertEquals(firstImage.originalFilename(), secondImage.originalFilename());
     assertFalse(firstImage.id().equals(secondImage.id()));
     assertTrue(firstImage.byteCount() > 0);
     assertEquals(
         List.of(firstImage, secondImage),
-        messageImageService.draftAttachments(adminSession, draft));
+        messageAttachmentService.draftAttachments(adminSession, draft));
   }
 
   @Test
   void sendsImageOnlyMessageOnceAndFollowsTheInboxAndHistoryRights() throws IOException {
     MockHttpServletRequest request = imageRequest();
-    Draft draft = messageImageService.startDraft(request);
-    Attachment image = messageImageService.upload(request, draft, pngUpload(), "capture.png");
-    DraftImages selection = new DraftImages(draft, List.of(image));
+    Draft draft = messageAttachmentService.startDraft(request);
+    Attachment image = messageAttachmentService.upload(request, draft, pngUpload(), "capture.png");
+    DraftAttachments selection = new DraftAttachments(draft, List.of(image));
     Preview recipients =
         userNotificationService.preview(
             adminSession, new Selection(false, Set.of(ordinary.getId())));
-    String html = "<p><img src=\"" + MessageImageLink.url(image.id()) + "\" alt=\"\"></p>";
+    String html = "<p><img src=\"" + MessageAttachmentLink.url(image.id()) + "\" alt=\"\"></p>";
     UUID requestId = UUID.randomUUID();
     assertProblem(
         Problem.INVALID_DRAFT,
@@ -656,16 +660,63 @@ class UserNotificationServicePersistenceTest {
         userNotificationService.sendFormatted(
             adminSession, requestId, "Image", html, recipients, selection));
     assertEquals(1, notificationCount());
-    assertEquals(List.of(image), userNotificationService.sentImages(adminSession, sent.id()));
+    assertEquals(List.of(image), userNotificationService.sentAttachments(adminSession, sent.id()));
 
     Item inbox =
         userNotificationService.inbox(userSession, ReadFilter.ALL, 0, 5).getContent().getFirst();
-    assertEquals(List.of(image), userNotificationService.inboxImages(userSession, inbox.id()));
-    assertTrue(userNotificationService.canReadNotificationImage(userSession, sent.id()));
-    assertFalse(userNotificationService.canReadNotificationImage(session(guest), sent.id()));
+    assertEquals(List.of(image), userNotificationService.inboxAttachments(userSession, inbox.id()));
+    assertTrue(userNotificationService.canReadNotificationAttachment(userSession, sent.id()));
+    assertFalse(userNotificationService.canReadNotificationAttachment(session(guest), sent.id()));
     userNotificationService.dismiss(userSession, inbox.id());
-    assertFalse(userNotificationService.canReadNotificationImage(userSession, sent.id()));
-    assertTrue(userNotificationService.canReadNotificationImage(adminSession, sent.id()));
+    assertFalse(userNotificationService.canReadNotificationAttachment(userSession, sent.id()));
+    assertTrue(userNotificationService.canReadNotificationAttachment(adminSession, sent.id()));
+  }
+
+  @Test
+  void sharesCountAndRightsBetweenImagesAndFilesWhileOnlyImagesCanBeEmbedded() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("2");
+    MockHttpServletRequest request = imageRequest();
+    Draft draft = messageAttachmentService.startDraft(request);
+    Attachment image = messageAttachmentService.upload(request, draft, pngUpload(), "capture.png");
+    byte[] original = "Erste Zeile\nZweite Zeile".getBytes(StandardCharsets.UTF_8);
+    Attachment file =
+        messageAttachmentService.upload(
+            request, draft, new ByteArrayInputStream(original), "Hinweise.TXT");
+    assertTrue(image.isImage());
+    assertFalse(file.isImage());
+    assertEquals("text/plain", file.mediaType());
+    assertEquals(original.length, file.byteCount());
+    assertTrue(
+        Arrays.equals(
+            original, messageAttachmentRepository.findById(file.id()).orElseThrow().getFileData()));
+
+    MessageAttachmentService.Rejected full =
+        assertThrows(
+            MessageAttachmentService.Rejected.class,
+            () -> messageAttachmentService.upload(request, draft, pngUpload(), "another.png"));
+    assertEquals(MessageAttachmentService.Problem.FULL, full.problem());
+
+    DraftAttachments selection = new DraftAttachments(draft, List.of(image, file));
+    RichTextContent invalidImage =
+        RichTextContent.parse("<img src=\"" + MessageAttachmentLink.url(file.id()) + "\">");
+    assertThrows(
+        MessageAttachmentService.Rejected.class,
+        () ->
+            messageAttachmentService.validateSelection(
+                adminSession, selection, invalidImage.attachmentIds(), invalidImage.imageIds()));
+
+    String html =
+        "<p><a href=\"" + MessageAttachmentLink.reference(file.id()) + "\">Hinweise</a></p>";
+    Preview recipients =
+        userNotificationService.preview(
+            adminSession, new Selection(false, Set.of(ordinary.getId())));
+    Sent sent =
+        userNotificationService.sendFormatted(
+            adminSession, UUID.randomUUID(), "Mixed attachments", html, recipients, selection);
+    assertEquals(
+        List.of(image, file), userNotificationService.sentAttachments(adminSession, sent.id()));
+    assertTrue(userNotificationService.canReadNotificationAttachment(userSession, sent.id()));
+    assertFalse(userNotificationService.canReadNotificationAttachment(session(guest), sent.id()));
   }
 
   private MockHttpServletRequest imageRequest() {

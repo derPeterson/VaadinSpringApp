@@ -164,7 +164,7 @@ class BrowserExecutionPlanTest {
               Set.of(
                   "formattedNotificationSurvivesMarkdownReviewAndDelivery",
                   "mobileRecoveryReplyRetainsItsFormattingAndTicketLink",
-                  "multipleImageAttachmentsRemainDistinctInTheEditorAndPreview",
+                  "multipleAttachmentsRemainDistinctInTheEditorAndPreview",
                   "modesShareHeightFullscreenBoundsAndClearAction");
           case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
           case "avatar-group" -> Set.of("recipientAvatarGroupOpensSearchablePreviewWithoutSending");

@@ -16,7 +16,7 @@ import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.security.TwoFactorFlow;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.service.ConfigService;
-import de.derpeterson.app.service.MessageImageService;
+import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosCssClasses;
@@ -100,8 +100,8 @@ public final class RecoveryHelpView extends VerticalLayout implements BeforeEnte
   }
 
   @Autowired
-  public void configureImageAttachments(MessageImageService messageImageService) {
-    recoveryHelpTicketsComponent.configureImageAttachments(messageImageService);
+  public void configureImageAttachments(MessageAttachmentService messageAttachmentService) {
+    recoveryHelpTicketsComponent.configureImageAttachments(messageAttachmentService);
   }
 
   @Override

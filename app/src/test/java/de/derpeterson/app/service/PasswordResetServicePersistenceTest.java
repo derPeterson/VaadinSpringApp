@@ -1298,7 +1298,7 @@ class PasswordResetServicePersistenceTest {
           config,
           new de.derpeterson.app.websocket.UserNotificationBroadcaster(),
           mock(TwoFactorAuthorization.class),
-          mock(MessageImageService.class));
+          mock(MessageAttachmentService.class));
     }
 
     @Bean

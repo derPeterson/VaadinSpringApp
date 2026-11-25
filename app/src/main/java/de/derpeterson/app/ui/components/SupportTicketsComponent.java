@@ -42,8 +42,8 @@ import de.derpeterson.app.model.SupportReplyEntity.Kind;
 import de.derpeterson.app.model.SupportTicketEntity.Status;
 import de.derpeterson.app.model.SupportTicketEntity.Type;
 import de.derpeterson.app.model.enums.IconSize;
-import de.derpeterson.app.service.MessageImageService;
-import de.derpeterson.app.service.MessageImageService.DraftImages;
+import de.derpeterson.app.service.MessageAttachmentService;
+import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.SupportTicketService.InboxQuery;
 import de.derpeterson.app.service.SupportTicketService.InstructionBlock;
@@ -97,7 +97,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   private record DraftTarget(Long ticketId) implements Serializable {}
 
-  private record Draft(String text, boolean internal, DraftImages images) implements Serializable {}
+  private record Draft(String text, boolean internal, DraftAttachments draftAttachments)
+      implements Serializable {}
 
   private record TicketWatchNotice(Long ticketId, Notification notification)
       implements Serializable {}
@@ -217,7 +218,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private final HorizontalLayout userFooterActions = new HorizontalLayout();
   private final VerticalLayout userEditorLayout = new VerticalLayout();
   private final Div messageField = new Div();
-  private MessageImageAttachmentEditor imageAttachmentEditor;
+  private MessageAttachmentEditor attachmentEditor;
 
   // Auswahl, Entwürfe und URL-Zustand
   private Ticket selectedTicket;
@@ -472,18 +473,18 @@ public final class SupportTicketsComponent extends VerticalLayout {
     }
   }
 
-  public void configureImageAttachments(MessageImageService messageImageService) {
-    if (imageAttachmentEditor != null || messageImageService == null) {
+  public void configureImageAttachments(MessageAttachmentService messageAttachmentService) {
+    if (attachmentEditor != null || messageAttachmentService == null) {
       return;
     }
-    imageAttachmentEditor =
-        new MessageImageAttachmentEditor(
-            messageImageService, httpRequest, messageProperties, ticketMessageInput);
-    imageAttachmentEditor.addMutationListener(_ -> {
+    attachmentEditor =
+        new MessageAttachmentEditor(
+            messageAttachmentService, httpRequest, messageProperties, ticketMessageInput);
+    attachmentEditor.addMutationListener(_ -> {
       ticketMessageInput.setInvalid(false);
-      ticketMessageInput.setRequiredIndicatorVisible(!imageAttachmentEditor.hasAttachments());
+      ticketMessageInput.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
     });
-    messageField.add(imageAttachmentEditor);
+    messageField.add(attachmentEditor);
   }
 
   private void configureEditor() {
@@ -543,13 +544,12 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private boolean validateMessageInput(boolean creatingRequest) {
-    if (imageAttachmentEditor != null && imageAttachmentEditor.uploading()) {
+    if (attachmentEditor != null && attachmentEditor.uploading()) {
       failed(messageProperties::getMessageImageBusy);
       return false;
     }
     int textLength = ticketMessageInput.textLength();
-    if (textLength == 0
-        && (imageAttachmentEditor == null || !imageAttachmentEditor.hasAttachments())) {
+    if (textLength == 0 && (attachmentEditor == null || !attachmentEditor.hasAttachments())) {
       ticketMessageInput.setInvalid(true);
       Supplier<String> errorMessageSupplier = messageProperties::getSupportReplyRequired;
       if (creatingRequest) {
@@ -622,16 +622,16 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private Ticket createRecoveryFromDraft() {
-    if (imageAttachmentEditor == null || !imageAttachmentEditor.hasAttachments()) {
+    if (attachmentEditor == null || !attachmentEditor.hasAttachments()) {
       return supportTicketService.createFormattedRecovery(
           httpRequest, ticketMessageInput.getValue());
     }
     return supportTicketService.createFormattedRecovery(
-        httpRequest, ticketMessageInput.getValue(), imageAttachmentEditor.snapshot());
+        httpRequest, ticketMessageInput.getValue(), attachmentEditor.snapshot());
   }
 
   private Ticket sendReplyFromDraft(boolean privateNote) {
-    if (imageAttachmentEditor == null || !imageAttachmentEditor.hasAttachments()) {
+    if (attachmentEditor == null || !attachmentEditor.hasAttachments()) {
       return supportTicketService.replyWithFormattedText(
           httpRequest,
           selectedTicket.id(),
@@ -647,7 +647,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
         ticketMessageInput.getValue(),
         privateNote,
         administration,
-        imageAttachmentEditor.snapshot());
+        attachmentEditor.snapshot());
   }
 
   private void buildAdminWorkspace(HorizontalLayout sensitiveNotice) {
@@ -974,8 +974,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   public void refreshTexts() {
-    if (imageAttachmentEditor != null) {
-      imageAttachmentEditor.refreshTexts();
+    if (attachmentEditor != null) {
+      attachmentEditor.refreshTexts();
     }
     ticketWorkspacePanel.setHeading(
         administration
@@ -1792,23 +1792,25 @@ public final class SupportTicketsComponent extends VerticalLayout {
       return;
     }
     if (draftTarget != null) {
-      DraftImages images =
-          imageAttachmentEditor == null ? null : imageAttachmentEditor.rememberedDraft();
+      DraftAttachments draftAttachments =
+          attachmentEditor == null ? null : attachmentEditor.rememberedDraft();
       boolean hasImages =
-          imageAttachmentEditor != null
-              && (imageAttachmentEditor.hasAttachments() || imageAttachmentEditor.uploading());
+          attachmentEditor != null
+              && (attachmentEditor.hasAttachments() || attachmentEditor.uploading());
       if (ticketMessageInput.isEmpty() && !hasImages) {
         drafts.remove(draftTarget);
       } else {
-        drafts.put(draftTarget, new Draft(ticketMessageInput.getValue(), isInternalNote(), images));
+        drafts.put(
+            draftTarget,
+            new Draft(ticketMessageInput.getValue(), isInternalNote(), draftAttachments));
       }
     }
     draftTarget = target;
     Draft draft = drafts.remove(target);
     ticketMessageInput.restoreDraft(draft == null ? "" : draft.text());
-    if (imageAttachmentEditor != null) {
-      imageAttachmentEditor.restore(draft == null ? null : draft.images());
-      ticketMessageInput.setRequiredIndicatorVisible(!imageAttachmentEditor.hasAttachments());
+    if (attachmentEditor != null) {
+      attachmentEditor.restore(draft == null ? null : draft.draftAttachments());
+      ticketMessageInput.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
     }
     ticketMessageInput.setInvalid(false);
     replyMode.setSelectedTab(
@@ -1856,7 +1858,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
                 ticketReply.body(),
                 ticketReply.bodyHtml(),
                 administration,
-                supportTicketService.replyImages(httpRequest, ticketReply.id()),
+                supportTicketService.replyAttachments(httpRequest, ticketReply.id()),
                 messageProperties);
       } else {
         replyBodyComponent = new Span(ticketReply.body());
@@ -2144,8 +2146,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
       if (clearDraft) {
         ticketMessageInput.clear();
         ticketMessageInput.setInvalid(false);
-        if (imageAttachmentEditor != null) {
-          imageAttachmentEditor.restore(null);
+        if (attachmentEditor != null) {
+          attachmentEditor.restore(null);
           ticketMessageInput.setRequiredIndicatorVisible(true);
         }
         replyMode.setSelectedTab(publicReplyMode);

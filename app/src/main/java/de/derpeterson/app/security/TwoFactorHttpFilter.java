@@ -2,7 +2,7 @@ package de.derpeterson.app.security;
 
 import com.vaadin.flow.server.VaadinService;
 import de.derpeterson.app.config.AppRouteConstants;
-import de.derpeterson.app.helper.text.MessageImageLink;
+import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorDocumentsController;
 import de.derpeterson.app.ui.components.RecoveryCodeDownload;
@@ -29,7 +29,7 @@ public final class TwoFactorHttpFilter implements Filter {
   private static final Pattern RECOVERY_IMAGE_UPLOAD =
       Pattern.compile(
           "/VAADIN/dynamic/resource/[0-9]+/[0-9a-f-]{36}/"
-              + Pattern.quote(MessageImageLink.UPLOAD_TARGET));
+              + Pattern.quote(MessageAttachmentLink.UPLOAD_TARGET));
 
   private final SecurityService securityService;
   private final TwoFactorAuthorization twoFactorAuthorization;
@@ -110,7 +110,8 @@ public final class TwoFactorHttpFilter implements Filter {
         && ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()))
         && twoFactorFlow != null
         && twoFactorFlow.help()
-        && MessageImageLink.id(servletPath) != null) {
+        && (MessageAttachmentLink.id(servletPath) != null
+            || MessageAttachmentLink.downloadId(servletPath) != null)) {
       // Der Controller prüft Sitzungs- und konkrete Ticketrechte.
       return true;
     }

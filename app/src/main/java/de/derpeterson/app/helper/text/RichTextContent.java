@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -95,16 +95,18 @@ public final class RichTextContent {
   private final String html;
   private final String text;
   private final Set<UUID> imageIds;
+  private final Set<UUID> attachmentIds;
 
-  private RichTextContent(String html, String text, Set<UUID> imageIds) {
+  private RichTextContent(String html, String text, Set<UUID> imageIds, Set<UUID> attachmentIds) {
     this.html = html;
     this.text = text;
     this.imageIds = imageIds;
+    this.attachmentIds = attachmentIds;
   }
 
   public static RichTextContent parse(String source) {
     if (source == null || source.isBlank()) {
-      return new RichTextContent("", "", Set.of());
+      return new RichTextContent("", "", Set.of(), Set.of());
     }
     if (source.length() > MAX_HTML_LENGTH) {
       throw new IllegalArgumentException("Formatted text is too large");
@@ -126,13 +128,18 @@ public final class RichTextContent {
       limitTableSpan(cell, ROW_SPAN);
     }
     Set<UUID> imageIds = normalizeImages(cleaned);
+    Set<UUID> attachmentIds = new LinkedHashSet<>(imageIds);
     for (Element link : cleaned.body().select("a[href]")) {
-      UUID linkedImageId = MessageImageLink.referenceId(link.attr("href"));
-      if (linkedImageId != null) {
-        imageIds.add(linkedImageId);
+      UUID linkedAttachmentId = MessageAttachmentLink.referenceId(link.attr("href"));
+      if (linkedAttachmentId != null) {
+        attachmentIds.add(linkedAttachmentId);
       }
     }
-    return new RichTextContent(cleaned.body().html(), cleaned.body().text(), Set.copyOf(imageIds));
+    return new RichTextContent(
+        cleaned.body().html(),
+        cleaned.body().text(),
+        Set.copyOf(imageIds),
+        Set.copyOf(attachmentIds));
   }
 
   public String html() {
@@ -147,11 +154,15 @@ public final class RichTextContent {
     return imageIds;
   }
 
+  public Set<UUID> attachmentIds() {
+    return attachmentIds;
+  }
+
   public static String changeImage(String html, UUID id, String alternative) {
     Document document = Jsoup.parseBodyFragment(parse(html).html());
     document.outputSettings().prettyPrint(false);
     for (Element image : document.body().select("img[src]")) {
-      if (MessageImageLink.url(id).equals(image.attr("src"))) {
+      if (MessageAttachmentLink.url(id).equals(image.attr("src"))) {
         if (alternative == null) {
           image.remove();
         } else {
@@ -161,7 +172,7 @@ public final class RichTextContent {
     }
     if (alternative == null) {
       for (Element link : document.body().select("a[href]")) {
-        if (MessageImageLink.reference(id).equals(link.attr("href"))) {
+        if (MessageAttachmentLink.reference(id).equals(link.attr("href"))) {
           link.unwrap();
         }
       }
@@ -172,18 +183,18 @@ public final class RichTextContent {
   private static Set<UUID> normalizeImages(Document document) {
     Set<UUID> imageIds = new LinkedHashSet<>();
     for (Element image : document.body().select("img")) {
-      UUID id = MessageImageLink.id(image.attr("src"));
+      UUID id = MessageAttachmentLink.id(image.attr("src"));
       if (id == null) {
         image.remove();
         continue;
       }
       String alternative = image.attr("alt").strip();
-      if (alternative.length() > MessageImageLink.DESCRIPTION_LIMIT) {
+      if (alternative.length() > MessageAttachmentLink.DESCRIPTION_LIMIT) {
         throw new IllegalArgumentException("Image description is too large");
       }
       String imageSize = image.attr(IMAGE_SIZE_ATTRIBUTE);
       image.clearAttributes();
-      image.attr("src", MessageImageLink.url(id));
+      image.attr("src", MessageAttachmentLink.url(id));
       image.attr("alt", alternative);
       if (IMAGE_SIZES.contains(imageSize)) {
         image.attr(IMAGE_SIZE_ATTRIBUTE, imageSize);
@@ -195,10 +206,11 @@ public final class RichTextContent {
 
   /** Für die Anzeige liefert der Aufrufer nur die im aktuellen Kontext erreichbaren Ticketziele. */
   public String htmlForDisplay(UnaryOperator<String> ticketTarget) {
-    return htmlForDisplay(ticketTarget, _ -> false);
+    return htmlForDisplay(ticketTarget, _ -> null);
   }
 
-  public String htmlForDisplay(UnaryOperator<String> ticketTarget, Predicate<UUID> hasAttachment) {
+  public String htmlForDisplay(
+      UnaryOperator<String> ticketTarget, Function<UUID, String> attachmentTarget) {
     Document document = Jsoup.parseBodyFragment(html);
     document.outputSettings().prettyPrint(false);
     for (Element image : document.body().select("img[src]")) {
@@ -206,13 +218,16 @@ public final class RichTextContent {
     }
     for (Element link : document.body().select("a[href]")) {
       String target = link.attr("href");
-      UUID linkedImageId = MessageImageLink.referenceId(target);
-      if (linkedImageId != null) {
-        if (hasAttachment.test(linkedImageId)) {
-          link.attr("href", MessageImageLink.url(linkedImageId));
-          link.attr("data-message-image-link", "");
-        } else {
+      UUID linkedAttachmentId = MessageAttachmentLink.referenceId(target);
+      if (linkedAttachmentId != null) {
+        String destination = attachmentTarget.apply(linkedAttachmentId);
+        if (destination == null) {
           link.unwrap();
+        } else {
+          link.attr("href", destination);
+          if (MessageAttachmentLink.id(destination) != null) {
+            link.attr("data-message-image-link", "");
+          }
         }
       } else if (target.startsWith(TICKET_LINK_PREFIX)) {
         String destination = ticketTarget.apply(target.substring(TICKET_LINK_PREFIX.length()));
@@ -295,7 +310,7 @@ public final class RichTextContent {
       Matcher reference = TICKET_REFERENCE.matcher(destination);
       if (reference.matches()) {
         link.attr("href", TICKET_LINK_PREFIX + reference.group(1));
-      } else if (MessageImageLink.referenceId(destination) != null) {
+      } else if (MessageAttachmentLink.referenceId(destination) != null) {
         link.attr("href", destination);
       } else if (!destination.regionMatches(true, 0, "https://", 0, 8)
           && !destination.regionMatches(true, 0, "http://", 0, 7)

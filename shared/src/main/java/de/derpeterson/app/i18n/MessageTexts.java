@@ -4406,6 +4406,38 @@ public class MessageTexts {
     return getTranslation("messageImage.linkPlaceholder");
   }
 
+  public String getMessageFileEdit() {
+    return getTranslation("messageFile.edit");
+  }
+
+  public String getMessageFileDescription() {
+    return getTranslation("messageFile.description");
+  }
+
+  public String getMessageFileDescriptionPlaceholder() {
+    return getTranslation("messageFile.descriptionPlaceholder");
+  }
+
+  public String getMessageFileDescriptionHint() {
+    return getTranslation("messageFile.descriptionHint");
+  }
+
+  public String getMessageFileDelete() {
+    return getTranslation("messageFile.delete");
+  }
+
+  public String getMessageFileDeleteQuestion() {
+    return getTranslation("messageFile.deleteQuestion");
+  }
+
+  public String getMessageFileDeleteExplanation() {
+    return getTranslation("messageFile.deleteExplanation");
+  }
+
+  public String getMessageFileDownloadFailed() {
+    return getTranslation("messageFile.downloadFailed");
+  }
+
   public String getNotificationsPreview() {
     return getTranslation("notifications.preview");
   }

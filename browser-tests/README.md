@@ -206,7 +206,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 10 |
-| `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 10 |
+| `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 11 |
 | `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 8 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
 | `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |

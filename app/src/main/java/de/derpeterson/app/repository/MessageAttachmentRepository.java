@@ -1,6 +1,6 @@
 package de.derpeterson.app.repository;
 
-import de.derpeterson.app.model.MessageImageEntity;
+import de.derpeterson.app.model.MessageAttachmentEntity;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
@@ -11,10 +11,11 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-public interface MessageImageRepository extends JpaRepository<MessageImageEntity, UUID> {
+public interface MessageAttachmentRepository extends JpaRepository<MessageAttachmentEntity, UUID> {
   String ATTACHMENT_COLUMNS =
       "i.id as id, i.description as description, i.width as width, i.height as height,"
-          + " i.originalFilename as originalFilename, i.byteCount as byteCount, i.createdAt as createdAt";
+          + " i.originalFilename as originalFilename, i.byteCount as byteCount, i.createdAt as createdAt,"
+          + " i.mediaType as mediaType";
 
   interface AttachmentRow {
     UUID getId();
@@ -30,12 +31,14 @@ public interface MessageImageRepository extends JpaRepository<MessageImageEntity
     int getByteCount();
 
     Instant getCreatedAt();
+
+    String getMediaType();
   }
 
   @Query(
       "select "
           + ATTACHMENT_COLUMNS
-          + " from MessageImageEntity i where i.draftId = :draft and i.draftOwnerId = :owner"
+          + " from MessageAttachmentEntity i where i.draftId = :draft and i.draftOwnerId = :owner"
           + " and i.draftSessionKey = :sessionKey and i.draftExpiresAt > :now"
           + " order by i.createdAt, i.id")
   List<AttachmentRow> draftAttachments(UUID draft, Long owner, UUID sessionKey, Instant now);
@@ -43,18 +46,18 @@ public interface MessageImageRepository extends JpaRepository<MessageImageEntity
   @Query(
       "select "
           + ATTACHMENT_COLUMNS
-          + " from MessageImageEntity i where i.notificationId = :id order by i.createdAt, i.id")
+          + " from MessageAttachmentEntity i where i.notificationId = :id order by i.createdAt, i.id")
   List<AttachmentRow> notificationAttachments(Long id);
 
   @Query(
       "select "
           + ATTACHMENT_COLUMNS
-          + " from MessageImageEntity i where i.supportReplyId = :id order by i.createdAt, i.id")
+          + " from MessageAttachmentEntity i where i.supportReplyId = :id order by i.createdAt, i.id")
   List<AttachmentRow> replyAttachments(Long id);
 
   @Query(
       """
-      select coalesce(sum(i.byteCount), 0) from MessageImageEntity i
+      select coalesce(sum(i.byteCount), 0) from MessageAttachmentEntity i
       where i.draftOwnerId = :owner and i.draftExpiresAt > :now
       """)
   long activeDraftBytes(Long owner, Instant now);
@@ -62,22 +65,22 @@ public interface MessageImageRepository extends JpaRepository<MessageImageEntity
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(
       """
-      select i from MessageImageEntity i
+      select i from MessageAttachmentEntity i
       where i.draftId = :draft and i.draftOwnerId = :owner and i.draftSessionKey = :sessionKey
         and i.draftExpiresAt > :now and i.id in :ids
       """)
-  List<MessageImageEntity> lockDraftImages(
+  List<MessageAttachmentEntity> lockDraftAttachments(
       UUID draft, Long owner, UUID sessionKey, Instant now, Collection<UUID> ids);
 
   @Modifying
   @Query(
       """
-      delete from MessageImageEntity i
+      delete from MessageAttachmentEntity i
       where i.draftId = :draft and i.draftOwnerId = :owner and i.draftSessionKey = :sessionKey
       """)
   void deleteDraft(UUID draft, Long owner, UUID sessionKey);
 
   @Modifying
-  @Query("delete from MessageImageEntity i where i.draftExpiresAt <= :now")
-  int removeExpiredDraftImages(Instant now);
+  @Query("delete from MessageAttachmentEntity i where i.draftExpiresAt <= :now")
+  int removeExpiredDraftAttachments(Instant now);
 }

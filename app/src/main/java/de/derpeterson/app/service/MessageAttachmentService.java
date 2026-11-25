@@ -1,11 +1,11 @@
 package de.derpeterson.app.service;
 
 import de.derpeterson.app.config.ImageUploadLimits;
-import de.derpeterson.app.helper.text.MessageImageLink;
-import de.derpeterson.app.model.MessageImageEntity;
+import de.derpeterson.app.helper.text.MessageAttachmentLink;
+import de.derpeterson.app.model.MessageAttachmentEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
-import de.derpeterson.app.repository.MessageImageRepository;
-import de.derpeterson.app.repository.MessageImageRepository.AttachmentRow;
+import de.derpeterson.app.repository.MessageAttachmentRepository;
+import de.derpeterson.app.repository.MessageAttachmentRepository.AttachmentRow;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,14 +30,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class MessageImageService {
-  public static final int DESCRIPTION_LIMIT = MessageImageLink.DESCRIPTION_LIMIT;
+public class MessageAttachmentService {
+  public static final int DESCRIPTION_LIMIT = MessageAttachmentLink.DESCRIPTION_LIMIT;
   private static final int FILENAME_LIMIT = 255;
   private static final long DRAFT_BYTES_PER_ACCOUNT = 20L * 1024 * 1024;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
-  private static final String SESSION_KEY = MessageImageService.class.getName() + ".sessionKey";
+  private static final String SESSION_KEY =
+      MessageAttachmentService.class.getName() + ".sessionKey";
 
-  private final MessageImageRepository messageImageRepository;
+  private final MessageAttachmentRepository messageAttachmentRepository;
   private final UserRepository userRepository;
   private final MessageImageProcessor messageImageProcessor;
   private final TwoFactorAuthorization twoFactorAuthorization;
@@ -51,13 +52,19 @@ public class MessageImageService {
       int height,
       String originalFilename,
       int byteCount,
-      Instant createdAt)
-      implements Serializable {}
+      Instant createdAt,
+      String mediaType)
+      implements Serializable {
+    public boolean isImage() {
+      return mediaType.startsWith("image/");
+    }
+  }
 
   public record Draft(UUID id, Long ownerId, UUID sessionKey) implements Serializable {}
 
-  public record DraftImages(Draft draft, List<Attachment> attachments) implements Serializable {
-    public DraftImages {
+  public record DraftAttachments(Draft draft, List<Attachment> attachments)
+      implements Serializable {
+    public DraftAttachments {
       attachments = List.copyOf(attachments);
     }
 
@@ -70,7 +77,8 @@ public class MessageImageService {
     FULL,
     QUOTA,
     UNAVAILABLE,
-    DESCRIPTION
+    DESCRIPTION,
+    INVALID_FILE
   }
 
   public static final class Rejected extends IllegalArgumentException {
@@ -90,7 +98,7 @@ public class MessageImageService {
     Long ownerId = twoFactorAuthorization.owner(request).id();
     HttpSession session = request.getSession(false);
     if (session == null) {
-      throw new AccessDeniedException("Message image session unavailable");
+      throw new AccessDeniedException("Message attachment session unavailable");
     }
     synchronized (session) {
       UUID sessionKey = (UUID) session.getAttribute(SESSION_KEY);
@@ -114,9 +122,13 @@ public class MessageImageService {
     }
   }
 
-  public int uploadLimit() {
+  public int imageUploadLimit() {
     ConfigEntry limit = ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB;
     return ImageUploadLimits.bytes(configService.getString(limit), limit);
+  }
+
+  public int uploadLimit() {
+    return Math.max(imageUploadLimit(), MessageFileUpload.MAXIMUM_BYTES);
   }
 
   public int maximumAttachmentCount() {
@@ -129,15 +141,8 @@ public class MessageImageService {
       HttpServletRequest request, Draft draft, InputStream stream, String originalFilename)
       throws IOException {
     requireDraftSession(request.getSession(false), draft);
-    if (!imageDecoders.tryAcquire()) {
-      throw new Rejected(Problem.UNAVAILABLE);
-    }
-    MessageImageProcessor.Image image;
-    try {
-      image = messageImageProcessor.normalize(stream, uploadLimit());
-    } finally {
-      imageDecoders.release();
-    }
+    String filename = basename(originalFilename);
+    MessageAttachmentEntity attachment = readAttachment(stream, filename);
     lockAccount(draft.ownerId());
     requireDraftSession(request.getSession(false), draft);
 
@@ -147,29 +152,55 @@ public class MessageImageService {
         && draftAttachments(draft, now).size() >= maximumAttachmentCount) {
       throw new Rejected(Problem.FULL);
     }
-    if (messageImageRepository.activeDraftBytes(draft.ownerId(), now) + image.bytes().length
+    if (messageAttachmentRepository.activeDraftBytes(draft.ownerId(), now)
+            + attachment.getByteCount()
         > DRAFT_BYTES_PER_ACCOUNT) {
       throw new Rejected(Problem.QUOTA);
     }
 
-    MessageImageEntity attachment = new MessageImageEntity();
     attachment.setId(UUID.randomUUID());
     attachment.setDraftId(draft.id());
     attachment.setDraftOwnerId(draft.ownerId());
     attachment.setDraftSessionKey(draft.sessionKey());
     attachment.setDraftExpiresAt(now.plus(DRAFT_LIFETIME));
     attachment.setCreatedAt(now);
-    attachment.setOriginalFilename(displayFilename(originalFilename));
-    attachment.setMediaType(image.mediaType());
-    attachment.setWidth(image.width());
-    attachment.setHeight(image.height());
-    attachment.setByteCount(image.bytes().length);
-    attachment.setImage(image.bytes());
-    messageImageRepository.saveAndFlush(attachment);
+    attachment.setOriginalFilename(displayFilename(filename));
+    messageAttachmentRepository.saveAndFlush(attachment);
     return attachment(attachment);
   }
 
-  private static String displayFilename(String originalFilename) {
+  private MessageAttachmentEntity readAttachment(InputStream stream, String filename)
+      throws IOException {
+    MessageAttachmentEntity attachment = new MessageAttachmentEntity();
+    MessageFileUpload fileType = MessageFileUpload.fromFilename(filename);
+    byte[] bytes;
+    if (fileType != null) {
+      bytes = fileType.read(stream);
+      attachment.setMediaType(fileType.mediaType());
+    } else {
+      MessageImageProcessor.Image image = normalizeImage(stream);
+      bytes = image.bytes();
+      attachment.setMediaType(image.mediaType());
+      attachment.setWidth(image.width());
+      attachment.setHeight(image.height());
+    }
+    attachment.setFileData(bytes);
+    attachment.setByteCount(bytes.length);
+    return attachment;
+  }
+
+  private MessageImageProcessor.Image normalizeImage(InputStream stream) throws IOException {
+    if (!imageDecoders.tryAcquire()) {
+      throw new Rejected(Problem.UNAVAILABLE);
+    }
+    try {
+      return messageImageProcessor.normalize(stream, imageUploadLimit());
+    } finally {
+      imageDecoders.release();
+    }
+  }
+
+  private static String basename(String originalFilename) {
     if (originalFilename == null) {
       return null;
     }
@@ -179,17 +210,20 @@ public class MessageImageService {
     // verfälschen.
     String filename =
         originalFilename.substring(lastSeparator + 1).replaceAll("\\p{C}", "").strip();
-    if (filename.isEmpty() || filename.equals(".") || filename.equals("..")) {
-      return null;
+    return filename.isEmpty() || filename.equals(".") || filename.equals("..") ? null : filename;
+  }
+
+  private static String displayFilename(String filename) {
+    if (filename == null || filename.length() <= FILENAME_LIMIT) {
+      return filename;
     }
-    if (filename.length() > FILENAME_LIMIT) {
-      int endIndex =
-          Character.isHighSurrogate(filename.charAt(FILENAME_LIMIT - 1))
-              ? FILENAME_LIMIT - 1
-              : FILENAME_LIMIT;
-      filename = filename.substring(0, endIndex);
+    int dot = filename.lastIndexOf('.');
+    String extension = dot > filename.length() - 12 ? filename.substring(dot) : "";
+    int endIndex = FILENAME_LIMIT - extension.length();
+    if (Character.isHighSurrogate(filename.charAt(endIndex - 1))) {
+      endIndex--;
     }
-    return filename;
+    return filename.substring(0, endIndex) + extension;
   }
 
   @Transactional(readOnly = true)
@@ -199,38 +233,44 @@ public class MessageImageService {
   }
 
   @Transactional(readOnly = true)
-  public void validateSelection(HttpSession session, DraftImages selection, Set<UUID> inlineIds) {
+  public void validateSelection(
+      HttpSession session,
+      DraftAttachments selection,
+      Set<UUID> attachmentIds,
+      Set<UUID> imageIds) {
     if (selection == null) {
-      if (!inlineIds.isEmpty()) {
+      if (!attachmentIds.isEmpty()) {
         throw new Rejected(Problem.UNAVAILABLE);
       }
       return;
     }
     List<Attachment> current = draftAttachments(session, selection.draft());
-    if (!current.equals(selection.attachments()) || !selection.ids().containsAll(inlineIds)) {
+    if (!current.equals(selection.attachments())
+        || !selection.ids().containsAll(attachmentIds)
+        || current.stream().anyMatch(item -> imageIds.contains(item.id()) && !item.isImage())) {
       throw new Rejected(Problem.UNAVAILABLE);
     }
   }
 
   @Transactional(readOnly = true)
   public List<Attachment> notificationAttachments(Long notificationId) {
-    return messageImageRepository.notificationAttachments(notificationId).stream()
-        .map(MessageImageService::attachment)
+    return messageAttachmentRepository.notificationAttachments(notificationId).stream()
+        .map(MessageAttachmentService::attachment)
         .toList();
   }
 
   @Transactional(readOnly = true)
   public List<Attachment> replyAttachments(Long replyId) {
-    return messageImageRepository.replyAttachments(replyId).stream()
-        .map(MessageImageService::attachment)
+    return messageAttachmentRepository.replyAttachments(replyId).stream()
+        .map(MessageAttachmentService::attachment)
         .toList();
   }
 
   private List<Attachment> draftAttachments(Draft draft, Instant now) {
-    return messageImageRepository
+    return messageAttachmentRepository
         .draftAttachments(draft.id(), draft.ownerId(), draft.sessionKey(), now)
         .stream()
-        .map(MessageImageService::attachment)
+        .map(MessageAttachmentService::attachment)
         .toList();
   }
 
@@ -242,61 +282,61 @@ public class MessageImageService {
       throw new Rejected(Problem.DESCRIPTION);
     }
     lockAccount(draft.ownerId());
-    MessageImageEntity image = lockImages(draft, Set.of(id)).getFirst();
-    image.setDescription(value.isEmpty() ? null : value);
-    return attachment(image);
+    MessageAttachmentEntity attachment = lockAttachments(draft, Set.of(id)).getFirst();
+    attachment.setDescription(value.isEmpty() ? null : value);
+    return attachment(attachment);
   }
 
   @Transactional
   public void remove(HttpSession session, Draft draft, UUID id) {
     requireDraftSession(session, draft);
     lockAccount(draft.ownerId());
-    MessageImageEntity image = lockImages(draft, Set.of(id)).getFirst();
-    messageImageRepository.delete(image);
+    MessageAttachmentEntity attachment = lockAttachments(draft, Set.of(id)).getFirst();
+    messageAttachmentRepository.delete(attachment);
   }
 
   @Transactional
   public void discard(HttpSession session, Draft draft) {
     requireDraftSession(session, draft);
     lockAccount(draft.ownerId());
-    messageImageRepository.deleteDraft(draft.id(), draft.ownerId(), draft.sessionKey());
+    messageAttachmentRepository.deleteDraft(draft.id(), draft.ownerId(), draft.sessionKey());
   }
 
   @Transactional
-  public void attachToNotification(DraftImages selection, Long notificationId) {
+  public void attachToNotification(DraftAttachments selection, Long notificationId) {
     finish(selection, Objects.requireNonNull(notificationId), null);
   }
 
   @Transactional
-  public void attachToReply(DraftImages selection, Long replyId) {
+  public void attachToReply(DraftAttachments selection, Long replyId) {
     finish(selection, null, Objects.requireNonNull(replyId));
   }
 
-  private void finish(DraftImages selection, Long notificationId, Long replyId) {
+  private void finish(DraftAttachments selection, Long notificationId, Long replyId) {
     Draft draft = selection.draft();
     lockAccount(draft.ownerId());
     if (!draftAttachments(draft, Instant.now()).equals(selection.attachments())) {
       throw new Rejected(Problem.UNAVAILABLE);
     }
-    for (MessageImageEntity image : lockImages(draft, selection.ids())) {
-      image.finishDraft(notificationId, replyId);
+    for (MessageAttachmentEntity attachment : lockAttachments(draft, selection.ids())) {
+      attachment.finishDraft(notificationId, replyId);
     }
-    // Die übernommenen Bilder müssen vor der Sammellöschung am Elternobjekt hängen.
-    messageImageRepository.flush();
-    messageImageRepository.deleteDraft(draft.id(), draft.ownerId(), draft.sessionKey());
+    // Vor der Sammellöschung müssen übernommene Anhänge am Elternobjekt hängen.
+    messageAttachmentRepository.flush();
+    messageAttachmentRepository.deleteDraft(draft.id(), draft.ownerId(), draft.sessionKey());
   }
 
-  private List<MessageImageEntity> lockImages(Draft draft, Set<UUID> ids) {
+  private List<MessageAttachmentEntity> lockAttachments(Draft draft, Set<UUID> ids) {
     if (ids.isEmpty()) {
       return List.of();
     }
-    List<MessageImageEntity> images =
-        messageImageRepository.lockDraftImages(
+    List<MessageAttachmentEntity> attachments =
+        messageAttachmentRepository.lockDraftAttachments(
             draft.id(), draft.ownerId(), draft.sessionKey(), Instant.now(), ids);
-    if (images.size() != ids.size()) {
+    if (attachments.size() != ids.size()) {
       throw new Rejected(Problem.UNAVAILABLE);
     }
-    return images;
+    return attachments;
   }
 
   private void lockAccount(Long ownerId) {
@@ -305,29 +345,31 @@ public class MessageImageService {
 
   @Transactional
   @Scheduled(fixedDelayString = "PT1H")
-  public void removeExpiredDraftImages() {
-    messageImageRepository.removeExpiredDraftImages(Instant.now());
+  public void removeExpiredDraftAttachments() {
+    messageAttachmentRepository.removeExpiredDraftAttachments(Instant.now());
   }
 
-  private static Attachment attachment(MessageImageEntity image) {
+  private static Attachment attachment(MessageAttachmentEntity item) {
     return new Attachment(
-        image.getId(),
-        image.getDescription(),
-        image.getWidth(),
-        image.getHeight(),
-        image.getOriginalFilename(),
-        image.getByteCount(),
-        image.getCreatedAt());
+        item.getId(),
+        item.getDescription(),
+        item.getWidth(),
+        item.getHeight(),
+        item.getOriginalFilename(),
+        item.getByteCount(),
+        item.getCreatedAt(),
+        item.getMediaType());
   }
 
-  static Attachment attachment(AttachmentRow image) {
+  private static Attachment attachment(AttachmentRow item) {
     return new Attachment(
-        image.getId(),
-        image.getDescription(),
-        image.getWidth(),
-        image.getHeight(),
-        image.getOriginalFilename(),
-        image.getByteCount(),
-        image.getCreatedAt());
+        item.getId(),
+        item.getDescription(),
+        item.getWidth(),
+        item.getHeight(),
+        item.getOriginalFilename(),
+        item.getByteCount(),
+        item.getCreatedAt(),
+        item.getMediaType());
   }
 }

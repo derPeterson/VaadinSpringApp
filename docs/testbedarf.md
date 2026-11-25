@@ -26,6 +26,12 @@
   für Nachrichtenbilder und Profilbilder ändern und die Übernahme beim
   nächsten Upload samt Rückmeldung bei zu großen Dateien prüfen.
 
+- **PDF-, ZIP- und Textanhänge** · offen. Im Browser PNG/JPEG und Dateien
+  gemeinsam hochladen und das gemeinsame Mengenlimit sehen. Einen Textlink
+  in der Vorschau öffnen und den Originalnamen sowie den Inhalt des
+  Downloads prüfen. Auch PDF und ZIP, Drag-and-drop, das Dateilimit von
+  5 MiB, gleichnamige Uploads und die Abrufrechte im Ticketverlauf nachprüfen.
+
 - **Empfänger in gesendeten Benachrichtigungen** · offen. Die kompakte
   Avatargruppe im Versandarchiv auf Deutsch und Englisch prüfen, am
   Desktop auch per Tastatur und am Smartphone per Tipp. Die Gruppe

@@ -63,6 +63,7 @@ public enum AppIcon {
   ELLIPSIS("ellipsis"),
   ENVELOPE("mail"),
   EYE("eye"),
+  FILE_TEXT("file-text"),
   FILE_DIFF(Library.TABLER, "file-diff"),
   FILE_X(Library.TABLER, "file-x"),
   FILTER("list-filter"),

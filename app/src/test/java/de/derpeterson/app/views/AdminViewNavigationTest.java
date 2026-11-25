@@ -68,7 +68,7 @@ import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
 import de.derpeterson.app.service.ExternalIdentityService;
-import de.derpeterson.app.service.MessageImageService;
+import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.RoleService;
 import de.derpeterson.app.service.SmtpHealthService;
 import de.derpeterson.app.service.SupportTicketService;
@@ -336,17 +336,17 @@ class AdminViewNavigationTest {
     when(notifications.targets(any())).thenReturn(List.of());
     when(notifications.sent(any(), eq(0), eq(5)))
         .thenReturn(org.springframework.data.domain.Page.empty());
-    MessageImageService images = mock(MessageImageService.class);
+    MessageAttachmentService images = mock(MessageAttachmentService.class);
     when(images.uploadLimit()).thenReturn(5 * 1024 * 1024);
     when(images.startDraft(any()))
         .thenReturn(
-            new MessageImageService.Draft(
+            new MessageAttachmentService.Draft(
                 java.util.UUID.randomUUID(), 1L, java.util.UUID.randomUUID()));
     try (AnnotationConfigApplicationContext context =
         new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
       context.registerBean(
           de.derpeterson.app.service.UserNotificationService.class, () -> notifications);
-      context.registerBean(MessageImageService.class, () -> images);
+      context.registerBean(MessageAttachmentService.class, () -> images);
       context.registerBean(ExternalProviderSettings.class, () -> externalProviderSettings);
       context.registerBean(
           AdminAccountMailService.class, () -> mock(AdminAccountMailService.class));

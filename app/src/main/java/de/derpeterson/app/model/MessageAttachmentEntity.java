@@ -10,12 +10,12 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Ein verarbeitetes Bild in einem Entwurf oder an genau einer gesendeten Nachricht. */
+/** Eine Datei in einem Entwurf oder an genau einer gesendeten Nachricht. */
 @Entity
-@Table(name = "message_images")
+@Table(name = "message_attachments")
 @Getter
 @Setter
-public class MessageImageEntity {
+public class MessageAttachmentEntity {
   @Id private UUID id;
 
   private UUID draftId;
@@ -47,8 +47,8 @@ public class MessageImageEntity {
   private int byteCount;
 
   @Lob
-  @Column(name = "image_data", nullable = false)
-  private byte[] image;
+  @Column(name = "file_data", nullable = false)
+  private byte[] fileData;
 
   public void finishDraft(Long notificationId, Long supportReplyId) {
     this.notificationId = notificationId;

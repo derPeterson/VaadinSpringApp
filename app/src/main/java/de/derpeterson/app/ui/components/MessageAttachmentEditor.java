@@ -23,37 +23,30 @@ import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.server.streams.UploadEvent;
 import com.vaadin.flow.server.streams.UploadHandler;
 import com.vaadin.flow.shared.Registration;
-import de.derpeterson.app.helper.text.MessageImageLink;
+import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
-import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.service.AvatarImageProcessor;
-import de.derpeterson.app.service.MessageImageService;
-import de.derpeterson.app.service.MessageImageService.Attachment;
-import de.derpeterson.app.service.MessageImageService.Draft;
-import de.derpeterson.app.service.MessageImageService.DraftImages;
+import de.derpeterson.app.service.MessageAttachmentService;
+import de.derpeterson.app.service.MessageAttachmentService.Attachment;
+import de.derpeterson.app.service.MessageAttachmentService.Draft;
+import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Serializable;
 import java.text.NumberFormat;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Native Upload-Aktion und bearbeitbare Anhänge zu einem konkreten Nachrichtenentwurf. */
 @StyleSheet("custom-theme/cosmos-message-attachments.css")
-public final class MessageImageAttachmentEditor extends VerticalLayout {
+public final class MessageAttachmentEditor extends VerticalLayout {
   private static final String DRAFT_HEADER = "X-Message-Image-Draft";
   private static final String INLINE_HEADER = "X-Message-Image-Inline";
 
-  private final transient MessageImageService messageImageService;
+  private final transient MessageAttachmentService messageAttachmentService;
   private final transient HttpServletRequest request;
   private final MessageProperties texts;
   private final CosmosRichTextEditor editor;
@@ -61,22 +54,22 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   private final Span attachmentsTitleSpan = new Span();
   private final Span attachmentCountSpan = new Span();
   private final Details attachmentDetails = new Details();
-  private final VirtualList<AttachmentListItem> attachmentVirtualList = new VirtualList<>();
+  private final VirtualList<MessageAttachmentListItem> attachmentVirtualList = new VirtualList<>();
   private final PortalConfirmationDialog deleteImageDialog;
   private final Span feedback = new Span();
   private final Upload upload =
-      new Upload(new ImageUploadHandler(), MessageImageLink.UPLOAD_TARGET);
+      new Upload(new AttachmentUploadHandler(), MessageAttachmentLink.UPLOAD_TARGET);
   private final AtomicInteger activeUploads = new AtomicInteger();
   private boolean uploadBatchActive;
   private volatile Draft draft;
   private List<Attachment> attachments = List.of();
 
-  public MessageImageAttachmentEditor(
-      MessageImageService messageImageService,
+  public MessageAttachmentEditor(
+      MessageAttachmentService messageAttachmentService,
       HttpServletRequest request,
       MessageProperties texts,
       CosmosRichTextEditor editor) {
-    this.messageImageService = messageImageService;
+    this.messageAttachmentService = messageAttachmentService;
     this.request = request;
     this.texts = texts;
     this.editor = editor;
@@ -103,7 +96,14 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     chooseImageButton.addClassName("cosmos-message-image-choose");
     upload.setUploadButton(chooseImageButton);
     upload.setUploadFormat(UploadFormat.RAW);
-    upload.setAcceptedMimeTypes("image/png", "image/jpeg");
+    upload.setAcceptedFileExtensions(".png", ".jpg", ".jpeg", ".pdf", ".zip", ".txt");
+    upload.setAcceptedMimeTypes(
+        "image/png",
+        "image/jpeg",
+        "application/pdf",
+        "application/zip",
+        "application/x-zip-compressed",
+        "text/plain");
     upload.setAcceptedFileExtensions(".png", ".jpg", ".jpeg");
     upload.setDropAllowed(true);
     upload.addClassName("cosmos-message-image-drop");
@@ -176,27 +176,27 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     return uploadBatchActive || activeUploads.get() > 0;
   }
 
-  public DraftImages snapshot() {
+  public DraftAttachments snapshot() {
     if (uploading()) {
       showFeedback(texts.getMessageImageBusy());
-      throw new MessageImageService.Rejected(MessageImageService.Problem.UNAVAILABLE);
+      throw new MessageAttachmentService.Rejected(MessageAttachmentService.Problem.UNAVAILABLE);
     }
     return rememberedDraft();
   }
 
-  public DraftImages rememberedDraft() {
-    return draft == null ? null : new DraftImages(draft, attachments);
+  public DraftAttachments rememberedDraft() {
+    return draft == null ? null : new DraftAttachments(draft, attachments);
   }
 
-  public void restore(DraftImages selection) {
+  public void restore(DraftAttachments selection) {
     if (selection == null) {
-      draft = messageImageService.startDraft(request);
+      draft = messageAttachmentService.startDraft(request);
       attachments = List.of();
     } else {
       draft = selection.draft();
-      attachments = messageImageService.draftAttachments(request.getSession(false), draft);
+      attachments = messageAttachmentService.draftAttachments(request.getSession(false), draft);
     }
-    upload.setMaxFileSize(messageImageService.uploadLimit());
+    upload.setMaxFileSize(messageAttachmentService.uploadLimit());
     upload.getElement().setProperty("headers", "{\"" + DRAFT_HEADER + "\":\"" + draft.id() + "\"}");
     upload.clearFileList();
     uploadBatchActive = false;
@@ -212,8 +212,8 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   }
 
   public static final class AttachmentsChangedEvent
-      extends com.vaadin.flow.component.ComponentEvent<MessageImageAttachmentEditor> {
-    private AttachmentsChangedEvent(MessageImageAttachmentEditor source) {
+      extends com.vaadin.flow.component.ComponentEvent<MessageAttachmentEditor> {
+    private AttachmentsChangedEvent(MessageAttachmentEditor source) {
       super(source, false);
     }
   }
@@ -231,7 +231,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     activeUploads.incrementAndGet();
     try (InputStream stream = event.getInputStream()) {
       Attachment attachment =
-          messageImageService.upload(
+          messageAttachmentService.upload(
               uploadRequest, uploadDraft, stream, insertInline ? null : event.getFileName());
       event
           .getUI()
@@ -244,8 +244,8 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
               }
             }
           });
-    } catch (MessageImageService.Rejected failure) {
-      reject(event, uploadDraft, failure.problem() == MessageImageService.Problem.FULL);
+    } catch (MessageAttachmentService.Rejected failure) {
+      reject(event, uploadDraft, failure.problem() == MessageAttachmentService.Problem.FULL);
     } catch (AvatarImageProcessor.InvalidImage
         | IOException
         | org.springframework.security.access.AccessDeniedException _) {
@@ -268,7 +268,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   }
 
   private void reload(HttpSession session) {
-    attachments = messageImageService.draftAttachments(session, draft);
+    attachments = messageAttachmentService.draftAttachments(session, draft);
     renderRows();
     if (!uploading()) {
       updateUploadLimit();
@@ -277,7 +277,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   }
 
   private void updateUploadLimit() {
-    int maximumCount = messageImageService.maximumAttachmentCount();
+    int maximumCount = messageAttachmentService.maximumAttachmentCount();
     if (maximumCount == 0) {
       upload.setMaxFiles(-1);
       upload.setEnabled(true);
@@ -289,7 +289,8 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   }
 
   private void renderRows() {
-    List<AttachmentListItem> attachmentListItems = attachmentListItems();
+    List<MessageAttachmentListItem> attachmentListItems =
+        MessageAttachmentListItem.from(attachments, texts);
     attachmentVirtualList.setItems(attachmentListItems);
     attachmentVirtualList.setVisible(!attachmentListItems.isEmpty());
     attachmentVirtualList
@@ -300,7 +301,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
 
     NumberFormat numbers = NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale());
     String attachedCountText = numbers.format(attachments.size());
-    int maximumCount = messageImageService.maximumAttachmentCount();
+    int maximumCount = messageAttachmentService.maximumAttachmentCount();
     attachmentCountSpan.setText(
         maximumCount == 0
             ? attachedCountText
@@ -308,43 +309,17 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
                 attachedCountText, numbers.format(maximumCount)));
   }
 
-  private List<AttachmentListItem> attachmentListItems() {
-    Set<String> reservedNames = new HashSet<>();
-    for (Attachment attachment : attachments) {
-      reservedNames.add(filename(attachment));
-    }
-    Map<String, Integer> filenameCounters = new HashMap<>();
-    return attachments.stream()
-        .map(attachment -> {
-          String filename = filename(attachment);
-          int occurrence = filenameCounters.merge(filename, 1, Integer::sum);
-          if (occurrence == 1) {
-            return new AttachmentListItem(attachment, filename);
-          }
-          int extensionStartIndex = filename.lastIndexOf('.');
-          if (extensionStartIndex <= 0) {
-            extensionStartIndex = filename.length();
-          }
-          String baseName = filename.substring(0, extensionStartIndex);
-          String extension = filename.substring(extensionStartIndex);
-          String displayName = baseName + " (" + occurrence + ")" + extension;
-          while (!reservedNames.add(displayName)) {
-            occurrence = filenameCounters.merge(filename, 1, Integer::sum);
-            displayName = baseName + " (" + occurrence + ")" + extension;
-          }
-          return new AttachmentListItem(attachment, displayName);
-        })
-        .toList();
-  }
-
-  private record AttachmentListItem(Attachment attachment, String displayName)
-      implements Serializable {}
-
-  private Component buildAttachmentRow(AttachmentListItem item) {
+  private Component buildAttachmentRow(MessageAttachmentListItem item) {
     Attachment attachment = item.attachment();
-    Button thumbnailButton = CosmosFormattedText.imageButton(attachment, texts);
+    Component thumbnail = CosmosFormattedText.attachmentThumbnail(attachment, texts);
     Button insertButton =
-        new Button(texts.getMessageImageInsert(), AppIcon.PLUS.create(), _ -> insert(attachment));
+        attachment.isImage()
+            ? new Button(
+                texts.getMessageImageInsert(), AppIcon.PLUS.create(), _ -> insert(attachment))
+            : new Button(
+                texts.getMessageImageInsertLink(),
+                AppIcon.EDITOR_LINK.create(),
+                _ -> insertAttachmentLink(attachment));
     insertButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
     Button moreActionsButton = new Button(AppIcon.ELLIPSIS.create());
     moreActionsButton.setAriaLabel(
@@ -355,46 +330,25 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     HorizontalLayout actionsLayout =
         new HorizontalLayout(insertButton, moreActionsButton, actionsPopover);
     actionsLayout.addClassName("cosmos-message-attachment-actions");
-    HorizontalLayout row =
-        new HorizontalLayout(thumbnailButton, attachmentMetadata(item), actionsLayout);
+    HorizontalLayout row = new HorizontalLayout(thumbnail, item.metadata(), actionsLayout);
     row.setAlignItems(Alignment.CENTER);
     row.addClassName("cosmos-message-attachment-row");
     row.getElement()
-        .addEventListener("dblclick", _ -> CosmosFormattedText.openImage(attachment, texts))
+        .addEventListener(
+            "dblclick",
+            _ -> {
+              if (attachment.isImage()) {
+                CosmosFormattedText.openImage(attachment, texts);
+              } else {
+                download(attachment);
+              }
+            })
         .setFilter(
             "!event.composedPath().some(node => node.localName === 'vaadin-button' || node.localName === 'vaadin-popover')");
     return row;
   }
 
-  private VerticalLayout attachmentMetadata(AttachmentListItem item) {
-    Attachment attachment = item.attachment();
-    Span filenameSpan = new Span(item.displayName());
-    filenameSpan.addClassName("cosmos-message-attachment-filename");
-    Locale locale = CustomI18NProvider.getCurrentLocale();
-    NumberFormat numbers = NumberFormat.getNumberInstance(locale);
-    numbers.setMaximumFractionDigits(1);
-    String sizeText =
-        attachment.byteCount() < 1024
-            ? numbers.format(attachment.byteCount()) + " B"
-            : numbers.format(attachment.byteCount() / 1024.0) + " KiB";
-    String dateText =
-        UserNotificationTexts.formatNotificationTimestamp(attachment.createdAt(), locale);
-    Span attachmentDetailsSpan = new Span(sizeText + " · " + dateText);
-    attachmentDetailsSpan.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
-    VerticalLayout metadataLayout = new VerticalLayout(filenameSpan, attachmentDetailsSpan);
-    metadataLayout.setPadding(false);
-    metadataLayout.setSpacing(false);
-    metadataLayout.addClassName("cosmos-message-attachment-metadata");
-    return metadataLayout;
-  }
-
-  private String filename(Attachment attachment) {
-    return attachment.originalFilename() == null
-        ? texts.getMessageImageClipboard()
-        : attachment.originalFilename();
-  }
-
-  private Popover createActionsPopover(AttachmentListItem item, Button moreActionsButton) {
+  private Popover createActionsPopover(MessageAttachmentListItem item, Button moreActionsButton) {
     Popover actionsPopover = new Popover();
     actionsPopover.setTarget(moreActionsButton);
     actionsPopover.setPosition(PopoverPosition.BOTTOM_END);
@@ -403,7 +357,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
 
     Button descriptionButton =
         createMenuAction(
-            texts.getMessageImageEdit(),
+            item.attachment().isImage() ? texts.getMessageImageEdit() : texts.getMessageFileEdit(),
             AppIcon.EDIT,
             actionsPopover,
             () -> editDescription(item.attachment()));
@@ -421,7 +375,9 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
             () -> download(item.attachment()));
     Button deleteButton =
         createMenuAction(
-            texts.getMessageImageDelete(),
+            item.attachment().isImage()
+                ? texts.getMessageImageDelete()
+                : texts.getMessageFileDelete(),
             AppIcon.TRASH,
             actionsPopover,
             () -> confirmDeletion(item));
@@ -454,30 +410,33 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     getElement()
         .executeJs(
             "return window.CosmosMessageImages.download($0, $1)",
-            MessageImageLink.url(attachment.id()),
+            MessageAttachmentLink.downloadUrl(attachment.id()),
             attachment.originalFilename())
         .then(
             Boolean.class,
             downloaded -> {
               if (!Boolean.TRUE.equals(downloaded)) {
-                showFeedback(texts.getMessageImageUnavailable());
+                showFeedback(texts.getMessageFileDownloadFailed());
               }
             });
   }
 
-  private void confirmDeletion(AttachmentListItem item) {
+  private void confirmDeletion(MessageAttachmentListItem item) {
     Draft currentDraft = draft;
+    boolean isImage = item.attachment().isImage();
     deleteImageDialog.open(
         new PortalConfirmationDialog.Prompt(
-            texts::getMessageImageDelete,
+            isImage ? texts::getMessageImageDelete : texts::getMessageFileDelete,
             texts::getPortalSessionCheckSelection,
-            texts::getMessageImageDeleteQuestion,
-            texts::getMessageImageDeleteExplanation,
+            isImage ? texts::getMessageImageDeleteQuestion : texts::getMessageFileDeleteQuestion,
+            isImage
+                ? texts::getMessageImageDeleteExplanation
+                : texts::getMessageFileDeleteExplanation,
             () -> {
               HorizontalLayout contextLayout =
                   new HorizontalLayout(
-                      CosmosFormattedText.imageButton(item.attachment(), texts),
-                      attachmentMetadata(item));
+                      CosmosFormattedText.attachmentThumbnail(item.attachment(), texts),
+                      item.metadata());
               contextLayout.setAlignItems(Alignment.CENTER);
               return contextLayout;
             },
@@ -497,7 +456,7 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
         .getElement()
         .executeJs(
             "window.CosmosMessageImages.insert(this, $0, $1)",
-            MessageImageLink.url(attachment.id()),
+            MessageAttachmentLink.url(attachment.id()),
             alternative);
   }
 
@@ -506,10 +465,19 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     Dialog linkDialog =
         CosmosFormattedText.imageDialog(
             texts.getMessageImageInsertLink(), AppIcon.EDITOR_LINK, texts);
+    linkDialog.addClassName("cosmos-message-attachment-link-dialog");
     TextField linkTextField = new TextField(texts.getMessageImageLinkText());
-    linkTextField.setValue(texts.getMessageImageLinkPlaceholder());
+    String suggestedText =
+        attachment.isImage()
+            ? texts.getMessageImageLinkPlaceholder()
+            : MessageAttachmentListItem.filename(attachment, texts);
+    if (suggestedText.length() > MessageAttachmentService.DESCRIPTION_LIMIT) {
+      suggestedText = texts.getMessageImageLinkPlaceholder();
+    }
+    String fallbackText = suggestedText;
+    linkTextField.setValue(suggestedText);
     linkTextField.setPlaceholder(texts.getMessageImageLinkPlaceholder());
-    linkTextField.setMaxLength(MessageImageService.DESCRIPTION_LIMIT);
+    linkTextField.setMaxLength(MessageAttachmentService.DESCRIPTION_LIMIT);
     linkTextField.setClearButtonVisible(true);
     linkTextField.setAutofocus(true);
     linkTextField.setWidthFull();
@@ -523,14 +491,14 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
             AppIcon.CHECK.create(),
             _ -> {
               if (currentDraft.equals(draft)
-                  && attachments.stream().anyMatch(image -> image.id().equals(attachment.id()))) {
+                  && attachments.stream().anyMatch(item -> item.id().equals(attachment.id()))) {
                 String linkText = linkTextField.getValue().strip();
                 editor
                     .getElement()
                     .executeJs(
                         "window.CosmosMessageImages.insertLink(this, $0, $1)",
-                        MessageImageLink.reference(attachment.id()),
-                        linkText.isEmpty() ? texts.getMessageImageLinkPlaceholder() : linkText);
+                        MessageAttachmentLink.reference(attachment.id()),
+                        linkText.isEmpty() ? fallbackText : linkText);
               }
               linkDialog.close();
             });
@@ -543,25 +511,39 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
   }
 
   private void remove(Attachment attachment) {
-    messageImageService.remove(request.getSession(false), draft, attachment.id());
+    messageAttachmentService.remove(request.getSession(false), draft, attachment.id());
     editor.setValue(RichTextContent.changeImage(editor.getValue(), attachment.id(), null));
     reload(request.getSession(false));
   }
 
   private void editDescription(Attachment attachment) {
     Draft currentDraft = draft;
+    boolean isImage = attachment.isImage();
     Dialog dialog =
-        CosmosFormattedText.imageDialog(texts.getMessageImageEdit(), AppIcon.EDIT, texts);
+        CosmosFormattedText.imageDialog(
+            isImage ? texts.getMessageImageEdit() : texts.getMessageFileEdit(),
+            AppIcon.EDIT,
+            texts);
     dialog.addClassName("cosmos-message-image-description-dialog");
-    TextField description = new TextField(texts.getMessageImageDescription());
-    description.setMaxLength(MessageImageService.DESCRIPTION_LIMIT);
+    TextField description =
+        new TextField(
+            isImage ? texts.getMessageImageDescription() : texts.getMessageFileDescription());
+    description.setMaxLength(MessageAttachmentService.DESCRIPTION_LIMIT);
     description.setValue(attachment.description() == null ? "" : attachment.description());
-    description.setPlaceholder(texts.getMessageImageDescriptionPlaceholder());
+    description.setPlaceholder(
+        isImage
+            ? texts.getMessageImageDescriptionPlaceholder()
+            : texts.getMessageFileDescriptionPlaceholder());
     description.setClearButtonVisible(true);
     description.setAutofocus(true);
     description.setWidthFull();
     Div descriptionHintDiv =
-        new Div(AppIcon.INFO_CIRCLE.create(), new Span(texts.getMessageImageDescriptionHint()));
+        new Div(
+            AppIcon.INFO_CIRCLE.create(),
+            new Span(
+                isImage
+                    ? texts.getMessageImageDescriptionHint()
+                    : texts.getMessageFileDescriptionHint()));
     descriptionHintDiv.addClassName("cosmos-panel-hint");
     VerticalLayout dialogFormLayout = new VerticalLayout(description, descriptionHintDiv);
     dialogFormLayout.setPadding(false);
@@ -590,10 +572,12 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
 
   private void saveDescription(Attachment attachment, String description) {
     Attachment updated =
-        messageImageService.describe(
+        messageAttachmentService.describe(
             request.getSession(false), draft, attachment.id(), description);
-    String alternative = updated.description() == null ? "" : updated.description();
-    editor.setValue(RichTextContent.changeImage(editor.getValue(), attachment.id(), alternative));
+    if (updated.isImage()) {
+      String alternative = updated.description() == null ? "" : updated.description();
+      editor.setValue(RichTextContent.changeImage(editor.getValue(), attachment.id(), alternative));
+    }
     reload(request.getSession(false));
   }
 
@@ -602,10 +586,10 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
     feedback.setVisible(!message.isEmpty());
   }
 
-  private final class ImageUploadHandler implements UploadHandler {
+  private final class AttachmentUploadHandler implements UploadHandler {
     @Override
     public long getFileSizeMax() {
-      return messageImageService.uploadLimit();
+      return messageAttachmentService.uploadLimit();
     }
 
     @Override

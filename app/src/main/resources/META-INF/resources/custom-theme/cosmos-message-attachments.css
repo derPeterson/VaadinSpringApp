@@ -113,6 +113,16 @@
     object-fit: cover;
 }
 
+.cosmos-message-file-thumbnail {
+    display: grid;
+    place-items: center;
+    inline-size: var(--cosmos-control-height);
+    block-size: var(--cosmos-control-height);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-input-background);
+    color: var(--cosmos-primary-text-color);
+}
+
 @media (max-width: 479px) {
     .cosmos-message-attachment-list {
         --cosmos-message-attachment-row-height: calc(2 * var(--cosmos-control-height) + 3 * var(--cosmos-space-s));

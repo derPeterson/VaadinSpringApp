@@ -1,5 +1,6 @@
 // Nur kanonische interne Bildpfade werden von HugeRTE als Bild geladen.
 const imagePath = /^\/editor-bilder\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+const downloadPath = /^\/editor-anhaenge\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const attachmentReference = /^#attachment-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const fields = new WeakMap();
 const inlineUploads = new WeakSet();
@@ -49,14 +50,16 @@ function choose(field) {
 }
 
 async function download(src, filename) {
-  if (!imagePath.test(src)) return false;
+  if (!downloadPath.test(src)) return false;
   try {
-    const response = await fetch(src + '?download=true', {
+    const response = await fetch(src, {
       credentials: 'same-origin',
       cache: 'no-store'
     });
     const contentType = response.headers.get('content-type');
-    if (!response.ok || !['image/png', 'image/jpeg'].includes(contentType)) return false;
+    if (!response.ok || !response.headers.get('content-disposition')?.startsWith('attachment;')) {
+      return false;
+    }
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement('a');
     link.href = url;

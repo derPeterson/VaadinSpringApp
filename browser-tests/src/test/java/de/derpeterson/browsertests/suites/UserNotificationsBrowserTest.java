@@ -39,6 +39,8 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -191,8 +193,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   @Test
   @Tag("editor-regression")
   @DisplayName(
-      "EDITOR-04: Gleichnamige Bildanhänge lassen sich getrennt einfügen und herunterladen")
-  void multipleImageAttachmentsRemainDistinctInTheEditorAndPreview() throws IOException {
+      "EDITOR-04: Bild- und Dateianhänge bleiben getrennt und lassen sich intern verlinken")
+  void multipleAttachmentsRemainDistinctInTheEditorAndPreview() throws IOException {
     admin();
     NotificationComposePage compose = new NotificationComposePage(browserPage);
     compose.open();
@@ -249,14 +251,53 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     RichEditorInput.selectMode(editorField, false);
     assertThat(insertedImage).isVisible();
 
+    byte[] fileBytes = "First line\nSecond line".getBytes(StandardCharsets.UTF_8);
+    browserPage
+        .waitForFileChooser(uploadButton::click)
+        .setFiles(new FilePayload("readme.txt", "text/plain", fileBytes));
+    Locator fileRow = attachmentRow(attachmentList, "readme.txt");
+    assertThat(fileRow).isVisible();
+    assertThat(compose.root().locator(".cosmos-message-attachments-summary"))
+        .containsText(uiTexts.getMessageImageAttachmentCount("3", "3"));
+
+    fileRow
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(uiTexts.getMessageImageInsertLink())
+                .setExact(true))
+        .click();
+    Locator linkDialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
+    assertThat(linkDialog).isVisible();
+    linkDialog
+        .getByRole(
+            AriaRole.TEXTBOX,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageLinkText()))
+        .fill("Read the notes");
+    linkDialog
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(uiTexts.getMessageImageInsertLink())
+                .setExact(true))
+        .click();
+    assertThat(editorBody.getByRole(AriaRole.LINK)).hasText("Read the notes");
+
     compose.review().click();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
     assertThat(preview.locator(".cosmos-formatted-text img[alt='Second screenshot']")).isVisible();
     assertThat(
             preview.getByText(
-                uiTexts.getMessageImageAttachments() + " · 2",
+                uiTexts.getMessageImageAttachments() + " · 3",
                 new Locator.GetByTextOptions().setExact(true)))
         .isVisible();
+    Download fileDownload =
+        browserPage.waitForDownload(() ->
+            preview
+                .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Read the notes"))
+                .click());
+    assertEquals("readme.txt", fileDownload.suggestedFilename());
+    assertEquals("First line\nSecond line", Files.readString(fileDownload.path()));
   }
 
   private static FilePayload attachmentImage(int color) throws IOException {

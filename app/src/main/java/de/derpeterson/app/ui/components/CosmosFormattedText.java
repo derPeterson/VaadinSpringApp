@@ -1,5 +1,6 @@
 package de.derpeterson.app.ui.components;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.UI;
@@ -13,16 +14,15 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import de.derpeterson.app.config.AppRouteConstants;
-import de.derpeterson.app.helper.text.MessageImageLink;
+import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
-import de.derpeterson.app.service.MessageImageService.Attachment;
+import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.UUID;
@@ -54,7 +54,15 @@ public final class CosmosFormattedText extends Div {
                   canOpenAdministration
                       ? "/" + AppRouteConstants.ADMIN_ROUTE + "?section=support&ticket=" + number
                       : null,
-              id -> attachments.stream().anyMatch(attachment -> attachment.id().equals(id)));
+              id ->
+                  attachments.stream()
+                      .filter(attachment -> attachment.id().equals(id))
+                      .map(attachment ->
+                          attachment.isImage()
+                              ? MessageAttachmentLink.url(id)
+                              : MessageAttachmentLink.downloadUrl(id))
+                      .findFirst()
+                      .orElse(null));
       if (displayHtml.contains("<")) {
         add(new Html("<div class=\"cosmos-formatted-text\">" + displayHtml + "</div>"));
         addAttachListener(_ -> getElement().executeJs("window.cosmosHighlightCodeBlocks(this)"));
@@ -63,11 +71,11 @@ public final class CosmosFormattedText extends Div {
       }
     }
     if (!attachments.isEmpty()) {
-      addImageActions(attachments, texts, plainText == null || plainText.isBlank());
+      addAttachmentActions(attachments, texts, plainText == null || plainText.isBlank());
     }
   }
 
-  private void addImageActions(
+  private void addAttachmentActions(
       List<Attachment> attachments, MessageProperties texts, boolean open) {
     List<Attachment> visibleAttachments = List.copyOf(attachments);
     getElement()
@@ -75,9 +83,9 @@ public final class CosmosFormattedText extends Div {
             "message-image-open",
             event -> {
               UUID id =
-                  MessageImageLink.id(event.getEventData().get("event.detail.src").asString());
+                  MessageAttachmentLink.id(event.getEventData().get("event.detail.src").asString());
               visibleAttachments.stream()
-                  .filter(image -> image.id().equals(id))
+                  .filter(image -> image.id().equals(id) && image.isImage())
                   .findFirst()
                   .ifPresent(image -> openImage(image, texts));
             })
@@ -86,8 +94,9 @@ public final class CosmosFormattedText extends Div {
     VerticalLayout attachmentRows = new VerticalLayout();
     attachmentRows.addClassName("cosmos-message-attachments-content");
     attachmentRows.setSpacing(false);
-    for (Attachment attachment : visibleAttachments) {
-      attachmentRows.add(readAttachmentRow(attachment, texts));
+    for (MessageAttachmentListItem item :
+        MessageAttachmentListItem.from(visibleAttachments, texts)) {
+      attachmentRows.add(readAttachmentRow(item, texts));
     }
     String countText =
         NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale())
@@ -108,35 +117,36 @@ public final class CosmosFormattedText extends Div {
   }
 
   private static HorizontalLayout readAttachmentRow(
-      Attachment attachment, MessageProperties texts) {
-    String filename =
-        attachment.originalFilename() == null
-            ? texts.getMessageImageClipboard()
-            : attachment.originalFilename();
-    Span filenameSpan = new Span(filename);
-    filenameSpan.addClassNames(
-        "cosmos-message-attachment-filename", "cosmos-message-attachment-metadata");
+      MessageAttachmentListItem item, MessageProperties texts) {
+    Attachment attachment = item.attachment();
     Button downloadButton =
-        new Button(AppIcon.DOWNLOAD.create(), _ -> downloadButtonAction(attachment));
-    downloadButton.setAriaLabel(texts.getMessageImageDownload() + " · " + filename);
+        new Button(AppIcon.DOWNLOAD.create(), _ -> downloadAttachment(attachment));
+    downloadButton.setAriaLabel(texts.getMessageImageDownload() + " · " + item.displayName());
     downloadButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
     HorizontalLayout attachmentRow =
-        new HorizontalLayout(imageButton(attachment, texts), filenameSpan, downloadButton);
+        new HorizontalLayout(
+            attachmentThumbnail(attachment, texts), item.metadata(), downloadButton);
     attachmentRow.addClassName("cosmos-message-attachment-row");
     attachmentRow.setAlignItems(Alignment.CENTER);
     return attachmentRow;
   }
 
-  private static void downloadButtonAction(Attachment attachment) {
+  private static void downloadAttachment(Attachment attachment) {
     UI.getCurrent()
         .getPage()
         .executeJs(
             "window.CosmosMessageImages.download($0, $1)",
-            MessageImageLink.url(attachment.id()),
+            MessageAttachmentLink.downloadUrl(attachment.id()),
             attachment.originalFilename());
   }
 
-  static Button imageButton(Attachment attachment, MessageProperties texts) {
+  static Component attachmentThumbnail(Attachment attachment, MessageProperties texts) {
+    if (!attachment.isImage()) {
+      Div icon = new Div(AppIcon.FILE_TEXT.create());
+      icon.addClassName("cosmos-message-file-thumbnail");
+      icon.getElement().setAttribute("aria-hidden", "true");
+      return icon;
+    }
     Image thumbnail = image(attachment, texts);
     thumbnail.getElement().setAttribute("loading", "lazy");
     thumbnail.addClassName("cosmos-message-image-thumbnail");
@@ -192,7 +202,7 @@ public final class CosmosFormattedText extends Div {
   }
 
   private static Image image(Attachment attachment, MessageProperties texts) {
-    return new Image(MessageImageLink.url(attachment.id()), label(attachment, texts));
+    return new Image(MessageAttachmentLink.url(attachment.id()), label(attachment, texts));
   }
 
   private static String label(Attachment attachment, MessageProperties texts) {

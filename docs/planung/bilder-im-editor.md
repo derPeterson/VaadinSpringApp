@@ -124,7 +124,8 @@ JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 ### 6. Weitere Dateitypen als Anhänge
 
-**Freigegeben.** Die Anhangsliste für PDF, ZIP und Textdateien öffnen.
+**Umgesetzt, Browserprüfung ausstehend.** Die Anhangsliste unterstützt PDF,
+ZIP und UTF-8-Textdateien.
 Für diese Dateien gilt ein Größenlimit von 5 MiB pro Datei. Die einstellbare
 Anzahl gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.
 Dateiauswahl und Drag-and-drop in der Anhangsliste sollen auch für diese
@@ -132,8 +133,10 @@ Dateitypen funktionieren. Bilder bleiben die einzigen Anhänge, die direkt
 in den formatierten Text gezogen und dort angezeigt werden können.
 Für die übrigen Dateien soll ein Textlink auf den Anhang des jeweiligen
 Beitrags verweisen und den Download öffnen. Die Leserechte der Mitteilung
-oder Ticketnachricht gelten auch beim Download. Zusätzliche Bildformate
-bleiben ein eigener Ausbau.
+oder Ticketnachricht gelten auch beim Download. Die Anhangsliste zeigt
+gleichnamige Uploads als getrennte Einträge und ermöglicht eine freiwillige
+Dateibeschreibung. Ein Doppelklick auf den Dateieintrag startet den Download.
+Zusätzliche Bildformate bleiben ein eigener Ausbau.
 
 ### 7. Offenen Testbedarf gezielt abdecken
 

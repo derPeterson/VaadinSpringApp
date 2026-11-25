@@ -12,7 +12,7 @@ class RichTextContentTest {
   @Test
   void imageReferencesRoundTripWithoutForeignSourcesOrImageTextInTheCharacterCount() {
     UUID id = UUID.fromString("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11");
-    String url = MessageImageLink.url(id);
+    String url = MessageAttachmentLink.url(id);
     RichTextContent content =
         RichTextContent.parse(
             """
@@ -38,7 +38,7 @@ class RichTextContentTest {
     String html =
         ("<p><img src=\"%s\" alt=\"Screenshot\" data-size=\"small\">"
                 + "<img src=\"%s\" alt=\"Screenshot\" data-size=\"500px\"></p>")
-            .formatted(MessageImageLink.url(imageId), MessageImageLink.url(imageId));
+            .formatted(MessageAttachmentLink.url(imageId), MessageAttachmentLink.url(imageId));
     RichTextContent approvedContent = RichTextContent.parse(html);
     String markdown = RichTextMarkdown.toMarkdown(approvedContent.html());
 
@@ -55,15 +55,21 @@ class RichTextContentTest {
   @Test
   void attachmentLinkKeepsItsIdentityAndIsOnlyActiveInTheMatchingMessage() {
     UUID imageId = UUID.randomUUID();
-    String reference = MessageImageLink.reference(imageId);
+    String reference = MessageAttachmentLink.reference(imageId);
     String markdown = "[See attachment](" + reference + ")";
     RichTextContent content = RichTextContent.parse(RichTextMarkdown.fromMarkdown(markdown));
-    String displayHtml = content.htmlForDisplay(_ -> null, imageId::equals);
+    String displayHtml =
+        content.htmlForDisplay(
+            _ -> null, id -> imageId.equals(id) ? MessageAttachmentLink.url(id) : null);
 
-    assertEquals(Set.of(imageId), content.imageIds());
+    assertEquals(Set.of(imageId), content.attachmentIds());
+    assertTrue(content.imageIds().isEmpty());
     assertEquals(markdown, RichTextMarkdown.toMarkdown(content.html()));
-    assertTrue(displayHtml.contains("href=\"" + MessageImageLink.url(imageId) + "\""));
+    assertTrue(displayHtml.contains("href=\"" + MessageAttachmentLink.url(imageId) + "\""));
     assertTrue(displayHtml.contains("data-message-image-link"));
+    String fileLink = content.htmlForDisplay(_ -> null, MessageAttachmentLink::downloadUrl);
+    assertTrue(fileLink.contains("href=\"" + MessageAttachmentLink.downloadUrl(imageId) + "\""));
+    assertFalse(fileLink.contains("data-message-image-link"));
     assertEquals("<p>See attachment</p>", content.htmlForDisplay(_ -> null).strip());
     assertEquals(
         "<p>See attachment</p>",

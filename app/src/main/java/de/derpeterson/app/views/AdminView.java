@@ -38,7 +38,7 @@ import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
 import de.derpeterson.app.service.ExternalIdentityService;
-import de.derpeterson.app.service.MessageImageService;
+import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.RoleService;
 import de.derpeterson.app.service.SmtpHealthService;
 import de.derpeterson.app.service.SupportTicketService;
@@ -217,7 +217,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
 
   @Autowired
   void configureSupport(
-      SupportTicketService supportTicketService, MessageImageService messageImageService) {
+      SupportTicketService supportTicketService,
+      MessageAttachmentService messageAttachmentService) {
     supportNavItem = createNavigationItem(AppIcon.MESSAGES, AdminSection.SUPPORT, null);
     supportNavItem.setLabel(messageProperties.getSupportTitle());
 
@@ -228,7 +229,7 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
 
     supportTicketsComponent =
         new SupportTicketsComponent(messageProperties, supportTicketService, request, true);
-    supportTicketsComponent.configureImageAttachments(messageImageService);
+    supportTicketsComponent.configureImageAttachments(messageAttachmentService);
     supportTicketsComponent.setNavigationListener(this::updateTicketLocation);
   }
 
@@ -244,7 +245,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
 
   @Autowired
   public void configureAdminNotifications(
-      UserNotificationService userNotificationService, MessageImageService messageImageService) {
+      UserNotificationService userNotificationService,
+      MessageAttachmentService messageAttachmentService) {
     this.userNotificationService = userNotificationService;
 
     notificationsNavItem = createNavigationItem(AppIcon.BELL, AdminSection.NOTIFICATIONS, null);
@@ -254,7 +256,7 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
 
     notificationsSection =
         new AdminUserNotificationsSection(
-            messageProperties, userNotificationService, request, messageImageService);
+            messageProperties, userNotificationService, request, messageAttachmentService);
   }
 
   @Autowired

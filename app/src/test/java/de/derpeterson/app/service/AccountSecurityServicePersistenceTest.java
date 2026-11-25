@@ -123,8 +123,8 @@ class AccountSecurityServicePersistenceTest {
   })
   static class Config {
     @Bean
-    MessageImageService messageImageService() {
-      return mock(MessageImageService.class);
+    MessageAttachmentService messageAttachmentService() {
+      return mock(MessageAttachmentService.class);
     }
 
     @Bean
