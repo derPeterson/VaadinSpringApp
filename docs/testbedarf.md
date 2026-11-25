@@ -25,9 +25,13 @@ gezielt ergänzen oder über vorhandene Fälle prüfen.
   und nach der Änderung den nächsten Upload prüfen. Das Profilbild speichern
   und den Anhang in der Nachrichtenvorschau öffnen.
 - **Dezimale Dateigrenze und Anhangsliste (offen).** `EDITOR-08` mit PDF, ZIP
-  und TXT wiederholen. Genau 5.000.000 Bytes annehmen, ein Byte darüber
-  ablehnen. Das Entwurfsbudget von 20 MB prüfen. Nach Löschen wieder
-  hochladen und die Größenangaben in B, kB und MB in der Liste prüfen.
+  und TXT am Standardlimit von 5 MB wiederholen. Unter „Uploads“ ein
+  abweichendes Dateilimit setzen. Genau das gewählte Limit annehmen, ein
+  Byte darüber ablehnen. Beim Limit über 20 MB muss das Entwurfsbudget mit
+  dem Dateilimit steigen. Nach Löschen wieder hochladen und die Größenangaben
+  in B, kB und MB in der Liste prüfen.
+  Die Ablagefläche per Tastatur und Drag-and-drop bedienen. Bei abweichender
+  Bildgrenze müssen die beiden Dateigruppen mit ihren eigenen Limits erscheinen.
 - **Sprache je Browser-Tab (Wiederholung offen).** In `EDITOR-07` die
   Kontosprache in einem Tab ändern. Vorschau, neu eingeblendete Meldungen,
   Anhangszähler und `lang` im bereits offenen Entwurf müssen weiter zur

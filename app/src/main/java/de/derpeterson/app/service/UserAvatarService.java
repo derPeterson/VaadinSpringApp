@@ -1,6 +1,6 @@
 package de.derpeterson.app.service;
 
-import de.derpeterson.app.config.ImageUploadLimits;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.model.UserAvatarEntity;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.enums.AvatarMode;
@@ -160,7 +160,7 @@ public class UserAvatarService {
 
   public int uploadLimit() {
     ConfigEntry limit = ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB;
-    return ImageUploadLimits.bytes(configService.getString(limit), limit);
+    return UploadLimits.bytes(configService.getString(limit), limit);
   }
 
   public State save(HttpServletRequest httpRequest, Change avatarChange) {
@@ -198,7 +198,7 @@ public class UserAvatarService {
         avatarImageProcessor.normalize(
             originalAvatarImage.bytes(),
             avatarChange.crop(),
-            ImageUploadLimits.MAX_MB * ImageUploadLimits.BYTES_PER_MB);
+            UploadLimits.MAX_MB * UploadLimits.BYTES_PER_MB);
     return new ImageReplacement(
         normalizedAvatarBytes, originalAvatarImage.uploadedAt(), originalAvatarImage.metadata());
   }

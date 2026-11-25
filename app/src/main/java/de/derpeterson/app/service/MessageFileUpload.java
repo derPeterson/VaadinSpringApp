@@ -12,8 +12,6 @@ enum MessageFileUpload {
   ZIP(".zip", "application/zip"),
   TEXT(".txt", "text/plain");
 
-  static final int MAXIMUM_BYTES = 5_000_000;
-
   private final String extension;
   private final String mediaType;
 
@@ -39,9 +37,12 @@ enum MessageFileUpload {
     return mediaType;
   }
 
-  byte[] read(InputStream stream) throws IOException {
-    byte[] bytes = stream.readNBytes(MAXIMUM_BYTES + 1);
-    if (bytes.length == 0 || bytes.length > MAXIMUM_BYTES || !matches(bytes)) {
+  byte[] read(InputStream stream, int limitBytes) throws IOException {
+    byte[] bytes = stream.readNBytes(limitBytes + 1);
+    if (bytes.length > limitBytes) {
+      throw new MessageAttachmentService.Rejected(MessageAttachmentService.Problem.FILE_TOO_LARGE);
+    }
+    if (bytes.length == 0 || !matches(bytes)) {
       throw new MessageAttachmentService.Rejected(MessageAttachmentService.Problem.INVALID_FILE);
     }
     return bytes;

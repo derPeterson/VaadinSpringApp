@@ -6,7 +6,7 @@ import de.derpeterson.app.model.enums.ConfigEntry;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class ImageUploadLimitsTest {
+class UploadLimitsTest {
   @ParameterizedTest
   @CsvSource({
     "1,1000000",
@@ -21,9 +21,8 @@ class ImageUploadLimitsTest {
   })
   void configuredLimitsUseDecimalMegabytesWithinTheAvailableRange(
       String setting, int expectedBytes) {
-    assertEquals(
-        expectedBytes, ImageUploadLimits.bytes(setting, ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB));
-    assertEquals(
-        expectedBytes, ImageUploadLimits.bytes(setting, ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB));
+    assertEquals(expectedBytes, UploadLimits.bytes(setting, ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB));
+    assertEquals(expectedBytes, UploadLimits.bytes(setting, ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB));
+    assertEquals(expectedBytes, UploadLimits.bytes(setting, ConfigEntry.MESSAGE_FILE_UPLOAD_MB));
   }
 }

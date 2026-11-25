@@ -36,8 +36,8 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.function.SerializableConsumer;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
-import de.derpeterson.app.config.ImageUploadLimits;
 import de.derpeterson.app.config.TokenDurationPolicy;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -718,9 +718,8 @@ public class AdminConfigurationSection extends VerticalLayout {
 
     if (configEntry == ConfigEntry.MAIL_PORT) {
       configIntegerField.setMax(65535);
-    } else if (configEntry == ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB
-        || configEntry == ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB) {
-      configIntegerField.setMax(ImageUploadLimits.MAX_MB);
+    } else if (UploadLimits.isSizeEntry(configEntry)) {
+      configIntegerField.setMax(UploadLimits.MAX_MB);
     }
 
     return configIntegerField;
@@ -907,17 +906,18 @@ public class AdminConfigurationSection extends VerticalLayout {
           List.of(
               messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE),
               messageProperties.getAdminConfigRuleEmptyUnlimited());
-      case MESSAGE_IMAGE_UPLOAD_MIB ->
+      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
           List.of(
-              messageProperties.getAdminConfigImageSizeRule(ImageUploadLimits.MAX_MB),
-              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
-                  defaultDisplayValue(configEntry)),
-              messageProperties.getAdminConfigOtherAttachmentSizeRule());
-      case AVATAR_IMAGE_UPLOAD_MIB ->
-          List.of(
-              messageProperties.getAdminConfigImageSizeRule(ImageUploadLimits.MAX_MB),
+              messageProperties.getAdminConfigImageSizeRule(UploadLimits.MAX_MB),
               messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
                   defaultDisplayValue(configEntry)));
+      case MESSAGE_FILE_UPLOAD_MB ->
+          List.of(
+              messageProperties.getAdminConfigFileSizeRule(UploadLimits.MAX_MB),
+              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
+                  defaultDisplayValue(configEntry)),
+              messageProperties.getAdminConfigAttachmentDraftBudget(
+                  UploadLimits.MINIMUM_DRAFT_BUDGET_MB));
       case MESSAGE_IMAGE_MAX_COUNT ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
@@ -1118,12 +1118,12 @@ public class AdminConfigurationSection extends VerticalLayout {
           !isValidSpringDuration(trimmedConfigValue)
               ? messageProperties.getAdminConfigValidationDuration()
               : null;
-      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
-          ImageUploadLimits.valid(trimmedConfigValue)
+      case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB ->
+          UploadLimits.valid(trimmedConfigValue)
               ? null
-              : messageProperties.getAdminConfigRuleInteger(1, ImageUploadLimits.MAX_MB);
+              : messageProperties.getAdminConfigRuleInteger(1, UploadLimits.MAX_MB);
       case MESSAGE_IMAGE_MAX_COUNT ->
-          ImageUploadLimits.validCount(trimmedConfigValue)
+          UploadLimits.validCount(trimmedConfigValue)
               ? null
               : messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
@@ -1320,8 +1320,7 @@ public class AdminConfigurationSection extends VerticalLayout {
     if (configInputs.get(configEntry) instanceof CosmosDurationCustomField durationField) {
       return durationField.displayStoredValue(defaultValue);
     }
-    if (configEntry == ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB
-        || configEntry == ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB) {
+    if (UploadLimits.isSizeEntry(configEntry)) {
       return defaultValue + " MB";
     }
 

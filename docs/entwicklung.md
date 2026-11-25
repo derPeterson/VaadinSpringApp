@@ -80,8 +80,9 @@ die jeweiligen Einheiten. Dauerwerte verwenden ISO 8601, beispielsweise `PT10M`
 für zehn Minuten oder `P7D` für sieben Tage. Die Remember-me-Dauer und der
 Sitzungs-Timeout werden in Sekunden angegeben. Die Aufbewahrung von
 Benachrichtigungen wird in Tagen angegeben.
-Die Startvorgaben `APP_CFG_MESSAGE_IMAGE_UPLOAD_MIB` und
-`APP_CFG_AVATAR_IMAGE_UPLOAD_MIB` werden in dezimalen MB ausgewertet.
+Die Startvorgaben `APP_CFG_MESSAGE_IMAGE_UPLOAD_MIB`,
+`APP_CFG_MESSAGE_FILE_UPLOAD_MB` und `APP_CFG_AVATAR_IMAGE_UPLOAD_MIB`
+werden in dezimalen MB ausgewertet.
 Der Servicename wird mit `APP_CFG_SERVICE_NAME=derPeter` in der `.env` vorgegeben.
 Ohne diese Variable gilt `{ServiceName}`. Änderungen benötigen einen Neustart und
 überschreiben keinen bereits gespeicherten Servicenamen.

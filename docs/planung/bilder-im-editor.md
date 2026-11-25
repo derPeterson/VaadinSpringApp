@@ -64,8 +64,9 @@ Vorlagen stammen aus der isolierten Benachrichtigungsansicht. Für den
 Vergleich zeigt der Browserabzug mehr Schreibfläche und alle drei
 Dateizeilen gleichzeitig.
 
-- **Ablage und Upload.** Text in der Ablagefläche mittig ausrichten. Eine
-  sichtbare Aktion „Dateien auswählen“ wie beim Profilbild anbieten.
+- **Ablage und Upload.** Die gesamte gestrichelte Fläche dient wie beim
+  Profilbild der Dateiauswahl. Upload-Icon, „Datei auswählen oder hier
+  ablegen“ und der Hinweis zu Formaten und Größenlimits stehen mittig.
   Drag-and-drop und Dateiauswahl erlauben weitere Dateien während eines
   laufenden Uploads, solange Platz im Anhangslimit ist. Die Warteschlange
   arbeitet die Dateien nacheinander ab. Für die Gestaltung zeigen, welche
@@ -329,8 +330,9 @@ JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 **Browserabläufe geprüft, Nachtest der dezimalen Dateigrenze und gemeinsame
 Sichtung offen.** Die Anhangsliste unterstützt PDF, ZIP und UTF-8-Textdateien.
-Für diese Dateien gilt ein Größenlimit von 5 MB pro Datei. Die einstellbare
-Anzahl gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.
+Unter „Uploads“ gilt für diese Dateien ein eigenes Größenlimit von
+1 bis 100 MB pro Datei mit 5 MB als Standard. Die einstellbare Anzahl
+gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.
 Dateiauswahl und Drag-and-drop in der Anhangsliste sollen auch für diese
 Dateitypen funktionieren. Bilder bleiben die einzigen Anhänge, die direkt
 in den formatierten Text gezogen und dort angezeigt werden können.
@@ -433,15 +435,18 @@ und Nachtests getrennt angeben.
 Startwerte sind **drei Anhänge pro Beitrag**, **5 MB pro
 Upload**, **höchstens 8192 Pixel pro Eingabekante und 20 Megapixel**,
 **1920 Pixel auf der längsten gespeicherten Kante** sowie **2 MiB je
-verarbeitetem Bild**. Die **20 MB für gleichzeitig offene Entwürfe eines
-Kontos** zählen gespeicherte Anhangsdaten nach der Bildverarbeitung.
+verarbeitetem Bild**. Das gemeinsame Speicherbudget für offene Entwürfe
+eines Kontos beträgt mindestens **20 MB** und steigt bei einem höheren
+Dateilimit auf dessen Wert. Es zählt gespeicherte Anhangsdaten nach der
+Bildverarbeitung.
 Unveröffentlichte Anhänge laufen nach **24 Stunden** ab.
 Beide Grenzen gelten auch bei mehreren Tabs.
 Die Bildbeschreibung ist auf 160 Zeichen begrenzt. Bilddaten und
 Bildbeschreibung zählen getrennt vom Nachrichtentext. In der bestehenden
 Konfiguration gibt es einen Abschnitt „Uploads“ mit getrennten
-Upload-Limits für Nachrichtenbilder und Avatare. Die bisherigen
-Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben maßgeblich.
+Upload-Limits für Nachrichtenbilder, PDF-, ZIP- und TXT-Anhänge sowie Avatare.
+Die bisherigen Avatar-Anforderungen an Dateitypen und Ausgabegröße bleiben
+maßgeblich.
 
 ## Umsetzung
 

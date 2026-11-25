@@ -3,11 +3,19 @@ package de.derpeterson.app.config;
 import de.derpeterson.app.model.enums.ConfigEntry;
 
 /** Gemeinsame Größenprüfung für die Upload-Konfiguration und die Transfergrenzen. */
-public final class ImageUploadLimits {
+public final class UploadLimits {
   public static final int BYTES_PER_MB = 1_000_000;
   public static final int MAX_MB = 100;
+  public static final int MINIMUM_DRAFT_BUDGET_MB = 20;
 
-  private ImageUploadLimits() {}
+  private UploadLimits() {}
+
+  public static boolean isSizeEntry(ConfigEntry entry) {
+    return switch (entry) {
+      case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB -> true;
+      default -> false;
+    };
+  }
 
   public static boolean valid(String value) {
     try {
@@ -31,7 +39,7 @@ public final class ImageUploadLimits {
     }
   }
 
-  public static int messageImageCount(String configured) {
+  public static int attachmentCount(String configured) {
     String count =
         validCount(configured)
             ? configured

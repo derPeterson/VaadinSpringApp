@@ -1,6 +1,6 @@
 package de.derpeterson.app.service;
 
-import de.derpeterson.app.config.ImageUploadLimits;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.model.MessageAttachmentEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
@@ -33,7 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessageAttachmentService {
   public static final int DESCRIPTION_LIMIT = MessageAttachmentLink.DESCRIPTION_LIMIT;
   private static final int FILENAME_LIMIT = 255;
-  private static final long DRAFT_BYTES_PER_ACCOUNT = 20_000_000L;
+  private static final long MINIMUM_DRAFT_BYTES_PER_ACCOUNT =
+      (long) UploadLimits.MINIMUM_DRAFT_BUDGET_MB * UploadLimits.BYTES_PER_MB;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
   private static final String SESSION_KEY =
       MessageAttachmentService.class.getName() + ".sessionKey";
@@ -78,7 +79,8 @@ public class MessageAttachmentService {
     QUOTA,
     UNAVAILABLE,
     DESCRIPTION,
-    INVALID_FILE
+    INVALID_FILE,
+    FILE_TOO_LARGE
   }
 
   public static final class Rejected extends IllegalArgumentException {
@@ -124,15 +126,20 @@ public class MessageAttachmentService {
 
   public int imageUploadLimit() {
     ConfigEntry limit = ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB;
-    return ImageUploadLimits.bytes(configService.getString(limit), limit);
+    return UploadLimits.bytes(configService.getString(limit), limit);
+  }
+
+  public int fileUploadLimit() {
+    ConfigEntry limit = ConfigEntry.MESSAGE_FILE_UPLOAD_MB;
+    return UploadLimits.bytes(configService.getString(limit), limit);
   }
 
   public int uploadLimit() {
-    return Math.max(imageUploadLimit(), MessageFileUpload.MAXIMUM_BYTES);
+    return Math.max(imageUploadLimit(), fileUploadLimit());
   }
 
   public int maximumAttachmentCount() {
-    return ImageUploadLimits.messageImageCount(
+    return UploadLimits.attachmentCount(
         configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT));
   }
 
@@ -142,7 +149,8 @@ public class MessageAttachmentService {
       throws IOException {
     requireDraftSession(request.getSession(false), draft);
     String filename = basename(originalFilename);
-    MessageAttachmentEntity attachment = readAttachment(stream, filename);
+    int fileLimitBytes = fileUploadLimit();
+    MessageAttachmentEntity attachment = readAttachment(stream, filename, fileLimitBytes);
     lockAccount(draft.ownerId());
     requireDraftSession(request.getSession(false), draft);
 
@@ -152,9 +160,11 @@ public class MessageAttachmentService {
         && draftAttachments(draft, now).size() >= maximumAttachmentCount) {
       throw new Rejected(Problem.FULL);
     }
+    // Ein Konto kann höchstens das Budget belegen, auch verteilt auf mehrere offene Entwürfe.
+    long draftBudgetBytes = Math.max(MINIMUM_DRAFT_BYTES_PER_ACCOUNT, fileLimitBytes);
     if (messageAttachmentRepository.activeDraftBytes(draft.ownerId(), now)
             + attachment.getByteCount()
-        > DRAFT_BYTES_PER_ACCOUNT) {
+        > draftBudgetBytes) {
       throw new Rejected(Problem.QUOTA);
     }
 
@@ -169,13 +179,13 @@ public class MessageAttachmentService {
     return attachment(attachment);
   }
 
-  private MessageAttachmentEntity readAttachment(InputStream stream, String filename)
-      throws IOException {
+  private MessageAttachmentEntity readAttachment(
+      InputStream stream, String filename, int fileLimitBytes) throws IOException {
     MessageAttachmentEntity attachment = new MessageAttachmentEntity();
     MessageFileUpload fileType = MessageFileUpload.fromFilename(filename);
     byte[] bytes;
     if (fileType != null) {
-      bytes = fileType.read(stream);
+      bytes = fileType.read(stream, fileLimitBytes);
       attachment.setMediaType(fileType.mediaType());
     } else {
       MessageImageProcessor.Image image = normalizeImage(stream);

@@ -673,6 +673,43 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
+  void configuredFileLimitRaisesDraftBudgetAcrossDrafts() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_FILE_UPLOAD_MB)).thenReturn("21");
+    MockHttpServletRequest request = imageRequest();
+    Draft draft = messageAttachmentService.startDraft(request);
+    int allowedBytes = 21_000_000;
+    byte[] oversizedPdf = new byte[allowedBytes + 1];
+    byte[] pdfSignature = "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII);
+    System.arraycopy(pdfSignature, 0, oversizedPdf, 0, pdfSignature.length);
+
+    assertEquals(allowedBytes, messageAttachmentService.uploadLimit());
+    MessageAttachmentService.Rejected oversized =
+        assertThrows(
+            MessageAttachmentService.Rejected.class,
+            () ->
+                messageAttachmentService.upload(
+                    request, draft, new ByteArrayInputStream(oversizedPdf), "reference.pdf"));
+    assertEquals(MessageAttachmentService.Problem.FILE_TOO_LARGE, oversized.problem());
+
+    Attachment file =
+        messageAttachmentService.upload(
+            request,
+            draft,
+            new ByteArrayInputStream(oversizedPdf, 0, allowedBytes),
+            "reference.pdf");
+    assertEquals(allowedBytes, file.byteCount());
+
+    Draft secondDraft = messageAttachmentService.startDraft(request);
+    MessageAttachmentService.Rejected quotaReached =
+        assertThrows(
+            MessageAttachmentService.Rejected.class,
+            () ->
+                messageAttachmentService.upload(
+                    request, secondDraft, new ByteArrayInputStream(new byte[] {'A'}), "extra.txt"));
+    assertEquals(MessageAttachmentService.Problem.QUOTA, quotaReached.problem());
+  }
+
+  @Test
   void sharesCountAndRightsBetweenImagesAndFilesWhileOnlyImagesCanBeEmbedded() throws IOException {
     when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("2");
     MockHttpServletRequest request = imageRequest();

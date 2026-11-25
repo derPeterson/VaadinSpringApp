@@ -938,6 +938,8 @@ class AdminConfigurationGroupTest {
   @CsvSource({
     "de, MESSAGE_IMAGE_UPLOAD_MIB, 8, Bei leerem Feld gilt der Standardwert von 8 MB.",
     "en, MESSAGE_IMAGE_UPLOAD_MIB, 8, An empty field uses the default of 8 MB.",
+    "de, MESSAGE_FILE_UPLOAD_MB, 15, Bei leerem Feld gilt der Standardwert von 15 MB.",
+    "en, MESSAGE_FILE_UPLOAD_MB, 15, An empty field uses the default of 15 MB.",
     "de, AVATAR_IMAGE_UPLOAD_MIB, 6, Bei leerem Feld gilt der Standardwert von 6 MB.",
     "en, AVATAR_IMAGE_UPLOAD_MIB, 6, An empty field uses the default of 6 MB.",
     "de, MESSAGE_IMAGE_MAX_COUNT, 4, Bei leerem Feld gilt der Standardwert von 4.",
@@ -961,6 +963,8 @@ class AdminConfigurationGroupTest {
     Map<?, ?> configInputs = getConfigInputsByEntry();
     IntegerField messageImageSize =
         (IntegerField) configInputs.get(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB);
+    IntegerField messageFileSize =
+        (IntegerField) configInputs.get(ConfigEntry.MESSAGE_FILE_UPLOAD_MB);
     IntegerField avatarImageSize =
         (IntegerField) configInputs.get(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB);
     IntegerField attachmentCount =
@@ -968,17 +972,21 @@ class AdminConfigurationGroupTest {
 
     assertEquals(1, messageImageSize.getMin());
     assertEquals(100, messageImageSize.getMax());
+    assertEquals(1, messageFileSize.getMin());
+    assertEquals(100, messageFileSize.getMax());
     assertEquals(1, avatarImageSize.getMin());
     assertEquals(100, avatarImageSize.getMax());
     assertEquals(0, attachmentCount.getMin());
     assertEquals(Integer.MAX_VALUE, attachmentCount.getMax());
 
     messageImageSize.setValue(100);
+    messageFileSize.setValue(100);
     avatarImageSize.setValue(100);
     attachmentCount.setValue(0);
     ReflectionTestUtils.invokeMethod(configurationSection, "saveConfigValues");
 
     verify(configService).set(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB, "100");
+    verify(configService).set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "100");
     verify(configService).set(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB, "100");
     verify(configService).set(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT, "0");
   }

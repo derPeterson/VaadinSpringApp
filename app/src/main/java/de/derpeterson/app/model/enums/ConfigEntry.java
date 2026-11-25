@@ -40,6 +40,7 @@ public enum ConfigEntry {
   USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS("user.notifications.history.retention.days", 365),
   // Die Bezeichner folgen den Startvorgaben. Uploadgrößen werden in dezimalen MB ausgewertet.
   MESSAGE_IMAGE_UPLOAD_MIB("image.upload.message.mib", 5),
+  MESSAGE_FILE_UPLOAD_MB("file.upload.message.mb", 5),
   MESSAGE_IMAGE_MAX_COUNT("image.upload.message.max.count", 3),
   AVATAR_IMAGE_UPLOAD_MIB("image.upload.avatar.mib", 5),
 

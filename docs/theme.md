@@ -1033,8 +1033,12 @@ Der Ziehgriff steht in Normalgröße zur Verfügung. Das Verkleinern-Symbol aus
 dem Ticketsystem und Escape stellen die normale Größe wieder her.
 Die Gestaltung steht in `cosmos-rich-text.css`.
 
-Die Anhangsablage verwendet das native Upload-Feld mit zentriertem Hinweis und
-Dateiauswahl. Unter der Ablage stehen wartende und laufende Übertragungen.
+Die Anhangsablage verwendet das native Upload-Feld. Wie beim Profilbild ist
+die gesamte gestrichelte Fläche eine Dateiauswahl mit mittigem Upload-Icon,
+Beschriftung und einem Hinweis zu Formaten und den geltenden Größenlimits.
+Das Anhangspanel übernimmt die Rundung der Referenzpanels. Unterhalb des
+Panelkopfs verwendet es dieselbe Hintergrundfarbe wie der übrige Panelinhalt.
+Unter der Ablage stehen wartende und laufende Übertragungen.
 Die Dateiliste zeigt bis zu drei ganze Zeilen und scrollt ab dem vierten
 Anhang. Ihre Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
 Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit

@@ -1832,6 +1832,14 @@ public class MessageTexts {
     return getTranslation("adminView.config.imageUploads.message.help");
   }
 
+  public String getAdminConfigMessageFileLimit() {
+    return getTranslation("adminView.config.imageUploads.file");
+  }
+
+  public String getAdminConfigMessageFileLimitHelp() {
+    return getTranslation("adminView.config.imageUploads.file.help");
+  }
+
   public String getAdminConfigMessageImageCount() {
     return getTranslation("adminView.config.imageUploads.message.count");
   }
@@ -1849,8 +1857,13 @@ public class MessageTexts {
         "adminView.config.imageUploads.image_size_rule", Integer.toString(maximumMegabytes));
   }
 
-  public String getAdminConfigOtherAttachmentSizeRule() {
-    return getTranslation("adminView.config.imageUploads.other_attachment_size_rule");
+  public String getAdminConfigFileSizeRule(int maximumMegabytes) {
+    return getFormattedTranslation(
+        "adminView.config.imageUploads.file_size_rule", maximumMegabytes);
+  }
+
+  public String getAdminConfigAttachmentDraftBudget(int minimumMegabytes) {
+    return getFormattedTranslation("adminView.config.imageUploads.draft_budget", minimumMegabytes);
   }
 
   public String getAdminConfigAvatarImageLimit() {
@@ -4336,6 +4349,20 @@ public class MessageTexts {
     return getTranslation("messageImage.choose");
   }
 
+  public String getMessageFileUploadHint(int limitMegabytes) {
+    return getFormattedTranslation("messageImage.upload.hint", limitMegabytes);
+  }
+
+  public String getMessageFileUploadSizeError(int maximumMegabytes) {
+    return getFormattedTranslation("messageFile.upload.size_error", maximumMegabytes);
+  }
+
+  public String getMessageFileUploadHintWithImageLimit(
+      int imageLimitMegabytes, int fileLimitMegabytes) {
+    return getFormattedTranslation(
+        "messageImage.upload.hint.withImageLimit", imageLimitMegabytes, fileLimitMegabytes);
+  }
+
   public String getMessageFileUploadConnecting() {
     return getTranslation("messageImage.upload.connecting");
   }
@@ -4398,10 +4425,6 @@ public class MessageTexts {
 
   public String getMessageImageAttachmentCount(String countText, String maximumText) {
     return getFormattedTranslation("messageImage.attachmentCount", countText, maximumText);
-  }
-
-  public String getMessageImageDrop() {
-    return getTranslation("messageImage.drop");
   }
 
   public String getMessageImageClipboard() {

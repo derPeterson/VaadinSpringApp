@@ -337,7 +337,8 @@ class AdminViewNavigationTest {
     when(notifications.sent(any(), eq(0), eq(5)))
         .thenReturn(org.springframework.data.domain.Page.empty());
     MessageAttachmentService images = mock(MessageAttachmentService.class);
-    when(images.uploadLimit()).thenReturn(5_000_000);
+    when(images.imageUploadLimit()).thenReturn(5_000_000);
+    when(images.fileUploadLimit()).thenReturn(5_000_000);
     when(images.startDraft(any()))
         .thenReturn(
             new MessageAttachmentService.Draft(

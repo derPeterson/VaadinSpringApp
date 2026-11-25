@@ -17,7 +17,7 @@ import com.vaadin.flow.component.upload.UploadI18N;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.server.streams.UploadHandler;
 import de.derpeterson.app.config.AppConstants;
-import de.derpeterson.app.config.ImageUploadLimits;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.UserEntity;
@@ -234,8 +234,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
   }
 
   String uploadSizeError() {
-    return messageProperties.getAccountAvatarSizeError(
-        uploadLimit / ImageUploadLimits.BYTES_PER_MB);
+    return messageProperties.getAccountAvatarSizeError(uploadLimit / UploadLimits.BYTES_PER_MB);
   }
 
   public void setUploadEnabled(boolean enabled) {
@@ -276,7 +275,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
                     .setIncorrectFileType(messageProperties.getAccountAvatarTypeError())
                     .setTooManyFiles(messageProperties.getAccountAvatarBusy())));
     avatarUploadHintSpan.setText(
-        messageProperties.getAccountAvatarUploadHint(uploadLimit / ImageUploadLimits.BYTES_PER_MB));
+        messageProperties.getAccountAvatarUploadHint(uploadLimit / UploadLimits.BYTES_PER_MB));
     getElement().setAttribute("data-max-upload", Integer.toString(uploadLimit));
     avatarCropHintSpan.setText(messageProperties.getAccountAvatarCropHint());
     avatarZoomLabelSpan.setText(messageProperties.getAccountAvatarZoom());
