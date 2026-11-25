@@ -46,6 +46,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class MessageAttachmentEditor extends VerticalLayout {
   private static final String DRAFT_HEADER = "X-Message-Image-Draft";
   private static final String INLINE_HEADER = "X-Message-Image-Inline";
+  private static final String CLIPBOARD_POSITION_HEADER = "X-Message-Image-Clipboard-Position";
 
   private final transient MessageAttachmentService messageAttachmentService;
   private final transient HttpServletRequest request;
@@ -236,6 +237,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     String placement = event.getRequest().getHeader(INLINE_HEADER);
     boolean fromClipboard = "clipboard".equals(placement);
     boolean insertInline = fromClipboard || "drop".equals(placement);
+    String clipboardPosition =
+        fromClipboard ? event.getRequest().getHeader(CLIPBOARD_POSITION_HEADER) : null;
     HttpServletRequest uploadRequest = (HttpServletRequest) event.getRequest();
     HttpSession session = uploadRequest.getSession(false);
     activeUploads.incrementAndGet();
@@ -250,7 +253,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
               attachmentDetails.setOpened(true);
               reload(session);
               if (insertInline && attachment.isImage()) {
-                insert(attachment);
+                insert(attachment, clipboardPosition);
               }
             }
           });
@@ -464,13 +467,18 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void insert(Attachment attachment) {
+    insert(attachment, null);
+  }
+
+  private void insert(Attachment attachment, String clipboardPosition) {
     String alternative = attachment.description() == null ? "" : attachment.description();
     editor
         .getElement()
         .executeJs(
-            "window.CosmosMessageImages.insert(this, $0, $1)",
+            "window.CosmosMessageImages.insert(this, $0, $1, $2)",
             MessageAttachmentLink.url(attachment.id()),
-            alternative);
+            alternative,
+            clipboardPosition);
   }
 
   private void insertAttachmentLink(MessageAttachmentListItem item) {

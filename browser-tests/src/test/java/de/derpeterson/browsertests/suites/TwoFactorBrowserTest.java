@@ -3224,6 +3224,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     browserPage.locator("#two-factor-help").click();
 
     assertThat(browserPage.locator("#account-support")).containsText(uiTexts.getSupportEmpty());
+    assertThat(browserPage.locator("html")).hasAttribute("lang", uiTexts.language());
     assertReducedSecurityHeader(firstName + " " + lastName, email);
 
     assertThat(browserPage.locator(".cosmos-panel-footer #support-back")).isVisible();
@@ -3237,7 +3238,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     new UserMenu(browserPage).selectLanguage(other.language());
 
     assertThat(RichEditorInput.body(browserPage.locator("#support-reply"))).hasText(draft);
+    assertThat(browserPage.locator("html")).hasAttribute("lang", other.language());
     new UserMenu(browserPage).selectTestLanguage();
+    assertThat(browserPage.locator("html")).hasAttribute("lang", uiTexts.language());
     browserPage.locator("#support-create").click();
 
     assertThat(browserPage.locator("#support-ticket-grid"))

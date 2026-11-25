@@ -13,9 +13,13 @@ const fullscreenSource = readFileSync(fullscreenFilename, 'utf8');
 test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', () => {
   const calls = [];
   const buttons = new Map();
+  const field = {
+    hasAttribute: () => false,
+    $server: { openFormatHelp: (...args) => calls.push(args) }
+  };
   const editorSurface = {
     dataset: { formatHelpTitle: 'Formatierungshilfe', formatHelpKeyboard: 'Tastaturhilfe' },
-    closest: () => ({ $server: { openFormatHelp: (...args) => calls.push(args) } })
+    closest: () => field
   };
   let openKeyboardHelp;
   const addButton = (name, button) => buttons.set(name, button);
@@ -23,6 +27,7 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
     getElement: () => ({ closest: () => editorSurface }),
     ui: { registry: { addButton, addToggleButton: addButton, getAll: () => ({ buttons: {} }) } },
     translate: value => value,
+    on() {},
     addShortcut: (key, _, action) => {
       if (key === 'Alt+0') openKeyboardHelp = action;
     },
@@ -66,11 +71,13 @@ test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
     addButton() {},
     addToggleButton() {}
   };
-  const field = { dataset: {}, closest: () => ({}) };
+  const field = { hasAttribute: () => false };
+  const editorSurface = { dataset: {}, closest: () => field };
   const editor = {
     ui: { registry },
-    getElement: () => ({ closest: () => field }),
+    getElement: () => ({ closest: () => editorSurface }),
     translate: value => value,
+    on() {},
     addShortcut() {},
     queryCommandValue: name => name === 'mceTableCellType' ? cellType : rowType,
     execCommand: (name, _, { type }) => {

@@ -26,11 +26,12 @@ test('Ein eingefügter Markdown-Codeblock behält Sprache, Zeilen und literalen 
   let inserted = false;
   window.cosmosConfigureEditorCode({
     on: (type, handler) => listeners.set(type, handler),
+    serializer: { addAttributeFilter() {} },
     dom: {
       getParent: () => null,
       create: (tag, attributes) => (created = { tag, attributes, outerHTML: '<pre></pre>' })
     },
-    getBody: () => ({}),
+    getBody: () => ({ querySelectorAll: () => [] }),
     selection: { getNode: () => ({}) },
     insertContent: () => { inserted = true; }
   });

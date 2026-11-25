@@ -9,7 +9,7 @@ jedem Test und werden in den Laufbericht übernommen.
 | --- | --- |
 | Anwendungs-JUnit und H2 | Regeln, Null-/Grenzwerte, Transaktionen, Rollback, Parallelität, Schema und Serialisierung |
 | Browser DE und EN | Sichtbare Journeys: Registrierung/Mails, Konto/Avatar, Login/Remember-me, Neustart/Sitzungen, Rollen/Wartung, Administration, Benachrichtigungen und Theme |
-| Cosmos-Editor | `editor-regression` prüft eine formatierte Mitteilung bis zum Empfang, eine Ticketantwort per Touch und die gemeinsame Bedienung beider Schreibansichten mit Ziehen, Vollbild, Feldhilfe und Lösch-X. |
+| Cosmos-Editor | `editor-regression` prüft eine formatierte Mitteilung bis zum Empfang, die Ticketantwort per Touch, Anhänge und die gemeinsame Bedienung beider Schreibansichten. Ein verzögertes Zwischenablagebild muss den ursprünglichen Einfügeort und den aktuellen Schreibcursor behalten. |
 | Helfertests | Suiteauswahl, Worker, Texte, Reporter und Diagnose ohne App-Container |
 | Frontend-Offlinetests | Bildeditor, kompakte Datums-/Zeiteingaben und geschützter PDF-Download ohne Navigation oder Fehlerdatei |
 | Manuelle Sonderprüfungen | Echte Geräte, Bediengefühl, Hilfsmittel, Mailclients und individuelle Designbewertung |

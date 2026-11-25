@@ -13,6 +13,7 @@ import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
 import com.microsoft.playwright.options.FilePayload;
@@ -41,8 +42,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
@@ -97,15 +101,21 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         source.contains("|") && source.contains("Result") && source.contains("Value"), source);
     assertTrue(
         source.contains("[**Reference**](https://example.test/docs \"Editor docs\")"), source);
-    assertTrue(source.contains("```java\nint count = 3;"), source);
+    assertTrue(source.contains("````java\nint count = 3;\n```\n  use(count);"), source);
     assertThat(markdown.locator(".cosmos-markdown-attribute").first()).hasText("class");
     assertThat(
             markdown
                 .locator(".cosmos-markdown-tag")
                 .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^java$"))))
         .isVisible();
-    markdown.fill(source.replace("Value", "Updated value"));
+    markdown.fill(source.replace("Value", "Updated value") + "\n\n````\n```\n````");
     RichEditorInput.selectMode(field, false);
+    body.press("Control+End");
+    body.press("Enter");
+    body.pressSequentially("Code after the literal fence");
+    Locator loadedCodeBlock = body.locator("pre").last();
+    assertThat(loadedCodeBlock).containsText("Code after the literal fence");
+    assertTrue(loadedCodeBlock.textContent().startsWith("```"));
 
     assertMessageContent(body, "Updated value");
     assertThat(compose.send()).isHidden();
@@ -157,20 +167,30 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(body.locator("p em")).hasCount(0);
     RichEditorInput.toolbar(field, "undo").click();
     assertThat(body.locator("p em")).hasText("Keep");
+    RichEditorInput.selectMode(field, true);
+    assertTrue(RichEditorInput.markdownValue(field).contains("*Keep*"));
+    RichEditorInput.selectMode(field, false);
     RichEditorInput.toolbar(field, "redo").click();
     assertThat(body.locator("p em")).hasCount(0);
 
     body.press("Control+End");
     body.press("Enter");
-    body.pressSequentially("```java");
+    body.pressSequentially("````java");
     body.press("Enter");
+    RichEditorInput.toolbar(field, "undo").click();
+    assertThat(body.locator("pre")).hasCount(0);
+    RichEditorInput.toolbar(field, "redo").click();
+    assertThat(body.locator("pre.language-java")).isVisible();
     body.pressSequentially("int count = 3;");
-    body.press("Enter");
-    body.pressSequentially("  use(count);");
     body.press("Enter");
     body.pressSequentially("```");
     body.press("Enter");
-    assertThat(body.locator("pre.language-java")).containsText("use(count);");
+    body.pressSequentially("  use(count);");
+    body.press("Enter");
+    body.pressSequentially("````");
+    body.press("Enter");
+    String codeText = body.locator("pre.language-java").textContent();
+    assertTrue(codeText.contains("\n```\n  use(count);"), codeText);
 
     RichEditorInput.toolbar(field, "table").click();
     RichEditorInput.menuItem(browserPage, "Table", "Tabelle").hover();
@@ -367,6 +387,83 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     }
   }
 
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-06: Verzögertes Zwischenablagebild behält Einfügeort und Schreibcursor")
+  void delayedClipboardImagePreservesItsPositionAndTheCurrentCaret() throws IOException {
+    admin();
+    NotificationComposePage compose = new NotificationComposePage(browserPage);
+    compose.open();
+    Locator editorField = compose.root().locator("#admin-notifications-body");
+    String image = Base64.getEncoder().encodeToString(attachmentImage(0xff715da8).buffer);
+
+    for (boolean markdownMode : List.of(false, true)) {
+      RichEditorInput.selectMode(editorField, true);
+      Locator markdownInput = RichEditorInput.markdown(editorField);
+      markdownInput.fill("First paragraph\n\nInsert image here\n\nKeep writing here");
+      Locator activeInput;
+      if (markdownMode) {
+        activeInput = markdownInput;
+        activeInput.press("Control+Home");
+        activeInput.press("ArrowDown");
+        activeInput.press("ArrowDown");
+      } else {
+        RichEditorInput.selectMode(editorField, false);
+        activeInput = RichEditorInput.body(editorField);
+        activeInput.locator("p").nth(1).click();
+      }
+      activeInput.press("End");
+      pasteImageWhileWritingElsewhere(activeInput, image);
+
+      if (markdownMode) {
+        browserPage.waitForCondition(
+            () -> RichEditorInput.markdownValue(editorField).contains("Insert image here![]("));
+        browserPage.keyboard().type(" again");
+        assertTrue(
+            RichEditorInput.markdownValue(editorField).endsWith("Keep writing here later again"));
+      } else {
+        assertThat(activeInput.locator("p").nth(1).locator("img")).isVisible();
+        browserPage.keyboard().type(" again");
+        assertThat(activeInput.locator("p").last()).hasText("Keep writing here later again");
+      }
+    }
+  }
+
+  private void pasteImageWhileWritingElsewhere(Locator activeInput, String image) {
+    AtomicReference<Route> pendingUpload = new AtomicReference<>();
+    Consumer<Route> holdClipboardUpload =
+        route -> {
+          if ("clipboard".equals(route.request().headers().get("x-message-image-inline"))) {
+            pendingUpload.set(route);
+          } else {
+            route.resume();
+          }
+        };
+    browserPage.route("**/*", holdClipboardUpload);
+    try {
+      activeInput.evaluate(
+          """
+          (input, image) => {
+            const view = input.ownerDocument.defaultView;
+            const bytes = Uint8Array.from(view.atob(image), character => character.charCodeAt(0));
+            const clipboardData = new view.DataTransfer();
+            clipboardData.items.add(new view.File([bytes], 'paste.png', {type: 'image/png'}));
+            input.dispatchEvent(new view.ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData}));
+          }
+          """,
+          image);
+      browserPage.waitForCondition(() -> pendingUpload.get() != null);
+      activeInput.press("Control+End");
+      activeInput.pressSequentially(" later");
+    } finally {
+      Route uploadRoute = pendingUpload.get();
+      if (uploadRoute != null) {
+        uploadRoute.resume();
+      }
+      browserPage.unroute("**/*", holdClipboardUpload);
+    }
+  }
+
   private static FilePayload attachmentImage(int color) throws IOException {
     BufferedImage image = new BufferedImage(640, 320, BufferedImage.TYPE_INT_RGB);
     image.setRGB(0, 0, color);
@@ -403,7 +500,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator link = message.locator("a[href='https://example.test/docs']");
     assertThat(link).hasText("Reference");
     assertThat(link).hasAttribute("title", "Editor docs");
-    assertThat(message.locator("pre.language-java")).containsText("int count = 3;\n  use(count);");
+    assertThat(message.locator("pre.language-java"))
+        .containsText("int count = 3;\n```\n  use(count);");
   }
 
   @Test

@@ -81,6 +81,8 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
     shortcuts, window.navigator.platform.startsWith('Mac')
   );
   const registry = editor.ui.registry;
+  // Der Vaadin-Adapter übernimmt Eingaben und change, aber keine eigenständigen Undo-/Redo-Ereignisse.
+  editor.on('Undo Redo', () => editor.dispatch('change'));
   // Das Tabellen-Plugin wird in der Editorkonfiguration zuerst geladen.
   configureTableMenus(editor);
   if (field.hasAttribute('data-image-attachments')) {

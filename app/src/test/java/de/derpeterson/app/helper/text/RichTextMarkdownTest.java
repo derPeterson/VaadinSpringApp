@@ -278,6 +278,18 @@ class RichTextMarkdownTest {
   }
 
   @Test
+  void orderedListKeepsItsStartingNumberInBothEditorModes() {
+    String markdown = "3. Drittens\n4. Viertens";
+    String html = RichTextMarkdown.fromMarkdown(markdown);
+
+    assertEquals("3", Jsoup.parseBodyFragment(html).select("ol").attr("start"));
+    assertEquals(markdown, RichTextMarkdown.toMarkdown(html));
+    assertEquals(
+        "<ol><li>Eintrag</li></ol>",
+        RichTextContent.parse("<ol start=\"falsch\"><li>Eintrag</li></ol>").html());
+  }
+
+  @Test
   void convertsHeaderTableToMarkdownAndRetainsPipeInsideCell() {
     String markdown =
         """

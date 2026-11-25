@@ -143,12 +143,14 @@ Zusätzliche Bildformate bleiben ein eigener Ausbau.
 ### 7. Offenen Testbedarf gezielt abdecken
 
 **Gezielt geprüft.** Der Editorlauf bestand auf demselben Image mit
-jeweils fünf Fällen auf Deutsch und Englisch. Geprüft wurden Moduswechsel,
+jeweils sechs Fällen auf Deutsch und Englisch. Geprüft wurden Moduswechsel,
 Panelgrenzen, Feldhilfe, Ziehhöhe, harte Markdown-Umbrüche, getrennte
 gleichnamige Bildanhänge und ein Dateidownload aus der Vorschau samt
 Originalname und Inhalt. Die dauerhaften Fälle prüfen auch Zeicheneingabe
 im Alternativtext, Wiederholen, unbegrenzte Anzahl, eine gemischte
-Dateiauswahl und den Linktext einer Dateiversion.
+Dateiauswahl und den Linktext einer Dateiversion. Bei einem absichtlich
+verzögerten Zwischenablagebild bleiben Einfügeort und Schreibcursor in
+beiden Ansichten erhalten.
 Die weiteren automatisierten Varianten stehen im [Testbedarf](../testbedarf.md).
 
 ### 8. Editor und Anhänge explorativ im Browser prüfen

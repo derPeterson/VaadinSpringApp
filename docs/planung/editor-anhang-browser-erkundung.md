@@ -18,9 +18,10 @@ Eingrenzung enthalten. Nicht auswertbare Versuche fließen in die
 123 Abläufe nicht ein.
 
 15 Befunde wurden bestätigt. Zwei davon kamen aus deinen Hinweisen,
-13 fielen in der Erkundung auf. Für 14 Befunde sind die Korrekturen
-im Browser nachgewiesen. Die Sprachkennzeichnung bleibt als eigener
-offener Fehler erfasst. Cursor und Quellflächengröße teilten eine Ursache.
+13 fielen in der Erkundung auf. Für 14 Befunde waren die Korrekturen
+im ersten Nachtest nachgewiesen. Die Sprachkennzeichnung blieb zu diesem
+Zeitpunkt offen. Ihr Nachtest steht in der Fortsetzung. Cursor und
+Quellflächengröße teilten eine Ursache.
 
 ## Beobachtungen während der Erkundung
 
@@ -255,3 +256,193 @@ halten die wichtigsten dieser Verträge nach der Korrektur dauerhaft fest.
 Die Touch-Gesten wurden im Browser emuliert. Die Dateiauswahl und
 Zwischenablageaktionen verwendeten synthetische Dateien. Ein physisches
 Smartphone und dessen Systemdialoge waren nicht Teil dieses Laufs.
+
+## Fortsetzung am Vormittag
+
+Die Fortsetzung begann um **09:32:38 Uhr MEZ** und endete um
+**11:17:05 Uhr MEZ**. Die sechs Browserabschnitte dauerten insgesamt
+**1 Stunde, 11 Minuten und 11 Sekunden**, einschließlich der beobachteten
+Pausen im offenen Editor. Build- und Korrekturzeiten zwischen den Abschnitten
+zählen nicht dazu. 151 von 176 protokollierten Versuchen ergaben
+auswertbare Beobachtungen. Die Zahl umfasst Nachprüfungen und Wiederholungen.
+
+Vier neue Befunde wurden korrigiert und nachgeprüft. Sie betrafen Codeblöcke,
+verzögerte Zwischenablagebilder innerhalb derselben Ansicht, nummerierte
+Listen und Rückgängig/Wiederholen beim Wechsel zu Markdown. Auch die zuvor
+offene Sprachkennzeichnung einer einzelnen Seite ist korrigiert. Zwei
+Befunde bleiben offen. Sie betreffen einen laufenden Upload beim
+Ansichtswechsel und den Sprachwechsel zwischen zwei Tabs derselben Sitzung.
+
+Die erste Browserphase der Fortsetzung lief von **09:32:38 bis 09:44:19 Uhr MEZ**
+mit neu angelegten, isolierten Testkonten. Von 70 protokollierten Versuchen
+ergaben 59 Beobachtungen. Darunter sind Wiederholungen, die einen anderen
+Browserzustand oder den Auslöser geprüft haben.
+
+- Alle sechs Überschriften, Grundformatierungen, Ausrichtungen, Listen,
+  Zitate und Linkziele blieben im Rundweg zwischen „Formatiert“ und Markdown
+  erhalten. Eine Tabelle mit einfacher Kopfzeile wurde als Markdown exportiert.
+  Verbundene Kopfzellen mit Zitat und Link blieben als HTML erhalten.
+- HTML, JavaScript, CSS, PHP, Ruby, Python, Java, C, C# und C++ wurden in
+  der Vorschau eingefärbt. Zwei Blöcke ohne bekannte Sprache blieben
+  einfarbig in Monospace. Die Quelle färbte Überschriften, HTML und Links.
+  Der Java-Inhalt in der Quelle blieb einfarbig.
+- Bei 320 px blieben Fußleiste, Vollbild und Feldhilfe bedienbar. Nach
+  `Alt+0` war Weiterschreiben möglich. Escape führte zum kleineren Feld
+  zurück und behielt den Entwurf.
+- PDF, ZIP und JPEG ließen sich gemeinsam aus Markdown anhängen. Der
+  Zähler ging nach bestätigtem Löschen von drei auf zwei zurück. Die
+  Bildbeschreibung und die Größenwahl erreichten den Posteingang.
+  Der PDF-Download aus der Nachricht hatte den Originaldateinamen und
+  stimmte bytegenau. Im Wiederherstellungsticket blieb ein TXT-Anhang
+  neben farbigem Code und einer Tabelle erhalten.
+- Zwei Befunde wurden reproduziert. Die öffentliche Startseite und
+  die Wiederherstellungshilfe behielten `lang=en` auch mit deutscher
+  Überschrift. Ein mit vier Backticks begonnener Codeblock verlor bei
+  der Eingabe von drei Backticks die Zeichen und beendete den Block.
+  Nachtests am korrigierten Stand laufen.
+
+Die Messung und das Journal liegen unter
+`D:/VaadinSpringApp/browser-runs/editor-erkundung-8e1be0fb/continuation-timing.json`
+und `D:/VaadinSpringApp/browser-runs/editor-erkundung-8e1be0fb/continuation.json`.
+
+Die zweite Browserphase lief von **09:50:42 bis 10:01:24 Uhr MEZ**.
+21 der 22 protokollierten Versuche ergaben auswertbare Beobachtungen.
+
+- Die Seitensprache folgte auf der Startseite und in der eingeschränkten
+  Wiederherstellungshilfe beiden Sprachwechseln und blieb nach Neuladen korrekt.
+  Der 2FA-Browserfall mit Wechsel in beide Richtungen bestand auf Deutsch
+  und Englisch. Der Fehler ist im Fehlerregister geschlossen.
+- Vier öffnende Backticks ließen drei Backticks im Inhalt stehen. Nach
+  Rückgängig und Wiederholen war die gemerkte Länge noch verloren. Die
+  Korrektur wurde auf den Zustand in der Rückgängig-Historie erweitert.
+- Getrennt geprüft wurden das Einfügen und Löschen von Zeilen und Spalten,
+  Zeilen- und Zellüberschriften, eine Fußzeile, Kopieren und Einfügen einer
+  Zeile sowie das Verbinden und erneute Aufteilen einer Zelle nach dem
+  Markdown-Rundweg. Escape schloss Menüs und Linkdialog im Vollbild, und
+  ein zweites Escape kehrte zum normal großen Editor zurück.
+- `Alt+F10` und Tab erreichten die Werkzeuggruppen. Nach Escape ging die
+  Texteingabe am vorherigen Cursor weiter. Strg+B, Strg+I und Strg+U ließen
+  sich kombinieren und anschließend mit „Formatierung entfernen“ lösen.
+  Die Vorschau akzeptierte 4.000 Zeichen. Bei 4.001 war das Feld ungültig
+  und die Sendeaktion blieb geschlossen.
+- Ein 1.200 px breites Bild wurde mit 240, 480 und 832 px dargestellt.
+  Die mittlere Größe blieb im Markdown und in der Vorschau erhalten.
+- Ein verzögerter Upload aus der Zwischenablage offenbarte eine Lücke
+  in beiden Schreibansichten. Wer nach dem Einfügen weiter unten schrieb,
+  fand das Bild in Markdown an der neuen Stelle. „Formatiert“ setzte das
+  Bild an die ursprüngliche Stelle, versetzte aber den aktuellen Cursor
+  zurück. Die Korrektur markiert den Einfügeort pro Upload und hält den
+  aktuellen Schreibcursor. Der Nachtest folgt am nächsten Build.
+
+Nachweise stehen unter `D:/VaadinSpringApp/browser-runs/editor-erkundung-5a5d28df/continuation.json`.
+
+Die dritte Browserphase lief von **10:08:22 bis 10:14:30 Uhr MEZ**.
+12 der 19 protokollierten Versuche ergaben auswertbare Beobachtungen.
+
+- Nach dem verzögerten Upload blieb das Bild in beiden Ansichten am
+  ursprünglichen Ort. Weiterschreiben erfolgte in der neuen Zeile. Bereits
+  ersetzter Auswahltext blieb erhalten. Auch beim Wechsel ins Titelfeld
+  blieb dessen Eingabefokus erhalten. Der neue gezielte Browserfall bestand
+  auf Deutsch und Englisch.
+- Nach Rückgängig und Wiederholen blieben die kürzeren Backticks und die
+  Einrückung im Code. Im aus Markdown geladenen Block konnte eine letzte
+  Zeile mit wörtlichen Backticks beim nächsten Enter noch verschwinden.
+  Die Korrektur berücksichtigt die Zeile am Cursor und die im geladenen
+  Code vorhandenen Backticks.
+- Zwei Bilddateien erreichten per Drag-and-drop den Text in derselben
+  Reihenfolge. Ein PDF landete in der Anhangsliste. Zwei nacheinander
+  eingefügte Zwischenablagebilder am selben Punkt behielten ihre Reihenfolge
+  in Markdown. Im formatierten Editor war sie nach der Cursor-Korrektur
+  vertauscht. Die verbliebene Einfügeposition wird dort jetzt nach dem
+  ersten Bild fortgeschrieben. Der Nachtest folgt.
+- Im installierten Chrome und Edge blieb die lange Markdown-Quelle bei
+  320 px bis zur letzten Zeile scrollbar. Die Fußleiste blieb frei.
+
+Nachweise stehen unter `D:/VaadinSpringApp/browser-runs/editor-erkundung-86793928/continuation.json`.
+
+Die vierte Browserphase lief von **10:20:43 bis 10:35:21 Uhr MEZ**.
+28 der 30 protokollierten Versuche ergaben auswertbare Beobachtungen.
+Der nach den Upload- und Codekorrekturen gebaute Stand bestand den
+Editorlauf mit **6 von 6 Fällen auf Deutsch und
+6 von 6 auf Englisch**. Beide Läufe verwendeten dasselbe Image
+`sha256:cdb6e6b794433af084b17b0db5f90fa1204caf43beca4ef812a18253bfe6fe96`.
+Der lokale Produktionsbuild mit 73 gezielten JUnit-Prüfungen, alle 39
+Frontend-Offlinetests und die 51 Prüfungen der Browserauswahl waren grün.
+
+- Beim ersten Enter nach dem Wechsel aus Markdown blieb eine letzte Zeile
+  mit wörtlichen Backticks erhalten. Nach Rückgängig und Wiederholen
+  blieben sowohl kürzere Backticks als auch die Einrückung im Codeblock.
+- Zwei wartende Zwischenablagebilder erschienen in beiden Ansichten in
+  Eingabereihenfolge. Nach einem simulierten Transferabbruch blieb der
+  Text erhalten und der nächste Versuch legte genau einen Anhang an.
+- In zwei Tabs derselben Testsitzung blieb das Bild dem einen Entwurf
+  und das PDF dem anderen zugeordnet. Eine Tabelle mit 20 Spalten
+  ließ sich in einer 320 px breiten Vorschau innerhalb des Panels scrollen.
+  Im mobilen Ticket blieben Zitat, Link, Unterstreichung, Ausrichtung
+  und gefärbter Python-Code gemeinsam erhalten. Die Browserauswahl
+  bewahrte Einrückung, Sonderzeichen und die innere Leerzeile.
+- Nach 10 Minuten und 28 Sekunden ohne Eingaben im ersten Tab blieb
+  sein Entwurf mit einem Bild erhalten. Der zweite Tab hatte weiterhin
+  zwei Dateien. Ein zusätzlicher Sprachwechsel in derselben Sitzung
+  ließ allerdings die neue Vorschau im ersten Tab `Attachments · 1`
+  anzeigen, während Überschrift und `lang` deutsch blieben. In zwei
+  frisch geöffneten Tabs war derselbe Effekt reproduzierbar. Der Entwurf
+  selbst blieb erhalten. Der Befund ist offen.
+- **Offen:** Beim Ansichtswechsel während eines wartenden Bild-Uploads
+  erscheint das Bild einmalig am neuen Schreibcursor. Beide Richtungen
+  sind reproduziert und im Fehlerregister erfasst. Während die
+  Schreibansicht gleich bleibt, sind Einfügeort und Schreibcursor abgesichert.
+- Beim Variieren der Standardformatierungen blieb eine verschachtelte
+  Hervorhebung ebenso erhalten wie ein Link mit eigenen Klammern und
+  Titel. Die Umwandlung einer nummerierten Liste mit Startwert drei
+  setzte die sichtbare Nummerierung dagegen wieder auf eins. Die
+  Korrektur dieser Umwandlung wird gezielt geprüft.
+
+Das Journal liegt unter `D:/VaadinSpringApp/browser-runs/editor-erkundung-ee8da512/continuation.json`.
+
+Die fünfte Browserphase lief von **10:43:09 bis 10:48:35 Uhr MEZ**.
+24 der 25 protokollierten Versuche ergaben auswertbare Beobachtungen.
+
+- Die korrigierte Nummerierung begann in Markdown, im formatierten Editor
+  und in der Vorschau bei drei. Null und eine Unterliste ab sieben blieben
+  im Rundweg erhalten. Ungültige Startwerte fielen auf eins zurück. Der
+  Produktionsbuild mit 74 gezielten JUnit-Prüfungen bestand. Der Editorlauf
+  bestand auf diesem Stand mit je sechs Fällen auf Deutsch und Englisch.
+- Rückgängig nach einem eingefügten Bild entfernte nur die Platzierung.
+  Der Anhangszähler blieb bei eins. Wiederholen setzte dasselbe Bild zurück.
+  Nach bestätigtem Löschen des Anhangs verschwanden beide Platzierungen.
+  Rückgängig holte den entfernten Dateiverweis nicht zurück.
+- Ein offener Wiederherstellungsentwurf blieb nach 4 Minuten und
+  22 Sekunden ohne Eingaben unverändert im Vollbild. Der gespeicherte
+  Beitrag enthielt weiterhin das PDF, die Liste ab drei und gefärbten Code.
+- Ein erneutes Rückgängig im formatierten Editor stellte Fett und Kursiv
+  sichtbar wieder her. In der Markdown-Quelle fehlten sie trotzdem. Bei
+  der nächsten Texteingabe gingen beide Markierungen tatsächlich verloren.
+  Mit der im Testbrowser ergänzten Weitergabe des Undo-/Redo-Signals
+  blieben Quelltext, anschließende Eingabe und Wiederholen konsistent.
+  Der folgende Build übernahm die Änderung. Sein Nachtest steht unten.
+
+Das Journal liegt unter `D:/VaadinSpringApp/browser-runs/editor-erkundung-f0bf0a67/continuation.json`.
+
+Die sechste Browserphase lief von **10:54:31 bis 11:17:05 Uhr MEZ**.
+7 der 10 protokollierten Versuche ergaben auswertbare Beobachtungen. Der Nachtest
+am zuletzt gebauten Stand bestätigte Fett und Kursiv im Markdown nach
+Rückgängig. Anschließendes Weiterschreiben behielt beide Markierungen.
+Wiederholen brachte die erneut gesetzte Formatierung ebenfalls in die
+Quelle. Das Vollbild und der Rückfokus aus der Tastaturhilfe funktionierten
+auch mit geänderter Quelle.
+
+Der eingeschränkt angemeldete Wiederherstellungsentwurf blieb mindestens
+20 Minuten ohne Eingaben im Vollbild geöffnet. Danach ließ er sich ergänzen
+und speichern. Im Ticket blieben der farbige Python-Code, die Liste ab drei
+und das PDF erhalten. Der Download hatte denselben Namen und Inhalt wie
+die ursprüngliche Testdatei.
+
+Der Editorlauf bestand mit **6 von 6 Fällen auf Deutsch und 6 von 6 auf
+Englisch** auf demselben Image
+`sha256:b71b8ec06d25f703fdf3446d51291e6ec15fb061786c758678078cb264382970`.
+Der Produktionsbuild mit 74 gezielten JUnit-Tests sowie Spotless und
+Checkstyle waren erfolgreich. 39 Frontend-Offlinetests und 51 Prüfungen
+der Browserauswahl bestanden ebenfalls.
+
+Das Journal liegt unter `D:/VaadinSpringApp/browser-runs/editor-erkundung-dc401dd6/continuation.json`.

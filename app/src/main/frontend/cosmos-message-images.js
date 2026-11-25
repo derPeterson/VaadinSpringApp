@@ -18,6 +18,25 @@ function startUploadSelection(upload) {
   upload.dispatchEvent(new CustomEvent('cosmos-upload-selection'));
 }
 
+function rememberClipboardInsertion(field, state) {
+  const id = String(state.nextClipboardId ?? 0);
+  state.nextClipboardId = Number(id) + 1;
+  const markdown = field.querySelector('.cosmos-rich-editor-control')?.dataset.editorMode === 'markdown';
+  const source = markdown ? field.querySelector('cosmos-markdown-source') : null;
+  const editor = markdown ? null : state.editor;
+  const range = editor?.selection.getRng().cloneRange();
+  source?.rememberClipboardPosition(id);
+  state.clipboardInsertions ??= new Map();
+  state.clipboardInsertions.set(id, { source, editor, range, selectedText: range?.toString() });
+  return id;
+}
+
+function takeClipboardInsertion(state, id) {
+  const insertion = state.clipboardInsertions?.get(id);
+  state.clipboardInsertions?.delete(id);
+  return insertion;
+}
+
 function pasteImage(field, event) {
   const state = stateFor(field);
   const file = Array.from(event.clipboardData?.files ?? []).find(isRasterImage);
@@ -27,7 +46,7 @@ function pasteImage(field, event) {
   if (state.editor?.hasFocus()) state.bookmark = state.editor.selection.getBookmark(2, true);
   const filename = file.type === 'image/png' ? 'clipboard.png' : 'clipboard.jpg';
   const uploadFile = file.name ? file : new File([file], filename, { type: file.type });
-  inlineUploads.set(uploadFile, 'clipboard');
+  inlineUploads.set(uploadFile, { kind: 'clipboard', clipboardId: rememberClipboardInsertion(field, state) });
   startUploadSelection(state.upload);
   state.upload.uploadFiles(uploadFile);
 }
@@ -54,7 +73,7 @@ function dropImageFiles(field, event) {
     state.editor.selection.setRng(range);
   }
   state.bookmark = state.editor.selection.getBookmark(2, true);
-  for (const file of files) inlineUploads.set(file, 'drop');
+  for (const file of files) inlineUploads.set(file, { kind: 'drop' });
   startUploadSelection(state.upload);
   state.upload.uploadFiles(files);
 }
@@ -77,9 +96,20 @@ function connect(field, upload) {
   upload.addEventListener('upload-request', event => {
     const placement = inlineUploads.get(event.detail.file);
     if (placement) {
-      event.detail.xhr.setRequestHeader('X-Message-Image-Inline', placement);
+      event.detail.xhr.setRequestHeader('X-Message-Image-Inline', placement.kind);
+      if (placement.clipboardId !== undefined) {
+        event.detail.xhr.setRequestHeader('X-Message-Image-Clipboard-Position', placement.clipboardId);
+      }
     }
   });
+  for (const eventName of ['file-reject', 'file-remove', 'upload-abort', 'upload-error']) {
+    upload.addEventListener(eventName, event => {
+      const id = inlineUploads.get(event.detail.file)?.clipboardId;
+      if (id !== undefined) {
+        takeClipboardInsertion(state, id)?.source?.forgetClipboardPosition(id);
+      }
+    });
+  }
 }
 
 function choose(field) {
@@ -194,16 +224,25 @@ function configureImageToolbar(editor, texts) {
   });
 }
 
-function insertAtCursor(field, markdown, htmlForEditor) {
+function insertAtCursor(field, markdown, htmlForEditor, clipboardId) {
+  const state = stateFor(field);
+  const clipboard = takeClipboardInsertion(state, clipboardId);
   const editorControl = field.querySelector('.cosmos-rich-editor-control');
   if (editorControl?.dataset.editorMode === 'markdown') {
     const source = field.querySelector('cosmos-markdown-source');
-    source?.insertText(markdown);
+    source?.insertText(markdown, clipboard?.source === source ? clipboardId : undefined);
     return;
   }
-  const state = stateFor(field);
+  clipboard?.source?.forgetClipboardPosition(clipboardId);
   const { editor, bookmark } = state;
   if (!editor) return;
+  const originalRange = clipboard?.editor === editor ? clipboard.range : null;
+  if (originalRange && editor.getBody().contains(originalRange.commonAncestorContainer)) {
+    if (originalRange.toString() !== clipboard.selectedText) originalRange.collapse(true);
+    insertClipboardAtRange(editor, originalRange, htmlForEditor(editor), state.clipboardInsertions);
+    state.bookmark = editor.selection.getBookmark(2, true);
+    return;
+  }
   editor.focus();
   if (bookmark) editor.selection.moveToBookmark(bookmark);
   editor.insertContent(htmlForEditor(editor));
@@ -211,14 +250,42 @@ function insertAtCursor(field, markdown, htmlForEditor) {
   editor.dispatch('change');
 }
 
+function sameSelection(first, second) {
+  return first.startContainer === second.startContainer && first.startOffset === second.startOffset
+    && first.endContainer === second.endContainer && first.endOffset === second.endOffset;
+}
+
+function insertClipboardAtRange(editor, originalRange, html, pendingInsertions) {
+  const activeRange = editor.selection.getRng().cloneRange();
+  const activeElement = document.activeElement;
+  const caretMoved = !sameSelection(activeRange, originalRange);
+  const samePosition = [...pendingInsertions.values()].filter(insertion =>
+    insertion.editor === editor && insertion.range && sameSelection(insertion.range, originalRange)
+  );
+  editor.focus();
+  editor.selection.setRng(originalRange);
+  editor.insertContent(html);
+  for (const insertion of samePosition) {
+    insertion.range = editor.selection.getRng().cloneRange();
+    insertion.selectedText = '';
+  }
+  if (caretMoved && editor.getBody().contains(activeRange.commonAncestorContainer)) {
+    editor.selection.setRng(activeRange);
+  }
+  if (activeElement !== editor.iframeElement && activeElement !== document.body) {
+    activeElement?.focus({ preventScroll: true });
+  }
+  editor.dispatch('change');
+}
+
 function markdownLabel(label) {
   return label.replace(/[\\[\]]/g, '\\$&');
 }
 
-function insert(field, src, alternative) {
+function insert(field, src, alternative, clipboardId) {
   if (!imagePath.test(src)) return;
   insertAtCursor(field, '![' + markdownLabel(alternative) + '](' + src + ')',
-    editor => editor.dom.createHTML('img', { src, alt: alternative }));
+    editor => editor.dom.createHTML('img', { src, alt: alternative }), clipboardId);
 }
 
 function insertLink(field, reference, label) {

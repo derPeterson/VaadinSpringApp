@@ -25,6 +25,7 @@ public final class RichTextContent {
   static final String LINK_TITLE = "title";
   static final String ALIGNMENT_CLASS_PREFIX = "cosmos-rich-align-";
   static final Set<String> ALIGNMENT_DIRECTIONS = Set.of("left", "center", "right");
+  private static final String ORDERED_LIST_START = "start";
   private static final String COLUMN_SPAN = "colspan";
   private static final String ROW_SPAN = "rowspan";
   private static final String IMAGE_SIZE_ATTRIBUTE = "data-size";
@@ -87,6 +88,7 @@ public final class RichTextContent {
           .addAttributes(":all", "class")
           .addAttributes("a", "href", LINK_TITLE)
           .addAttributes("img", "src", "alt", IMAGE_SIZE_ATTRIBUTE)
+          .addAttributes("ol", ORDERED_LIST_START)
           .addAttributes("th", COLUMN_SPAN, ROW_SPAN)
           .addAttributes("td", COLUMN_SPAN, ROW_SPAN)
           .addProtocols("a", "href", "https", "http", "mailto", "#")
@@ -121,6 +123,9 @@ public final class RichTextContent {
     for (Element codeBlock : cleaned.body().select("pre")) {
       String codeText = codeBlock.wholeText();
       codeBlock.empty().appendElement("code").text(codeText);
+    }
+    for (Element orderedList : cleaned.body().select("ol[start]")) {
+      normalizeOrderedListStart(orderedList);
     }
     for (Element cell :
         cleaned.body().select("th[colspan], th[rowspan], td[colspan], td[rowspan]")) {
@@ -331,6 +336,20 @@ public final class RichTextContent {
     String value = cell.attr(attribute);
     if (!value.matches("[1-9]\\d?") || Integer.parseInt(value) > 20) {
       cell.removeAttr(attribute);
+    }
+  }
+
+  private static void normalizeOrderedListStart(Element orderedList) {
+    int startNumber;
+    try {
+      startNumber = Integer.parseInt(orderedList.attr(ORDERED_LIST_START).strip());
+    } catch (NumberFormatException _) {
+      startNumber = 1;
+    }
+    if (startNumber == 1) {
+      orderedList.removeAttr(ORDERED_LIST_START);
+    } else {
+      orderedList.attr(ORDERED_LIST_START, Integer.toString(startNumber));
     }
   }
 }
