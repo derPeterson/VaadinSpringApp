@@ -9,11 +9,13 @@ import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
+import com.microsoft.playwright.options.FilePayload;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
@@ -33,10 +35,14 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -180,6 +186,108 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     RichEditorInput.menuItem(browserPage, "Row", "Zeile").hover();
     RichEditorInput.menuItem(browserPage, "Row header", "Zeilenkopf").click();
     assertThat(body.locator("thead th")).hasText(new String[] {"Key", "Result"});
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName(
+      "EDITOR-04: Gleichnamige Bildanhänge lassen sich getrennt einfügen und herunterladen")
+  void multipleImageAttachmentsRemainDistinctInTheEditorAndPreview() throws IOException {
+    admin();
+    NotificationComposePage compose = new NotificationComposePage(browserPage);
+    compose.open();
+    compose.select(BrowserTestAccounts.SUPERADMIN_EMAIL);
+    compose.title().fill("Attachment example");
+    Locator editorField = compose.root().locator("#admin-notifications-body");
+    Locator editorBody = RichEditorInput.body(editorField);
+    editorBody.fill("See the attachments.");
+    editorBody.press("End");
+
+    Locator uploadButton = RichEditorInput.toolbar(editorField, "cosmosattachimage");
+    browserPage
+        .waitForFileChooser(uploadButton::click)
+        .setFiles(new FilePayload[] {attachmentImage(0xDC4022), attachmentImage(0x2240DC)});
+
+    Locator attachmentList = compose.root().locator(".cosmos-message-attachment-list");
+    Locator firstRow = attachmentRow(attachmentList, "capture.png");
+    Locator secondRow = attachmentRow(attachmentList, "capture (2).png");
+    assertThat(firstRow).isVisible();
+    assertThat(secondRow).isVisible();
+    assertThat(compose.root().locator(".cosmos-message-attachments-summary"))
+        .containsText(uiTexts.getMessageImageAttachmentCount("2", "3"));
+
+    imageAttachmentAction(secondRow, uiTexts.getMessageImageEdit()).click();
+    Locator descriptionDialog =
+        browserPage.locator(".cosmos-message-image-description-dialog[opened]");
+    Locator descriptionField =
+        descriptionDialog.getByRole(
+            AriaRole.TEXTBOX,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageDescription()));
+    descriptionField.pressSequentially("Second screenshot");
+    assertThat(descriptionField).hasValue("Second screenshot");
+    descriptionDialog
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getAccountSettingsSave()))
+        .click();
+    assertThat(descriptionDialog).isHidden();
+
+    Download downloadedImage =
+        browserPage.waitForDownload(
+            () -> imageAttachmentAction(firstRow, uiTexts.getMessageImageDownload()).click());
+    assertEquals("capture.png", downloadedImage.suggestedFilename());
+
+    secondRow
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageInsert()).setExact(true))
+        .click();
+    Locator insertedImage = editorBody.locator("img[alt='Second screenshot']");
+    assertThat(insertedImage).isVisible();
+    RichEditorInput.selectMode(editorField, true);
+    assertTrue(RichEditorInput.markdownValue(editorField).contains("![Second screenshot]("));
+    RichEditorInput.selectMode(editorField, false);
+    assertThat(insertedImage).isVisible();
+
+    compose.review().click();
+    Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
+    assertThat(preview.locator(".cosmos-formatted-text img[alt='Second screenshot']")).isVisible();
+    assertThat(
+            preview.getByText(
+                uiTexts.getMessageImageAttachments() + " · 2",
+                new Locator.GetByTextOptions().setExact(true)))
+        .isVisible();
+  }
+
+  private static FilePayload attachmentImage(int color) throws IOException {
+    BufferedImage image = new BufferedImage(640, 320, BufferedImage.TYPE_INT_RGB);
+    image.setRGB(0, 0, color);
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", bytes);
+    return new FilePayload("capture.png", "image/png", bytes.toByteArray());
+  }
+
+  private static Locator attachmentRow(Locator attachmentList, String filename) {
+    return attachmentList
+        .locator(".cosmos-message-attachment-row")
+        .filter(
+            new Locator.FilterOptions()
+                .setHas(
+                    attachmentList
+                        .page()
+                        .getByText(filename, new Page.GetByTextOptions().setExact(true))));
+  }
+
+  private Locator imageAttachmentAction(Locator row, String actionLabel) {
+    row.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(
+                    Pattern.compile(
+                        "^" + Pattern.quote(uiTexts.getNotificationsMoreActions()) + " · ")))
+        .click();
+    return browserPage.getByRole(
+        AriaRole.BUTTON, new Page.GetByRoleOptions().setName(actionLabel).setExact(true));
   }
 
   private void assertMessageContent(Locator message, String value) {

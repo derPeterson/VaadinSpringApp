@@ -100,45 +100,40 @@ vereinbarten Cosmos-Vorlagen.
 
 ### 3. Darstellungsgröße eingefügter Bilder
 
-**Offen.** Im Text lässt sich die Darstellungsgröße derzeit nicht einstellen.
-Eine Größenwahl je Platzierung vorsehen und beim Wechsel zwischen „Formatiert“
-und „Markdown“ sowie beim Senden erhalten. Das Seitenverhältnis und die
-Darstellung innerhalb der verfügbaren Breite beibehalten. Ein Klick auf das Bild
-öffnet weiterhin die Großansicht des gespeicherten Bildes.
-
-**Vorschlag.** Zunächst die Größen „Klein“, „Mittel“ und „Groß“ zur Auswahl
-stellen. Standardgröße und Bedienung gemeinsam festlegen.
+**Umgesetzt, Browsersichtung ausstehend.** Die Werkzeugleiste am ausgewählten
+Bild bietet „Klein“, „Mittel“ und „Groß“ je Platzierung. „Groß“ entspricht
+der bisherigen Darstellung. Das Seitenverhältnis und die Größenwahl bleiben
+beim Wechsel zwischen „Formatiert“ und „Markdown“ und beim Senden erhalten.
+Ein Klick in der Nachrichtenanzeige öffnet die Großansicht des gespeicherten Bildes.
 
 ### 4. Anhänge in Benachrichtigungen und Tickets
 
-**Offen.** Bilder ohne Platzierung im Text erscheinen bereits als anklickbare
-Miniaturen unter der Nachricht. In Vorschau, Postfach, Versandhistorie und
-Ticketverlauf gemeinsam sichten, wie Anhänge angezeigt werden sollen.
-Für Benachrichtigungen einen ausklappbaren Bereich „Anhänge“ unter dem Beitrag
-prüfen. Dabei entscheiden, ob dort auch bereits eingebettete Bilder erscheinen.
+**Umgesetzt, gemeinsame Sichtung offen.** In Vorschau, Postfach, Versandhistorie
+und Ticketverlauf führt der aufklappbare Bereich „Anhänge“ die Bilder des Beitrags
+auf, einschließlich der im Text platzierten Bilder. Die Liste bietet
+Großansicht und Download. Beiträge mit ausschließlich einem Anhang zeigen die
+Liste zunächst aufgeklappt.
 
 ### 5. Interne Bildverweise im Text
 
-**Offen.** Einem Text wie „Siehe Anhang“ soll ein Bild aus den Anhängen des
-jeweiligen Beitrags zugeordnet werden können. Beim Öffnen des Verweises
-denselben Bilddialog wie bei eingebetteten Bildern und Miniaturen aufrufen.
-Die bestehenden Zugriffsrechte auf Anhänge gelten auch für Bildverweise.
-
-**Vorschlag.** In der Anhangsliste neben dem Einfügen als Bild eine Aktion
-„Als Link einfügen“ anbieten. Der Linktext soll frei wählbar sein.
+**Umgesetzt, Browserprüfung ausstehend.** „Als Link einfügen“ im Aktionenmenü
+verknüpft einen frei wählbaren Text wie „Siehe Anhang“ mit dem ausgewählten
+Bild des Beitrags. Der Link öffnet denselben Bilddialog wie die Miniatur.
+Server und Nachrichtenanzeige prüfen die Zuordnung zum jeweiligen Beitrag.
+JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 ### 6. Weitere Dateitypen als Anhänge
 
-**Offen.** Die Anhangsliste später für mehrere Dateien pro Mitteilung oder
-Ticketbeitrag öffnen. PDF, ZIP und Textdateien sind die ersten Kandidaten.
+**Freigegeben.** Die Anhangsliste für PDF, ZIP und Textdateien öffnen.
+Für diese Dateien gilt ein Größenlimit von 5 MiB pro Datei. Die einstellbare
+Anzahl gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.
 Dateiauswahl und Drag-and-drop in der Anhangsliste sollen auch für diese
 Dateitypen funktionieren. Bilder bleiben die einzigen Anhänge, die direkt
 in den formatierten Text gezogen und dort angezeigt werden können.
 Für die übrigen Dateien soll ein Textlink auf den Anhang des jeweiligen
 Beitrags verweisen und den Download öffnen. Die Leserechte der Mitteilung
-oder Ticketnachricht gelten auch beim Download. Erlaubte Dateitypen,
-Größenlimits und zusätzliche Bildformate bleiben für die spätere Umsetzung
-zu klären.
+oder Ticketnachricht gelten auch beim Download. Zusätzliche Bildformate
+bleiben ein eigener Ausbau.
 
 ### 7. Offenen Testbedarf gezielt abdecken
 
@@ -365,7 +360,7 @@ Die Folgearbeiten laufen auf `feature/editor-und-cosmos-folgearbeiten`.
 2. Darstellungsgröße und interne Bildverweise ergänzen. Die Anhangsanzeige
    in Vorschau, Postfach, Versandhistorie und Ticketverlauf abstimmen.
    Grober Aufwand **weitere ein bis zwei Arbeitstage**.
-3. Weitere Dateitypen nach Klärung der zulässigen Formate und Limits als
+3. PDF, ZIP und Textdateien mit dem bestätigten Größen- und Mengenlimit als
    eigenes Paket ergänzen. Grober Aufwand **weitere zwei bis drei Arbeitstage**.
 4. Den offenen Testbedarf gezielt abdecken. Danach zwei Stunden für die
    Browsererkundung aus Punkt 8 einplanen und die Ergebnisse auswerten.

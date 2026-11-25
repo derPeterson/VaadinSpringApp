@@ -4382,6 +4382,30 @@ public class MessageTexts {
     return getTranslation("messageImage.descriptionHint");
   }
 
+  public String getMessageImageSizeSmall() {
+    return getTranslation("messageImage.sizeSmall");
+  }
+
+  public String getMessageImageSizeMedium() {
+    return getTranslation("messageImage.sizeMedium");
+  }
+
+  public String getMessageImageSizeLarge() {
+    return getTranslation("messageImage.sizeLarge");
+  }
+
+  public String getMessageImageInsertLink() {
+    return getTranslation("messageImage.insertLink");
+  }
+
+  public String getMessageImageLinkText() {
+    return getTranslation("messageImage.linkText");
+  }
+
+  public String getMessageImageLinkPlaceholder() {
+    return getTranslation("messageImage.linkPlaceholder");
+  }
+
   public String getNotificationsPreview() {
     return getTranslation("notifications.preview");
   }

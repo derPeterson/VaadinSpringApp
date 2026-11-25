@@ -164,6 +164,7 @@ class BrowserExecutionPlanTest {
               Set.of(
                   "formattedNotificationSurvivesMarkdownReviewAndDelivery",
                   "mobileRecoveryReplyRetainsItsFormattingAndTicketLink",
+                  "multipleImageAttachmentsRemainDistinctInTheEditorAndPreview",
                   "modesShareHeightFullscreenBoundsAndClearAction");
           case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
           case "avatar-group" -> Set.of("recipientAvatarGroupOpensSearchablePreviewWithoutSending");
@@ -310,7 +311,7 @@ class BrowserExecutionPlanTest {
       testCaseCount +=
           valueSource == null ? 1 : valueSource.ints().length + valueSource.booleans().length;
     }
-    assertEquals(7, testCaseCount);
+    assertEquals(8, testCaseCount);
     assertTrue(BrowserSuites.select("all").contains(NotificationInboxBrowserTest.class));
     assertEquals(2, BrowserSuites.select("notifications").size());
     assertFalse(BrowserExecutionPlan.classes("fast").contains(NotificationInboxBrowserTest.class));

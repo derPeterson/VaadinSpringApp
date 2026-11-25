@@ -33,6 +33,44 @@ class RichTextContentTest {
   }
 
   @Test
+  void imageSizeSurvivesTheMarkdownRoundTripAndUnrecognizedSizesAreDiscarded() {
+    UUID imageId = UUID.randomUUID();
+    String html =
+        ("<p><img src=\"%s\" alt=\"Screenshot\" data-size=\"small\">"
+                + "<img src=\"%s\" alt=\"Screenshot\" data-size=\"500px\"></p>")
+            .formatted(MessageImageLink.url(imageId), MessageImageLink.url(imageId));
+    RichTextContent approvedContent = RichTextContent.parse(html);
+    String markdown = RichTextMarkdown.toMarkdown(approvedContent.html());
+
+    assertTrue(approvedContent.html().contains("data-size=\"small\""));
+    assertFalse(approvedContent.html().contains("500px"));
+    assertTrue(
+        RichTextMarkdown.hasSameEditorContent(
+            approvedContent.html(), RichTextMarkdown.fromMarkdown(markdown)));
+    assertTrue(
+        RichTextContent.changeImage(approvedContent.html(), imageId, "New alt text")
+            .contains("data-size=\"small\""));
+  }
+
+  @Test
+  void attachmentLinkKeepsItsIdentityAndIsOnlyActiveInTheMatchingMessage() {
+    UUID imageId = UUID.randomUUID();
+    String reference = MessageImageLink.reference(imageId);
+    String markdown = "[See attachment](" + reference + ")";
+    RichTextContent content = RichTextContent.parse(RichTextMarkdown.fromMarkdown(markdown));
+    String displayHtml = content.htmlForDisplay(_ -> null, imageId::equals);
+
+    assertEquals(Set.of(imageId), content.imageIds());
+    assertEquals(markdown, RichTextMarkdown.toMarkdown(content.html()));
+    assertTrue(displayHtml.contains("href=\"" + MessageImageLink.url(imageId) + "\""));
+    assertTrue(displayHtml.contains("data-message-image-link"));
+    assertEquals("<p>See attachment</p>", content.htmlForDisplay(_ -> null).strip());
+    assertEquals(
+        "<p>See attachment</p>",
+        RichTextContent.changeImage(content.html(), imageId, null).strip());
+  }
+
+  @Test
   void keepsSupportedStructureAndCountsTheVisibleText() {
     RichTextContent message =
         RichTextContent.parse(

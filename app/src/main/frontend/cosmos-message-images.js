@@ -1,5 +1,6 @@
 // Nur kanonische interne Bildpfade werden von HugeRTE als Bild geladen.
 const imagePath = /^\/editor-bilder\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+const attachmentReference = /^#attachment-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const fields = new WeakMap();
 const inlineUploads = new WeakSet();
 
@@ -100,24 +101,96 @@ function configureEditor(editor) {
   editor.on('PastePreProcess', removeForeignPastedImages);
 }
 
-function insert(field, src, alternative) {
-  if (!imagePath.test(src)) return;
+function configureImageToolbar(editor, texts) {
+  const isMessageImage = element =>
+    element?.nodeName === 'IMG' && imagePath.test(element.getAttribute('src') ?? '');
+  const buttonNames = [];
+  for (const [size, label] of [
+    ['small', texts.imageSizeSmall],
+    ['medium', texts.imageSizeMedium],
+    ['large', texts.imageSizeLarge]
+  ]) {
+    const buttonName = 'cosmosimagesize' + size;
+    buttonNames.push(buttonName);
+    editor.ui.registry.addToggleButton(buttonName, {
+      text: label,
+      onAction: () => {
+        const image = editor.selection.getNode();
+        if (!isMessageImage(image)) return;
+        editor.undoManager.transact(() => {
+          if (size === 'large') {
+            image.removeAttribute('data-size');
+          } else {
+            image.dataset.size = size;
+          }
+        });
+        editor.nodeChanged();
+        editor.dispatch('change');
+      },
+      onSetup: api => {
+        const update = () => {
+          const image = editor.selection.getNode();
+          api.setActive(isMessageImage(image) && (image.dataset.size || 'large') === size);
+        };
+        editor.on('NodeChange', update);
+        update();
+        return () => editor.off('NodeChange', update);
+      }
+    });
+  }
+  editor.ui.registry.addContextToolbar('cosmosimagesizes', {
+    predicate: isMessageImage,
+    position: 'node',
+    scope: 'node',
+    items: buttonNames.join(' ')
+  });
+}
+
+function insertAtCursor(field, markdown, htmlForEditor) {
   const editorControl = field.querySelector('.cosmos-rich-editor-control');
   if (editorControl?.dataset.editorMode === 'markdown') {
     const source = field.querySelector('cosmos-markdown-source');
-    const escaped = alternative.replace(/[\\[\]]/g, '\\$&');
-    source?.insertText('![' + escaped + '](' + src + ')');
+    source?.insertText(markdown);
     return;
   }
   const { editor, bookmark } = stateFor(field);
   if (!editor) return;
   editor.focus();
   if (bookmark) editor.selection.moveToBookmark(bookmark);
-  editor.insertContent(editor.dom.createHTML('img', { src, alt: alternative }));
+  editor.insertContent(htmlForEditor(editor));
   editor.dispatch('change');
 }
 
+function markdownLabel(label) {
+  return label.replace(/[\\[\]]/g, '\\$&');
+}
+
+function insert(field, src, alternative) {
+  if (!imagePath.test(src)) return;
+  insertAtCursor(field, '![' + markdownLabel(alternative) + '](' + src + ')',
+    editor => editor.dom.createHTML('img', { src, alt: alternative }));
+}
+
+function insertLink(field, reference, label) {
+  if (!attachmentReference.test(reference)) return;
+  insertAtCursor(field, '[' + markdownLabel(label) + '](' + reference + ')', editor => {
+    const link = editor.dom.create('a', { href: reference });
+    link.textContent = label;
+    return link.outerHTML;
+  });
+}
+
 function connectDisplay(container, attachmentLabel, unavailableLabel) {
+  for (const link of container.querySelectorAll('a[data-message-image-link]')) {
+    const src = link.getAttribute('href');
+    if (!imagePath.test(src ?? '') || link.dataset.messageImageBound) continue;
+    link.dataset.messageImageBound = 'true';
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      container.dispatchEvent(new CustomEvent('message-image-open', { detail: { src } }));
+    });
+  }
+
   for (const image of container.querySelectorAll('img[src^="/editor-bilder/"]')) {
     const src = image.getAttribute('src');
     if (!imagePath.test(src) || image.dataset.messageImageBound) continue;
@@ -146,4 +219,6 @@ function connectDisplay(container, attachmentLabel, unavailableLabel) {
   }
 }
 
-window.CosmosMessageImages = { configureEditor, connect, choose, insert, connectDisplay, download };
+window.CosmosMessageImages = {
+  configureEditor, configureImageToolbar, connect, choose, insert, insertLink, connectDisplay, download
+};

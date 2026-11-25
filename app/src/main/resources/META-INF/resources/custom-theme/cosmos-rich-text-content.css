@@ -135,10 +135,12 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     outline-offset: var(--cosmos-space-xs);
 }
 
-.cosmos-message-image-thumbnails {
-    flex-wrap: wrap;
-    gap: var(--cosmos-space-s);
-    margin-top: var(--cosmos-space-s);
+:is(body.mce-content-body, .cosmos-formatted-text) img[data-size="small"] {
+    max-inline-size: min(240px, 100%);
+}
+
+:is(body.mce-content-body, .cosmos-formatted-text) img[data-size="medium"] {
+    max-inline-size: min(480px, 100%);
 }
 
 .cosmos-message-image-thumbnail-button {

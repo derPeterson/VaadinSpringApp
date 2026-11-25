@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,6 +27,8 @@ public final class RichTextContent {
   static final Set<String> ALIGNMENT_DIRECTIONS = Set.of("left", "center", "right");
   private static final String COLUMN_SPAN = "colspan";
   private static final String ROW_SPAN = "rowspan";
+  private static final String IMAGE_SIZE_ATTRIBUTE = "data-size";
+  private static final Set<String> IMAGE_SIZES = Set.of("small", "medium");
   // HugeRTE erwartet genau diese Klassen beim erneuten Öffnen eines Codeblocks.
   private static final String MARKUP_LANGUAGE_CLASS = "language-markup";
   private static final Set<String> CODE_LANGUAGES =
@@ -83,7 +86,7 @@ public final class RichTextContent {
               "img")
           .addAttributes(":all", "class")
           .addAttributes("a", "href", LINK_TITLE)
-          .addAttributes("img", "src", "alt")
+          .addAttributes("img", "src", "alt", IMAGE_SIZE_ATTRIBUTE)
           .addAttributes("th", COLUMN_SPAN, ROW_SPAN)
           .addAttributes("td", COLUMN_SPAN, ROW_SPAN)
           .addProtocols("a", "href", "https", "http", "mailto", "#")
@@ -123,7 +126,13 @@ public final class RichTextContent {
       limitTableSpan(cell, ROW_SPAN);
     }
     Set<UUID> imageIds = normalizeImages(cleaned);
-    return new RichTextContent(cleaned.body().html(), cleaned.body().text(), imageIds);
+    for (Element link : cleaned.body().select("a[href]")) {
+      UUID linkedImageId = MessageImageLink.referenceId(link.attr("href"));
+      if (linkedImageId != null) {
+        imageIds.add(linkedImageId);
+      }
+    }
+    return new RichTextContent(cleaned.body().html(), cleaned.body().text(), Set.copyOf(imageIds));
   }
 
   public String html() {
@@ -150,6 +159,13 @@ public final class RichTextContent {
         }
       }
     }
+    if (alternative == null) {
+      for (Element link : document.body().select("a[href]")) {
+        if (MessageImageLink.reference(id).equals(link.attr("href"))) {
+          link.unwrap();
+        }
+      }
+    }
     return document.body().html();
   }
 
@@ -165,16 +181,24 @@ public final class RichTextContent {
       if (alternative.length() > MessageImageLink.DESCRIPTION_LIMIT) {
         throw new IllegalArgumentException("Image description is too large");
       }
+      String imageSize = image.attr(IMAGE_SIZE_ATTRIBUTE);
       image.clearAttributes();
       image.attr("src", MessageImageLink.url(id));
       image.attr("alt", alternative);
+      if (IMAGE_SIZES.contains(imageSize)) {
+        image.attr(IMAGE_SIZE_ATTRIBUTE, imageSize);
+      }
       imageIds.add(id);
     }
-    return Set.copyOf(imageIds);
+    return imageIds;
   }
 
   /** Für die Anzeige liefert der Aufrufer nur die im aktuellen Kontext erreichbaren Ticketziele. */
   public String htmlForDisplay(UnaryOperator<String> ticketTarget) {
+    return htmlForDisplay(ticketTarget, _ -> false);
+  }
+
+  public String htmlForDisplay(UnaryOperator<String> ticketTarget, Predicate<UUID> hasAttachment) {
     Document document = Jsoup.parseBodyFragment(html);
     document.outputSettings().prettyPrint(false);
     for (Element image : document.body().select("img[src]")) {
@@ -182,7 +206,15 @@ public final class RichTextContent {
     }
     for (Element link : document.body().select("a[href]")) {
       String target = link.attr("href");
-      if (target.startsWith(TICKET_LINK_PREFIX)) {
+      UUID linkedImageId = MessageImageLink.referenceId(target);
+      if (linkedImageId != null) {
+        if (hasAttachment.test(linkedImageId)) {
+          link.attr("href", MessageImageLink.url(linkedImageId));
+          link.attr("data-message-image-link", "");
+        } else {
+          link.unwrap();
+        }
+      } else if (target.startsWith(TICKET_LINK_PREFIX)) {
         String destination = ticketTarget.apply(target.substring(TICKET_LINK_PREFIX.length()));
         if (destination == null) {
           link.unwrap();
@@ -263,6 +295,8 @@ public final class RichTextContent {
       Matcher reference = TICKET_REFERENCE.matcher(destination);
       if (reference.matches()) {
         link.attr("href", TICKET_LINK_PREFIX + reference.group(1));
+      } else if (MessageImageLink.referenceId(destination) != null) {
+        link.attr("href", destination);
       } else if (!destination.regionMatches(true, 0, "https://", 0, 8)
           && !destination.regionMatches(true, 0, "http://", 0, 7)
           && !destination.regionMatches(true, 0, "mailto:", 0, 7)) {

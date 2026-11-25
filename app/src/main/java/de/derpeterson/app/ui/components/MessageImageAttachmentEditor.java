@@ -3,6 +3,7 @@ package de.derpeterson.app.ui.components;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
@@ -47,6 +48,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Native Upload-Aktion und bearbeitbare Anhänge zu einem konkreten Nachrichtenentwurf. */
+@StyleSheet("custom-theme/cosmos-message-attachments.css")
 public final class MessageImageAttachmentEditor extends VerticalLayout {
   private static final String DRAFT_HEADER = "X-Message-Image-Draft";
   private static final String INLINE_HEADER = "X-Message-Image-Inline";
@@ -405,6 +407,12 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
             AppIcon.EDIT,
             actionsPopover,
             () -> editDescription(item.attachment()));
+    Button linkButton =
+        createMenuAction(
+            texts.getMessageImageInsertLink(),
+            AppIcon.EDITOR_LINK,
+            actionsPopover,
+            () -> insertAttachmentLink(item.attachment()));
     Button downloadButton =
         createMenuAction(
             texts.getMessageImageDownload(),
@@ -418,7 +426,8 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
             actionsPopover,
             () -> confirmDeletion(item));
     deleteButton.addThemeVariants(ButtonVariant.ERROR);
-    VerticalLayout menuLayout = new VerticalLayout(descriptionButton, downloadButton, deleteButton);
+    VerticalLayout menuLayout =
+        new VerticalLayout(linkButton, descriptionButton, downloadButton, deleteButton);
     menuLayout.setPadding(false);
     menuLayout.setSpacing(false);
     menuLayout.addClassNames(
@@ -490,6 +499,47 @@ public final class MessageImageAttachmentEditor extends VerticalLayout {
             "window.CosmosMessageImages.insert(this, $0, $1)",
             MessageImageLink.url(attachment.id()),
             alternative);
+  }
+
+  private void insertAttachmentLink(Attachment attachment) {
+    Draft currentDraft = draft;
+    Dialog linkDialog =
+        CosmosFormattedText.imageDialog(
+            texts.getMessageImageInsertLink(), AppIcon.EDITOR_LINK, texts);
+    TextField linkTextField = new TextField(texts.getMessageImageLinkText());
+    linkTextField.setValue(texts.getMessageImageLinkPlaceholder());
+    linkTextField.setPlaceholder(texts.getMessageImageLinkPlaceholder());
+    linkTextField.setMaxLength(MessageImageService.DESCRIPTION_LIMIT);
+    linkTextField.setClearButtonVisible(true);
+    linkTextField.setAutofocus(true);
+    linkTextField.setWidthFull();
+    linkDialog.add(linkTextField);
+
+    Button closeButton =
+        new Button(texts.getNotificationsClose(), AppIcon.CLOSE.create(), _ -> linkDialog.close());
+    Button insertButton =
+        new Button(
+            texts.getMessageImageInsertLink(),
+            AppIcon.CHECK.create(),
+            _ -> {
+              if (currentDraft.equals(draft)
+                  && attachments.stream().anyMatch(image -> image.id().equals(attachment.id()))) {
+                String linkText = linkTextField.getValue().strip();
+                editor
+                    .getElement()
+                    .executeJs(
+                        "window.CosmosMessageImages.insertLink(this, $0, $1)",
+                        MessageImageLink.reference(attachment.id()),
+                        linkText.isEmpty() ? texts.getMessageImageLinkPlaceholder() : linkText);
+              }
+              linkDialog.close();
+            });
+    insertButton.addThemeVariants(ButtonVariant.PRIMARY);
+    Div dialogActionsDiv = new Div(closeButton, insertButton);
+    dialogActionsDiv.addClassNames(
+        "cosmos-dialog-actions", CosmosCssClasses.EQUAL_WIDTH_DIALOG_ACTIONS);
+    linkDialog.getFooter().add(dialogActionsDiv);
+    linkDialog.open();
   }
 
   private void remove(Attachment attachment) {

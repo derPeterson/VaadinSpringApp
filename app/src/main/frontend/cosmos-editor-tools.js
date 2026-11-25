@@ -1,5 +1,6 @@
 import 'hugerte';
 import './cosmos-editor-code.js';
+import './cosmos-message-images.js';
 
 // Diese Formate bleiben auch in der gespeicherten Nachricht erhalten.
 window.cosmosEditorTextPatterns = [
@@ -82,6 +83,9 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
   const registry = editor.ui.registry;
   // Das Tabellen-Plugin wird in der Editorkonfiguration zuerst geladen.
   configureTableMenus(editor);
+  if (field.hasAttribute('data-image-attachments')) {
+    window.CosmosMessageImages.configureImageToolbar(editor, texts);
+  }
   registry.addButton('cosmosformathelp', {
     icon: 'info',
     tooltip: texts.formatHelpTitle,
