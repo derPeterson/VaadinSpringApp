@@ -227,6 +227,9 @@ public final class RichTextContent {
           link.attr("href", destination);
           if (MessageAttachmentLink.id(destination) != null) {
             link.attr("data-message-image-link", "");
+          } else if (MessageAttachmentLink.downloadId(destination) != null) {
+            link.attr("download", "");
+            link.attr("router-ignore", "");
           }
         }
       } else if (target.startsWith(TICKET_LINK_PREFIX)) {

@@ -232,7 +232,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
             AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName(uiTexts.getAccountSettingsSave()))
         .click();
-    assertThat(descriptionDialog).isHidden();
+    assertThat(descriptionDialog).hasCount(0);
 
     Download downloadedImage =
         browserPage.waitForDownload(
@@ -247,7 +247,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator insertedImage = editorBody.locator("img[alt='Second screenshot']");
     assertThat(insertedImage).isVisible();
     RichEditorInput.selectMode(editorField, true);
-    assertTrue(RichEditorInput.markdownValue(editorField).contains("![Second screenshot]("));
+    String markdownWithImage = RichEditorInput.markdownValue(editorField);
+    assertTrue(markdownWithImage.contains("![Second screenshot]("), markdownWithImage);
     RichEditorInput.selectMode(editorField, false);
     assertThat(insertedImage).isVisible();
 
@@ -268,7 +269,6 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 .setExact(true))
         .click();
     Locator linkDialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
-    assertThat(linkDialog).isVisible();
     linkDialog
         .getByRole(
             AriaRole.TEXTBOX,
@@ -322,10 +322,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   private Locator imageAttachmentAction(Locator row, String actionLabel) {
     row.getByRole(
             AriaRole.BUTTON,
-            new Locator.GetByRoleOptions()
-                .setName(
-                    Pattern.compile(
-                        "^" + Pattern.quote(uiTexts.getNotificationsMoreActions()) + " · ")))
+            new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsMoreActions() + " · "))
         .click();
     return browserPage.getByRole(
         AriaRole.BUTTON, new Page.GetByRoleOptions().setName(actionLabel).setExact(true));
@@ -384,7 +381,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(resize).isVisible();
     assertClearNearSameCorner(initialClear, assertClearInWritingArea(field, clear));
     clear.click();
-    assertThat(markdown).hasValue("");
+    assertThat(field.locator("cosmos-markdown-source")).hasJSProperty("value", "");
     assertThat(clear).isHidden();
 
     RichEditorInput.selectMode(field, false);

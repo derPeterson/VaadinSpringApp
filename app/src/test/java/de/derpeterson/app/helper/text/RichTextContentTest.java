@@ -69,6 +69,8 @@ class RichTextContentTest {
     assertTrue(displayHtml.contains("data-message-image-link"));
     String fileLink = content.htmlForDisplay(_ -> null, MessageAttachmentLink::downloadUrl);
     assertTrue(fileLink.contains("href=\"" + MessageAttachmentLink.downloadUrl(imageId) + "\""));
+    assertTrue(fileLink.contains(" download"));
+    assertTrue(fileLink.contains(" router-ignore"));
     assertFalse(fileLink.contains("data-message-image-link"));
     assertEquals("<p>See attachment</p>", content.htmlForDisplay(_ -> null).strip());
     assertEquals(

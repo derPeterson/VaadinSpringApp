@@ -76,6 +76,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     deleteImageDialog = new PortalConfirmationDialog(texts, "message-image-delete-dialog");
     editor.getElement().setAttribute("data-image-attachments", "");
     setPadding(false);
+    setWidthFull();
     addClassName("cosmos-message-attachments");
 
     configureUpload();
@@ -104,7 +105,6 @@ public final class MessageAttachmentEditor extends VerticalLayout {
         "application/zip",
         "application/x-zip-compressed",
         "text/plain");
-    upload.setAcceptedFileExtensions(".png", ".jpg", ".jpeg");
     upload.setDropAllowed(true);
     upload.addClassName("cosmos-message-image-drop");
     upload.setWidthFull();
@@ -225,21 +225,23 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       event.reject();
       return;
     }
-    boolean insertInline = "true".equals(event.getRequest().getHeader(INLINE_HEADER));
+    String placement = event.getRequest().getHeader(INLINE_HEADER);
+    boolean fromClipboard = "clipboard".equals(placement);
+    boolean insertInline = fromClipboard || "drop".equals(placement);
     HttpServletRequest uploadRequest = (HttpServletRequest) event.getRequest();
     HttpSession session = uploadRequest.getSession(false);
     activeUploads.incrementAndGet();
     try (InputStream stream = event.getInputStream()) {
       Attachment attachment =
           messageAttachmentService.upload(
-              uploadRequest, uploadDraft, stream, insertInline ? null : event.getFileName());
+              uploadRequest, uploadDraft, stream, fromClipboard ? null : event.getFileName());
       event
           .getUI()
           .accessSynchronously(() -> {
             if (uploadDraft.equals(draft)) {
               attachmentDetails.setOpened(true);
               reload(session);
-              if (insertInline) {
+              if (insertInline && attachment.isImage()) {
                 insert(attachment);
               }
             }
@@ -481,7 +483,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     linkTextField.setClearButtonVisible(true);
     linkTextField.setAutofocus(true);
     linkTextField.setWidthFull();
-    linkDialog.add(linkTextField);
+    VerticalLayout form = new VerticalLayout(linkTextField);
+    form.setPadding(false);
+    form.addClassNames("cosmos-dialog-form", "account-change-dialog-form");
+    linkDialog.add(form);
 
     Button closeButton =
         new Button(texts.getNotificationsClose(), AppIcon.CLOSE.create(), _ -> linkDialog.close());

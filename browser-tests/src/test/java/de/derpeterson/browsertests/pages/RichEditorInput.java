@@ -1,5 +1,7 @@
 package de.derpeterson.browsertests.pages;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
@@ -39,6 +41,8 @@ public final class RichEditorInput {
         .locator(".cosmos-rich-editor-mode")
         .getByRole(AriaRole.TAB, new Locator.GetByRoleOptions().setName(label).setExact(true))
         .click();
+    assertThat(field.locator(".cosmos-rich-editor-control"))
+        .hasAttribute("data-editor-mode", markdown ? "markdown" : "formatted");
   }
 
   public static Locator menuItem(Page page, String english, String german) {

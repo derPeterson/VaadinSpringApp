@@ -151,6 +151,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(markdown).isVisible();
     String source = RichEditorInput.markdownValue(field);
     assertTrue(source.contains("[Reference](" + ticketNumber + ")"), source);
+    assertTrue(source.contains("First point\\\n  Second line"), source);
     assertTrue(source.contains("<table>") && source.contains("Touch cell"), source);
     assertThat(fullscreen).isInViewport();
     RichEditorInput.toolbar(field, "cosmosformathelp").tap();

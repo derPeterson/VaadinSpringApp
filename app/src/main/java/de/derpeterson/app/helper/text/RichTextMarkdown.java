@@ -99,19 +99,19 @@ public final class RichTextMarkdown {
   }
 
   private static String normalizeHardLineBreaks(String markdown) {
-    if (!markdown.contains("   \n")) {
+    if (!markdown.contains("  \n")) {
       return markdown;
     }
-    // Nur erkannte Umbruchmarker kürzen, damit Leerzeichen im Code erhalten bleiben.
+    // Ein sichtbarer Marker bleibt auch bei Eingaben erhalten, die Zeilenenden kürzen.
     StringBuilder normalizedMarkdown = new StringBuilder(markdown.length());
     int copiedThrough = 0;
     for (com.vladsch.flexmark.util.ast.Node markdownNode :
         MARKDOWN_PARSER.parse(markdown).getDescendants()) {
       if (markdownNode instanceof HardLineBreak lineBreak
-          && lineBreak.getChars().startsWith("   ")) {
+          && lineBreak.getChars().startsWith("  ")) {
         normalizedMarkdown
             .append(markdown, copiedThrough, lineBreak.getStartOffset())
-            .append("  \n");
+            .append("\\\n");
         copiedThrough = lineBreak.getEndOffset();
       }
     }

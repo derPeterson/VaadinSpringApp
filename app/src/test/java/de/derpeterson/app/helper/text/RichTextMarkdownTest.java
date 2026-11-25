@@ -41,7 +41,7 @@ class RichTextMarkdownTest {
 
     String markdown = RichTextMarkdown.toMarkdown(html);
 
-    assertEquals("Hallo test **Fett**  \nNeue Zeile", markdown);
+    assertEquals("Hallo test **Fett**\\\nNeue Zeile", markdown);
     assertTrue(RichTextMarkdown.fromMarkdown(markdown).contains("<strong>Fett</strong><br>"));
   }
 

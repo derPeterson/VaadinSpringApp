@@ -3,26 +3,54 @@ const imagePath = /^\/editor-bilder\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}
 const downloadPath = /^\/editor-anhaenge\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const attachmentReference = /^#attachment-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const fields = new WeakMap();
-const inlineUploads = new WeakSet();
+const inlineUploads = new WeakMap();
 
 function stateFor(field) {
   if (!fields.has(field)) fields.set(field, {});
   return fields.get(field);
 }
 
+function isRasterImage(file) {
+  return file.type === 'image/png' || file.type === 'image/jpeg';
+}
+
 function pasteImage(field, event) {
   const state = stateFor(field);
-  const file = Array.from(event.clipboardData?.files ?? []).find(
-    candidate => ['image/png', 'image/jpeg'].includes(candidate.type)
-  );
+  const file = Array.from(event.clipboardData?.files ?? []).find(isRasterImage);
   if (!file || !state.upload || state.upload.disabled) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   if (state.editor?.hasFocus()) state.bookmark = state.editor.selection.getBookmark(2, true);
   const filename = file.type === 'image/png' ? 'clipboard.png' : 'clipboard.jpg';
   const uploadFile = file.name ? file : new File([file], filename, { type: file.type });
-  inlineUploads.add(uploadFile);
+  inlineUploads.set(uploadFile, 'clipboard');
   state.upload.uploadFiles(uploadFile);
+}
+
+function dropImageFiles(field, event) {
+  if (!event.dataTransfer?.types.includes('Files')) return;
+  // Dateien sollen im Eingabefeld nicht die Seite verlassen oder als lokale URL erscheinen.
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const files = Array.from(event.dataTransfer.files).filter(isRasterImage);
+  const state = stateFor(field);
+  if (!files.length || !state.editor || !state.upload || state.upload.disabled) return;
+
+  const editorDocument = state.editor.getDoc();
+  const position = editorDocument.caretPositionFromPoint?.(event.clientX, event.clientY);
+  const range = position
+    ? editorDocument.createRange()
+    : editorDocument.caretRangeFromPoint?.(event.clientX, event.clientY);
+  if (position && range) {
+    range.setStart(position.offsetNode, position.offset);
+    range.collapse(true);
+  }
+  if (range && state.editor.getBody().contains(range.startContainer)) {
+    state.editor.selection.setRng(range);
+  }
+  state.bookmark = state.editor.selection.getBookmark(2, true);
+  for (const file of files) inlineUploads.set(file, 'drop');
+  state.upload.uploadFiles(files);
 }
 
 function connect(field, upload) {
@@ -36,8 +64,9 @@ function connect(field, upload) {
     state.uploadConnected = true;
   }
   upload.addEventListener('upload-request', event => {
-    if (inlineUploads.has(event.detail.file)) {
-      event.detail.xhr.setRequestHeader('X-Message-Image-Inline', 'true');
+    const placement = inlineUploads.get(event.detail.file);
+    if (placement) {
+      event.detail.xhr.setRequestHeader('X-Message-Image-Inline', placement);
     }
   });
 }
@@ -101,6 +130,10 @@ function configureEditor(editor) {
   state.bookmark = null;
   editor.on('blur', () => { state.bookmark = editor.selection.getBookmark(2, true); });
   editor.on('paste', event => pasteImage(field, event), true);
+  editor.on('dragover', event => {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+  }, true);
+  editor.on('drop', event => dropImageFiles(field, event), true);
   editor.on('PastePreProcess', removeForeignPastedImages);
 }
 
@@ -156,11 +189,13 @@ function insertAtCursor(field, markdown, htmlForEditor) {
     source?.insertText(markdown);
     return;
   }
-  const { editor, bookmark } = stateFor(field);
+  const state = stateFor(field);
+  const { editor, bookmark } = state;
   if (!editor) return;
   editor.focus();
   if (bookmark) editor.selection.moveToBookmark(bookmark);
   editor.insertContent(htmlForEditor(editor));
+  state.bookmark = editor.selection.getBookmark(2, true);
   editor.dispatch('change');
 }
 
