@@ -21,10 +21,74 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Eigene Empfänger über echte Benutzerformulare anlegen; Vorschau prüfen, nichts versenden. */
+/** Empfängerauswahl in der Vorschau und je gesendeter Mitteilung prüfen. */
 @Tag("browser")
 @Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class AvatarGroupBrowserTest extends BrowserFixture {
+  @Test
+  void historyKeepsTheOriginalCountAndOnlyShowsAvailableRecipientsForThatMessage() {
+    LoginPage login = new LoginPage(browserPage);
+    login.open();
+    login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
+    new UserMenu(browserPage).selectTestLanguage();
+    AdminUsersPage users = new AdminUsersPage(browserPage);
+    String retainedEmail = "history-retained-" + UUID.randomUUID() + "@example.test";
+    String deletedEmail = "history-deleted-" + UUID.randomUUID() + "@example.test";
+    String otherEmail = "history-other-" + UUID.randomUUID() + "@example.test";
+    for (String email : List.of(retainedEmail, deletedEmail, otherEmail)) {
+      users.createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
+    }
+    NotificationComposePage compose = new NotificationComposePage(browserPage);
+    compose.open();
+    compose.select(retainedEmail);
+    compose.select(deletedEmail, 2);
+    compose.draft("History recipients A", "First notification");
+    compose.send().click();
+    compose.notice(uiTexts.getNotificationsSent());
+    assertThat(compose.title()).hasValue("");
+    compose.recipients().locator("[part~='clear-button']").click();
+    compose.assertSelectedRecipients(0);
+    compose.select(otherEmail);
+    compose.draft("History recipients B", "Second notification");
+    compose.send().click();
+    compose.notice(uiTexts.getNotificationsSent());
+    assertThat(compose.title()).hasValue("");
+
+    users.open();
+    users.openEdit(deletedEmail).requestDelete().confirm();
+    compose.open();
+    Locator row =
+        browserPage
+            .locator(".cosmos-notification-sent-row")
+            .filter(new Locator.FilterOptions().setHasText("History recipients A"));
+    Locator avatarGroup = row.locator(".cosmos-notification-sent-avatar-group");
+    avatarGroup.focus();
+    avatarGroup.press("Enter");
+    Locator recipients = browserPage.locator("vaadin-popover.cosmos-recipient-popover[opened]");
+    assertThat(recipients).containsText(uiTexts.getNotificationsHistoryRecipients(2));
+    assertThat(recipients).containsText(uiTexts.getNotificationsHistoryRecipientsUnavailable(1));
+    assertThat(
+            recipients
+                .getByRole(AriaRole.BUTTON)
+                .filter(new Locator.FilterOptions().setHasText(retainedEmail)))
+        .isVisible();
+    assertThat(recipients).not().containsText(deletedEmail);
+    assertThat(recipients).not().containsText(otherEmail);
+    recipients.locator(".cosmos-overlay-close").click();
+
+    browserPage.setViewportSize(390, 844);
+    Locator secondRow =
+        browserPage
+            .locator(".cosmos-notification-sent-row")
+            .filter(new Locator.FilterOptions().setHasText("History recipients B"));
+    secondRow.locator(".cosmos-notification-sent-avatar-group").click();
+    assertThat(recipients).containsText(uiTexts.getNotificationsHistoryRecipients(1));
+    Locator search = recipients.getByRole(AriaRole.TEXTBOX);
+    search.fill(otherEmail);
+    assertThat(recipients.locator(".cosmos-recipient-button")).containsText(otherEmail);
+    assertThat(recipients).not().containsText(retainedEmail);
+  }
+
   @Test
   void recipientAvatarGroupOpensSearchablePreviewWithoutSending() {
     LoginPage loginPage = new LoginPage(browserPage);

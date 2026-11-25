@@ -140,12 +140,13 @@ Zusätzliche Bildformate bleiben ein eigener Ausbau.
 
 ### 7. Offenen Testbedarf gezielt abdecken
 
-**Vorgemerkt für nach der Umsetzung.** Den offenen
-[Testbedarf](../testbedarf.md) aus den Änderungen dieser Umsetzung
-abarbeiten. Vorhandene Tests wiederverwenden und fehlende Fälle gezielt
-ergänzen. Die Browserläufe auf die betroffenen Fälle auf Deutsch und
-Englisch begrenzen. Vollständig belegte Punkte aus dem Testbedarf entfernen
-und verbleibende Lücken dort festhalten.
+**Gezielt geprüft.** Der Editorlauf bestand auf demselben Image mit
+jeweils vier Fällen auf Deutsch und Englisch. Geprüft wurden Moduswechsel,
+Panelgrenzen, Feldhilfe, Ziehhöhe, harte Markdown-Umbrüche, getrennte
+gleichnamige Bildanhänge und ein Dateidownload aus der Vorschau samt
+Originalname und Inhalt. Für den dabei gefundenen Verlust harter Umbrüche
+und den fehlerhaften Dateilink war der Nachlauf in beiden Sprachen grün.
+Die weiteren automatisierten Varianten stehen im [Testbedarf](../testbedarf.md).
 
 ### 8. Editor und Anhänge explorativ im Browser prüfen
 

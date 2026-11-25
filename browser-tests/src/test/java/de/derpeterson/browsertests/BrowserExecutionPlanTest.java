@@ -167,7 +167,10 @@ class BrowserExecutionPlanTest {
                   "multipleAttachmentsRemainDistinctInTheEditorAndPreview",
                   "modesShareHeightFullscreenBoundsAndClearAction");
           case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
-          case "avatar-group" -> Set.of("recipientAvatarGroupOpensSearchablePreviewWithoutSending");
+          case "avatar-group" ->
+              Set.of(
+                  "recipientAvatarGroupOpensSearchablePreviewWithoutSending",
+                  "historyKeepsTheOriginalCountAndOnlyShowsAvailableRecipientsForThatMessage");
           case "duration-custom-field" ->
               Set.of("inactivityDurationCanBeSavedAndCorrectedOnASmartphone");
           case "notification-variants" ->

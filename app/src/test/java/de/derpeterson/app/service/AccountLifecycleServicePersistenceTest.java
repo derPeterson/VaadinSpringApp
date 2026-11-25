@@ -898,10 +898,17 @@ class AccountLifecycleServicePersistenceTest {
         countRows(
             accountJdbcTemplate, "support_ticket_viewers", "user_id", controlAccountUser.getId()));
     assertEquals(
-        1,
+        2,
         accountJdbcTemplate.queryForObject(
             "SELECT recipient_count FROM user_notifications WHERE id = ?",
             Integer.class,
+            contentFixture.sharedNotificationId()));
+    assertEquals(
+        1,
+        countRows(
+            accountJdbcTemplate,
+            "user_notification_recipients",
+            "notification_id",
             contentFixture.sharedNotificationId()));
     assertEquals(
         0,

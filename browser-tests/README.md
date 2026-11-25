@@ -121,7 +121,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `profile-notification` | Profil speichern, Erfolgsmeldung schließen und geänderte Daten erneut speichern | 1 |
 | `notification-variants` | Repräsentative Erfolg-/Fehler-/Warn-/Informationsmeldungen, dauerhafte Anzeige, Schließen per Tastatur sowie Hinweise für Registrierung, Neustart und SMTP-Wartezustand | 7 |
 | `duration-custom-field` | 2FA-Inaktivitätsdauer am Smartphone mit Einheitenauswahl, Speichern mit 2FA, Eingabefehler und geschütztem Entwurf beim Neuladen | 1 |
-| `avatar-group` | Empfängervorschau mit Tastatur, Suche und größerer Empfängerliste am Smartphone | 1 |
+| `avatar-group` | Empfängervorschau und Versandhistorie mit Tastatur, Suche und gelöschtem Empfängerkonto | 2 |
 | `queue-cleanup-appearance` | Warnung und Abbruch der manuellen Bereinigung sowie Filter und Aktualisieren im Bereinigungsverlauf am Smartphone | 2 |
 | `infrastructure` | Startseite, Bilder, Loginformular, Mailpit-Erreichbarkeit und HTTPS-/HTTP-Grenze | 4 |
 | `https-night` | Infrastruktur und gespeicherte Anmeldung über echten Chromium- und Anwendungsneustart | 7 |
@@ -206,7 +206,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
 | `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 10 |
-| `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 11 |
+| `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 12 |
 | `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 8 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
 | `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |

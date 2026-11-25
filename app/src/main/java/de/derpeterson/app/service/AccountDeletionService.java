@@ -3,6 +3,7 @@ package de.derpeterson.app.service;
 import static de.derpeterson.app.helper.logging.LogSafety.safeFailure;
 
 import de.derpeterson.app.model.UserEntity;
+import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.DeviceTokenRepository;
 import java.util.List;
@@ -72,13 +73,15 @@ public class AccountDeletionService {
             + "WHERE assignee_id = ? AND status = 'IN_PROGRESS'",
         accountUserId);
     jdbcTemplate.update("DELETE FROM user_notifications WHERE sender_id = ?", accountUserId);
-    // Die Empfängerzahl der verbleibenden gemeinsamen Nachricht muss nach dem FK-Cascade stimmen.
+    // Das Versandarchiv behält für gemeinsame Mitteilungen die ursprüngliche Gesamtzahl.
     jdbcTemplate.update(
         "UPDATE user_notifications SET recipient_count = "
             + "(SELECT COUNT(*) FROM user_notification_recipients r "
             + "WHERE r.notification_id = user_notifications.id AND r.user_id <> ?) "
-            + "WHERE id IN (SELECT notification_id FROM user_notification_recipients WHERE user_id = ?)",
+            + "WHERE type <> ? AND id IN "
+            + "(SELECT notification_id FROM user_notification_recipients WHERE user_id = ?)",
         accountUserId,
+        UserNotificationType.ADMIN_ANNOUNCEMENT.name(),
         accountUserId);
     jdbcTemplate.update(
         "DELETE FROM login_attempts WHERE identity_hash = ?",

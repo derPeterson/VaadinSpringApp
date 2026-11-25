@@ -33,8 +33,11 @@ Abnahme bleibt die Schriftgröße des `+N`-Zählers am Desktop offen.
 Die JUnit-Prüfungen decken die Metadaten und den wiederverwendeten Suchdialog
 auf Deutsch und Englisch, die Zuordnung je Mitteilung und den Umgang mit
 umbenannten, gelöschten und fremden Konten ab. Die gezielte UI-Testsuite
-bestand mit 188 Fällen. Der [automatisierte Browser-Nachtest](../testbedarf.md#browser-tests)
-steht aus.
+bestand mit 188 Fällen. Der Browserlauf für Vorschau und Versandhistorie
+bestand auf demselben Image mit je zwei Fällen auf Deutsch und Englisch.
+Die historische Empfängerzahl bleibt nach einer Kontolöschung erhalten.
+Die zusätzliche Prüfung mit Touch-Eingabe steht im
+[Testbedarf](../testbedarf.md#browser-tests).
 
 - In „Eigene gesendete Benachrichtigungen“ die bisherige Empfängerzahl
   durch eine kompakte Avatargruppe mit zwei oder drei Avataren und
