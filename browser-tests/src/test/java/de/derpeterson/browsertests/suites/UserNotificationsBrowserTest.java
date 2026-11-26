@@ -373,7 +373,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                   .getByText(uiTexts.getMessageImageUploadSizeError(5)))
           .isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(20_000));
       chooseProfileJpeg(profile.browserPage, jpeg);
-      assertThat(profile.browserPage.getByText(uiTexts.getImageUploadSizeError(5))).isVisible();
+      assertThat(profile.browserPage.locator("[data-avatar='error']"))
+          .hasText(uiTexts.getImageUploadSizeError(5));
       profile.browserPage.locator("#account-avatar-cancel").click();
 
       settings.open(AdminConfigGroup.IMAGE_UPLOADS);

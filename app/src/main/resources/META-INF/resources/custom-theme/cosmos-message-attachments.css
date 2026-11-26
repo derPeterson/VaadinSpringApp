@@ -404,7 +404,7 @@
     padding: 0;
 }
 
-.cosmos-message-image-thumbnail {
+:is(.cosmos-message-attachment-row, .cosmos-message-attachment-delete-context) .cosmos-message-image-thumbnail {
     width: var(--cosmos-control-height);
     height: var(--cosmos-control-height);
     flex-shrink: 0;
