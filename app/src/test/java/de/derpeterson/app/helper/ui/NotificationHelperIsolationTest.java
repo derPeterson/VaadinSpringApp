@@ -89,6 +89,26 @@ class NotificationHelperIsolationTest {
     return (Paragraph) ReflectionTestUtils.getField(helper, "messageText");
   }
 
+  @Test
+  void optionalSuccessPreservesAnOpenErrorWithAction() {
+    window(session());
+    NotificationHelper helper = NotificationHelper.getInstance();
+    helper.showErrorWithAction(() -> "Limit erreicht", () -> "Freigabe beantragen", () -> {});
+    Notification errorNotification = notification(helper);
+
+    helper.showSuccessWhenNoErrorIsOpen(() -> "Erfolgreich", () -> "Datei hochgeladen");
+
+    assertSame(errorNotification, notification(helper));
+    assertTrue(errorNotification.isOpened());
+    assertEquals("Limit erreicht", message(helper).getText());
+
+    errorNotification.close();
+    helper.showSuccessWhenNoErrorIsOpen(() -> "Erfolgreich", () -> "Datei hochgeladen");
+
+    assertTrue(notification(helper).isOpened());
+    assertEquals("Datei hochgeladen", message(helper).getText());
+  }
+
   @ParameterizedTest
   @CsvSource({
     "0,BOTTOM_CENTER",

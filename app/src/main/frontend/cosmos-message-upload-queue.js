@@ -10,10 +10,15 @@ export function connectUploadQueue(manager, queue) {
 
   function refreshQueue() {
     frame = undefined;
-    if (!queue.isConnected) return;
+    if (!queue.isConnected) {
+      return;
+    }
     const pending = manager.files.filter(file => !file.complete);
-    if (pending.length && !queue.hasAttribute('data-files')) queue.opened = true;
-    queue.toggleAttribute('data-files', pending.length > 0);
+    const hasPending = pending.length > 0;
+    if (queue.hasAttribute('data-files') !== hasPending) {
+      queue.opened = hasPending;
+      queue.toggleAttribute('data-files', hasPending);
+    }
     count.textContent = `(${pending.length})`;
 
     const numberFormat = new Intl.NumberFormat(queue.lang, { maximumFractionDigits: 1 });
@@ -30,16 +35,27 @@ export function connectUploadQueue(manager, queue) {
   }
 
   function scheduleRefresh() {
-    if (frame !== undefined) return;
+    if (frame !== undefined) {
+      return;
+    }
     // Die native Dateiliste aktualisiert ihre Zeilen beim selben Manager-Ereignis.
     frame = requestAnimationFrame(refreshQueue);
   }
 
+  function openOnTransfer() {
+    // Auch ein Transfer zwischen zwei Frames muss beim Abschluss wieder einklappen.
+    queue.toggleAttribute('data-files', true);
+    queue.opened = true;
+    scheduleRefresh();
+  }
+
+  manager.addEventListener('upload-start', openOnTransfer);
   manager.addEventListener('files-changed', scheduleRefresh);
   const labels = new MutationObserver(scheduleRefresh);
   labels.observe(queue, { attributes: true, attributeFilter: ['lang', 'data-queued', 'data-queue-status', 'data-uploading'] });
   scheduleRefresh();
   return () => {
+    manager.removeEventListener('upload-start', openOnTransfer);
     manager.removeEventListener('files-changed', scheduleRefresh);
     labels.disconnect();
     if (frame !== undefined) cancelAnimationFrame(frame);

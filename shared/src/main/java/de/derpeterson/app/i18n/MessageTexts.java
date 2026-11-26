@@ -4380,6 +4380,10 @@ public class MessageTexts {
     return getTranslation("messageFile.upload.queueEmpty");
   }
 
+  public String getMessageFileUploadSuccess() {
+    return getTranslation("messageFile.upload.success");
+  }
+
   public String getMessageFileUploadQueueStatus() {
     return getTranslation("messageFile.upload.queueStatus");
   }
@@ -4440,6 +4444,14 @@ public class MessageTexts {
 
   public String getMessageImageAttachments() {
     return getTranslation("messageImage.attachments");
+  }
+
+  public String getMessageFileSavedAttachments() {
+    return getTranslation("messageFile.savedAttachments");
+  }
+
+  public String getMessageFileSavedAttachmentsEmpty() {
+    return getTranslation("messageFile.savedAttachments.empty");
   }
 
   public String getMessageImageAttachmentCount(String countText, String maximumText) {

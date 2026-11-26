@@ -49,6 +49,14 @@ public final class RichEditorInput {
         .intValue();
   }
 
+  public static Locator openSavedAttachments(Locator container) {
+    Locator savedAttachments = container.locator(".cosmos-message-saved-attachments:visible");
+    if (!Boolean.TRUE.equals(savedAttachments.evaluate("details => details.opened"))) {
+      savedAttachments.locator("vaadin-details-summary").click();
+    }
+    return savedAttachments.locator(".cosmos-message-attachment-list");
+  }
+
   public static FilePayload attachmentImage(String filename, String format, int color)
       throws IOException {
     BufferedImage image = new BufferedImage(640, 320, BufferedImage.TYPE_INT_RGB);

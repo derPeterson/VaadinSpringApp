@@ -9,6 +9,7 @@ import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.details.DetailsVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
@@ -80,6 +81,12 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final Span attachmentsTitleSpan = new Span();
   private final Span attachmentCountSpan = new Span();
   private final Details attachmentDetails = new Details();
+  private final Details savedAttachmentsDetails = new Details();
+  private final Span savedAttachmentsTitleSpan = new Span();
+  private final Span savedAttachmentsCountSpan = new Span();
+  private final Span savedAttachmentsEmptyTextSpan = new Span();
+  private final HorizontalLayout savedAttachmentsEmptyLayout =
+      createAttachmentEmptyState(AppIcon.PAPERCLIP, savedAttachmentsEmptyTextSpan);
   private final VirtualList<MessageAttachmentListItem> attachmentVirtualList = new VirtualList<>();
   private final PortalConfirmationDialog deleteImageDialog;
   private final PortalConfirmationDialog storageRequestDialog;
@@ -262,19 +269,22 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     feedback.getElement().setAttribute("role", "status");
 
     uploadQueueCount.addClassName("cosmos-message-upload-queue-count");
-    Span uploadQueueSummary = new Span(uploadQueueTitle, uploadQueueCount);
-    uploadQueueSummary.addClassName("cosmos-message-upload-queue-summary");
-    uploadQueue.setSummary(uploadQueueSummary);
-    uploadQueueEmptyTextSpan.addClassNames(
-        CosmosCssClasses.PANEL_DESCRIPTION, "cosmos-message-upload-queue-empty");
-    uploadQueue.add(uploadQueueEmptyTextSpan, uploadFiles);
+    configureAttachmentSection(uploadQueue, uploadQueueTitle, uploadQueueCount);
+    uploadQueue.add(
+        createAttachmentEmptyState(AppIcon.UPLOAD, uploadQueueEmptyTextSpan), uploadFiles);
     uploadQueue.addClassName("cosmos-message-upload-queue");
-    uploadQueue.addThemeVariants(DetailsVariant.REVERSE);
-    uploadQueue.setOpened(true);
-    uploadQueue.setWidthFull();
 
+    savedAttachmentsCountSpan.addClassName("cosmos-message-saved-attachments-count");
+    configureAttachmentSection(
+        savedAttachmentsDetails, savedAttachmentsTitleSpan, savedAttachmentsCountSpan);
+    savedAttachmentsDetails.addClassName("cosmos-message-saved-attachments");
+    savedAttachmentsDetails.add(savedAttachmentsEmptyLayout, attachmentVirtualList);
+
+    Hr uploadQueueSeparatorHr = new Hr();
+    uploadQueueSeparatorHr.addClassName("cosmos-message-upload-queue-separator");
     VerticalLayout detailsContentLayout =
-        new VerticalLayout(dropZone, uploadQueue, feedback, attachmentVirtualList);
+        new VerticalLayout(
+            dropZone, uploadQueue, uploadQueueSeparatorHr, feedback, savedAttachmentsDetails);
     detailsContentLayout.addClassName("cosmos-message-attachments-content");
     detailsContentLayout.setPadding(false);
     detailsContentLayout.setSpacing(false);
@@ -291,6 +301,27 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     add(attachmentDetails, deleteImageDialog);
   }
 
+  private static void configureAttachmentSection(Details details, Span titleSpan, Span countSpan) {
+    Span summarySpan = new Span(titleSpan, countSpan);
+    summarySpan.addClassName("cosmos-message-attachment-section-summary");
+    details.setSummary(summarySpan);
+    details.addClassName("cosmos-message-attachment-section");
+    details.addThemeVariants(DetailsVariant.REVERSE);
+    details.setWidthFull();
+  }
+
+  private static HorizontalLayout createAttachmentEmptyState(AppIcon icon, Span emptyTextSpan) {
+    SvgIcon emptyStateSvgIcon = icon.create();
+    emptyStateSvgIcon.getElement().setAttribute("aria-hidden", "true");
+    HorizontalLayout emptyStateLayout = new HorizontalLayout(emptyStateSvgIcon, emptyTextSpan);
+    emptyStateLayout.setWidthFull();
+    emptyStateLayout.setPadding(false);
+    emptyStateLayout.setSpacing(false);
+    emptyStateLayout.setAlignItems(Alignment.CENTER);
+    emptyStateLayout.addClassName("cosmos-message-attachment-empty");
+    return emptyStateLayout;
+  }
+
   public void refreshTexts() {
     storageRequestDialog.refreshTexts();
     String chooseFileLabel = texts.getMessageFileChoose();
@@ -300,6 +331,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     attachmentsTitleSpan.setText(texts.getMessageImageAttachments());
     uploadQueueTitle.setText(texts.getMessageFileUploadQueueTitle());
     uploadQueueEmptyTextSpan.setText(texts.getMessageFileUploadQueueEmpty());
+    savedAttachmentsTitleSpan.setText(texts.getMessageFileSavedAttachments());
+    savedAttachmentsEmptyTextSpan.setText(texts.getMessageFileSavedAttachmentsEmpty());
     uploadQueue
         .getElement()
         .setAttribute("lang", CustomI18NProvider.getCurrentLocale().toLanguageTag());
@@ -386,6 +419,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       upload.clearFileList();
     }
     uploadBatchActive = false;
+    uploadQueue.setOpened(false);
+    savedAttachmentsDetails.setOpened(false);
     attachmentDetails.setOpened(!attachments.isEmpty());
     showFeedback("");
     renderRows();
@@ -432,6 +467,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
               if (insertInline && attachment.isImage()) {
                 insert(attachment, clipboardPosition);
               }
+              NotificationHelper.getInstance()
+                  .showSuccessWhenNoErrorIsOpen(
+                      texts::getBaseSuccessTitle, texts::getMessageFileUploadSuccess);
             }
           });
     } catch (MessageAttachmentService.Rejected failure) {
@@ -557,6 +595,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
         MessageAttachmentListItem.from(attachments, texts);
     attachmentVirtualList.setItems(attachmentListItems);
     attachmentVirtualList.setVisible(!attachmentListItems.isEmpty());
+    savedAttachmentsEmptyLayout.setVisible(attachmentListItems.isEmpty());
     attachmentVirtualList
         .getStyle()
         .set(
@@ -565,6 +604,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
     NumberFormat numbers = NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale());
     String attachedCountText = numbers.format(attachments.size());
+    savedAttachmentsCountSpan.setText("(" + attachedCountText + ")");
     int maximumCount = messageAttachmentService.maximumAttachmentCount();
     attachmentCountSpan.setText(
         texts.getMessageImageAttachmentCount(attachedCountText, numbers.format(maximumCount)));
@@ -608,7 +648,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             })
         .setFilter(
             "!event.composedPath().some(node => node.localName === 'vaadin-button' || node.localName === 'vaadin-popover')");
-    return row;
+    Div listItemDiv = new Div(row);
+    listItemDiv.addClassName("cosmos-message-attachment-list-item");
+    return listItemDiv;
   }
 
   private Popover createActionsPopover(MessageAttachmentListItem item, Button moreActionsButton) {

@@ -116,7 +116,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       Locator picker = attachments.locator("vaadin-upload-drop-zone vaadin-upload-button");
       verifyConfiguredSizeLimitWithKeyboard(directory, attachments, picker);
 
-      Locator list = attachments.locator(".cosmos-message-attachment-list");
+      Locator list = RichEditorInput.openSavedAttachments(attachments);
       list.scrollIntoViewIfNeeded();
       assertThat(attachmentRow(list, "three.txt")).isVisible();
       assertTrue(
@@ -322,8 +322,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           .setFiles(jpeg);
       Locator attachment =
           attachmentRow(
-              attachments.locator(".cosmos-message-attachment-list"),
-              jpeg.getFileName().toString());
+              RichEditorInput.openSavedAttachments(attachments), jpeg.getFileName().toString());
       assertThat(attachment).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(30_000));
       attachment
           .getByRole(
@@ -711,7 +710,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
             });
     RichEditorInput.toolbar(editorField, "cosmosfullscreen").click();
 
-    Locator attachmentList = compose.root().locator(".cosmos-message-attachment-list");
+    Locator attachmentList = RichEditorInput.openSavedAttachments(compose.root());
     Locator firstRow = attachmentRow(attachmentList, "capture.jpeg");
     Locator secondRow = attachmentRow(attachmentList, "capture (1).jpeg");
     assertThat(firstRow).isVisible();
@@ -832,7 +831,6 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       NotificationComposePage compose = new NotificationComposePage(browserPage);
       compose.open();
       Locator editor = compose.root().locator("#admin-notifications-body");
-      Locator attachmentList = compose.root().locator(".cosmos-message-attachment-list");
       Locator attach = RichEditorInput.toolbar(editor, "cosmosattachimage");
       browserPage
           .waitForFileChooser(attach::click)
@@ -844,6 +842,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 new FilePayload("context.txt", "text/plain", new byte[] {'3'}),
                 new FilePayload("appendix.txt", "text/plain", new byte[] {'4'})
               });
+      Locator attachmentList = RichEditorInput.openSavedAttachments(compose.root());
       assertThat(attachmentRow(attachmentList, "report.txt")).isVisible();
       Locator secondVersion = attachmentRow(attachmentList, "report (1).txt");
       assertThat(secondVersion).isVisible();
@@ -893,12 +892,29 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       Locator editor = compose.root().locator("#admin-notifications-body");
       Locator attach = RichEditorInput.toolbar(editor, "cosmosattachimage");
       Locator attachments = compose.root().locator(".cosmos-message-attachments");
-      Locator list = attachments.locator(".cosmos-message-attachment-list");
       attachments.locator(".cosmos-message-attachments-summary").click();
       Locator queue = attachments.locator(".cosmos-message-upload-queue");
       Locator emptyQueue = queue.getByText(uiTexts.getMessageFileUploadQueueEmpty());
       assertThat(queue.locator(".cosmos-message-upload-queue-count")).hasText("(0)");
+      assertThat(attachments.locator(".cosmos-message-upload-queue-separator")).isVisible();
+      assertThat(emptyQueue).isHidden();
+      queue.locator("vaadin-details-summary").click();
       assertThat(emptyQueue).isVisible();
+      queue.locator("vaadin-details-summary").click();
+
+      Locator savedAttachments = attachments.locator(".cosmos-message-saved-attachments");
+      Locator savedSummary = savedAttachments.locator("vaadin-details-summary");
+      Locator savedCount = savedSummary.locator(".cosmos-message-saved-attachments-count");
+      Locator emptySaved =
+          savedAttachments.getByText(uiTexts.getMessageFileSavedAttachmentsEmpty());
+      assertThat(savedSummary.getByText(uiTexts.getMessageFileSavedAttachments())).isVisible();
+      assertThat(savedCount).hasText("(0)");
+      assertThat(savedAttachments).hasJSProperty("opened", false);
+      assertThat(emptySaved).isHidden();
+      savedSummary.click();
+      assertThat(emptySaved).isVisible();
+      savedSummary.click();
+
       try (ByteArrayOutputStream zipBytes = new ByteArrayOutputStream()) {
         try (ZipOutputStream zip = new ZipOutputStream(zipBytes)) {
           zip.finish();
@@ -912,6 +928,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                     "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII)),
                 new FilePayload("files.zip", "application/zip", zipBytes.toByteArray())));
       }
+      assertThat(savedCount).hasText("(2)");
+      assertThat(savedAttachments).hasJSProperty("opened", false);
+      Locator list = RichEditorInput.openSavedAttachments(attachments);
+      assertThat(emptySaved).isHidden();
       assertThat(attachmentRow(list, "scan.pdf")).isVisible();
       assertThat(attachmentRow(list, "files.zip")).isVisible();
       Locator feedback = attachments.locator("[role=status]");
@@ -954,8 +974,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           .setFiles(new FilePayload("five-d.txt", "text/plain", content));
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
           .hasText(uiTexts.getMessageImageAttachmentCount("6", "6"));
+      compose.notice(uiTexts.getBaseSuccessTitle(), uiTexts.getMessageFileUploadSuccess());
       assertThat(feedback).isHidden();
-      assertThat(emptyQueue).isVisible();
+      assertThat(queue.locator(".cosmos-message-upload-queue-count")).hasText("(0)");
+      assertThat(emptyQueue).isHidden();
       verifyFullEditorRejectsAnImage(compose, editor);
     } finally {
       configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
@@ -1094,7 +1116,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     }
 
     Locator rows =
-        compose.root().locator(".cosmos-message-attachment-list .cosmos-message-attachment-row");
+        RichEditorInput.openSavedAttachments(compose.root())
+            .locator(".cosmos-message-attachment-row");
     for (int remaining = expectedImages; remaining > 0; remaining--) {
       assertThat(rows).hasCount(remaining);
       imageAttachmentAction(rows.first(), uiTexts.getMessageImageDelete()).click();
@@ -1219,7 +1242,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           body, List.of(attachmentImage(0x0066ff), attachmentImage(0xdd2288)));
       assertThat(body.locator("img")).hasCount(2);
       String imagePath = body.locator("img").first().getAttribute("src");
-      Locator list = attachments.locator(".cosmos-message-attachment-list");
+      Locator list = RichEditorInput.openSavedAttachments(attachments);
       imageAttachmentAction(attachmentRow(list, "capture (1).png"), uiTexts.getMessageImageDelete())
           .click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
@@ -1339,8 +1362,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       draftTab
           .waitForFileChooser(() -> RichEditorInput.toolbar(editor, "cosmosattachimage").click())
           .setFiles(new FilePayload("note.txt", "text/plain", new byte[] {'A'}));
-      assertThat(
-              attachmentRow(compose.root().locator(".cosmos-message-attachment-list"), "note.txt"))
+      assertThat(attachmentRow(RichEditorInput.openSavedAttachments(compose.root()), "note.txt"))
           .isVisible();
 
       new UserMenu(browserPage).selectLanguage(other.language());

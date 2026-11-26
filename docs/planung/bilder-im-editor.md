@@ -307,8 +307,17 @@ Sichtung offen.**
   Drag-and-drop und Dateiauswahl erlauben weitere Dateien während eines
   laufenden Uploads, solange Platz im Anhangslimit ist. Die Warteschlange
   arbeitet die Dateien nacheinander ab. „Laufende Uploads“ zeigt die aktuelle
-  Anzahl und ist zunächst geöffnet. Bei null Uploads bleibt der Bereich mit
-  dem Hinweis „Keine laufenden Uploads.“ sichtbar. Die Zeilen zeigen Dateityp,
+  Anzahl. Bei null Uploads bleibt der Kopf sichtbar und ist eingeklappt. Die
+  Warteschlange öffnet sich bei einem Transfer und klappt nach dem letzten
+  offenen Eintrag wieder zu. Erfolgreiche Uploads erhalten eine grüne
+  Notification. Eine eingerückte Trennlinie folgt unter der Warteschlange.
+  Der [Stitch-Entwurf für den Leerzustand](https://stitch.google.com/projects/8558999063336259907?node-id=487407ee84064131ac72b15e7838431b)
+  ist als kompakte Statuszeile mit Upload-Symbol übernommen. Die aktiven
+  Beispieldateien dienen der Orientierung im Entwurf. Sichtung in Vaadin offen.
+  „Gespeicherte Anhänge (n)“ steht als standardmäßig eingeklappter Abschnitt
+  unter der Trennlinie. Sein Leerzustand zeigt eine Büroklammer in der
+  Statuszeile. Die Kapazitätsanzeige steht im äußeren Kopf „Anhänge“.
+  Die Zeilen laufender Uploads zeigen Dateityp,
   Größe und rechts den Fortschritt oder „Wartet“. Bei wartenden Dateien läuft der Balken
   ohne feste Prozentzahl. Für die Gestaltung zeigen, welche
   Datei gerade hochlädt, welche wartet und wo weitere Dateien abgelegt
@@ -338,7 +347,11 @@ sind Beispieldaten.
 **Editor und Anhangsliste in Stitch**
 
 - **A · Untereinander (ausgewählt).** Der Editor nutzt die ganze Breite.
-  Die Ablage aus Upload B und die Dateiliste stehen darunter.
+  Die Ablage aus Upload B und die Dateiliste stehen darunter. Gespeicherte
+  Anhänge verwenden einzelne gerundete Karten in Cosmos-Farben mit Abstand.
+  PDF, ZIP und TXT zeigen die passenden Tabler-Dateisymbole. Bilder behalten
+  die anklickbare Miniatur. Größe, Datum und Uhrzeit stehen in Monospace und
+  sind durch Mittelpunkte getrennt. Die gemeinsame Sichtung steht aus.
   [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=cf0c770a41c343ef8bb2a4c0e317d45b)
 - **B · Ablage neben der Dateiliste.** Der Editor bleibt auf ganzer Breite.
   Unter ihm stehen Ablage und Anhänge auf breiten Bildschirmen nebeneinander.

@@ -304,8 +304,11 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   private void attachToTicket(Page page, Locator editor, FilePayload file) {
     page.waitForFileChooser(() -> RichEditorInput.toolbar(editor, "cosmosattachimage").click())
         .setFiles(file);
+    Locator attachmentList =
+        RichEditorInput.openSavedAttachments(page.locator(".cosmos-message-attachments"));
     assertThat(
-            page.locator(".cosmos-message-attachment-list .cosmos-message-attachment-filename")
+            attachmentList
+                .locator(".cosmos-message-attachment-filename")
                 .getByText(file.name, new Locator.GetByTextOptions().setExact(true)))
         .isVisible();
   }

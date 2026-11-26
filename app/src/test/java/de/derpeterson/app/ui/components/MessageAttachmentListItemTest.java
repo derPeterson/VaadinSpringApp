@@ -2,14 +2,19 @@ package de.derpeterson.app.ui.components;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.vaadin.flow.component.UI;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MessageAttachmentListItemTest {
   private final MessageProperties messageProperties =
@@ -40,6 +45,34 @@ class MessageAttachmentListItemTest {
     assertEquals(
         List.of("20mb.zip", "20mb (2).zip", "20mb (1).zip"),
         items.stream().map(MessageAttachmentListItem::displayName).toList());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"de, '21,1 MB · 26.11.26 · 13:27'", "en-US, '21.1 MB · 11/26/26 · 1:27\u202fPM'"})
+  void fileInfoSeparatesLocalizedSizeDateAndTime(String languageTag, String expectedFileInfo) {
+    Instant uploadTimestamp =
+        LocalDateTime.of(2026, 11, 26, 13, 27).atZone(ZoneId.systemDefault()).toInstant();
+    Attachment attachment =
+        new Attachment(
+            UUID.randomUUID(),
+            null,
+            0,
+            0,
+            "archive.zip",
+            21_100_000,
+            uploadTimestamp,
+            "application/zip");
+    MessageAttachmentListItem item = new MessageAttachmentListItem(attachment, "archive.zip");
+
+    UI previousUi = UI.getCurrent();
+    UI testUi = new UI();
+    UI.setCurrent(testUi);
+    try {
+      CustomI18NProvider.setUiLocale(testUi, Locale.forLanguageTag(languageTag));
+      assertEquals(expectedFileInfo, item.metadata().getComponentAt(1).getElement().getText());
+    } finally {
+      UI.setCurrent(previousUi);
+    }
   }
 
   private static Attachment attachment(String filename) {

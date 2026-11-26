@@ -142,7 +142,14 @@ public final class CosmosFormattedText extends Div {
 
   static Component attachmentThumbnail(Attachment attachment, MessageProperties texts) {
     if (!attachment.isImage()) {
-      Div icon = new Div(AppIcon.FILE_TEXT.create());
+      AppIcon fileIcon =
+          switch (attachment.mediaType()) {
+            case "application/pdf" -> AppIcon.FILE_TYPE_PDF;
+            case "application/zip" -> AppIcon.FILE_TYPE_ZIP;
+            case "text/plain" -> AppIcon.FILE_TYPE_TXT;
+            default -> AppIcon.FILE_TEXT;
+          };
+      Div icon = new Div(fileIcon.create());
       icon.addClassName("cosmos-message-file-thumbnail");
       icon.getElement().setAttribute("aria-hidden", "true");
       return icon;

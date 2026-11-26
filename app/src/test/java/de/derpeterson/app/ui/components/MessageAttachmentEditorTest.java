@@ -2,6 +2,7 @@ package de.derpeterson.app.ui.components;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -15,9 +16,12 @@ import static org.mockito.Mockito.when;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.upload.UploadManager.FileRejectedEvent;
 import com.vaadin.flow.component.upload.UploadManager.FileRejectionReason;
+import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.server.Command;
 import com.vaadin.flow.server.VaadinResponse;
 import com.vaadin.flow.server.streams.UploadEvent;
@@ -27,8 +31,12 @@ import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.service.MessageAttachmentService;
+import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import de.derpeterson.app.service.MessageAttachmentService.Draft;
+import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
 import de.derpeterson.app.service.MessageAttachmentService.Problem;
+import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -62,6 +70,53 @@ class MessageAttachmentEditorTest {
         (Button) ReflectionTestUtils.getField(attachmentEditor, "chooseFileButton");
     assertEquals(expectedHintText, uploadHintSpan.getText());
     assertEquals(expectedHintText, chooseFileButton.getElement().getAttribute("aria-description"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "de, Gespeicherte Anhänge, Keine gespeicherten Anhänge.",
+    "en, Saved attachments, No saved attachments."
+  })
+  void savedAttachmentsStartCollapsedWithAndWithoutFiles(
+      String language, String expectedTitle, String expectedEmptyText) {
+    MessageAttachmentService attachmentService = mock(MessageAttachmentService.class);
+    MockHttpServletRequest uploadRequest = new MockHttpServletRequest();
+    MessageProperties texts =
+        MessageProperties.forLocale(new CustomI18NProvider(), Locale.forLanguageTag(language));
+    MessageAttachmentEditor attachmentEditor =
+        new MessageAttachmentEditor(
+            attachmentService, uploadRequest, texts, new CosmosRichTextEditor(2000));
+    Details savedAttachmentsDetails =
+        (Details) ReflectionTestUtils.getField(attachmentEditor, "savedAttachmentsDetails");
+    Span titleSpan =
+        (Span) ReflectionTestUtils.getField(attachmentEditor, "savedAttachmentsTitleSpan");
+    Span countSpan =
+        (Span) ReflectionTestUtils.getField(attachmentEditor, "savedAttachmentsCountSpan");
+    HorizontalLayout emptyStateLayout =
+        (HorizontalLayout)
+            ReflectionTestUtils.getField(attachmentEditor, "savedAttachmentsEmptyLayout");
+    VirtualList<?> savedAttachmentsList =
+        (VirtualList<?>) ReflectionTestUtils.getField(attachmentEditor, "attachmentVirtualList");
+
+    assertFalse(savedAttachmentsDetails.isOpened());
+    assertEquals(expectedTitle, titleSpan.getText());
+    assertEquals("(0)", countSpan.getText());
+    assertEquals(expectedEmptyText, emptyStateLayout.getElement().getTextRecursively());
+    assertTrue(emptyStateLayout.isVisible());
+    assertFalse(savedAttachmentsList.isVisible());
+
+    savedAttachmentsDetails.setOpened(true);
+    Draft draft = new Draft(UUID.randomUUID(), 1L, UUID.randomUUID());
+    Attachment file =
+        new Attachment(UUID.randomUUID(), null, 0, 0, "notes.txt", 1, Instant.EPOCH, "text/plain");
+    when(attachmentService.draftAttachments(uploadRequest.getSession(false), draft))
+        .thenReturn(List.of(file));
+    attachmentEditor.restore(new DraftAttachments(draft, List.of(file)));
+
+    assertFalse(savedAttachmentsDetails.isOpened());
+    assertEquals("(1)", countSpan.getText());
+    assertFalse(emptyStateLayout.isVisible());
+    assertTrue(savedAttachmentsList.isVisible());
   }
 
   @ParameterizedTest

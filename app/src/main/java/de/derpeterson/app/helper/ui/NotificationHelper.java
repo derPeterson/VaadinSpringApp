@@ -61,6 +61,7 @@ public class NotificationHelper implements Serializable {
   public static final Integer DEFAULT_NOTIFICATION_DURATION = 3000;
 
   private Notification currentNotification = new Notification();
+  private NotificationType currentNotificationType;
 
   public static NotificationHelper getInstance() {
     UI currentUi = UI.getCurrent();
@@ -110,6 +111,13 @@ public class NotificationHelper implements Serializable {
     openTextNotification(
         titleSupplier, messageSupplier, null, displayDurationMillis, notificationType, null);
     return currentNotification;
+  }
+
+  public void showSuccessWhenNoErrorIsOpen(Supplier<String> title, Supplier<String> message) {
+    if (currentNotification.isOpened() && currentNotificationType == NotificationType.ERROR) {
+      return;
+    }
+    showTextNotification(title, message, NotificationType.SUCCESS);
   }
 
   public void showTextNotificationWithDetails(
@@ -173,6 +181,7 @@ public class NotificationHelper implements Serializable {
     this.titleSupplier = titleSupplier;
     this.messageSupplier = messageSupplier;
     this.detailsSupplier = detailsSupplier;
+    currentNotificationType = notificationType;
 
     String notificationTitle = null;
     if (titleSupplier != null) {
@@ -389,6 +398,7 @@ public class NotificationHelper implements Serializable {
     this.actionLabel = null;
 
     currentNotification = new Notification();
+    currentNotificationType = null;
   }
 
   public void updateText() {

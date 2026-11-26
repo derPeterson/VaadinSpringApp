@@ -1047,15 +1047,30 @@ Das Anhangspanel übernimmt die Rundung der Referenzpanels. Unterhalb des
 Panelkopfs verwendet es dieselbe Hintergrundfarbe wie der übrige Panelinhalt.
 Der aufklappbare Kopf zeigt links Büroklammer, Titel und Anhangszähler. Ein
 Mittelpunkt trennt Titel und Zähler in Monospace. Der native Aufklapppfeil sitzt rechts.
-Unter der Ablage steht die anfangs geöffnete, aufklappbare Upload-Warteschlange.
-Sie bleibt bei null Uploads sichtbar und zeigt im geöffneten Zustand
-„Keine laufenden Uploads.“ in der Farbe für Beschreibungen.
+Unter der Ablage steht die aufklappbare Upload-Warteschlange. Sie ist im
+Leerlauf eingeklappt, öffnet sich beim Start eines Transfers und schließt sich,
+sobald keine Einträge mehr offen sind. Der manuell geöffnete Leerzustand zeigt
+„Keine laufenden Uploads.“ neben dem Upload-Symbol in einer kompakten,
+gerahmten Statuszeile. Eine eingerückte Trennlinie gliedert Warteschlange und
+Dateiliste. „Gespeicherte Anhänge (n)“ zeigt die Anzahl unterhalb der Trennlinie
+und ist standardmäßig eingeklappt. In der leeren aufgeklappten Liste erscheint
+„Keine gespeicherten Anhänge.“ mit der Büroklammer im Stil der Warteschlange.
+Beide Abschnittsüberschriften stehen in blauen Großbuchstaben mit Schriftgewicht
+500. Ein gespeicherter Upload erhält die gemeinsame grüne Cosmos-Notification.
+Eine offene Fehlermeldung behält Vorrang.
 Vaadins `UploadManager` verbindet Dateiauswahl, Ablage und native Upload-Liste.
 Dateisymbol, Größe, Prozent oder Wartestatus und Abbrechen stehen in einer
 Zeile pro Datei. Die native Fortschrittsanzeige bewegt sich bei wartenden
 Einträgen weiter. Erfolgreiche Uploads erscheinen in der Anhangsliste.
-Die Dateiliste zeigt bis zu drei ganze Zeilen und scrollt ab dem vierten
-Anhang. Ihre Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
+Die gespeicherten Entwurfsanhänge stehen als einzelne Karten auf der
+Cosmos-Kartenfläche. Space S trennt die Karten. Die Fläche links zeigt eine
+anklickbare Bildminiatur oder ein passendes Tabler-Symbol für PDF, ZIP oder TXT.
+Die Karten richten den horizontalen Abstand an der vertikalen Position der
+Miniatur aus. Größe, Datum und Uhrzeit stehen in Monospace mit einem
+Mittelpunkt zwischen den Angaben. Rechts stehen die Einfügeaktion und das
+Drei-Punkte-Menü. Die virtuelle Liste zeigt drei ganze Karten und scrollt ab
+dem vierten Anhang.
+Die Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
 Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit
 abgedunkeltem Hintergrund und einem Schließen-Button über dem Bild.
 Die lokalen Stile stehen in `cosmos-message-attachments.css`.

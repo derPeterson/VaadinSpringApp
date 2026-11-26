@@ -5,9 +5,11 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import de.derpeterson.app.helper.ui.FileSizeText;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
-import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import java.io.Serializable;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.FormatStyle;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -57,11 +59,18 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     filenameSpan.addClassName("cosmos-message-attachment-filename");
     Locale locale = CustomI18NProvider.getCurrentLocale();
     String sizeText = FileSizeText.format(attachment.byteCount(), locale);
-    String dateText =
-        UserNotificationTexts.formatNotificationTimestamp(attachment.createdAt(), locale);
-    Span sizeAndDate = new Span(sizeText + " · " + dateText);
-    sizeAndDate.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
-    VerticalLayout metadata = new VerticalLayout(filenameSpan, sizeAndDate);
+    String timestampText =
+        new DateTimeFormatterBuilder()
+            .appendLocalized(FormatStyle.SHORT, null)
+            .appendLiteral(" · ")
+            .appendLocalized(null, FormatStyle.SHORT)
+            .toFormatter(locale)
+            .withZone(ZoneId.systemDefault())
+            .format(attachment.createdAt());
+    Span sizeAndTimestampSpan = new Span(sizeText + " · " + timestampText);
+    sizeAndTimestampSpan.addClassNames(
+        CosmosCssClasses.PANEL_DESCRIPTION, "cosmos-message-attachment-file-info");
+    VerticalLayout metadata = new VerticalLayout(filenameSpan, sizeAndTimestampSpan);
     metadata.setPadding(false);
     metadata.setSpacing(false);
     metadata.addClassName("cosmos-message-attachment-metadata");

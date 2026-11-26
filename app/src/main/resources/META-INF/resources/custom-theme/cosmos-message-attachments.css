@@ -112,10 +112,13 @@
     overflow-wrap: anywhere;
 }
 
-.cosmos-message-upload-queue {
+.cosmos-message-attachment-section {
     --vaadin-details-summary-height: auto;
     --vaadin-details-summary-padding: var(--cosmos-space-xs) 0 var(--cosmos-space-s);
-    --vaadin-details-summary-text-color: var(--cosmos-text-secondary-color);
+    --vaadin-details-summary-text-color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-message-upload-queue {
     --vaadin-upload-file-list-divider-width: 0;
     --vaadin-upload-file-padding: var(--cosmos-space-m);
     --vaadin-upload-file-name-font-size: var(--cosmos-font-size-m);
@@ -124,23 +127,51 @@
     --vaadin-upload-file-button-text-color: var(--cosmos-text-secondary-color);
 }
 
-.cosmos-message-upload-queue[data-files] .cosmos-message-upload-queue-empty {
+.cosmos-message-attachment-empty {
+    box-sizing: border-box;
+    gap: var(--cosmos-space-m);
+    padding: var(--cosmos-space-s) var(--cosmos-space-m);
+    border: var(--cosmos-border-width) solid var(--cosmos-card-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-base-color);
+    color: var(--cosmos-text-secondary-color);
+    font-size: var(--cosmos-font-size-m);
+    line-height: var(--cosmos-line-height-m);
+}
+
+.cosmos-message-attachment-empty > vaadin-icon {
+    flex: none;
+    inline-size: var(--cosmos-icon-size-s);
+    block-size: var(--cosmos-icon-size-s);
+}
+
+.cosmos-message-upload-queue[data-files] .cosmos-message-attachment-empty {
     display: none;
 }
 
-.cosmos-message-upload-queue::part(content) {
+.cosmos-message-upload-queue-separator {
+    align-self: stretch;
+    inline-size: auto;
+    block-size: 0;
+    margin: 0 var(--cosmos-space-s);
+    border: 0;
+    border-block-start: var(--cosmos-border-width) solid var(--cosmos-card-border);
+}
+
+.cosmos-message-attachment-section::part(content) {
     padding: 0;
 }
 
-.cosmos-message-upload-queue > vaadin-details-summary::part(toggle) {
+.cosmos-message-attachment-section > vaadin-details-summary::part(toggle) {
     color: var(--cosmos-primary-text-color);
 }
 
-.cosmos-message-upload-queue-summary {
+.cosmos-message-attachment-section-summary {
     display: flex;
     gap: var(--cosmos-space-xs);
     font-family: var(--cosmos-font-family-mono);
     font-size: var(--cosmos-font-size-s);
+    font-weight: var(--cosmos-font-weight-medium);
     text-transform: uppercase;
 }
 
@@ -269,12 +300,19 @@
 }
 
 .cosmos-message-attachment-list {
-    block-size: calc(
-        var(--cosmos-message-attachment-visible-rows, 1) * var(--cosmos-message-attachment-row-height) + 2 *
-            var(--cosmos-border-width)
+    --cosmos-message-attachment-card-gap: var(--cosmos-space-s);
+    --cosmos-message-attachment-info-height: calc(3 * var(--cosmos-line-height-s));
+    --cosmos-message-attachment-row-height: calc(
+        var(--cosmos-message-attachment-info-height) + 2 * (var(--cosmos-space-xs) + var(--cosmos-border-width))
     );
-    border: var(--cosmos-border-width) solid var(--cosmos-card-border);
-    border-radius: var(--cosmos-control-radius);
+    block-size: calc(
+        var(--cosmos-message-attachment-visible-rows, 1) *
+            (var(--cosmos-message-attachment-row-height) + var(--cosmos-message-attachment-card-gap))
+    );
+}
+
+.cosmos-message-attachment-list-item {
+    padding-block-end: var(--cosmos-message-attachment-card-gap);
 }
 
 .cosmos-message-read-attachments {
@@ -307,8 +345,20 @@
     font-weight: var(--cosmos-font-weight-semibold);
 }
 
+.cosmos-message-attachment-file-info {
+    font-family: var(--cosmos-font-family-mono);
+}
+
 .cosmos-message-attachment-list .cosmos-message-attachment-row {
+    --cosmos-message-attachment-thumbnail-spacing: calc(
+        var(--cosmos-space-xs) + (var(--cosmos-message-attachment-info-height) - var(--cosmos-control-height)) / 2
+    );
     block-size: var(--cosmos-message-attachment-row-height);
+    column-gap: var(--cosmos-message-attachment-thumbnail-spacing);
+    padding: var(--cosmos-space-xs) var(--cosmos-message-attachment-thumbnail-spacing);
+    border: var(--cosmos-border-width) solid var(--cosmos-card-border);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-card-background);
 }
 
 .cosmos-message-attachment-list .cosmos-message-attachment-metadata > span {
@@ -316,7 +366,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    line-height: var(--cosmos-line-height-m);
+    line-height: var(--cosmos-line-height-s);
 }
 
 .cosmos-message-attachment-actions {
@@ -342,6 +392,12 @@
     border-radius: var(--cosmos-control-radius);
     background: var(--cosmos-input-background);
     color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-message-attachment-list .cosmos-message-file-thumbnail {
+    box-sizing: border-box;
+    border: var(--cosmos-border-width) solid var(--cosmos-hint-border-color);
+    background: var(--cosmos-panel-icon-background);
 }
 
 .cosmos-message-attachment-popover::part(overlay) {
@@ -439,14 +495,14 @@
 @container message-attachments (max-width: 22rem) {
     .cosmos-message-attachment-list {
         --cosmos-message-attachment-row-height: calc(
-            3 * var(--cosmos-line-height-m) + var(--cosmos-control-height) + 3 * var(--cosmos-space-xs)
+            var(--cosmos-message-attachment-info-height) + var(--cosmos-control-height) + 3 * var(--cosmos-space-xs) +
+                2 * var(--cosmos-border-width)
         );
     }
 
     .cosmos-message-attachment-list .cosmos-message-attachment-row {
         grid-template-columns: auto minmax(0, 1fr);
-        gap: var(--cosmos-space-xs);
-        padding: var(--cosmos-space-xs);
+        row-gap: var(--cosmos-space-xs);
     }
 
     .cosmos-message-attachment-actions {
