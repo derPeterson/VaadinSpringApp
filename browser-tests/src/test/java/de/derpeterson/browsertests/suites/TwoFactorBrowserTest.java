@@ -103,12 +103,24 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         assertThat(nextDraft.getByText(uiTexts.getDraftStorageRequestAlreadyOpen())).isVisible();
 
         Page support = administrator.browserPage;
-        support.navigate("/admin?section=support&ticket=" + ticketNumber.substring(1));
+        support.navigate(
+            "/admin?section=support&tab=draft_storage&ticket=" + ticketNumber.substring(1));
+        assertThat(
+                support
+                    .locator("#support-ticket-categories")
+                    .getByRole(
+                        AriaRole.TAB,
+                        new Locator.GetByRoleOptions().setName(uiTexts.getDraftStorageCategory())))
+            .hasAttribute("aria-selected", "true");
         UiActions.complete(support, () -> support.locator("#support-claim").click());
         assertThat(support.locator("#support-close")).isDisabled();
         support.locator("#support-draft-storage-action").click();
+        assertThat(support.locator("#support-draft-storage-release-submit"))
+            .hasText(uiTexts.getDraftStorageReleaseConfirm());
         UiActions.complete(
             support, () -> support.locator("#support-draft-storage-release-submit").click());
+        assertThat(support.locator("[data-event='DRAFT_STORAGE_RELEASED']"))
+            .containsText(uiTexts.getDraftStorageReleasedTitle());
         assertThat(openDraft.getByText("draft.txt", new Page.GetByTextOptions().setExact(true)))
             .isHidden();
         assertThat(unrelatedDraft.getByText("kept.txt", new Page.GetByTextOptions().setExact(true)))
@@ -127,8 +139,19 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                 "#admin-attachment-cleanup .admin-queue-cleanup-history-details > vaadin-details-summary")
             .click();
         assertThat(browserPage.getByText(uiTexts.getDraftStorageRunOnRequest())).isVisible();
-        assertThat(browserPage.locator("#admin-attachment-cleanup vaadin-grid"))
-            .containsText(ticketNumber);
+        browserPage
+            .locator("#admin-attachment-cleanup [data-cleanup-ticket='" + ticketNumber + "']")
+            .click();
+        Locator accountPopover =
+            browserPage.locator("vaadin-popover.admin-user-activity-popover[opened]");
+        assertThat(accountPopover).containsText(email);
+        accountPopover
+            .getByRole(
+                AriaRole.LINK,
+                new Locator.GetByRoleOptions()
+                    .setName(uiTexts.getSupportTicketNumber(ticketNumber)))
+            .click();
+        assertThat(browserPage.locator("[data-event='DRAFT_STORAGE_RELEASED']")).isVisible();
         attachToTicket(nextDraft, nextDraft.locator("#support-reply"), retainedFile);
         // Der Wiederherstellungsbereich lässt den Zugriff auf das Portal erst nach Anmeldung zu.
         try (BrowserActor signedInRequester = new BrowserActor(testBrowser, true)) {

@@ -627,7 +627,7 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
 #support-subscription > input[slot="input"] {
     grid-column: 1;
 }
-.support-admin-ticket-tools > :is(#support-claim, #support-instructions-target) {
+.support-admin-ticket-tools > :is(#support-claim, #support-instructions-target, #support-draft-storage-action) {
     margin-inline-start: auto;
 }
 #support-ticket-policy > vaadin-icon {

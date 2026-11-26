@@ -7,20 +7,26 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.popover.PopoverPosition;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.shared.Registration;
+import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.FileSizeText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
@@ -42,6 +48,7 @@ import de.derpeterson.app.ui.components.PortalConfirmationDialog;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -79,6 +86,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   private transient Registration pollRegistration;
   private int previousPollInterval;
   private int pageIndex;
+  private Map<Long, Account> historyAccounts = Map.of();
 
   public AdminAttachmentCleanupComponent(
       MessageProperties texts, AttachmentCleanupService cleanup) {
@@ -113,7 +121,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
             .setAutoWidth(true);
     sourceColumn = grid.addComponentColumn(this::triggerBadge).setAutoWidth(true);
     outcomeColumn = grid.addComponentColumn(this::outcomeBadge).setAutoWidth(true);
-    scopeColumn = grid.addColumn(this::scopeLabel).setAutoWidth(true);
+    scopeColumn = grid.addComponentColumn(this::scopeCell).setAutoWidth(true);
     resultColumn = grid.addColumn(this::resultLabel).setAutoWidth(true);
     grid.setSelectionMode(Grid.SelectionMode.NONE);
     grid.addThemeVariants(GridVariant.ROW_STRIPES);
@@ -242,6 +250,15 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
         results = cleanup.history(Math.max(0, results.getTotalPages() - 1), pageSize);
       }
       pageIndex = results.getNumber();
+      Set<Long> requestedAccountIds =
+          results.stream()
+              .filter(item -> item.getTicketId() != null && item.getTargetAccountId() != null)
+              .map(AttachmentCleanupRun::getTargetAccountId)
+              .collect(Collectors.toSet());
+      historyAccounts =
+          cleanup.listHistoryAccounts(requestedAccountIds).stream()
+              .map(AdminAttachmentCleanupComponent::account)
+              .collect(Collectors.toMap(Account::id, item -> item));
       historyEmpty.setText(texts.getAdminQueueHistoryEmpty());
       grid.setItems(results.getContent());
       paginationFooter.setVisible(results.hasContent());
@@ -266,6 +283,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
       MultiSelectComboBox<Account> users = accountSelection(options, allAccounts);
       Switch force = new Switch(texts.getAdminAttachmentCleanupForce());
       force.setId("admin-attachment-cleanup-force");
+      force.addClassName("admin-attachment-cleanup-force");
       Span forceText = new Span();
       HorizontalLayout forceWarning = warning(forceText);
       forceWarning.setVisible(false);
@@ -440,16 +458,63 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     badge.setText(label);
   }
 
-  private String scopeLabel(AttachmentCleanupRun item) {
-    if (item.getTargetAccountId() != null) {
-      String account = texts.getAdminAttachmentCleanupAccountScope(item.getTargetAccountId());
-      return item.getTicketId() == null
-          ? account
-          : account + " · " + SupportTicketService.ticketNumber(item.getTicketId());
+  private Component scopeCell(AttachmentCleanupRun item) {
+    Long targetAccountId = item.getTargetAccountId();
+    if (targetAccountId == null) {
+      return new Span(
+          item.getSelectedAccounts() == null
+              ? texts.getAdminAttachmentCleanupAllUsers()
+              : texts.getAdminAttachmentCleanupUserScope(item.getSelectedAccounts()));
     }
-    return item.getSelectedAccounts() == null
-        ? texts.getAdminAttachmentCleanupAllUsers()
-        : texts.getAdminAttachmentCleanupUserScope(item.getSelectedAccounts());
+    String accountLabel = texts.getAdminAttachmentCleanupAccountScope(targetAccountId);
+    if (item.getTicketId() == null) {
+      return new Span(accountLabel);
+    }
+    return requestedAccountCell(
+        historyAccounts.get(targetAccountId), accountLabel, item.getTicketId());
+  }
+
+  private Component requestedAccountCell(Account account, String accountLabel, Long ticketId) {
+    String name = account == null ? accountLabel : account.name();
+    Button requestDetails = new Button(name, AppIcon.USER.create());
+    requestDetails.addThemeVariants(ButtonVariant.TERTIARY);
+    requestDetails.addClassNames(CosmosCssClasses.INLINE_BUTTON, "admin-user-activity-trigger");
+    Tooltip nameTooltip = Tooltip.forComponent(requestDetails).withText(name);
+
+    Span heading = new Span(name);
+    heading.addClassName("admin-user-activity-timestamp");
+    String number = SupportTicketService.ticketNumber(ticketId);
+    requestDetails.getElement().setAttribute("data-cleanup-ticket", number);
+    Anchor ticketLink =
+        new Anchor(
+            "/"
+                + AppRouteConstants.ADMIN_ROUTE
+                + "?section=support&tab=draft_storage&ticket="
+                + number.substring(1),
+            texts.getSupportTicketNumber(number));
+    VerticalLayout details = vertical(heading);
+    details.addClassName("admin-user-activity-content");
+    if (account != null) {
+      Span email = new Span(account.email());
+      email.addClassName("admin-user-activity-label");
+      details.add(email);
+    }
+    details.add(ticketLink);
+
+    Popover popover = new Popover();
+    popover.addClassName("admin-user-activity-popover");
+    popover.addThemeName("cosmos");
+    popover.setTarget(requestDetails);
+    popover.setPosition(PopoverPosition.BOTTOM_END);
+    popover.setAriaLabel(name);
+    popover.add(details);
+    popover.addOpenedChangeListener(event -> {
+      nameTooltip.setManual(event.isOpened());
+      if (event.isOpened()) {
+        nameTooltip.setOpened(false);
+      }
+    });
+    return new Div(requestDetails, popover);
   }
 
   private String resultLabel(AttachmentCleanupRun item) {

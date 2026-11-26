@@ -159,6 +159,9 @@ class SupportTicketServiceTest {
         () ->
             supportTicketService.releaseDraftStorage(
                 administrator, claimed.id(), claimed.version()));
+    assertTrue(
+        supportTicketService.loadTicketConversation(administrator, claimed.id(), true).stream()
+            .noneMatch(reply -> reply.kind() == Kind.DRAFT_STORAGE_RELEASED));
     Ticket released =
         supportTicketService.releaseDraftStorage(administrator, claimed.id(), claimed.version());
     assertTrue(released.draftStorageReleased());
@@ -169,6 +172,16 @@ class SupportTicketServiceTest {
             supportTicketService.releaseDraftStorage(
                 administrator, released.id(), released.version()));
     verify(userNotificationService, never()).recordDraftStorageReleased(any(), any());
+    List<Reply> releaseEntries =
+        supportTicketService.loadTicketConversation(administrator, released.id(), true).stream()
+            .filter(reply -> reply.kind() == Kind.DRAFT_STORAGE_RELEASED)
+            .toList();
+    assertEquals(1, releaseEntries.size());
+    assertTrue(releaseEntries.getFirst().internal());
+    assertEquals(claimed.assigneeIdentity(), releaseEntries.getFirst().actor());
+    assertTrue(
+        supportTicketService.loadTicketConversation(owner, released.id(), false).stream()
+            .noneMatch(reply -> reply.kind() == Kind.DRAFT_STORAGE_RELEASED));
 
     Ticket closed =
         supportTicketService.closeTicketAsAdministrator(

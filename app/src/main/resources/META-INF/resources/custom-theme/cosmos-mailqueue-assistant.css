@@ -124,6 +124,22 @@
 .admin-queue-cleanup-confirmation-details {
     gap: 16px;
 }
+.admin-queue-cleanup-confirmation-details > .admin-attachment-cleanup-force {
+    --vaadin-switch-gap: var(--cosmos-space-s);
+    --vaadin-switch-label-color: var(--vaadin-input-field-value-color, var(--cosmos-text-color));
+    --vaadin-switch-label-font-size: var(--cosmos-font-size-m);
+    --vaadin-switch-label-font-weight: var(--cosmos-font-weight-bold);
+    --vaadin-switch-label-line-height: var(--cosmos-line-height-m);
+    display: inline-grid;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+.admin-queue-cleanup-confirmation-details > .admin-attachment-cleanup-force::part(label) {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
 .admin-queue-cleanup-confirmation .admin-queue-cleanup-info > vaadin-icon {
     margin-top: 2px;
 }

@@ -8,6 +8,7 @@ import de.derpeterson.app.model.enums.UserStatus;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.hibernate.jpa.HibernateHints;
@@ -113,6 +114,13 @@ public interface UserRepository extends JpaRepository<UserEntity, Long>, UserLoc
       from UserEntity u order by u.id
       """)
   List<NotificationTargetRow> findAttachmentCleanupAccounts();
+
+  @Query(
+      """
+      select u.id as id, u.firstName as firstName, u.lastName as lastName, u.email as email
+      from UserEntity u where u.id in :accountIds
+      """)
+  List<NotificationTargetRow> findAttachmentCleanupAccounts(Collection<Long> accountIds);
 
   interface SecurityUserRow {
     Long getId();

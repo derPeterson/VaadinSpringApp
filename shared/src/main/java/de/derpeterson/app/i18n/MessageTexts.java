@@ -5350,6 +5350,14 @@ public class MessageTexts {
     return getTranslation("draftStorage.releaseAction");
   }
 
+  public String getDraftStorageCategory() {
+    return getTranslation("draftStorage.category");
+  }
+
+  public String getDraftStorageReleaseConfirm() {
+    return getTranslation("draftStorage.releaseConfirm");
+  }
+
   public String getDraftStorageReleaseQuestion() {
     return getTranslation("draftStorage.releaseQuestion");
   }

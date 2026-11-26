@@ -27,10 +27,11 @@ public class SupportReplyEntity {
     MESSAGE,
     RECOVERY_INSTRUCTIONS,
     TICKET_CREATED,
-    STATUS_CHANGED;
+    STATUS_CHANGED,
+    DRAFT_STORAGE_RELEASED;
 
     public boolean isHistory() {
-      return this == TICKET_CREATED || this == STATUS_CHANGED;
+      return this == TICKET_CREATED || this == STATUS_CHANGED || this == DRAFT_STORAGE_RELEASED;
     }
   }
 

@@ -90,7 +90,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   public enum Category {
     ALL,
-    RECOVERY
+    RECOVERY,
+    DRAFT_STORAGE
   }
 
   public record NavigationState(Category category, String ticketNumber) implements Serializable {}
@@ -131,10 +132,13 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private final Scroller adminTicketScroll = new Scroller();
   private final Span allTicketsLabelSpan = new Span();
   private final Span recoveryTicketsLabelSpan = new Span();
+  private final Span draftStorageTicketsLabelSpan = new Span();
   private final Tab allTickets = new Tab(AppIcon.MESSAGES.create(), allTicketsLabelSpan);
   private final Tab recoveryTickets =
       new Tab(AppIcon.LOCK_QUESTION.create(), recoveryTicketsLabelSpan);
-  private final Tabs ticketCategories = new Tabs(allTickets, recoveryTickets);
+  private final Tab draftStorageTickets =
+      new Tab(AppIcon.MESSAGE_SQUARE_PLUS.create(), draftStorageTicketsLabelSpan);
+  private final Tabs ticketCategories = new Tabs(allTickets, recoveryTickets, draftStorageTickets);
   private final H3 queueHeading = new H3();
   private final Span adminPageTitleSpan = new Span();
   private final Span adminPageDescriptionSpan = new Span();
@@ -1013,6 +1017,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       ticketPagination.refreshTexts();
       allTicketsLabelSpan.setText(messageProperties.getSupportAllTickets());
       recoveryTicketsLabelSpan.setText(messageProperties.getSupportRecoveryCategory());
+      draftStorageTicketsLabelSpan.setText(messageProperties.getDraftStorageCategory());
       ticketCategories.getElement().setAttribute(ARIA_LABEL, messageProperties.getSupportTitle());
       noSelectionTitle.setText(messageProperties.getSupportNoTicketSelected());
       selectTicketHintSpan.setText(messageProperties.getSupportSelectTicket());
@@ -1170,12 +1175,13 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private InboxQuery inboxQuery() {
-    return new InboxQuery(
-        ticketFilterPanel
-            .appliedFilter()
-            .withType(ticketCategories.getSelectedTab() == recoveryTickets ? Type.RECOVERY : null),
-        currentPage,
-        pageSize);
+    Type type =
+        switch (selectedCategory()) {
+          case ALL -> null;
+          case RECOVERY -> Type.RECOVERY;
+          case DRAFT_STORAGE -> Type.DRAFT_STORAGE_RELEASE;
+        };
+    return new InboxQuery(ticketFilterPanel.appliedFilter().withType(type), currentPage, pageSize);
   }
 
   private void applyInbox(LiveView state) {
@@ -1195,7 +1201,12 @@ public final class SupportTicketsComponent extends VerticalLayout {
   public void restoreNavigation(Category category, String requestedTicketNumber) {
     restoringNavigation = true;
     try {
-      ticketCategories.setSelectedTab(category == Category.RECOVERY ? recoveryTickets : allTickets);
+      ticketCategories.setSelectedTab(
+          switch (category) {
+            case ALL -> allTickets;
+            case RECOVERY -> recoveryTickets;
+            case DRAFT_STORAGE -> draftStorageTickets;
+          });
       selectedTicket = null;
       if (requestedTicketNumber == null) {
         refreshTicketWorkspace();
@@ -1209,10 +1220,17 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private NavigationState navigationState() {
-    Category category =
-        ticketCategories.getSelectedTab() == recoveryTickets ? Category.RECOVERY : Category.ALL;
     return new NavigationState(
-        category, selectedTicket == null ? null : ticketNumber(selectedTicket).substring(1));
+        selectedCategory(),
+        selectedTicket == null ? null : ticketNumber(selectedTicket).substring(1));
+  }
+
+  private Category selectedCategory() {
+    Tab selected = ticketCategories.getSelectedTab();
+    if (selected == draftStorageTickets) {
+      return Category.DRAFT_STORAGE;
+    }
+    return selected == recoveryTickets ? Category.RECOVERY : Category.ALL;
   }
 
   private void publishNavigation() {
@@ -1642,7 +1660,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
             messageProperties::getDraftStorageReleaseWarning,
             () -> null,
             () -> "",
-            messageProperties::getDraftStorageReleaseAction,
+            messageProperties::getDraftStorageReleaseConfirm,
             true,
             AppIcon.BRUSH_CLEANING::create),
         () -> {
@@ -1993,14 +2011,17 @@ public final class SupportTicketsComponent extends VerticalLayout {
     historySummaryLayout.setSpacing(false);
     historySummaryLayout.setAlignItems(Alignment.CENTER);
     SvgIcon historyEventSvgIcon =
-        (ticketHistoryEvent.kind() == Kind.TICKET_CREATED
-                ? AppIcon.MESSAGE_SQUARE_PLUS
-                : AppIcon.STATUS_CHANGE)
-            .create();
+        switch (ticketHistoryEvent.kind()) {
+          case TICKET_CREATED -> AppIcon.MESSAGE_SQUARE_PLUS.create();
+          case DRAFT_STORAGE_RELEASED -> AppIcon.BRUSH_CLEANING.create();
+          default -> AppIcon.STATUS_CHANGE.create();
+        };
     historyEventSvgIcon.addClassName("support-history-event-icon");
     historySummaryLayout.add(historyEventSvgIcon);
     if (ticketHistoryEvent.kind() == Kind.TICKET_CREATED) {
       historySummaryLayout.add(new Span(messageProperties.getSupportTicketCreated()));
+    } else if (ticketHistoryEvent.kind() == Kind.DRAFT_STORAGE_RELEASED) {
+      historySummaryLayout.add(new Span(messageProperties.getDraftStorageReleasedTitle()));
     } else {
       historySummaryLayout.add(new Span(messageProperties.getSupportStatusChanged()));
       Badge previousStatusBadge = new Badge();

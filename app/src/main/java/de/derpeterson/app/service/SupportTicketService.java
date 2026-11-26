@@ -836,6 +836,7 @@ public class SupportTicketService {
     ticket.setUpdatedAt(ticket.getDraftStorageReleasedAt());
     ticket.setPublicUpdatedAt(ticket.getUpdatedAt());
     supportTicketRepository.saveAndFlush(ticket);
+    appendHistory(ticket, ticket.getAssignee(), Kind.DRAFT_STORAGE_RELEASED, null, null);
     supportTicketBroadcaster.ticketChanged(ticket.getOwner().getId());
     AfterCommitLog.info(
         log, "Draft storage released: ticketId={}, administratorId={}", id, administrator.id());
@@ -1079,7 +1080,7 @@ public class SupportTicketService {
     return reply;
   }
 
-  /** Statusereignisse bleiben administrativ und lösen keine Nachrichtenzähler oder Hinweise aus. */
+  /** Verlaufsereignisse bleiben administrativ und zählen nicht als Nachrichten. */
   private void appendHistory(
       SupportTicketEntity ticket,
       UserEntity actor,

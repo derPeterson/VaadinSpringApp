@@ -331,7 +331,7 @@ create table if not exists support_replies (
  ticket_id bigint not null references support_tickets(id) on delete cascade,
  author_id bigint references users(id) on delete set null,
  support_author boolean not null,
- kind enum ('MESSAGE','RECOVERY_INSTRUCTIONS','TICKET_CREATED','STATUS_CHANGED') not null,
+ kind enum ('MESSAGE','RECOVERY_INSTRUCTIONS','TICKET_CREATED','STATUS_CHANGED','DRAFT_STORAGE_RELEASED') not null,
  previous_status enum ('OPEN','IN_PROGRESS','CLOSED','CLOSED_BY_REQUESTER'),
  next_status enum ('OPEN','IN_PROGRESS','CLOSED','CLOSED_BY_REQUESTER'),
  body varchar(2000) not null,

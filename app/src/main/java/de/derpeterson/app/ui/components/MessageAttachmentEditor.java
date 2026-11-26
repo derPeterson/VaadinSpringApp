@@ -541,7 +541,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       notifications.showTextNotification(null, message, 0, NotificationType.ERROR);
     } else {
       notifications.showErrorWithAction(
-          message, texts::getDraftStorageRequestAction, this::confirmDraftStorageRequest);
+          message,
+          texts::getDraftStorageRequestAction,
+          AppIcon.MESSAGE_SQUARE_PLUS,
+          this::confirmDraftStorageRequest);
     }
   }
 

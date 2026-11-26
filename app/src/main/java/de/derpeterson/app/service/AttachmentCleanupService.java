@@ -65,6 +65,11 @@ public class AttachmentCleanupService {
     return accounts.findAttachmentCleanupAccounts();
   }
 
+  public List<NotificationTargetRow> listHistoryAccounts(Set<Long> accountIds) {
+    adminRolePolicy.requireSuperadmin();
+    return accountIds.isEmpty() ? List.of() : accounts.findAttachmentCleanupAccounts(accountIds);
+  }
+
   public Page<AttachmentCleanupRun> history(int page, int pageSize) {
     adminRolePolicy.requireSuperadmin();
     return runs.findAll(
