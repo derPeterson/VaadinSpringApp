@@ -107,6 +107,13 @@ public interface UserRepository extends JpaRepository<UserEntity, Long>, UserLoc
       """)
   List<NotificationTargetRow> findNotificationTargets();
 
+  @Query(
+      """
+      select u.id as id, u.firstName as firstName, u.lastName as lastName, u.email as email
+      from UserEntity u order by u.id
+      """)
+  List<NotificationTargetRow> findAttachmentCleanupAccounts();
+
   interface SecurityUserRow {
     Long getId();
 

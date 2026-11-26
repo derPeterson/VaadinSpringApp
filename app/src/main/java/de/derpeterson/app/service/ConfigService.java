@@ -208,7 +208,7 @@ public class ConfigService {
     Objects.requireNonNull(configEntry, CONFIG_ENTRY_PARAMETER_NAME);
     Objects.requireNonNull(configValue, "value");
     requireAdministrativeAccess(configEntry);
-    validateMailCleanupConfigValue(configEntry, configValue);
+    validateCleanupConfigValue(configEntry, configValue);
     validateAccountRetentionConfigValue(configEntry, configValue);
     validateUploadConfigValue(configEntry, configValue);
 
@@ -272,16 +272,22 @@ public class ConfigService {
     }
   }
 
-  private void validateMailCleanupConfigValue(ConfigEntry configEntry, String configValue) {
-    if (ConfigurationCatalog.isMailCleanupSetting(configEntry)) {
-      if (configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_ENABLED) {
+  private void validateCleanupConfigValue(ConfigEntry configEntry, String configValue) {
+    if (ConfigurationCatalog.isMailCleanupSetting(configEntry)
+        || ConfigurationCatalog.isAttachmentCleanupSetting(configEntry)) {
+      if (configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_ENABLED
+          || configEntry == ConfigEntry.ATTACHMENT_CLEANUP_ENABLED) {
         parseConfigBoolean(configEntry, configValue);
-      } else if (configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_HISTORY_DAYS) {
+      } else if (configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_HISTORY_DAYS
+          || configEntry == ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS) {
         if (Integer.parseInt(configValue) < 1) {
-          throw new IllegalArgumentException("Mail cleanup history retention must be positive");
+          throw new IllegalArgumentException("Cleanup history retention must be positive");
         }
       } else if (Duration.parse(configValue).compareTo(Duration.ofMinutes(1)) < 0) {
-        throw new IllegalArgumentException("Mail cleanup durations must be at least one minute");
+        throw new IllegalArgumentException("Cleanup durations must be at least one minute");
+      } else if (ConfigurationCatalog.isAttachmentCleanupSetting(configEntry)
+          && Duration.parse(configValue).compareTo(Duration.ofDays(365)) > 0) {
+        throw new IllegalArgumentException("Attachment cleanup durations must not exceed 365 days");
       }
     }
   }

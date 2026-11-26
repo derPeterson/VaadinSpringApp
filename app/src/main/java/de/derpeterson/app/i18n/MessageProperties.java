@@ -134,6 +134,11 @@ public class MessageProperties extends MessageTexts implements Serializable {
               getAdminQueueCleanupEffectiveExisting(),
               getAdminQueueCleanupEffectiveRunning());
       case EMAIL_QUEUE_CLEANUP_HISTORY_DAYS -> List.of(getAdminQueueCleanupHistoryEffective());
+      case ATTACHMENT_CLEANUP_ENABLED,
+          ATTACHMENT_CLEANUP_HISTORY_DAYS,
+          ATTACHMENT_CLEANUP_INTERVAL,
+          ATTACHMENT_CLEANUP_MINIMUM_AGE ->
+          List.of(getAdminAttachmentCleanupManualHint());
       case EMAIL_QUEUE_SENT_LIVE_DURATION -> List.of(getAdminConfigEffectiveCleanupExisting());
       case REMEMBER_ME_DURATION ->
           List.of(
@@ -180,6 +185,10 @@ public class MessageProperties extends MessageTexts implements Serializable {
       case MESSAGE_FILE_UPLOAD_MB -> getAdminConfigMessageFileLimit();
       case MESSAGE_IMAGE_MAX_COUNT -> getAdminConfigMessageImageCount();
       case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> getAdminConfigMessageOpenDraftLimit();
+      case ATTACHMENT_CLEANUP_ENABLED -> getAdminAttachmentCleanupEnabled();
+      case ATTACHMENT_CLEANUP_HISTORY_DAYS -> getAdminAttachmentCleanupHistoryDays();
+      case ATTACHMENT_CLEANUP_INTERVAL -> getAdminAttachmentCleanupInterval();
+      case ATTACHMENT_CLEANUP_MINIMUM_AGE -> getAdminAttachmentCleanupMinimumAge();
       case AVATAR_IMAGE_UPLOAD_MIB -> getAdminConfigAvatarImageLimit();
       case SERVICE_NAME -> getAdminConfigEntryServiceName();
       case COPYRIGHT_TEXT -> getAdminConfigEntryCopyrightText();
@@ -238,6 +247,10 @@ public class MessageProperties extends MessageTexts implements Serializable {
       case MESSAGE_FILE_UPLOAD_MB -> getAdminConfigMessageFileLimitHelp();
       case MESSAGE_IMAGE_MAX_COUNT -> getAdminConfigMessageImageCountHelp();
       case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> getAdminConfigMessageOpenDraftLimitHelp();
+      case ATTACHMENT_CLEANUP_ENABLED -> getAdminAttachmentCleanupEnabledHelp();
+      case ATTACHMENT_CLEANUP_HISTORY_DAYS -> getAdminAttachmentCleanupHistoryDaysHelp();
+      case ATTACHMENT_CLEANUP_INTERVAL -> getAdminAttachmentCleanupIntervalHelp();
+      case ATTACHMENT_CLEANUP_MINIMUM_AGE -> getAdminAttachmentCleanupMinimumAgeHelp();
       case AVATAR_IMAGE_UPLOAD_MIB -> getAdminConfigAvatarImageLimitHelp();
       case SERVICE_NAME -> getAdminConfigEntryServiceNameTooltip();
       case COPYRIGHT_TEXT -> getAdminConfigEntryCopyrightTextTooltip();

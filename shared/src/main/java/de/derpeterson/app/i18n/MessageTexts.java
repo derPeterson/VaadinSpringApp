@@ -5293,6 +5293,118 @@ public class MessageTexts {
     return getTranslation("admin.queueCleanup.generalTab");
   }
 
+  public String getAdminAttachmentCleanupTitle() {
+    return getTranslation("admin.attachmentCleanup.title");
+  }
+
+  public String getAdminAttachmentCleanupDescription() {
+    return getTranslation("admin.attachmentCleanup.description");
+  }
+
+  public String getAdminAttachmentCleanupEnabled() {
+    return getTranslation("admin.attachmentCleanup.enabled");
+  }
+
+  public String getAdminAttachmentCleanupEnabledHelp() {
+    return getTranslation("admin.attachmentCleanup.enabledHelp");
+  }
+
+  public String getAdminAttachmentCleanupHistoryDays() {
+    return getTranslation("admin.attachmentCleanup.historyDays");
+  }
+
+  public String getAdminAttachmentCleanupHistoryDaysHelp() {
+    return getTranslation("admin.attachmentCleanup.historyDaysHelp");
+  }
+
+  public String getAdminAttachmentCleanupInterval() {
+    return getTranslation("admin.attachmentCleanup.interval");
+  }
+
+  public String getAdminAttachmentCleanupIntervalHelp() {
+    return getTranslation("admin.attachmentCleanup.intervalHelp");
+  }
+
+  public String getAdminAttachmentCleanupMinimumAge() {
+    return getTranslation("admin.attachmentCleanup.minimumAge");
+  }
+
+  public String getAdminAttachmentCleanupMinimumAgeHelp() {
+    return getTranslation("admin.attachmentCleanup.minimumAgeHelp");
+  }
+
+  public String getAdminAttachmentCleanupDurationRule() {
+    return getTranslation("admin.attachmentCleanup.durationRule");
+  }
+
+  public String getAdminAttachmentCleanupWarning() {
+    return getTranslation("admin.attachmentCleanup.warning");
+  }
+
+  public String getAdminAttachmentCleanupManualHint() {
+    return getTranslation("admin.attachmentCleanup.manualHint");
+  }
+
+  public String getAdminAttachmentCleanupQuestion() {
+    return getTranslation("admin.attachmentCleanup.question");
+  }
+
+  public String getAdminAttachmentCleanupManualExplanation() {
+    return getTranslation("admin.attachmentCleanup.manualExplanation");
+  }
+
+  public String getAdminAttachmentCleanupManualInfo() {
+    return getTranslation("admin.attachmentCleanup.manualInfo");
+  }
+
+  public String getAdminAttachmentCleanupUsers() {
+    return getTranslation("admin.attachmentCleanup.users");
+  }
+
+  public String getAdminAttachmentCleanupAllUsers() {
+    return getTranslation("admin.attachmentCleanup.allUsers");
+  }
+
+  public String getAdminAttachmentCleanupForce() {
+    return getTranslation("admin.attachmentCleanup.force");
+  }
+
+  public String getAdminAttachmentCleanupForceWarning(String scope) {
+    return getFormattedTranslation("admin.attachmentCleanup.forceWarning", scope);
+  }
+
+  public String getAdminAttachmentCleanupUserScope(long count) {
+    return getFormattedTranslation("admin.attachmentCleanup.userScope", count);
+  }
+
+  public String getAdminAttachmentCleanupAccountScope(long count) {
+    return getFormattedTranslation("admin.attachmentCleanup.accountScope", Long.toString(count));
+  }
+
+  public String getAdminAttachmentCleanupStarted() {
+    return getTranslation("admin.attachmentCleanup.started");
+  }
+
+  public String getAdminAttachmentCleanupFailed() {
+    return getTranslation("admin.attachmentCleanup.failed");
+  }
+
+  public String getAdminAttachmentCleanupResult(long count, String size) {
+    return getFormattedTranslation("admin.attachmentCleanup.result", count, size);
+  }
+
+  public String getAdminAttachmentCleanupForced() {
+    return getTranslation("admin.attachmentCleanup.forced");
+  }
+
+  public String getAdminAttachmentCleanupScopeColumn() {
+    return getTranslation("admin.attachmentCleanup.scopeColumn");
+  }
+
+  public String getAdminAttachmentCleanupResultColumn() {
+    return getTranslation("admin.attachmentCleanup.resultColumn");
+  }
+
   public String getAdminQueueCleanupAssistantsTab() {
     return getTranslation("admin.queueCleanup.assistantsTab");
   }

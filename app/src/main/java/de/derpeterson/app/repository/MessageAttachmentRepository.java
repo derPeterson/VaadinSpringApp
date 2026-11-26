@@ -90,9 +90,38 @@ public interface MessageAttachmentRepository extends JpaRepository<MessageAttach
       """)
   void deleteDraft(UUID draft, Long owner, UUID sessionKey);
 
+  @Query(
+      """
+      select distinct i.draftOwnerId from MessageAttachmentEntity i
+      where i.draftId is not null and i.createdAt < :started
+        and (:force = true or i.draftExpiresAt <= :started)
+      order by i.draftOwnerId
+      """)
+  List<Long> cleanupCandidateOwners(Instant started, boolean force);
+
+  interface CleanupUsage {
+    long getAttachmentCount();
+
+    long getStoredBytes();
+  }
+
+  @Query(
+      """
+      select count(i) as attachmentCount, coalesce(sum(i.byteCount), 0) as storedBytes
+      from MessageAttachmentEntity i
+      where i.draftOwnerId = :owner and i.createdAt < :started
+        and (:force = true or i.draftExpiresAt <= :started)
+      """)
+  CleanupUsage cleanupUsage(Long owner, Instant started, boolean force);
+
   @Modifying
-  @Query("delete from MessageAttachmentEntity i where i.draftExpiresAt <= :now")
-  int removeExpiredDraftAttachments(Instant now);
+  @Query(
+      """
+      delete from MessageAttachmentEntity i
+      where i.draftOwnerId = :owner and i.createdAt < :started
+        and (:force = true or i.draftExpiresAt <= :started)
+      """)
+  void deleteCleanupCandidates(Long owner, Instant started, boolean force);
 
   @Modifying
   @Query("delete from MessageAttachmentEntity i where i.draftId is not null")

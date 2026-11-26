@@ -173,6 +173,10 @@ public final class ConfigurationCatalog {
           MESSAGE_FILE_UPLOAD_MB,
           MESSAGE_IMAGE_MAX_COUNT,
           MESSAGE_ATTACHMENT_OPEN_DRAFTS,
+          ATTACHMENT_CLEANUP_ENABLED,
+          ATTACHMENT_CLEANUP_HISTORY_DAYS,
+          ATTACHMENT_CLEANUP_INTERVAL,
+          ATTACHMENT_CLEANUP_MINIMUM_AGE,
           AVATAR_IMAGE_UPLOAD_MIB ->
           AdminConfigGroup.IMAGE_UPLOADS;
       case EMAIL_FROM, EMAIL_ADMIN -> AdminConfigGroup.EMAIL_SENDER;
@@ -214,7 +218,20 @@ public final class ConfigurationCatalog {
   }
 
   public static boolean isSuperadminOnly(ConfigEntry configEntry) {
-    return group(configEntry).isSuperadminOnly() || isMailCleanupSetting(configEntry);
+    return group(configEntry).isSuperadminOnly()
+        || isMailCleanupSetting(configEntry)
+        || isAttachmentCleanupSetting(configEntry);
+  }
+
+  public static boolean isAttachmentCleanupSetting(ConfigEntry configEntry) {
+    return switch (configEntry) {
+      case ATTACHMENT_CLEANUP_ENABLED,
+          ATTACHMENT_CLEANUP_HISTORY_DAYS,
+          ATTACHMENT_CLEANUP_INTERVAL,
+          ATTACHMENT_CLEANUP_MINIMUM_AGE ->
+          true;
+      default -> false;
+    };
   }
 
   public static boolean isMailCleanupSetting(ConfigEntry configEntry) {

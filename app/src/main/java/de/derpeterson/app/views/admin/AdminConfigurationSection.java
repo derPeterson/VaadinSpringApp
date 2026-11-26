@@ -42,6 +42,7 @@ import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.model.enums.ConfigEntry;
+import de.derpeterson.app.service.AttachmentCleanupService;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.ui.components.AdminSidePanelDialog;
@@ -112,6 +113,8 @@ public class AdminConfigurationSection extends VerticalLayout {
           ConfigEntry.PASSWORD_RESET_TOKEN_LIVE_DURATION,
           ConfigEntry.EMAIL_QUEUE_SENT_LIVE_DURATION,
           ConfigEntry.EMAIL_QUEUE_CLEANUP_INTERVAL,
+          ConfigEntry.ATTACHMENT_CLEANUP_INTERVAL,
+          ConfigEntry.ATTACHMENT_CLEANUP_MINIMUM_AGE,
           ConfigEntry.EMAIL_QUEUE_CLEANUP_MINIMUM_AGE);
 
   private final transient MessageProperties messageProperties;
@@ -144,6 +147,13 @@ public class AdminConfigurationSection extends VerticalLayout {
   private ConfigEntry openHelpConfigEntry;
   private AdminConfigGroup selectedGroup = null;
   private AdminMailQueueCleanupComponent mailQueueCleanupComponent;
+  private AdminAttachmentCleanupComponent attachmentCleanupComponent;
+  private final TabSheet uploadsTabSheet = new TabSheet();
+  private final Span uploadsGeneralLabel = new Span();
+  private final Span uploadsAssistantsLabel = new Span();
+  private final Tab uploadsGeneralTab = new Tab(AppIcon.SLIDERS.create(), uploadsGeneralLabel);
+  private final Tab uploadsAssistantsTab = new Tab(AppIcon.BOT.create(), uploadsAssistantsLabel);
+  private final FormLayout uploadsGeneralFields = createConfigurationFieldsFormLayout();
   private final TabSheet queueTabSheet = new TabSheet();
   private final Span queueGeneralTabLabelSpan = new Span();
   private final Span queueAssistantsTabLabelSpan = new Span();
@@ -198,6 +208,14 @@ public class AdminConfigurationSection extends VerticalLayout {
     });
     queueTabSheet.add(queueGeneralTab, queueGeneralFieldsFormLayout);
     queueTabSheet.setVisible(false);
+
+    uploadsTabSheet.setId("admin-uploads-tabs");
+    uploadsTabSheet.addClassName(CosmosCssClasses.PANEL_TABS);
+    uploadsTabSheet.addThemeVariants(TabSheetVariant.NO_PADDING);
+    uploadsTabSheet.setWidthFull();
+    uploadsTabSheet.add(uploadsGeneralTab, uploadsGeneralFields);
+    uploadsTabSheet.addSelectedChangeListener(_ -> refreshCurrentGroupTitle());
+    uploadsTabSheet.setVisible(false);
 
     registerConfigGroups();
 
@@ -275,7 +293,11 @@ public class AdminConfigurationSection extends VerticalLayout {
 
     VerticalLayout configCardLayout =
         new VerticalLayout(
-            configCardHeaderDiv, configFieldsFormLayout, queueTabSheet, configCardFooterDiv);
+            configCardHeaderDiv,
+            configFieldsFormLayout,
+            queueTabSheet,
+            uploadsTabSheet,
+            configCardFooterDiv);
     configCardLayout.setPadding(false);
     configCardLayout.setSpacing(false);
     configCardLayout.addClassNames("cosmos-admin-form", "cosmos-config-form");
@@ -286,6 +308,11 @@ public class AdminConfigurationSection extends VerticalLayout {
   public void refreshTexts() {
     queueGeneralTabLabelSpan.setText(messageProperties.getAdminQueueCleanupGeneralTab());
     queueAssistantsTabLabelSpan.setText(messageProperties.getAdminQueueCleanupAssistantsTab());
+    uploadsGeneralLabel.setText(messageProperties.getAdminQueueCleanupGeneralTab());
+    uploadsAssistantsLabel.setText(messageProperties.getAdminQueueCleanupAssistantsTab());
+    if (attachmentCleanupComponent != null) {
+      attachmentCleanupComponent.refreshTexts();
+    }
     if (mailQueueCleanupComponent != null) {
       mailQueueCleanupComponent.refreshTexts();
     }
@@ -406,6 +433,19 @@ public class AdminConfigurationSection extends VerticalLayout {
     this.queueTabSelectionListener = Objects.requireNonNull(queueTabSelectionListener);
   }
 
+  public void configureAttachmentCleanup(AttachmentCleanupService cleanup) {
+    if (cleanup.canManageCleanup()) {
+      attachmentCleanupComponent = new AdminAttachmentCleanupComponent(messageProperties, cleanup);
+      attachmentCleanupComponent.setSettingsFields(
+          configInputWrappers.get(ConfigEntry.ATTACHMENT_CLEANUP_ENABLED),
+          configInputWrappers.get(ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS),
+          configInputWrappers.get(ConfigEntry.ATTACHMENT_CLEANUP_INTERVAL),
+          configInputWrappers.get(ConfigEntry.ATTACHMENT_CLEANUP_MINIMUM_AGE));
+      uploadsTabSheet.add(uploadsAssistantsTab, attachmentCleanupComponent);
+      renderSelectedGroup();
+    }
+  }
+
   public QueueTab getSelectedQueueTab() {
     return queueTabSheet.getSelectedTab() == queueAssistantsTab
         ? QueueTab.ASSISTANTS
@@ -457,9 +497,13 @@ public class AdminConfigurationSection extends VerticalLayout {
     refreshCurrentGroupTitle();
     configFieldsFormLayout.removeAll();
     queueGeneralFieldsFormLayout.removeAll();
+    uploadsGeneralFields.removeAll();
     boolean queueGroupSelected = selectedGroup == AdminConfigGroup.QUEUE;
-    configFieldsFormLayout.setVisible(!queueGroupSelected);
+    boolean uploadsTabsSelected =
+        selectedGroup == AdminConfigGroup.IMAGE_UPLOADS && attachmentCleanupComponent != null;
+    configFieldsFormLayout.setVisible(!queueGroupSelected && !uploadsTabsSelected);
     queueTabSheet.setVisible(queueGroupSelected);
+    uploadsTabSheet.setVisible(uploadsTabsSelected);
 
     Predicate<ConfigEntry> selectedGroupFilter = configGroupFilters.get(selectedGroup);
     if (selectedGroupFilter == null) {
@@ -467,13 +511,11 @@ public class AdminConfigurationSection extends VerticalLayout {
     }
 
     for (ConfigEntry configEntry : ConfigEntry.values()) {
-      if (!selectedGroupFilter.test(configEntry)
-          || ConfigurationCatalog.isMailCleanupSetting(configEntry)
-              && !configService.canAdminister(configEntry)) {
+      if (!selectedGroupFilter.test(configEntry) || !isCleanupSettingAccessible(configEntry)) {
         continue;
       }
 
-      addConfigFieldToCurrentGroup(configEntry, queueGroupSelected);
+      addConfigFieldToCurrentGroup(configEntry, queueGroupSelected, uploadsTabsSelected);
     }
     queueAssistantsTab.setVisible(
         mailQueueCleanupComponent != null && mailQueueCleanupComponent.canManageCleanup());
@@ -482,17 +524,31 @@ public class AdminConfigurationSection extends VerticalLayout {
     }
   }
 
-  private void addConfigFieldToCurrentGroup(ConfigEntry configEntry, boolean queueGroupSelected) {
+  private void addConfigFieldToCurrentGroup(
+      ConfigEntry configEntry, boolean queueGroupSelected, boolean uploadsTabsSelected) {
     VerticalLayout configFieldLayout = configInputWrappers.get(configEntry);
     if (configFieldLayout == null) {
       return;
     }
 
-    if (!queueGroupSelected) {
+    if (ConfigurationCatalog.isAttachmentCleanupSetting(configEntry)
+        || ConfigurationCatalog.isMailCleanupSetting(configEntry)) {
+      return;
+    }
+
+    if (uploadsTabsSelected) {
+      uploadsGeneralFields.add(configFieldLayout);
+    } else if (!queueGroupSelected) {
       configFieldsFormLayout.add(configFieldLayout);
-    } else if (!ConfigurationCatalog.isMailCleanupSetting(configEntry)) {
+    } else {
       queueGeneralFieldsFormLayout.add(configFieldLayout);
     }
+  }
+
+  private boolean isCleanupSettingAccessible(ConfigEntry configEntry) {
+    return (!ConfigurationCatalog.isMailCleanupSetting(configEntry)
+            && !ConfigurationCatalog.isAttachmentCleanupSetting(configEntry))
+        || configService.canAdminister(configEntry);
   }
 
   private List<ConfigEntry> getVisibleConfigEntries() {
@@ -507,9 +563,7 @@ public class AdminConfigurationSection extends VerticalLayout {
 
     return Arrays.stream(ConfigEntry.values())
         .filter(selectedGroupFilter)
-        .filter(configEntry ->
-            !ConfigurationCatalog.isMailCleanupSetting(configEntry)
-                || configService.canAdminister(configEntry))
+        .filter(this::isCleanupSettingAccessible)
         .toList();
   }
 
@@ -537,6 +591,14 @@ public class AdminConfigurationSection extends VerticalLayout {
 
   private int countSettingsInActiveTab() {
     List<ConfigEntry> visibleConfigEntries = getVisibleConfigEntries();
+    if (selectedGroup == AdminConfigGroup.IMAGE_UPLOADS && attachmentCleanupComponent != null) {
+      boolean assistantSelected = uploadsTabSheet.getSelectedTab() == uploadsAssistantsTab;
+      return (int)
+          visibleConfigEntries.stream()
+              .filter(entry ->
+                  ConfigurationCatalog.isAttachmentCleanupSetting(entry) == assistantSelected)
+              .count();
+    }
     if (selectedGroup != AdminConfigGroup.QUEUE) {
       return visibleConfigEntries.size();
     }
@@ -679,7 +741,8 @@ public class AdminConfigurationSection extends VerticalLayout {
     CosmosDurationCustomField durationField =
         new CosmosDurationCustomField(messageProperties, durationStorage(configEntry));
     if (ConfigurationCatalog.group(configEntry) == AdminConfigGroup.ACCOUNT_MANAGEMENT
-        || configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_HISTORY_DAYS) {
+        || configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_HISTORY_DAYS
+        || configEntry == ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS) {
       durationField.requireWholeDays(
           configEntry == ConfigEntry.SELF_DEACTIVATION_REMINDER_DAYS ? 0 : 1);
     }
@@ -898,6 +961,7 @@ public class AdminConfigurationSection extends VerticalLayout {
           MAX_SESSIONS_PER_USER,
           SELF_DEACTIVATION_RETENTION_DAYS,
           EMAIL_QUEUE_CLEANUP_HISTORY_DAYS,
+          ATTACHMENT_CLEANUP_HISTORY_DAYS,
           EMAIL_QUEUE_POOL_SIZE,
           EMAIL_QUEUE_CAPACITY ->
           List.of(
@@ -941,6 +1005,7 @@ public class AdminConfigurationSection extends VerticalLayout {
               messageProperties.getAdminConfigRuleEmptyUsesDefault());
       case MAINTENANCE_MODE,
           EMAIL_QUEUE_CLEANUP_ENABLED,
+          ATTACHMENT_CLEANUP_ENABLED,
           MAIL_SMTP_AUTH,
           MAIL_SMTP_STARTTLS_ENABLE,
           MAIL_SMTP_SSL_ENABLE,
@@ -957,6 +1022,10 @@ public class AdminConfigurationSection extends VerticalLayout {
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           List.of(
               messageProperties.getAdminQueueCleanupMinimumRule(),
+              messageProperties.getAdminConfigDurationUnitHint());
+      case ATTACHMENT_CLEANUP_INTERVAL, ATTACHMENT_CLEANUP_MINIMUM_AGE ->
+          List.of(
+              messageProperties.getAdminAttachmentCleanupDurationRule(),
               messageProperties.getAdminConfigDurationUnitHint());
       case EMAIL_QUEUE_SENT_LIVE_DURATION ->
           List.of(
@@ -1142,6 +1211,11 @@ public class AdminConfigurationSection extends VerticalLayout {
           isValidCleanupDuration(trimmedConfigValue)
               ? null
               : messageProperties.getAdminQueueCleanupMinimumRule();
+      case ATTACHMENT_CLEANUP_INTERVAL, ATTACHMENT_CLEANUP_MINIMUM_AGE ->
+          isValidCleanupDuration(trimmedConfigValue)
+                  && Duration.parse(trimmedConfigValue).compareTo(Duration.ofDays(365)) <= 0
+              ? null
+              : messageProperties.getAdminAttachmentCleanupDurationRule();
       case EMAIL_QUEUE_SENT_LIVE_DURATION -> validateQueueRetention(trimmedConfigValue);
       case VERIFICATION_TOKEN_VALID_DURATION,
           VERIFICATION_TOKEN_LIVE_DURATION,
@@ -1152,6 +1226,7 @@ public class AdminConfigurationSection extends VerticalLayout {
           MAX_SESSIONS_PER_USER,
           SELF_DEACTIVATION_RETENTION_DAYS,
           EMAIL_QUEUE_CLEANUP_HISTORY_DAYS,
+          ATTACHMENT_CLEANUP_HISTORY_DAYS,
           EMAIL_QUEUE_POOL_SIZE,
           EMAIL_QUEUE_CAPACITY,
           USER_NOTIFICATIONS_INBOX_RETENTION_DAYS,
@@ -1294,6 +1369,7 @@ public class AdminConfigurationSection extends VerticalLayout {
   private boolean isFixedDayDuration(ConfigEntry configEntry) {
     return isNotificationRetention(configEntry)
         || configEntry == ConfigEntry.EMAIL_QUEUE_CLEANUP_HISTORY_DAYS
+        || configEntry == ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS
         || ConfigurationCatalog.group(configEntry) == AdminConfigGroup.ACCOUNT_MANAGEMENT;
   }
 

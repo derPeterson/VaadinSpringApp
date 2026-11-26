@@ -90,8 +90,10 @@ nach Variante B ist abgenommen.
    Beginn und Ende mit Zeitzone, geprüfte Abläufe, gefundene und behobene Fehler
    sowie offene Punkte erfassen. Offene automatisierte Prüfungen gehören in den
    [Testbedarf](../testbedarf.md).
-6. **Bereinigungsassistent unter „Konfiguration → Uploads“.** Als eigenes
-   Paket nach der Entwurfsverwaltung umsetzen. Die verbindliche Vorlage für
+6. **Bereinigungsassistent unter „Konfiguration → Uploads“ (umgesetzt).** Die
+   getrennte Registerkarte verwendet die gemeinsamen Cosmos-Bausteine. Die
+   gezielten 142 JUnit-Tests und der Produktionsbuild sind erfolgreich.
+   Sichtprüfung und Benutzerabnahme stehen aus. Die verbindliche Vorlage für
    Gestaltung und Ablauf ist
    [E-Mail-Queue → Assistenten](../theme.md#administrative-mailqueue-bereinigung).
    Vorhandene Cosmos-Bausteine, Reihenfolge, Abstände und responsive Anordnung

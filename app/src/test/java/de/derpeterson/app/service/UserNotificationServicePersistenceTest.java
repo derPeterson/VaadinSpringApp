@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -20,6 +21,7 @@ import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
+import de.derpeterson.app.model.AttachmentCleanupRun;
 import de.derpeterson.app.model.RoleEntity;
 import de.derpeterson.app.model.UserEntity;
 import de.derpeterson.app.model.UserNotificationEntity;
@@ -29,11 +31,13 @@ import de.derpeterson.app.model.enums.Gender;
 import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.model.enums.UserStatus;
+import de.derpeterson.app.repository.AttachmentCleanupRunRepository;
 import de.derpeterson.app.repository.MessageAttachmentRepository;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository;
 import de.derpeterson.app.repository.UserNotificationRepository;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.scheduler.UserNotificationCleanup;
+import de.derpeterson.app.security.AdminRolePolicy;
 import de.derpeterson.app.security.CustomUserDetailsService;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.SessionAdmissionService;
@@ -57,6 +61,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -74,6 +79,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,6 +96,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -147,6 +154,7 @@ class UserNotificationServicePersistenceTest {
   @Autowired UserNotificationService userNotificationService;
   @Autowired MessageAttachmentService messageAttachmentService;
   @Autowired MessageAttachmentRepository messageAttachmentRepository;
+  @Autowired AttachmentCleanupRunRepository attachmentCleanupRunRepository;
   @Autowired UserNotificationRepository userNotificationRepository;
   @Autowired UserNotificationRecipientRepository userNotificationRecipientRepository;
   @Autowired UserRepository userRepository;
@@ -164,11 +172,18 @@ class UserNotificationServicePersistenceTest {
   @BeforeEach
   void seed() {
     reset(configService, twoFactor);
+    ConfigEntry retention = ConfigEntry.ATTACHMENT_CLEANUP_MINIMUM_AGE;
+    when(configService.getString(retention, retention.getDefaultValueString()))
+        .thenReturn(retention.getDefaultValueString());
+    when(configService.getInteger(ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS)).thenReturn(30);
+    when(configService.getBoolean(ConfigEntry.ATTACHMENT_CLEANUP_ENABLED)).thenReturn(true);
+    when(configService.getString(ConfigEntry.ATTACHMENT_CLEANUP_INTERVAL)).thenReturn("PT1H");
     when(configService.getString(ConfigEntry.USER_NOTIFICATIONS_INBOX_RETENTION_DAYS))
         .thenReturn("180");
     when(configService.getString(ConfigEntry.USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS))
         .thenReturn("365");
     transactionTemplate.executeWithoutResult(s -> {
+      attachmentCleanupRunRepository.deleteAll();
       userNotificationRecipientRepository.deleteAll();
       userNotificationRepository.deleteAll();
       userRepository.deleteAll();
@@ -603,10 +618,91 @@ class UserNotificationServicePersistenceTest {
             .setParameter("expiry", Instant.now().minusSeconds(60))
             .setParameter("draftId", draft.id())
             .executeUpdate());
-    messageAttachmentService.removeExpiredDraftAttachments();
+    AttachmentCleanupService cleanupService = attachmentCleanupService(mock(TaskScheduler.class));
+    cleanupService.runAutomaticIfDue();
 
     assertTrue(messageAttachmentService.draftAttachments(adminSession, draft).isEmpty());
     assertEquals(0, messageAttachmentRepository.count());
+    AttachmentCleanupRun run = attachmentCleanupRunRepository.findAll().getFirst();
+    assertEquals(3, run.getRemovedCount());
+    assertTrue(run.getReleasedBytes() > 0);
+    cleanupService.runAutomaticIfDue();
+    assertEquals(1, attachmentCleanupRunRepository.count());
+  }
+
+  @Test
+  void manualAttachmentCleanupIsScopedAndRejectsConcurrentOrUnauthorizedRuns() throws IOException {
+    MockHttpServletRequest adminRequest = imageRequest();
+    Draft adminDraft = messageAttachmentService.startDraft(adminRequest);
+    Attachment adminImage =
+        messageAttachmentService.upload(adminRequest, adminDraft, pngUpload(), "admin.png");
+    MockHttpServletRequest ownRequest = new MockHttpServletRequest();
+    ownRequest.setSession(userSession);
+    TwoFactorAuthorization.Owner requester =
+        new TwoFactorAuthorization.Owner(
+            ordinary.getId(),
+            ordinary.getEmail(),
+            "fixture",
+            true,
+            true,
+            List.of(RoleType.ROLE_USER));
+    when(twoFactor.owner(ownRequest)).thenReturn(requester);
+    when(twoFactor.owner(userSession)).thenReturn(requester);
+    Draft ownDraft = messageAttachmentService.startDraft(ownRequest);
+    Attachment ownImage =
+        messageAttachmentService.upload(ownRequest, ownDraft, pngUpload(), "own.png");
+
+    AtomicReference<Runnable> scheduled = new AtomicReference<>();
+    TaskScheduler scheduler = mock(TaskScheduler.class);
+    when(scheduler.getClock()).thenReturn(Clock.systemUTC());
+    when(scheduler.schedule(any(Runnable.class), any(Instant.class)))
+        .thenAnswer(call -> {
+          scheduled.set(call.getArgument(0, Runnable.class));
+          return null;
+        });
+    AttachmentCleanupService cleanupService = attachmentCleanupService(scheduler);
+    setCurrentAccount(userSession);
+    assertThrows(AccessDeniedException.class, () -> cleanupService.requestManual(null, true));
+    assertThrows(AccessDeniedException.class, () -> cleanupService.history(0, 10));
+
+    setCurrentAccount(adminSession);
+    assertThrows(
+        IllegalArgumentException.class, () -> cleanupService.requestManual(Set.of(), true));
+    assertTrue(cleanupService.requestManual(Set.of(ordinary.getId()), false));
+    assertTrue(cleanupService.isRunning());
+    assertFalse(cleanupService.requestManual(null, true));
+    scheduled.get().run();
+    assertFalse(cleanupService.isRunning());
+    assertTrue(messageAttachmentRepository.existsById(ownImage.id()));
+
+    assertTrue(cleanupService.requestManual(Set.of(ordinary.getId()), true));
+    scheduled.get().run();
+    assertFalse(messageAttachmentRepository.existsById(ownImage.id()));
+    assertTrue(messageAttachmentRepository.existsById(adminImage.id()));
+
+    AttachmentCleanupRun latest = cleanupService.history(0, 10).getContent().getFirst();
+    assertEquals(ordinary.getId(), latest.getTargetAccountId());
+    assertEquals(1, latest.getRemovedCount());
+    assertEquals(ownImage.byteCount(), latest.getReleasedBytes());
+    assertTrue(latest.isSuccessful());
+    assertTrue(latest.isForced());
+  }
+
+  private AttachmentCleanupService attachmentCleanupService(TaskScheduler scheduler) {
+    return new AttachmentCleanupService(
+        attachmentCleanupRunRepository,
+        messageAttachmentRepository,
+        userRepository,
+        new AdminRolePolicy(userRepository),
+        configService,
+        scheduler,
+        transactionTemplate);
+  }
+
+  private static void setCurrentAccount(MockHttpSession session) {
+    SecurityContextHolder.setContext(
+        (SecurityContext)
+            session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
   }
 
   @Test

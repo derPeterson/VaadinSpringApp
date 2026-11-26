@@ -24,7 +24,6 @@ import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessageAttachmentService {
   public static final int DESCRIPTION_LIMIT = MessageAttachmentLink.DESCRIPTION_LIMIT;
   private static final int FILENAME_LIMIT = 255;
-  private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
   private static final String SESSION_KEY =
       MessageAttachmentService.class.getName() + ".sessionKey";
 
@@ -166,7 +164,10 @@ public class MessageAttachmentService {
     attachment.setDraftId(draft.id());
     attachment.setDraftOwnerId(draft.ownerId());
     attachment.setDraftSessionKey(draft.sessionKey());
-    attachment.setDraftExpiresAt(now.plus(DRAFT_LIFETIME));
+    ConfigEntry retention = ConfigEntry.ATTACHMENT_CLEANUP_MINIMUM_AGE;
+    attachment.setDraftExpiresAt(
+        now.plus(
+            Duration.parse(configService.getString(retention, retention.getDefaultValueString()))));
     attachment.setCreatedAt(now);
     attachment.setOriginalFilename(displayFilename(filename));
     messageAttachmentRepository.saveAndFlush(attachment);
@@ -371,12 +372,6 @@ public class MessageAttachmentService {
 
   private void lockAccount(Long ownerId) {
     userRepository.findByIdForUpdate(ownerId).orElseThrow(() -> new Rejected(Problem.UNAVAILABLE));
-  }
-
-  @Transactional
-  @Scheduled(fixedDelayString = "PT1H")
-  public void removeExpiredDraftAttachments() {
-    messageAttachmentRepository.removeExpiredDraftAttachments(Instant.now());
   }
 
   /** Beim Start dieser Instanz existiert die Oberfläche der früheren Entwürfe nicht mehr. */

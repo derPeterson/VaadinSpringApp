@@ -348,6 +348,9 @@ class AdminViewNavigationTest {
       context.registerBean(
           de.derpeterson.app.service.UserNotificationService.class, () -> notifications);
       context.registerBean(MessageAttachmentService.class, () -> images);
+      context.registerBean(
+          de.derpeterson.app.service.AttachmentCleanupService.class,
+          () -> mock(de.derpeterson.app.service.AttachmentCleanupService.class));
       context.registerBean(ExternalProviderSettings.class, () -> externalProviderSettings);
       context.registerBean(
           AdminAccountMailService.class, () -> mock(AdminAccountMailService.class));

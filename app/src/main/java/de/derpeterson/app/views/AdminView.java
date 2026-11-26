@@ -34,6 +34,7 @@ import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorPolicies;
 import de.derpeterson.app.service.AdminAccountMailService;
 import de.derpeterson.app.service.AdminDashboardService;
+import de.derpeterson.app.service.AttachmentCleanupService;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueCleanupService;
 import de.derpeterson.app.service.EmailService;
@@ -236,6 +237,11 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
   @Autowired
   public void configureMailQueueCleanup(EmailQueueCleanupService emailQueueCleanupService) {
     configurationSection.configureMailQueueCleanup(emailQueueCleanupService);
+  }
+
+  @Autowired
+  public void configureAttachmentCleanup(AttachmentCleanupService attachmentCleanupService) {
+    configurationSection.configureAttachmentCleanup(attachmentCleanupService);
   }
 
   @Autowired

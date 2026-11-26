@@ -2,12 +2,12 @@ package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import de.derpeterson.app.helper.ui.FileSizeText;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import java.io.Serializable;
-import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -57,17 +57,7 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     Span filenameSpan = new Span(displayName);
     filenameSpan.addClassName("cosmos-message-attachment-filename");
     Locale locale = CustomI18NProvider.getCurrentLocale();
-    NumberFormat numbers = NumberFormat.getNumberInstance(locale);
-    numbers.setMaximumFractionDigits(1);
-    int byteCount = attachment.byteCount();
-    String sizeText;
-    if (byteCount < 1_000) {
-      sizeText = numbers.format(byteCount) + " B";
-    } else if (byteCount < 1_000_000) {
-      sizeText = numbers.format(byteCount / 1_000.0) + " kB";
-    } else {
-      sizeText = numbers.format(byteCount / 1_000_000.0) + " MB";
-    }
+    String sizeText = FileSizeText.format(attachment.byteCount(), locale);
     String dateText =
         UserNotificationTexts.formatNotificationTimestamp(attachment.createdAt(), locale);
     Span sizeAndDate = new Span(sizeText + " · " + dateText);
