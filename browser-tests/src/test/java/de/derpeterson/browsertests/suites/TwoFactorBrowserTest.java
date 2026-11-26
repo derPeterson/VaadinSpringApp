@@ -1601,7 +1601,12 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
     String note = "Interner Vermerk während ein anderer Verlauf geöffnet ist.";
     composer.fill(note);
-    admin.locator("#support-internal-note").click();
+    // Der Reiter wechselt die Editorbeschriftung. Zuerst muss der Entwurf angekommen sein.
+    assertThat(admin.locator("#support-reply .cosmos-rich-editor-clear")).isVisible();
+    UiActions.complete(admin, () -> admin.locator("#support-internal-note").click());
+
+    assertThat(admin.locator(".support-admin-editor")).hasAttribute("data-internal", "true");
+    assertThat(composer).hasText(note);
     UiActions.complete(admin, () -> admin.locator("#support-add-reply").click());
 
     assertThat(admin.locator(".support-internal-message")).containsText(note);
