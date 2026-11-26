@@ -9,6 +9,7 @@ import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_ICON;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_TITLE;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.REFERENCE_OVERLAY;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
@@ -894,7 +895,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     }
 
     Div notificationMetadataDiv =
-        new Div(notificationSourceBadge, metadataSeparator(), notificationTimeSpan);
+        new Div(notificationSourceBadge, separatedMetadata(notificationTimeSpan));
     notificationMetadataDiv.addClassName("cosmos-notification-message-meta");
     if (attachmentCount > 0) {
       String count =
@@ -902,17 +903,19 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
       Span attachments =
           new Span(messageProperties.getNotificationsAttachmentCount(attachmentCount, count));
       attachments.addClassName("cosmos-notification-message-time");
-      notificationMetadataDiv.add(metadataSeparator(), attachments);
+      notificationMetadataDiv.add(separatedMetadata(attachments));
     }
-    notificationMetadataDiv.add(metadataSeparator(), notificationStatusBadge);
+    notificationMetadataDiv.add(separatedMetadata(notificationStatusBadge));
     return notificationMetadataDiv;
   }
 
-  private static Span metadataSeparator() {
+  private static Span separatedMetadata(Component value) {
     Span separator = new Span("·");
     separator.addClassName("cosmos-notification-meta-separator");
     separator.getElement().setAttribute(ARIA_HIDDEN, "true");
-    return separator;
+    Span metadata = new Span(separator, value);
+    metadata.addClassName("cosmos-notification-meta-item");
+    return metadata;
   }
 
   private String resolveNotificationSourceText(Item item) {

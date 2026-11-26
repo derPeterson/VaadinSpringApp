@@ -891,9 +891,12 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     admin();
     AdminConfigurationPage configuration = new AdminConfigurationPage(browserPage);
     String limitLabel = uiTexts.getAdminConfigMessageImageCount();
+    String fileLimitLabel = uiTexts.getAdminConfigMessageFileLimit();
     configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
     String originalLimit = configuration.value(limitLabel);
+    String originalFileLimit = configuration.value(fileLimitLabel);
     configuration.enter(limitLabel, "5");
+    configuration.enter(fileLimitLabel, "22");
     configuration.save();
     try {
       NotificationComposePage compose = new NotificationComposePage(browserPage);
@@ -917,8 +920,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(attachmentRow(attachmentList, "appendix.txt")).isVisible();
       assertThat(compose.root().locator(".cosmos-message-attachments-summary > span").last())
           .hasText(uiTexts.getMessageImageAttachmentCount("4", "5"));
-      assertThat(compose.root().locator(".cosmos-message-attachments [role='status']"))
-          .containsText(uiTexts.getMessageImageUploadFailed());
+      Locator uploadFeedback =
+          compose.root().locator(".cosmos-message-attachments [role='status']");
+      assertThat(uploadFeedback).containsText(uiTexts.getMessageImageUploadFailed());
+      assertThat(uploadFeedback).not().containsText("5 MB");
       attachmentMenuAction(secondVersion, uiTexts.getMessageImageInsertLink()).click();
       Locator dialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
       assertThat(dialog.getByRole(AriaRole.TEXTBOX)).hasValue("report (1).txt");
@@ -933,6 +938,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     } finally {
       configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
       configuration.enter(limitLabel, originalLimit);
+      configuration.enter(fileLimitLabel, originalFileLimit);
       configuration.save();
     }
   }
@@ -1406,12 +1412,15 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(inboxRow.locator(".cosmos-notification-inbox-message img")).hasCount(0);
       assertThat(inboxRow.locator(".cosmos-notification-message-meta"))
           .containsText(attachmentCount);
+      page.setViewportSize(320, 850);
       inbox.openPreview();
       Locator previewRow = inbox.row(inbox.preview(), subject);
       assertThat(previewRow.locator(".cosmos-notification-inline-attachment")).isVisible();
       assertThat(previewRow.locator(".cosmos-notification-message-meta"))
           .containsText(attachmentCount);
+      assertMetadataSeparatorsStayWithValues(previewRow);
       page.keyboard().press("Escape");
+      page.setViewportSize(1280, 900);
       Locator entry = inboxRow.locator(".cosmos-notification-row-open");
       entry.click();
       assertThat(inbox.dialog().locator(".cosmos-notification-message-meta"))
@@ -1454,6 +1463,24 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       foreign.login(unrelated, BrowserTestAccounts.USER_PASSWORD);
       assertEquals(404, RichEditorInput.attachmentStatus(foreign.browserPage, imagePath));
     }
+  }
+
+  private static void assertMetadataSeparatorsStayWithValues(Locator previewRow) {
+    Locator separators = previewRow.locator(".cosmos-notification-meta-separator");
+    assertThat(separators).hasCount(3);
+    assertTrue(
+        Boolean.TRUE.equals(
+            separators.evaluateAll(
+                """
+                separators => separators.every(separator => {
+                  const value = separator.nextElementSibling;
+                  if (!value) return false;
+                  const dot = separator.getBoundingClientRect();
+                  const field = value.getBoundingClientRect();
+                  return Math.abs((dot.top + dot.bottom - field.top - field.bottom) / 2) <= 1;
+                })
+                """)),
+        "Auf schmalen Bildschirmen muss der Trennpunkt beim zugehörigen Wert bleiben");
   }
 
   @Test

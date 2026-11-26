@@ -1521,10 +1521,11 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 :is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-meta {
+    --cosmos-notification-meta-gap: 9px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 9px;
+    gap: 6px var(--cosmos-notification-meta-gap);
     min-width: 0;
     color: var(--cosmos-text-secondary-color);
 }
@@ -1532,6 +1533,13 @@ vaadin-app-layout.cosmos-reference-admin
 :is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-time {
     color: var(--cosmos-text-secondary-color);
     font: 400 var(--cosmos-font-size-2xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
+}
+
+.cosmos-notification-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cosmos-notification-meta-gap);
+    white-space: nowrap;
 }
 
 .cosmos-notification-meta-separator {
