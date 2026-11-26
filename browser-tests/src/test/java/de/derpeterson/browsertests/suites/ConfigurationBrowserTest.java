@@ -868,7 +868,7 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       """
       1. Eigenen Konfigurationsentwurf öffnen und nur diesen Browser offline schalten.
       2. Speichern auslösen und den fehlgeschlagenen UIDL-Transport beobachten: keine Erfolgsmeldung.
-      3. Verbindung wiederherstellen und frisch laden: der ursprüngliche Wert ist gespeichert.
+      3. Offline-Ansicht verlassen, Verbindung wiederherstellen und frisch laden: der ursprüngliche Wert ist gespeichert.
       4. Den Entwurf bewusst erneut speichern, neu laden und den Originalwert wiederherstellen.
       **Erwartet:** Kein falscher Offline-Erfolg; nach Wiederverbindung ist Weiterarbeiten möglich.
       """)
@@ -886,7 +886,7 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       }
     });
     try {
-      settings.enter(label, draft);
+      UiActions.completeValueChange(browserPage, () -> settings.enter(label, draft));
       browserContext.setOffline(true);
       browserPage
           .getByRole(
@@ -901,8 +901,10 @@ public class ConfigurationBrowserTest extends BrowserFixture {
                   .filter(
                       new Locator.FilterOptions().setHasText(uiTexts.getAdminConfigSaveSuccess())))
           .hasCount(0);
+      // Ein noch offener Vaadin-Client könnte den Aufruf beim Wiederverbinden erneut senden.
+      browserPage.navigate("about:blank");
       browserContext.setOffline(false);
-      browserPage.reload();
+      settings.open(AdminConfigGroup.GENERAL);
 
       assertThat(settings.input(label)).hasValue(original);
       settings.enter(label, draft);
@@ -912,7 +914,7 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       assertThat(settings.input(label)).hasValue(draft);
     } finally {
       browserContext.setOffline(false);
-      browserPage.reload();
+      settings.open(AdminConfigGroup.GENERAL);
       settings.enter(label, original);
       settings.save();
     }
