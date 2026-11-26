@@ -4371,6 +4371,18 @@ public class MessageTexts {
     return getTranslation("messageImage.upload.queued");
   }
 
+  public String getMessageFileUploadQueueTitle() {
+    return getTranslation("messageFile.upload.queueTitle");
+  }
+
+  public String getMessageFileUploadQueueStatus() {
+    return getTranslation("messageFile.upload.queueStatus");
+  }
+
+  public String getMessageFileUploadInProgress() {
+    return getTranslation("messageFile.upload.inProgress");
+  }
+
   public String getMessageFileUploadProcessing() {
     return getTranslation("messageImage.upload.processing");
   }

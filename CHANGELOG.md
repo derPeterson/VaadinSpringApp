@@ -4,7 +4,13 @@
 
 ### DE
 
+Die aufklappbare Upload-Liste zeigt pro Datei die Größe, den Fortschritt
+oder den Wartestatus. Fehlgeschlagene Uploads sind direkt an der Datei markiert.
+
 ### EN
+
+The collapsible upload list shows each file's size and its progress or queued
+status. Failed uploads are marked on the affected file.
 
 ## [0.4.0] - 2026-11-24
 

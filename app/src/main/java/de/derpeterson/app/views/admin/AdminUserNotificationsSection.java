@@ -1,6 +1,8 @@
 package de.derpeterson.app.views.admin;
 
 import static de.derpeterson.app.helper.logging.LogSafety.safeFailure;
+import static de.derpeterson.app.ui.components.CosmosCssClasses.EDITOR_WORKSPACE;
+import static de.derpeterson.app.ui.components.CosmosCssClasses.EDITOR_WORKSPACE_ANCHOR;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_CARD;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_DESCRIPTION;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_HEADER;
@@ -338,11 +340,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     Div messageField = buildFieldWithCounterDiv(notificationBodyField, bodyCountSpan);
     Component messageComposer = messageField;
     if (attachmentEditor != null) {
-      messageField.addClassName("cosmos-notification-editor-workspace");
+      messageField.addClassName(EDITOR_WORKSPACE);
       messageField.add(attachmentEditor);
       Div editorAnchorDiv = new Div(messageField);
-      editorAnchorDiv.addClassNames(
-          "cosmos-notification-compose-field", "cosmos-notification-editor-anchor");
+      editorAnchorDiv.addClassName(EDITOR_WORKSPACE_ANCHOR);
       messageComposer = editorAnchorDiv;
     }
     VerticalLayout composeLayout =

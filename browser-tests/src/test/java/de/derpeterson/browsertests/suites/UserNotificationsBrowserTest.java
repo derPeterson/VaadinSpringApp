@@ -475,7 +475,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           zip.finish();
         }
         RichEditorInput.dropFiles(
-            attachments.locator("vaadin-upload"),
+            attachments.locator("vaadin-upload-drop-zone"),
             List.of(
                 new FilePayload(
                     "scan.pdf",
@@ -486,7 +486,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(attachmentRow(list, "scan.pdf")).isVisible();
       assertThat(attachmentRow(list, "files.zip")).isVisible();
       Locator feedback = attachments.locator("[role=status]");
-      verifyInterruptedFileTransfer(attach, list, feedback);
+      verifyInterruptedFileTransfer(attach, attachments, list);
 
       int limit = 5_000_000;
       byte[] content = new byte[limit];
@@ -530,7 +530,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     }
   }
 
-  private void verifyInterruptedFileTransfer(Locator attach, Locator list, Locator feedback) {
+  private void verifyInterruptedFileTransfer(Locator attach, Locator attachments, Locator list) {
     Consumer<Route> interruptUpload =
         route -> {
           if (route.request().headers().containsKey("x-message-image-draft")) {
@@ -540,17 +540,20 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           }
         };
     FilePayload retryFile = new FilePayload("retry.txt", "text/plain", new byte[] {'B'});
+    Locator failedRow = attachments.locator("vaadin-upload-file[error]");
+    Locator retryButton = failedRow.locator("[part=retry-button]");
     browserPage.route("**/*", interruptUpload);
     try {
       browserPage.waitForFileChooser(attach::click).setFiles(retryFile);
-      assertThat(feedback).hasText(uiTexts.getMessageFileTransferFailed());
+      assertThat(failedRow.locator("[part=error]")).hasText(uiTexts.getMessageFileTransferFailed());
+      assertThat(retryButton).isVisible();
       assertThat(attachmentRow(list, "retry.txt")).hasCount(0);
     } finally {
       browserPage.unroute("**/*", interruptUpload);
     }
-    browserPage.waitForFileChooser(attach::click).setFiles(retryFile);
+    retryButton.click();
     assertThat(attachmentRow(list, "retry.txt")).isVisible();
-    assertThat(feedback).isHidden();
+    assertThat(failedRow).isHidden();
   }
 
   @Test

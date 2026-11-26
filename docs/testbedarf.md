@@ -12,13 +12,13 @@ Beim nächsten beauftragten Lauf die vorhandene Suite `editor-regression` in
 DE und EN auf demselben Image verwenden. Die Konfigurations- und Profilbildfälle
 gezielt ergänzen oder über vorhandene Fälle prüfen.
 
-- **Upload-Konfiguration und Feldhilfen (offen).** „Uploads“ mit Upload-Icon
-  öffnen. Nachrichten- und Profilbilder auf 1 oder 100 MB einstellen und
-  speichern. 0 und 101 MB bei Bildgrößen ablehnen. Bei leeren Feldern den in der
-  Feldhilfe ausgewiesenen Standardwert übernehmen. Bei der Anhangsanzahl 0
-  speichern und mehr als die voreingestellten drei Dateien anhängen. Die
-  Dateigrößenlimits gelten dabei weiterhin. Feldhilfen und Meldungen in DE und
-  EN mit der sichtbaren Einheit MB prüfen.
+- **Upload-Konfiguration und Feldhilfen (offen, Anhangszahl nach Umsetzung
+  der neuen Limits).** Unter „Uploads“ Nachrichten- und Profilbilder auf 1
+  oder 100 MB einstellen und speichern. 0 und 101 MB bei Bildgrößen ablehnen.
+  Bei leeren Feldern den in der Feldhilfe ausgewiesenen Standardwert übernehmen.
+  Für die Anhangszahl 1 und 20 akzeptieren, 0 und 21 ablehnen, bei leerem Feld
+  den Standard 3 übernehmen. Bei erreichtem Limit weitere Uploads ablehnen.
+  Feldhilfen und Meldungen in DE und EN mit der sichtbaren Einheit MB prüfen.
 - **Bild-Uploads über 20 MB (offen).** Ein gültiges JPEG über 20 MB in einem
   Nachrichtenentwurf und im Profilbilddialog hochladen. Jeweils bei 100 MB
   annehmen und bei 5 MB ablehnen. Die beiden Bildlimits getrennt verstellen
@@ -27,9 +27,11 @@ gezielt ergänzen oder über vorhandene Fälle prüfen.
 - **Dezimale Dateigrenze und Anhangsliste (offen).** `EDITOR-08` mit PDF, ZIP
   und TXT am Standardlimit von 5 MB wiederholen. Unter „Uploads“ ein
   abweichendes Dateilimit setzen. Genau das gewählte Limit annehmen, ein
-  Byte darüber ablehnen. Beim Limit über 20 MB muss das Entwurfsbudget mit
-  dem Dateilimit steigen. Nach Löschen wieder hochladen und die Größenangaben
-  in B, kB und MB in der Liste prüfen.
+  Byte darüber ablehnen. Nach Umsetzung des neuen Entwurfsbudgets bei
+  25 MB pro Datei und 3 Anhängen drei Dateien à 25 MB in demselben Entwurf
+  annehmen. Bei erreichtem Limit nach Löschen wieder hochladen können.
+  Nach einem Verbindungsabbruch die Datei über „Wiederholen“ in derselben
+  Upload-Zeile erneut übertragen. Größenangaben in B, kB und MB prüfen.
   Die Ablagefläche per Tastatur und Drag-and-drop bedienen. Bei abweichender
   Bildgrenze müssen die beiden Dateigruppen mit ihren eigenen Limits erscheinen.
 - **Sprache je Browser-Tab (Wiederholung offen).** In `EDITOR-07` die
@@ -47,11 +49,14 @@ gezielt ergänzen oder über vorhandene Fälle prüfen.
   kombinieren. Listenstart, Codeblöcke mit Sprache, Codekopie, Rückgängig und
   Wiederholen vor und nach dem Wechsel prüfen. Ein Bild einfügen und seine
   Beschreibung ändern. In Normalansicht und Vollbild Feldhilfe, Schreibfokus,
-  Fußleiste und Anhangsaktionen prüfen. Anschließend Vorschau und gespeicherten
-  Beitrag prüfen, einschließlich Download und Abrufrechten.
-- **Codeblock über die Werkzeugleiste (offen).** Rechts neben dem Zitat
-  einen leeren Block einfügen und Code hineinkopieren. Markierten Text
-  direkt umwandeln. Beide Wege auf Einrückung, Sprache in Markdown,
+  Fußleiste und Anhangsaktionen prüfen. Im Editor, in der Vorschau und im
+  gespeicherten Beitrag prüfen, dass das Bild tatsächlich geladen und sichtbar
+  ist. Ein vorhandenes Bildelement allein reicht als Nachweis nicht aus. Die
+  Großansicht muss sich öffnen lassen und ein Hochformatbild auf schmalem
+  Bildschirm vollständig zeigen. Download und Abrufrechte mitprüfen.
+- **Codeblock über die Werkzeugleiste (offen).** Über die Codeblock-Schaltfläche
+  einen leeren Block einfügen und Code hineinkopieren. Markierten Text direkt
+  umwandeln. Beide Wege auf Einrückung, Sprache in Markdown,
   Syntaxfarben in der Vorschau und Rückgängig prüfen. Beim ersten Laden
   die Java-Methode `restoreDateFilter` verwenden. Auch während laufender
   Erkennung den Block bearbeiten oder zu Markdown und zurück wechseln.
@@ -61,14 +66,12 @@ gezielt ergänzen oder über vorhandene Fälle prüfen.
   per Button mit und ohne Auswahl anwenden und als einzelnen Schritt
   rückgängig machen. Eine Markdown-Tabelle mit leeren Zellen einfügen,
   Zeilen und Spalten bearbeiten und nach „Formatiert“ wechseln. In der
-  Benachrichtigung auf schmaler Breite maximieren, die Anhänge aufklappen,
-  ein Bild einfügen und normal weiterarbeiten. Die drei ersten Listeneinträge
-  bleiben vollständig sichtbar. Ein vierter Anhang ist durch Scrollen
-  erreichbar. Escape schließt zuerst das Anhangsmenü und bei erneutem
-  Drücken den maximierten Editor. Ein Hochformatbild aus einem frischen
-  Entwurf passt vollständig in die Lightbox. Aus eingefügtem, eingerücktem
-  Java-Text einen Codeblock erstellen und in Markdown die Sprachkennung
-  und Einrückung im Backtick-Block prüfen. Gezielte Browserfälle können aus
+  Benachrichtigung, im Admin-Ticket und unter „Anfrage erstellen“ auf schmaler
+  Breite maximieren, die Anhänge aufklappen, ein Bild einfügen und nach dem
+  Verkleinern normal weiterarbeiten. Die drei ersten Listeneinträge bleiben
+  vollständig sichtbar. Ein vierter Anhang ist durch Scrollen erreichbar.
+  Escape schließt zuerst das Anhangsmenü und bei erneutem Drücken den
+  maximierten Editor. Gezielte Browserfälle können aus
   der [Erkundung](planung/editor-anhang-browser-erkundung.md#erkundung-nach-den-folgearbeiten)
   abgeleitet werden.
 
@@ -78,3 +81,24 @@ gefundenen Fehler und bestätigten Korrekturen festhalten.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).
+
+## JUnit-Tests
+
+- **Upload-Limits und Entwurfsbudget (wartet auf die neuen Regeln).** Die
+  Grenzen 1 bis 100 MB und 1 bis 20 Anhänge einschließlich Standardwert prüfen.
+  Das Entwurfsbudget mit unterschiedlich hohen Bild- und Dateilimits in beiden
+  Richtungen prüfen. Das jeweils höhere Limit mal Anhangszahl muss gelten.
+  Bei 25 MB und drei Anhängen passen drei Dateien am Limit. Ein Byte über dem
+  Dateilimit oder ein weiterer Anhang wird abgelehnt. Parallele Entwürfe,
+  Freigabe beim Absenden oder Entfernen und die Bereinigung beim Neustart mit
+  weiterhin abrufbaren veröffentlichten Anhängen separat absichern.
+- **Formatierungen im HTML-Markdown-Wechsel (Abgleich offen).** Bestehende
+  `RichTextMarkdownTest` und `RichTextContentTest` für beide Richtungen
+  verwenden. Abdeckung für Fett, Kursiv, Unterstreichen, Durchstreichen,
+  Monospace, Überschriften 1 bis 6, Ausrichtung, Absätze und Zeilenumbrüche,
+  Aufzählungen, Nummerierung, Zitate, Tabellen, Links und Codeblöcke abgleichen
+  und Lücken gezielt ergänzen. Einzelne Formate und sinnvolle Kombinationen
+  prüfen, einschließlich des vorgesehenen HTML-Fallbacks. Beim Bild den
+  Erhalt von Verweis, Bildbeschreibung und Größenangabe im Wechsel prüfen.
+  Bedienung der Werkzeugleiste, Formatierung entfernen und Rückgängig bleiben
+  Aufgaben der Browserfälle.

@@ -1189,7 +1189,7 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose {
 }
 vaadin-app-layout.cosmos-reference-admin
     .cosmos-notification-compose
-    > :is(.cosmos-notification-compose-selection, .cosmos-notification-compose-field) {
+    > :is(.cosmos-notification-compose-selection, .cosmos-notification-compose-field, .cosmos-editor-workspace-anchor) {
     padding-inline: var(--cosmos-space-2xl);
     box-sizing: border-box;
     margin: 0 0 20px;
@@ -1357,6 +1357,19 @@ vaadin-app-layout.cosmos-reference-admin .admin-notification-body-field > textar
 vaadin-app-layout.cosmos-reference-admin .cosmos-admin-section--notifications .cosmos-panel-footer {
     display: block;
 }
+vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose > .cosmos-panel-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--cosmos-space-l);
+    padding: var(--cosmos-space-l) var(--cosmos-space-2xl);
+}
+vaadin-app-layout.cosmos-reference-admin
+    .cosmos-notification-compose
+    > .cosmos-panel-footer
+    > :is(.cosmos-notification-compose-info, .cosmos-panel-actions) {
+    padding: 0;
+}
 vaadin-app-layout.cosmos-reference-admin .cosmos-admin-section--notifications .cosmos-panel-actions {
     box-sizing: border-box;
     width: 100%;
@@ -1366,7 +1379,9 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-admin-section--notifications .c
     width: auto;
     flex: 0 0 auto;
 }
-vaadin-app-layout.cosmos-reference-admin .admin-notification-preview-card .cosmos-panel-actions {
+vaadin-app-layout.cosmos-reference-admin
+    :is(.cosmos-notification-compose, .admin-notification-preview-card)
+    .cosmos-panel-actions {
     border-block-start: 0;
 }
 vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-details-toggle {
@@ -1420,6 +1435,10 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-
     text-align: left;
 }
 @media (max-width: 600px) {
+    vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose > .cosmos-panel-footer {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: var(--cosmos-space-l);
+    }
     vaadin-app-layout.cosmos-reference-admin
         .cosmos-admin-section--notifications
         :is(#admin-notifications-preview, #admin-notifications-edit-draft, #admin-notifications-send) {
@@ -1453,7 +1472,11 @@ vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-recipient-
     }
     vaadin-app-layout.cosmos-reference-admin
         .cosmos-notification-compose
-        > :is(.cosmos-notification-compose-selection, .cosmos-notification-compose-field) {
+        > :is(
+            .cosmos-notification-compose-selection,
+            .cosmos-notification-compose-field,
+            .cosmos-editor-workspace-anchor
+        ) {
         padding-inline: var(--cosmos-space-l);
     }
     vaadin-app-layout.cosmos-reference-admin .cosmos-notification-compose-selection {

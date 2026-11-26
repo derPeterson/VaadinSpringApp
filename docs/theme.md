@@ -367,6 +367,9 @@ Titel mit Gewicht 500, Hinweis in kleiner sekundärer Schrift mit Gewicht 400. E
 die nächste Vorschau; die Freigabe zum Senden entsteht weiterhin erst durch Prüfung.
 Auf Desktop und Tablet steht der Switch links vom Empfängerfeld. Auf Smartphones
 stehen beide untereinander. Die Anordnung steht in `cosmos-notifications.css`.
+In der Fußzeile stehen der Versandhinweis links und „Vorschau prüfen“ rechts.
+Bis 600 px steht die Aktion in voller Breite unter dem Hinweis. Die Fußzeile
+hat eine gemeinsame Fläche mit einer Trennlinie zum Formular.
 Die Klasse `cosmos-compact-multi-select` in `cosmos-theme.css` gestaltet die native
 Empfänger- und Rollenauswahl. Sie zeigt höchstens einen Namenschip und fasst die
 übrige Auswahl in einem quadratischen Vaadin-Überlaufchip zusammen. Der Name nutzt
@@ -1026,8 +1029,9 @@ Feldhilfe und Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
 Das Vollbild vergrößert den gemeinsamen Rahmen mit Kopf- und Fußleiste.
 Der maximierte Editor füllt die sichtbare Innenfläche seines Panels. Beim
 Scrollen folgt er den Panelgrenzen unterhalb der Serviceleiste.
-Bei Benachrichtigungen gehören Editor und aufklappbare Anhänge zur gemeinsamen
-maximierten Arbeitsfläche. Auf kurzen Ansichten kann diese Fläche scrollen.
+Bei Benachrichtigungen und Tickets gehören Editor und aufklappbare Anhänge zur
+gemeinsamen maximierten Arbeitsfläche. Der Bereich um beide verwendet die
+Inhaltsfarbe des Panels. Auf kurzen Ansichten kann diese Fläche scrollen.
 Der gemeinsame Rahmen verwendet im Vollbild die Innenrundung des Panels.
 Der Ziehgriff steht in Normalgröße zur Verfügung. Das Verkleinern-Symbol aus
 dem Ticketsystem und Escape stellen die normale Größe wieder her.
@@ -1038,7 +1042,13 @@ die gesamte gestrichelte Fläche eine Dateiauswahl mit mittigem Upload-Icon,
 Beschriftung und einem Hinweis zu Formaten und den geltenden Größenlimits.
 Das Anhangspanel übernimmt die Rundung der Referenzpanels. Unterhalb des
 Panelkopfs verwendet es dieselbe Hintergrundfarbe wie der übrige Panelinhalt.
-Unter der Ablage stehen wartende und laufende Übertragungen.
+Der aufklappbare Kopf zeigt links Büroklammer, Titel und Anhangszähler. Ein
+Mittelpunkt trennt Titel und Zähler in Monospace. Der native Aufklapppfeil sitzt rechts.
+Unter der Ablage steht die anfangs geöffnete, aufklappbare Upload-Warteschlange.
+Vaadins `UploadManager` verbindet Dateiauswahl, Ablage und native Upload-Liste.
+Dateisymbol, Größe, Prozent oder Wartestatus und Abbrechen stehen in einer
+Zeile pro Datei. Die native Fortschrittsanzeige bewegt sich bei wartenden
+Einträgen weiter. Erfolgreiche Uploads erscheinen in der Anhangsliste.
 Die Dateiliste zeigt bis zu drei ganze Zeilen und scrollt ab dem vierten
 Anhang. Ihre Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
 Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit

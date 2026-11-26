@@ -218,6 +218,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private final HorizontalLayout userFooterActions = new HorizontalLayout();
   private final VerticalLayout userEditorLayout = new VerticalLayout();
   private final Div messageField = new Div();
+  private final Div messageEditorAnchor = new Div(messageField);
   private MessageAttachmentEditor attachmentEditor;
 
   // Auswahl, Entwürfe und URL-Zustand
@@ -310,7 +311,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     userEditorLayout.setSpacing(false);
     userEditorLayout.setWidthFull();
     userEditorLayout.addClassName("support-user-editor");
-    userEditorLayout.add(sensitiveNoticeLayout, messageField);
+    userEditorLayout.add(sensitiveNoticeLayout, messageEditorAnchor);
 
     userRequestsHeading.addClassName(CONVERSATION_HEADING_CLASS);
     userConversationHeading.addClassName(CONVERSATION_HEADING_CLASS);
@@ -485,6 +486,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       ticketMessageInput.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
     });
     messageField.add(attachmentEditor);
+    messageField.addClassName(CosmosCssClasses.EDITOR_WORKSPACE);
   }
 
   private void configureEditor() {
@@ -501,6 +503,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     });
     messageField.add(ticketMessageInput, messageCount);
     messageField.addClassName("cosmos-notification-compose-field");
+    messageEditorAnchor.addClassName(CosmosCssClasses.EDITOR_WORKSPACE_ANCHOR);
     internalNoteMode.setId("support-internal-note");
     publicReplyMode.setId("support-public-reply");
     replyMode.setId("support-reply-mode");
@@ -909,7 +912,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     adminActionFooter.add(ticketActionsLayout);
     adminEditorLayout.setPadding(false);
     adminEditorLayout.addClassName("support-admin-editor");
-    adminEditorLayout.add(replyMode, sensitiveNotice, messageField);
+    adminEditorLayout.add(replyMode, sensitiveNotice, messageEditorAnchor);
     VerticalLayout ticketDetailContentLayout =
         new VerticalLayout(adminRecoveryInfoLayout, ticketConversationLayout, adminEditorLayout);
     ticketDetailContentLayout.setPadding(false);

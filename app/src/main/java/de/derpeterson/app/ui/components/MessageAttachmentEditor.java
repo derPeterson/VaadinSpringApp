@@ -5,6 +5,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.details.DetailsVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -15,9 +16,12 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.UploadButton;
+import com.vaadin.flow.component.upload.UploadDropZone;
+import com.vaadin.flow.component.upload.UploadFileList;
+import com.vaadin.flow.component.upload.UploadFileListI18N;
 import com.vaadin.flow.component.upload.UploadFormat;
-import com.vaadin.flow.component.upload.UploadI18N;
+import com.vaadin.flow.component.upload.UploadManager;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.function.SerializableRunnable;
@@ -54,7 +58,12 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final transient HttpServletRequest request;
   private final MessageProperties texts;
   private final CosmosRichTextEditor editor;
-  private final Button chooseFileButton = new Button();
+  private final UploadButton chooseFileButton = new UploadButton();
+  private final UploadDropZone dropZone = new UploadDropZone();
+  private final UploadFileList uploadFiles = new UploadFileList();
+  private final Details uploadQueue = new Details();
+  private final Span uploadQueueTitle = new Span();
+  private final Span uploadQueueCount = new Span();
   private final Span chooseFileLabelSpan = new Span();
   private final Span uploadHintSpan = new Span();
   private final Span attachmentsTitleSpan = new Span();
@@ -63,9 +72,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final VirtualList<MessageAttachmentListItem> attachmentVirtualList = new VirtualList<>();
   private final PortalConfirmationDialog deleteImageDialog;
   private final Span feedback = new Span();
-  private final Upload upload =
-      new Upload(new AttachmentUploadHandler(), MessageAttachmentLink.UPLOAD_TARGET);
   private final AtomicInteger activeUploads = new AtomicInteger();
+  private UploadManager upload;
   private boolean uploadBatchActive;
   private volatile Draft draft;
   private List<Attachment> attachments = List.of();
@@ -90,12 +98,17 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     refreshTexts();
 
     addAttachListener(_ -> {
+      connectUploadManager();
       if (draft == null) {
         restore(null);
       }
       editor
           .getElement()
-          .executeJs("window.CosmosMessageImages.connect(this, $0)", upload.getElement());
+          .executeJs(
+              "window.CosmosMessageImages.connect(this, $0, $1, $2)",
+              dropZone.getElement(),
+              chooseFileButton.getElement(),
+              uploadQueue.getElement());
     });
   }
 
@@ -110,7 +123,26 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     uploadContentSpan.addClassName("cosmos-message-upload-content");
     chooseFileButton.getElement().appendChild(uploadContentSpan.getElement());
     chooseFileButton.addClassName("cosmos-message-image-choose");
-    upload.setUploadButton(chooseFileButton);
+    dropZone.setContent(chooseFileButton);
+    dropZone.addClassName("cosmos-message-image-drop");
+    dropZone.setWidthFull();
+    dropZone.getElement().addEventListener("cosmos-upload-selection", _ -> showFeedback(""));
+    dropZone
+        .getElement()
+        .addEventListener(
+            "upload-start",
+            _ -> {
+              uploadBatchActive = true;
+              attachmentDetails.setOpened(true);
+            });
+  }
+
+  private void connectUploadManager() {
+    if (upload != null) {
+      return;
+    }
+    upload = new UploadManager(this);
+    upload.setUploadHandler(new AttachmentUploadHandler(), MessageAttachmentLink.UPLOAD_TARGET);
     upload.setUploadFormat(UploadFormat.RAW);
     upload.setAcceptedFileExtensions(".png", ".jpg", ".jpeg", ".pdf", ".zip", ".txt");
     upload.setAcceptedMimeTypes(
@@ -120,39 +152,36 @@ public final class MessageAttachmentEditor extends VerticalLayout {
         "application/zip",
         "application/x-zip-compressed",
         "text/plain");
-    upload.setDropAllowed(true);
-    upload.addClassName("cosmos-message-image-drop");
-    upload.setWidthFull();
-    upload.addFileRejectedListener(event -> showFeedback(event.getErrorMessage()));
-    upload.getElement().addEventListener("cosmos-upload-selection", _ -> showFeedback(""));
-    upload
-        .getElement()
-        .addEventListener(
-            "upload-error",
-            _ -> {
-              if (feedback.getText().isEmpty()) {
-                showFeedback(texts.getMessageFileTransferFailed());
-              }
-            });
-    upload
-        .getElement()
-        .addEventListener(
-            "upload-start",
-            _ -> {
-              uploadBatchActive = true;
-              attachmentDetails.setOpened(true);
-            });
+    chooseFileButton.setUploadManager(upload);
+    dropZone.setUploadManager(upload);
+    uploadFiles.setUploadManager(upload);
+    upload.addFileRejectedListener(event ->
+        showFeedback(
+            switch (event.getReason()) {
+              case TOO_MANY_FILES -> texts.getMessageImageTooMany();
+              case FILE_TOO_LARGE ->
+                  texts.getMessageFileUploadSizeError(
+                      messageAttachmentService.uploadLimit() / UploadLimits.BYTES_PER_MB);
+              default -> texts.getMessageImageUploadFailed();
+            }));
     upload.addAllFinishedListener(_ -> {
       uploadBatchActive = false;
-      upload.clearFileList();
       updateUploadLimit();
     });
+    refreshUploadLimits();
+    updateUploadLimit();
   }
 
   private void configureAttachmentList() {
+    Span attachmentIconSpan = new Span(AppIcon.PAPERCLIP.create());
+    attachmentIconSpan.addClassName(CosmosCssClasses.PANEL_ICON);
+    attachmentIconSpan.getElement().setAttribute("aria-hidden", "true");
     Span separatorSpan = new Span("·");
+    separatorSpan.addClassName("cosmos-message-attachments-summary-meta");
     separatorSpan.getElement().setAttribute("aria-hidden", "true");
-    Span summarySpan = new Span(attachmentsTitleSpan, separatorSpan, attachmentCountSpan);
+    attachmentCountSpan.addClassName("cosmos-message-attachments-summary-meta");
+    Span summarySpan =
+        new Span(attachmentIconSpan, attachmentsTitleSpan, separatorSpan, attachmentCountSpan);
     summarySpan.addClassName("cosmos-message-attachments-summary");
 
     attachmentVirtualList.addClassName("cosmos-message-attachment-list");
@@ -161,12 +190,23 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     feedback.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
     feedback.getElement().setAttribute("role", "status");
 
+    uploadQueueCount.addClassName("cosmos-message-upload-queue-count");
+    Span uploadQueueSummary = new Span(uploadQueueTitle, uploadQueueCount);
+    uploadQueueSummary.addClassName("cosmos-message-upload-queue-summary");
+    uploadQueue.setSummary(uploadQueueSummary);
+    uploadQueue.add(uploadFiles);
+    uploadQueue.addClassName("cosmos-message-upload-queue");
+    uploadQueue.addThemeVariants(DetailsVariant.REVERSE);
+    uploadQueue.setOpened(true);
+    uploadQueue.setWidthFull();
+
     VerticalLayout detailsContentLayout =
-        new VerticalLayout(upload, feedback, attachmentVirtualList);
+        new VerticalLayout(dropZone, uploadQueue, feedback, attachmentVirtualList);
     detailsContentLayout.addClassName("cosmos-message-attachments-content");
     detailsContentLayout.setPadding(false);
     detailsContentLayout.setSpacing(false);
     attachmentDetails.addClassName("cosmos-message-attachments-details");
+    attachmentDetails.addThemeVariants(DetailsVariant.REVERSE);
     attachmentDetails.setWidthFull();
     attachmentDetails.setSummary(summarySpan);
     attachmentDetails.add(detailsContentLayout);
@@ -184,22 +224,35 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     chooseFileButton.setAriaLabel(chooseFileLabel);
     refreshUploadLimits();
     attachmentsTitleSpan.setText(texts.getMessageImageAttachments());
-    upload.setI18n(
-        new UploadI18N()
+    uploadQueueTitle.setText(texts.getMessageFileUploadQueueTitle());
+    uploadQueue
+        .getElement()
+        .setAttribute("lang", CustomI18NProvider.getCurrentLocale().toLanguageTag());
+    uploadQueue.getElement().setAttribute("data-queued", texts.getMessageFileUploadQueued());
+    uploadQueue
+        .getElement()
+        .setAttribute("data-queue-status", texts.getMessageFileUploadQueueStatus());
+    uploadQueue.getElement().setAttribute("data-uploading", texts.getMessageFileUploadInProgress());
+    uploadFiles.setI18n(
+        new UploadFileListI18N()
             .setUploading(
-                new UploadI18N.Uploading()
+                new UploadFileListI18N.Uploading()
                     .setStatus(
-                        new UploadI18N.Uploading.Status()
+                        new UploadFileListI18N.Uploading.Status()
                             .setConnecting(texts.getMessageFileUploadConnecting())
                             .setHeld(texts.getMessageFileUploadQueued())
                             .setProcessing(texts.getMessageFileUploadProcessing())
                             .setStalled(texts.getMessageFileUploadStalled()))
                     .setRemainingTime(
-                        new UploadI18N.Uploading.RemainingTime()
+                        new UploadFileListI18N.Uploading.RemainingTime()
                             .setPrefix(texts.getMessageFileUploadRemaining())
-                            .setUnknown(texts.getMessageFileUploadRemainingUnknown())))
+                            .setUnknown(texts.getMessageFileUploadRemainingUnknown()))
+                    .setError(
+                        new UploadFileListI18N.Uploading.UploadError()
+                            .setServerUnavailable(texts.getMessageFileTransferFailed())
+                            .setUnexpectedServerError(texts.getMessageFileTransferFailed())))
             .setError(
-                new UploadI18N.Error()
+                new UploadFileListI18N.Error()
                     .setIncorrectFileType(texts.getMessageImageUploadFailed())
                     .setFileIsTooBig(texts.getMessageImageUploadFailed())
                     .setTooManyFiles(texts.getMessageImageTooMany())));
@@ -209,7 +262,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private void refreshUploadLimits() {
     int imageLimitBytes = messageAttachmentService.imageUploadLimit();
     int fileLimitBytes = messageAttachmentService.fileUploadLimit();
-    upload.setMaxFileSize(Math.max(imageLimitBytes, fileLimitBytes));
+    if (upload != null) {
+      upload.setMaxFileSize(Math.max(imageLimitBytes, fileLimitBytes));
+    }
     int imageLimitMb = imageLimitBytes / UploadLimits.BYTES_PER_MB;
     int fileLimitMb = fileLimitBytes / UploadLimits.BYTES_PER_MB;
     String uploadHintText =
@@ -249,8 +304,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       attachments = messageAttachmentService.draftAttachments(request.getSession(false), draft);
     }
     refreshUploadLimits();
-    upload.getElement().setProperty("headers", "{\"" + DRAFT_HEADER + "\":\"" + draft.id() + "\"}");
-    upload.clearFileList();
+    dropZone.getElement().setAttribute("data-upload-draft", draft.id().toString());
+    if (upload != null) {
+      upload.clearFileList();
+    }
     uploadBatchActive = false;
     attachmentDetails.setOpened(!attachments.isEmpty());
     showFeedback("");
@@ -343,8 +400,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     int maximumCount = messageAttachmentService.maximumAttachmentCount();
     // Vaadin prüft auch beim Start auf dem Server. Ein negativer Wert lehnt dort Uploads ab.
     int remainingCount = maximumCount == 0 ? Integer.MAX_VALUE : maximumCount - attachments.size();
-    upload.setMaxFiles(Math.max(1, remainingCount));
-    upload.setEnabled(remainingCount > 0);
+    if (upload != null) {
+      upload.setMaxFiles(Math.max(1, remainingCount));
+      upload.setEnabled(remainingCount > 0);
+    }
     editor.getElement().setAttribute("data-attachment-limit-reached", remainingCount <= 0);
   }
 

@@ -14,6 +14,180 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
 
+### Sammelticket für die Nachtarbeit
+
+**Stand** · Aufgaben werden gesammelt. Die Ausführung wartet auf die gemeinsame
+Freigabe. Der Upload-Fortschritt nach Variante B ist abgenommen.
+
+1. **Speicherbudget pro Entwurf berechnen (bestätigt).** Es gilt das höhere
+   der beiden Größenlimits für Bild- und Dateianhänge mal der
+   Anzahl pro Beitrag. Bei 5 MB für Bilder, 25 MB für Dateien und drei Anhängen
+   ergeben sich 75 MB pro Entwurf. Bei einem oberen Größenlimit von 50 MB sind
+   es 150 MB. **Feste Obergrenzen (bestätigt).** Die im Code festgelegte
+   Obergrenze bleibt 100 MB pro Datei. Die Größenlimits bleiben im Bereich
+   von 1 bis 100 MB einstellbar. Die Anhangszahl pro Beitrag liegt zwischen
+   1 und 20, mit Standardwert drei. Die bisherige Einstellung „0 = unbegrenzt“
+   entfällt. Am oberen Rand beider Einstellungen ergibt die Formel 2 GB pro
+   Entwurf. Konfiguration, Feldhilfe und Zähler anpassen.
+   **Vorschlag für das Kontolimit.** Unter „Uploads“ die maximale Anzahl
+   offener Entwürfe mit Anhängen pro Benutzer konfigurieren, Standardwert drei.
+   Ein Entwurf zählt ab dem ersten gültigen Anhang. Leere Editoren und reine
+   Textentwürfe belegen keinen Platz in diesem Limit. Das Kontobudget ergibt
+   sich aus dem Budget pro Entwurf mal der zulässigen Zahl der Entwürfe. Bei
+   drei Entwürfen mit je 75 MB sind das 225 MB pro Konto. Beim Entfernen des
+   letzten Anhangs, Verwerfen oder erfolgreichen Absenden wird ein Platz
+   wieder frei. Beim Absenden werden die Anhänge dem Beitrag zugeordnet und
+   fallen nach dem erfolgreichen Speichern aus dem Entwurfsbudget.
+2. **Entwurfsanhänge beim Anwendungsneustart aufräumen (bestätigt).** Ein Neustart
+   meint das Stoppen und erneute Starten der Spring-Anwendung. Die Oberfläche
+   baut ihre Entwürfe dabei neu auf. Unveröffentlichte Anhänge aus dem vorherigen
+   Lauf beim Start entfernen, bevor neue Uploads ihr Budget prüfen. Veröffentlichte
+   Anhänge bleiben erhalten. Beim ausdrücklichen Verwerfen eines Entwurfs soll
+   dessen Speicher sofort frei werden. Neuladen und parallele Tabs separat
+   prüfen, damit weiter erreichbare Entwürfe ihre Anhänge behalten. Heute läuft
+   jeder Anhang 24 Stunden nach dem Upload ab. Der stündliche Hintergrundjob
+   entfernt abgelaufene Einträge.
+3. **Rückmeldungen für drei Upload-Fehlerfälle (bestätigt).**
+   - **Anhangszahl im Entwurf erreicht.** Ist die Liste voll, bleibt der
+     Upload deaktiviert. Bei einer Mehrfachauswahl mit zu vielen Dateien oder
+     einer serverseitig abgelehnten Anfrage eine rote Notification über
+     `NotificationHelper` mit der tatsächlich eingestellten Anzahl anzeigen,
+     etwa „Dieser Entwurf erlaubt höchstens 3 Anhänge.“ Die serverseitige
+     Prüfung bleibt maßgeblich.
+   - **Übertragung fehlgeschlagen.** Bei Verbindungsabbruch, Zeitüberschreitung
+     oder vorübergehender Serverstörung die rote Meldung „Versuchen Sie es
+     erneut“ und den Wiederholen-Button an der betroffenen Dateizeile erhalten.
+   - **Entwurfsspeicher oder Entwurfsplätze ausgeschöpft.** Die graue Meldung
+     unter der Liste durch eine rote Notification ersetzen. Wenn drei offene
+     Entwürfe bereits Anhänge enthalten, bleibt ein vierter Tab bedienbar.
+     Dessen erster Anhang wird mit einer Meldung über die belegten
+     Entwurfsplätze abgelehnt. Die Meldung erklärt, wie der Benutzer Speicher
+     oder einen Platz freigeben kann.
+   Mehrfachauswahl am Mengenlimit, erneuten Upload nach einer unterbrochenen
+   Verbindung und den ersten Anhang im vierten Entwurf getrennt prüfen.
+4. **Editor und Anhänge im Browser erkunden.** Benachrichtigungen,
+   Anfrageerstellung und Ticketantworten auf Desktop und Smartphone bedienen.
+   Mehrfachauswahl, Warteschlange, Abbruch, Wiederholung, Moduswechsel und
+   Vollbild kombinieren. Bildvorschau, Löschdialoge, Anhangsliste und
+   Drei-Punkte-Menü im Browser aufnehmen und neben die freigegebenen Referenzen
+   legen. Eindeutige Abweichungen im vereinbarten Stil korrigieren und offene
+   Gestaltungsfragen für die gemeinsame Sichtung festhalten.
+5. **Nachprüfen und Ergebnisse festhalten.** Bei freigegebenen Budgetänderungen
+   drei Dateien à 25 MB im selben Entwurf, Ablehnung der vierten Datei, parallele
+   Entwürfe und einen Anwendungsneustart mit weiterhin abrufbaren gesendeten
+   Anhängen prüfen. In der Konfiguration sind 100 MB und 20 Anhänge zulässig.
+   Werte über 100 MB sowie null und 21 als Anhangszahl ablehnen. Bei 20
+   vorhandenen Anhängen den nächsten Upload ablehnen. Bei Freigabe des
+   Kontolimits zusätzlich den ersten Anhang im vierten Entwurf, einen leeren
+   vierten Tab und die Freigabe eines Platzes nach Entfernen des letzten
+   Anhangs oder nach dem Absenden prüfen.
+   Für die [Browser-Erkundung](#8-browser-erkundung-nach-den-folgearbeiten)
+   Beginn und Ende mit Zeitzone, geprüfte Abläufe, gefundene und behobene Fehler
+   sowie offene Punkte erfassen. Offene automatisierte Prüfungen gehören in den
+   [Testbedarf](../testbedarf.md).
+6. **Bereinigungsassistent unter „Konfiguration → Uploads“.** Als eigenes
+   Paket nach der Entwurfsverwaltung umsetzen. Die verbindliche Vorlage für
+   Gestaltung und Ablauf ist
+   [E-Mail-Queue → Assistenten](../theme.md#administrative-mailqueue-bereinigung).
+   Vorhandene Cosmos-Bausteine, Reihenfolge, Abstände und responsive Anordnung
+   übernehmen. Beschriftungen und Inhalte auf Entwurfsanhänge zuschneiden.
+   - **Automatik.** Die vorhandenen Standardwerte für Uploads übernehmen.
+     Der Lauf ist aktiv und prüft stündlich auf Anhänge, deren Aufbewahrungszeit
+     von 24 Stunden abgelaufen ist. Einstellmöglichkeiten und Feldhilfen am
+     vorhandenen Assistenten ausrichten.
+   - **Manuell.** „Manuelle Bereinigung“ öffnet wie bei der E-Mail-Queue
+     denselben Bestätigungsschritt mit Warnung und Informationen. Ein
+     suchbares Mehrfachauswahlfeld „Benutzer“ bietet alle Konten, ein Konto
+     oder mehrere Konten an, einschließlich des eigenen Superadmin-Kontos.
+     Zu Beginn sind alle Benutzer ausgewählt. Die Darstellung übernimmt
+     den zuletzt ausgewählten Namen und den überlappenden Zähler für die
+     übrigen ausgewählten Konten aus der Empfängerauswahl.
+     Der reguläre Lauf löscht die Anhänge, deren Aufbewahrungsfrist erreicht ist.
+     „Jetzt bereinigen“ startet den Lauf. Abschicken und laufende Uploads vor
+     konkurrierender Bereinigung schützen und die Auswahl beim Löschen erneut
+     prüfen.
+   - **Sofortbereinigung (bestätigt).** Der Schalter „Alle ungesendeten Anhänge
+     löschen“ startet ausgeschaltet. Er lässt sich für ein Konto, mehrere
+     Konten oder alle Benutzer bewusst einschalten. Die Warnung nennt den
+     konkreten Umfang und erklärt, dass auch Anhänge aus noch offenen
+     Entwürfen dauerhaft gelöscht werden, unabhängig von ihrem Alter.
+     Gesendete Anhänge bleiben erhalten. Entfernt der Superadmin das letzte
+     ausgewählte Konto oder leert die Auswahl, springt das Feld automatisch
+     auf „Alle Benutzer“ zurück und schaltet die Sofortbereinigung aus.
+     Im Verlauf den Auslöser „Manuell“ und die Sofortbereinigung kenntlich
+     machen. Einzelauswahl, Mehrfachauswahl, alle Konten und den Rücksprung
+     bei eingeschalteter Sofortbereinigung gezielt prüfen.
+   - **Bereinigungsläufe.** Unter dem Assistenten denselben aufklappbaren Verlauf
+     wie in der E-Mail-Queue verwenden. Manuelle und automatische Läufe mit
+     Zeitpunkt, Ergebnis, Umfang, Anzahl gelöschter Anhänge und freigegebener
+     Größe erfassen. Letzten Lauf und laufende Bereinigung wie in der Referenz
+     anzeigen. Parallele Ausführungen verhindern. Ablauf und Fehlerzustände prüfen.
+   - **Sichtprüfung.** E-Mail-Queue und Upload-Assistent bei gleicher
+     Fensterbreite im Browser gegenüberstellen. Kartenkopf, Felder, Warnung,
+     Bestätigung, Status und Verlauf auf Desktop und Smartphone aufnehmen.
+     Abweichungen zum vorhandenen Design vor der Übergabe korrigieren und mit
+     Vergleichsbildern belegen.
+7. **Tickettyp „Freigabe des Entwurfsspeichers“ (Folgepaket).** Nach dem
+   Bereinigungsassistenten umsetzen. Die Notification zum ausgeschöpften
+   Entwurfslimit bleibt bis zum Schließen sichtbar. Die Aktion „Freigabe
+   beantragen“ steht mit eigenem Abstand unter dem Hinweistext und bleibt auf
+   schmalen Bildschirmen bedienbar. Vor dem Antrag erklären, dass die Freigabe
+   alle ungesendeten Anhänge des Kontos umfasst, auch in noch geöffneten
+   Entwürfen. Beim Bestätigen automatisch ein Ticket erstellen. Je Konto ist
+   höchstens ein Antrag gleichzeitig offen.
+   - **Rechte und Bereinigung.** Admins und Superadmins bearbeiten den Antrag.
+     Die Aktion im Ticket ist auf das Konto des Antragstellers begrenzt und
+     bereinigt dessen ungesendete Anhänge unabhängig von der Aufbewahrungsfrist.
+     Die allgemeine manuelle Aktion unter „Uploads“ bleibt Superadmins
+     vorbehalten. Beide Aktionen verwenden denselben Bereinigungsdienst.
+   - **Ergebnis.** Den Lauf unter „Bereinigungsläufe“ mit dem Auslöser
+     „Auf Antrag“, Zielkonto und Ticketnummer anzeigen. Offene Editoren
+     aktualisieren und alte Anhangsverweise beim Absenden abweisen. Ein
+     fehlgeschlagener Lauf lässt das Ticket offen. Nach erfolgreicher
+     Bereinigung erhält der Antragsteller beim Schließen des Tickets eine
+     Benachrichtigung, dass wieder Entwurfsspeicher zur Verfügung steht.
+8. **Offenen Testbedarf abarbeiten.** Nach der Umsetzung und der
+   Browser-Erkundung aus Punkt 4 die Änderungen und bestätigten Fehler mit den
+   vorhandenen Tests und dem [zentralen Testbedarf](../testbedarf.md) abgleichen. Neu
+   entstandenen Bedarf dort als konkreten Funktionsfall erfassen und mit
+   bestehenden Einträgen zusammenführen.
+   - Bestehende Fälle wiederverwenden und die verbleibenden Lücken abdecken.
+     Geschäftsregeln, Rechte, Löschung, Transaktionen und HTML-Markdown-Wechsel
+     mit JUnit prüfen. Für Bilddarstellung, Editorbedienung und die wesentlichen
+     Upload-, Bereinigungs- und Ticketabläufe gezielte Browserfälle verwenden.
+     Die Gestaltung anhand der Vergleichsbilder aus der Sichtprüfung abnehmen.
+   - Betroffene JUnit-Fälle sowie die beauftragten Browserfälle in DE und EN
+     auf demselben aktuellen App-Stand ausführen. Gefundene Fehler beheben und
+     die betroffenen Fälle erneut prüfen.
+   - Ziel ist eine leere Liste im Testbedarf. Einen Eintrag nach passender
+     Abdeckung und erfolgreichem Nachtest entfernen. Einträge, die auf eine
+     Entscheidung oder ein späteres Paket warten, mit Grund und dem noch
+     nötigen Nachtest offen halten. Ergebnis für die Übergabe festhalten.
+9. **Eigene Arbeit im Browser frei erkunden.** Nach den gezielten Nachtests
+   die isolierte Anwendung eigenständig bedienen und neue Kombinationen
+   ausprobieren. Die vorhandenen automatisierten Fälle dienen zur Orientierung.
+   Ziel ist es, bisher unbekannte Fehler in vollständigen Abläufen zu finden.
+   - Editor, Formate, Uploads, Anhangsgrenzen, mehrere Tabs, Fensterbreiten
+     und Rollen in wechselnder Reihenfolge kombinieren. Auch höhere erlaubte
+     Limits sowie unterbrochene, wiederholte oder gleichzeitige Aktionen prüfen.
+   - Beispielsweise als Benutzer einen Antrag stellen, als Admin die
+     Bereinigung aus dem Ticket auslösen, als Superadmin den Verlauf prüfen,
+     das Ticket schließen und als Antragsteller Benachrichtigung und erneuten
+     Upload kontrollieren. Reguläre und sofortige Bereinigung mit laufenden
+     Uploads und noch geöffneten Entwürfen kombinieren. Weitere Varianten aus
+     den Beobachtungen ableiten.
+   - Reproduzierbare Fehler mit Auswirkung und Schritten festhalten. Eindeutige
+     Fehler im vereinbarten Umfang beheben und direkt nachprüfen. Größere
+     Befunde, die eine Entscheidung zur Planung oder Umsetzung brauchen, in
+     [BUGS.md](../../BUGS.md) festhalten. Fehlende automatisierte Abdeckung im
+     [Testbedarf](../testbedarf.md) erfassen. Grundsätzliche Änderungen gemeinsam
+     entscheiden.
+   - **Zeitrahmen bestätigt.** Nach Start der Erkundung bis zur Rückmeldung
+     des Benutzers weiterarbeiten. Ein früherer Abschluss ist möglich, wenn
+     keine sinnvollen neuen Varianten mehr offen sind. Beginn und Ende mit
+     Zeitzone, geprüfte Kombinationen, gefundene Fehler, bestätigte Korrekturen
+     und offene Entscheidungen für die Übergabe festhalten.
+
 ### Nächste Wünsche aus der Sichtung
 
 #### 1. Bildanhang öffnen
@@ -59,17 +233,21 @@ der Benutzerverwaltung.
 
 #### 3. Ablagefläche, Upload-Fortschritt und Editorhöhe
 
-**Upload B und Editor A umgesetzt, gemeinsame Sichtung offen.** Die
-Vorlagen stammen aus der isolierten Benachrichtigungsansicht. Für den
-Vergleich zeigt der Browserabzug mehr Schreibfläche und alle drei
-Dateizeilen gleichzeitig.
+**Upload-Fortschritt nach Variante B abgenommen.** Zwei Dateien wurden in
+der isolierten Benachrichtigungsansicht gleichzeitig zur Warteschlange
+hinzugefügt. Geprüft wurden der aktive Upload, die wartende Datei, das
+Aufklappen und die kompakte Fehleranzeige. **Editor A umgesetzt, gemeinsame
+Sichtung offen.**
 
 - **Ablage und Upload.** Die gesamte gestrichelte Fläche dient wie beim
   Profilbild der Dateiauswahl. Upload-Icon, „Datei auswählen oder hier
   ablegen“ und der Hinweis zu Formaten und Größenlimits stehen mittig.
   Drag-and-drop und Dateiauswahl erlauben weitere Dateien während eines
   laufenden Uploads, solange Platz im Anhangslimit ist. Die Warteschlange
-  arbeitet die Dateien nacheinander ab. Für die Gestaltung zeigen, welche
+  arbeitet die Dateien nacheinander ab. „Laufende Uploads“ zeigt die aktuelle
+  Anzahl und ist zunächst geöffnet. Die Zeilen zeigen Dateityp, Größe und
+  rechts den Fortschritt oder „Wartet“. Bei wartenden Dateien läuft der Balken
+  ohne feste Prozentzahl. Für die Gestaltung zeigen, welche
   Datei gerade hochlädt, welche wartet und wo weitere Dateien abgelegt
   werden können. Den Fortschrittsbalken passend zur Ablage gestalten.
 - **Editor und Anhangsliste.** Die Referenz zeigt formatierten Beispieltext
@@ -146,11 +324,12 @@ ist, erhält der Button wieder den normalen Cosmos-Stil für bedienbare
 Werkzeuge. Leeren Verlauf, die erste Änderung, Rückgängig, Wiederholen
 und eine neue Änderung nach Rückgängig bei der Sichtung durchspielen.
 
-#### 6. Anhänge im maximierten Benachrichtigungseditor
+#### 6. Anhänge im maximierten Editor
 
-**Umgesetzt und gezielt bedient, gemeinsame Sichtung offen.** In der
-Benachrichtigung bilden der Editor und die vorhandene aufklappbare
-Anhangssektion gemeinsam die vergrößerte Arbeitsfläche.
+**Umgesetzt, Browser-Nachtest für die Ticketansichten offen.** In
+Benachrichtigungen, im Admin-Ticket und beim Erstellen einer Anfrage bilden
+der Editor und die aufklappbare Anhangssektion die vergrößerte Arbeitsfläche.
+Der Bereich um Editor und Anhänge verwendet die Inhaltsfarbe des Panels.
 Die Schreibfläche nimmt den verfügbaren Platz ein. Unter „Formatiert“ und
 „Markdown“ bleibt die Aufklappzeile „Anhänge“ samt Zähler erreichbar.
 Ausgeklappt stehen Dateiauswahl, Ablage, Warteschlange und Dateiliste am
@@ -222,10 +401,10 @@ Sichtung steht aus.
   oberen Werkzeugleiste auch in Normalgröße anzeigen. Es öffnet die
   Systemdateiauswahl mit Mehrfachauswahl. Der bisherige Textbutton unter
   dem Editor entfällt.
-- **Aufklappzeile und Ablagefläche.** Direkt unter dem Editor einen Bereich
-  wie im Archiv von „Was ist neu?“ verwenden. Die Zeile zeigt „Anhänge“
-  in Weiß, einen Mittelpunkt als Trenner, den Zähler aus Punkt 1 und den
-  Aufklapppfeil. Die Ablagefläche „Bilder hierher ziehen“ übernimmt die
+- **Aufklappzeile und Ablagefläche.** Der Panelkopf folgt Variante B.
+  Links stehen die blaue Büroklammer, „Anhänge“, ein Mittelpunkt und der
+  Zähler in Monospace. Der native Aufklapppfeil sitzt rechts. Die Ablagefläche
+  „Datei auswählen oder hier ablegen“ übernimmt die
   Gestaltung und die Hervorhebung beim Ziehen vom Profilbilddialog. Sie
   nimmt mehrere Bilddateien auf und berücksichtigt das Limit pro Beitrag.
 - **Dateiliste.** Eine kompakte Vaadin `VirtualList` mit einer Zeile pro
@@ -260,6 +439,8 @@ gemeinsam für Bilder und andere Anhänge. Standard und Startwert sind drei
 Anhänge. Eine positive Ganzzahl legt
 das Limit pro Beitrag fest, etwa eins für genau einen möglichen Anhang.
 Der Wert null hebt die Anzahlgrenze innerhalb des Entwurfsbudgets auf.
+Die bestätigte Ablösung dieser Einstellung steht im
+[Sammelticket für die Nachtarbeit](#sammelticket-für-die-nachtarbeit).
 
 Die Feldhilfen nennen beim Leeren den hinterlegten Standardwert. Sie erklären
 den Unterschied zwischen dem Wert null beim Mengenlimit und dem zulässigen

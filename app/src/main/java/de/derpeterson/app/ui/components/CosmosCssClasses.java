@@ -12,6 +12,8 @@ public final class CosmosCssClasses {
   public static final String PANEL_HEADER = "cosmos-panel-header";
   public static final String PANEL_META = "cosmos-panel-meta";
   public static final String PANEL_TABS = "cosmos-panel-tabs";
+  public static final String EDITOR_WORKSPACE = "cosmos-editor-workspace";
+  public static final String EDITOR_WORKSPACE_ANCHOR = "cosmos-editor-workspace-anchor";
   public static final String ADMIN_GRID = "cosmos-admin-grid";
   public static final String TABLE_STATUS_BADGE = "cosmos-table-status-badge";
   public static final String DELETE_BUTTON = "cosmos-delete-button";

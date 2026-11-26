@@ -881,26 +881,6 @@ vaadin-app-layout.cosmos-reference-admin
     grid-column: 1 / -1;
 }
 
-.cosmos-notification-editor-anchor {
-    display: block;
-    min-block-size: var(--cosmos-editor-workspace-normal-height, auto);
-}
-
-.cosmos-notification-editor-workspace[data-editor-fullscreen-workspace] {
-    display: block;
-    overflow: auto;
-    padding: 0;
-}
-
-.cosmos-notification-editor-workspace[data-editor-fullscreen-workspace] > .cosmos-notification-compose-counter,
-.cosmos-notification-editor-workspace[data-editor-fullscreen-workspace] > .cosmos-rich-editor::part(label) {
-    display: none;
-}
-
-.cosmos-notification-editor-workspace[data-editor-fullscreen-workspace] > .cosmos-message-attachments {
-    padding: var(--cosmos-space-s);
-}
-
 .cosmos-notification-compose-field > :is(vaadin-text-field, .cosmos-rich-editor)::part(label) {
     max-width: calc(100% - 8ch);
     line-height: var(--cosmos-font-size-s);

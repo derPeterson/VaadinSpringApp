@@ -1,4 +1,5 @@
 import { formattedPositions, markdownPositions, markFormattedPositions, markTextPositions } from './cosmos-editor-positions.js';
+import { connectUploadQueue } from './cosmos-message-upload-queue.js';
 
 // Nur kanonische interne Bildpfade werden von HugeRTE als Bild geladen.
 const imagePath = /^\/editor-bilder\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -16,8 +17,8 @@ function isRasterImage(file) {
   return file.type === 'image/png' || file.type === 'image/jpeg';
 }
 
-function startUploadSelection(upload) {
-  upload.dispatchEvent(new CustomEvent('cosmos-upload-selection'));
+function startUploadSelection(dropZone) {
+  dropZone.dispatchEvent(new CustomEvent('cosmos-upload-selection'));
 }
 
 function rememberClipboardInsertion(field, state) {
@@ -131,8 +132,8 @@ function pasteImage(field, event) {
   const filename = file.type === 'image/png' ? 'clipboard.png' : 'clipboard.jpg';
   const uploadFile = file.name ? file : new File([file], filename, { type: file.type });
   inlineUploads.set(uploadFile, { kind: 'clipboard', clipboardId: rememberClipboardInsertion(field, state) });
-  startUploadSelection(state.upload);
-  state.upload.uploadFiles(uploadFile);
+  startUploadSelection(state.dropZone);
+  state.upload.addFiles([uploadFile]);
 }
 
 function dropImageFiles(field, event) {
@@ -158,26 +159,45 @@ function dropImageFiles(field, event) {
   }
   state.bookmark = state.editor.selection.getBookmark(2, true);
   for (const file of files) inlineUploads.set(file, { kind: 'drop' });
-  startUploadSelection(state.upload);
-  state.upload.uploadFiles(files);
+  startUploadSelection(state.dropZone);
+  state.upload.addFiles(files);
 }
 
-function connect(field, upload) {
+async function connect(field, dropZone, chooseButton, queue) {
+  await customElements.whenDefined(dropZone.localName);
+  await new Promise(resolve => requestAnimationFrame(resolve));
+  const upload = dropZone.manager;
   const state = stateFor(field);
-  if (state.upload === upload) return;
+  if (!upload || state.upload === upload) return;
+  state.uploadListeners?.abort();
+  state.disconnectUploadQueue?.();
+  state.uploadListeners = new AbortController();
+  const { signal } = state.uploadListeners;
   state.upload = upload;
+  state.dropZone = dropZone;
+  state.chooseButton = chooseButton;
   // Die Upload-Reihenfolge bestimmt auch bei gleichnamigen Dateien die Listenreihenfolge.
   upload.maxConcurrentUploads = 1;
   if (!state.uploadConnected) {
     field.addEventListener('paste', event => pasteImage(field, event), true);
     state.uploadConnected = true;
   }
-  upload.addEventListener('drop', event => {
+  dropZone.addEventListener('drop', event => {
     if (event.dataTransfer?.types.includes('Files') && !upload.disabled) {
-      startUploadSelection(upload);
+      startUploadSelection(dropZone);
     }
-  }, true);
+  }, { capture: true, signal });
+  chooseButton.addEventListener('click', () => startUploadSelection(dropZone), { signal });
+  upload.addEventListener('upload-start', () => dropZone.dispatchEvent(new Event('upload-start')), { signal });
+  upload.addEventListener('upload-success', event => {
+    const { file } = event.detail;
+    // Vaadin schließt die Übertragung ab, bevor der erfolgreiche Eintrag entfernt wird.
+    queueMicrotask(() => {
+      if (!signal.aborted) upload.removeFile(file);
+    });
+  }, { signal });
   upload.addEventListener('upload-request', event => {
+    event.detail.xhr.setRequestHeader('X-Message-Image-Draft', dropZone.dataset.uploadDraft);
     const placement = inlineUploads.get(event.detail.file);
     if (placement) {
       event.detail.xhr.setRequestHeader('X-Message-Image-Inline', placement.kind);
@@ -185,22 +205,22 @@ function connect(field, upload) {
         event.detail.xhr.setRequestHeader('X-Message-Image-Clipboard-Position', placement.clipboardId);
       }
     }
-  });
+  }, { signal });
   for (const eventName of ['file-reject', 'file-remove', 'upload-abort', 'upload-error']) {
     upload.addEventListener(eventName, event => {
       const id = inlineUploads.get(event.detail.file)?.clipboardId;
       if (id !== undefined) {
         takeClipboardInsertion(state, id)?.source?.forgetClipboardPosition(id);
       }
-    });
+    }, { signal });
   }
+  state.disconnectUploadQueue = connectUploadQueue(upload, queue);
 }
 
 function choose(field) {
-  const { upload } = stateFor(field);
+  const { upload, chooseButton } = stateFor(field);
   if (upload && !upload.disabled) {
-    startUploadSelection(upload);
-    upload.querySelector('.cosmos-message-image-choose')?.click();
+    chooseButton.click();
   }
 }
 

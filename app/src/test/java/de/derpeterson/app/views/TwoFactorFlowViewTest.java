@@ -75,6 +75,7 @@ import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import de.derpeterson.app.security.mfa.TwoFactorEnrollment;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.ExternalIdentityService;
+import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.SupportTicketFilter.Assignment;
 import de.derpeterson.app.service.SupportTicketFilter.Reading;
 import de.derpeterson.app.service.SupportTicketService;
@@ -85,8 +86,10 @@ import de.derpeterson.app.service.SupportTicketService.Ticket;
 import de.derpeterson.app.service.SupportTicketService.UserIdentity;
 import de.derpeterson.app.ui.components.AccountPanelComponent;
 import de.derpeterson.app.ui.components.AppIcon;
+import de.derpeterson.app.ui.components.CosmosCssClasses;
 import de.derpeterson.app.ui.components.CosmosRichTextEditor;
 import de.derpeterson.app.ui.components.CosmosSegmentedTabs;
+import de.derpeterson.app.ui.components.MessageAttachmentEditor;
 import de.derpeterson.app.ui.components.OverlayUserIcon;
 import de.derpeterson.app.ui.components.RecoveryCodeDownload;
 import de.derpeterson.app.ui.components.RecoveryInstructionsComponent;
@@ -467,6 +470,36 @@ class TwoFactorFlowViewTest {
     verify(ticketService, never())
         .replyWithFormattedText(
             any(), anyLong(), anyLong(), anyString(), anyBoolean(), anyBoolean());
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void ticketEditorAndAttachmentsShareTheMaximizableWorkspace(boolean administration) {
+    openTwoFactorPage("de", false);
+    SupportTicketService ticketService = mock(SupportTicketService.class);
+    if (administration) {
+      stubInbox(ticketService, List.of(filterTicket(1L, Status.IN_PROGRESS, 9L)));
+      when(ticketService.administratorId(mockHttpRequest)).thenReturn(9L);
+    }
+    MessageAttachmentService attachmentService = mock(MessageAttachmentService.class);
+    when(attachmentService.startDraft(mockHttpRequest))
+        .thenReturn(new MessageAttachmentService.Draft(UUID.randomUUID(), 9L, UUID.randomUUID()));
+    SupportTicketsComponent tickets =
+        new SupportTicketsComponent(
+            messageProperties, ticketService, mockHttpRequest, administration);
+    tickets.configureImageAttachments(attachmentService);
+    if (administration) {
+      tickets.openTicket("10001");
+    }
+
+    Component editor = find(tickets, "support-reply");
+    Component workspace = editor.getParent().orElseThrow();
+    Component anchor = workspace.getParent().orElseThrow();
+
+    assertTrue(workspace.getElement().getClassList().contains(CosmosCssClasses.EDITOR_WORKSPACE));
+    assertTrue(workspace.getChildren().anyMatch(MessageAttachmentEditor.class::isInstance));
+    assertTrue(
+        anchor.getElement().getClassList().contains(CosmosCssClasses.EDITOR_WORKSPACE_ANCHOR));
   }
 
   @ParameterizedTest

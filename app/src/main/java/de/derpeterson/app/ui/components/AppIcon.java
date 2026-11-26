@@ -85,6 +85,7 @@ public enum AppIcon {
   MINIMIZE("minimize"),
   MOUSE_POINTER_CLICK("mouse-pointer-click"),
   OPEN_SECTION("square-arrow-right-enter"),
+  PAPERCLIP("paperclip"),
   PAPERPLANE("send"),
   PICTURE("image"),
   PLUS("plus"),

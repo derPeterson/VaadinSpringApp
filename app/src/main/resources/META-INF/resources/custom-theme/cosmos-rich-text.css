@@ -347,12 +347,35 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     inline-size: var(--cosmos-editor-fullscreen-width, 100%);
     block-size: var(--cosmos-editor-fullscreen-height, 100%);
     border-radius: calc(var(--cosmos-card-radius) - var(--cosmos-border-width));
-    background: var(--cosmos-color-input);
 }
 
 .cosmos-rich-editor-control[data-editor-fullscreen] {
     --cosmos-rich-editor-fullscreen-icon: url("../icons/lucide/minimize.svg");
     overflow: hidden;
+    background: var(--cosmos-color-input);
+}
+
+.cosmos-editor-workspace-anchor {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--cosmos-editor-workspace-normal-height, auto);
+}
+
+.cosmos-editor-workspace[data-editor-fullscreen-workspace] {
+    display: block;
+    overflow: auto;
+    padding: 0;
+    background: var(--cosmos-page-background);
+}
+
+[data-editor-fullscreen-workspace] > .cosmos-notification-compose-counter,
+[data-editor-fullscreen-workspace] > .cosmos-rich-editor::part(label) {
+    display: none;
+}
+
+[data-editor-fullscreen-workspace] > .cosmos-message-attachments {
+    padding: var(--cosmos-space-s);
 }
 
 [data-editor-fullscreen-workspace] .cosmos-rich-editor-control[data-editor-fullscreen] {
