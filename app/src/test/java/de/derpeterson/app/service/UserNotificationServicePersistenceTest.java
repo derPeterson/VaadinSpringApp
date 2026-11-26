@@ -811,9 +811,22 @@ class UserNotificationServicePersistenceTest {
     Item inbox =
         userNotificationService.inbox(userSession, ReadFilter.ALL, 0, 5).getContent().getFirst();
     assertEquals(List.of(image), userNotificationService.inboxAttachments(userSession, inbox.id()));
+    assertEquals(
+        Map.of(
+            inbox.id(),
+            List.of(new UserNotificationService.AttachmentPreview(image.id(), null, true))),
+        userNotificationService.inboxAttachmentPreviews(userSession, List.of(inbox.id())));
+    assertTrue(
+        userNotificationService
+            .inboxAttachmentPreviews(session(guest), List.of(inbox.id()))
+            .isEmpty());
     assertTrue(userNotificationService.canReadNotificationAttachment(userSession, sent.id()));
     assertFalse(userNotificationService.canReadNotificationAttachment(session(guest), sent.id()));
     userNotificationService.dismiss(userSession, inbox.id());
+    assertTrue(
+        userNotificationService
+            .inboxAttachmentPreviews(userSession, List.of(inbox.id()))
+            .isEmpty());
     assertFalse(userNotificationService.canReadNotificationAttachment(userSession, sent.id()));
     assertTrue(userNotificationService.canReadNotificationAttachment(adminSession, sent.id()));
   }

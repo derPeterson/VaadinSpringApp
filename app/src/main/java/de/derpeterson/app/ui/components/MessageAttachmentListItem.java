@@ -84,7 +84,7 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     Span nameLineSpan = filenameSpan;
     String description = attachment.description();
     if (description != null && (includeImageDescription || !attachment.isImage())) {
-      Span separator = new Span("·");
+      Span separator = new Span(" · ");
       separator.addClassName("cosmos-message-attachment-description-separator");
       separator.getElement().setAttribute("aria-hidden", "true");
       Span descriptionSpan = new Span(separator, new Span(description));

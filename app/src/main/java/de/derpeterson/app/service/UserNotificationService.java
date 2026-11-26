@@ -11,6 +11,7 @@ import de.derpeterson.app.model.enums.RoleType;
 import de.derpeterson.app.model.enums.UserNotificationRelevance;
 import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository;
+import de.derpeterson.app.repository.UserNotificationRecipientRepository.InboxAttachmentRow;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository.InboxRow;
 import de.derpeterson.app.repository.UserNotificationRecipientRepository.SentRecipientRow;
 import de.derpeterson.app.repository.UserNotificationRepository;
@@ -91,6 +92,8 @@ public class UserNotificationService {
   }
 
   public record Target(Long id, String name, String email) implements Serializable {}
+
+  public record AttachmentPreview(UUID id, String description, boolean image) {}
 
   public record Selection(boolean everyone, Set<Long> ids) implements Serializable {
     public Selection {
@@ -308,6 +311,28 @@ public class UserNotificationService {
             owner(session).getId(), inboxId, userNotificationPolicy.inboxCutoff(Instant.now()))
         .map(row -> messageAttachmentService.notificationAttachments(row.getNotificationId()))
         .orElseGet(List::of);
+  }
+
+  @Transactional(readOnly = true)
+  public Map<Long, List<AttachmentPreview>> inboxAttachmentPreviews(
+      HttpSession session, List<Long> inboxIds) {
+    if (inboxIds.isEmpty()) {
+      return Map.of();
+    }
+    return userNotificationRecipientRepository
+        .inboxAttachmentPreviews(
+            owner(session).getId(), inboxIds, userNotificationPolicy.inboxCutoff(Instant.now()))
+        .stream()
+        .collect(
+            Collectors.groupingBy(
+                InboxAttachmentRow::getInboxId,
+                Collectors.mapping(
+                    row ->
+                        new AttachmentPreview(
+                            row.getAttachmentId(),
+                            row.getDescription(),
+                            row.getMediaType().startsWith("image/")),
+                    Collectors.toList())));
   }
 
   @Transactional(readOnly = true)

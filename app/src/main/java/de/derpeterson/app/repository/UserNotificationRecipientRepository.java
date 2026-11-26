@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -79,6 +80,27 @@ public interface UserNotificationRecipientRepository
 
     String getEmail();
   }
+
+  interface InboxAttachmentRow {
+    Long getInboxId();
+
+    UUID getAttachmentId();
+
+    String getDescription();
+
+    String getMediaType();
+  }
+
+  @Query(
+      """
+      select r.id as inboxId, a.id as attachmentId, a.description as description, a.mediaType as mediaType
+      from UserNotificationRecipientEntity r join r.notification m
+      join MessageAttachmentEntity a on a.notificationId = m.id
+      where r.user.id = :owner and r.id in :inboxIds and r.dismissedAt is null
+        and (:cutoff is null or m.createdAt >= :cutoff)
+      """)
+  List<InboxAttachmentRow> inboxAttachmentPreviews(
+      Long owner, Collection<Long> inboxIds, Instant cutoff);
 
   @Query(
       """

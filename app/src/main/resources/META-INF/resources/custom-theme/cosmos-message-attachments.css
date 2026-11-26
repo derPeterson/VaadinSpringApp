@@ -359,7 +359,9 @@
 }
 
 .cosmos-message-attachment-description-separator {
+    display: inline-block;
     margin-inline: 6px;
+    white-space: normal;
 }
 
 .cosmos-message-attachment-file-info {

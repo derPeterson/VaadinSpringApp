@@ -32,6 +32,11 @@
   vollem Entwurf für Strg+V in beiden Ansichten und Drag-and-drop in „Formatiert“.
   Serverseitig abgelehnte Bilder melden entsprechend ihr Bildlimit (EDITOR-09,
   EDITOR-12).
+  Im offenen Entwurf werden Datei- und Mengenlimits aus einem zweiten Tab ohne
+  Neuladen wirksam (EDITOR-15). Versandvorschau, Posteingang und Glocken-Overlay
+  halten eingebettete Bilder und Textvorschau auseinander (EDITOR-04, EDITOR-09).
+  Der Entwurfsspeicher-Tab zeigt den internen Freigabevermerk, und der Link im
+  Bereinigungsverlauf öffnet das zugehörige Ticket (EDITOR-10).
   Wartet auf den nächsten freigegebenen Browserlauf.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im

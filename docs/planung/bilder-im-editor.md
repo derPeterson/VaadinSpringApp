@@ -48,7 +48,7 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   Anhang scrollt nur die Liste unter dem Kopf. Der Kopf bleibt sichtbar und
   zeigt die Gesamtzahl der Anhänge.
   Beide Ansichten bauen auf der vorhandenen gemeinsamen Anhangsanzeige auf.
-- [ ] **Punkt 4 · Bilder und Links im Vorschautext.** Die kompakte Vorschau im
+- [x] **Punkt 4 · Bilder und Links im Vorschautext.** Die kompakte Vorschau im
   Glocken-Overlay und die größere Vorschau unter „Alle Benachrichtigungen“ zeigen
   an der Position eines eingebetteten Bildes oder Dateiverweises ein kleines
   Bild- oder Dateisymbol.
@@ -57,7 +57,7 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   an seiner Stelle als normaler Text sichtbar. Beim Öffnen der Benachrichtigung
   zeigt der Lesedialog die eingebetteten Bilder, anklickbare Links und die
   vollständige Anhangsliste aus Punkt 3.
-- [ ] **Punkt 5 · Mittelpunkte in der Metadatenzeile.** Im Glocken-Overlay,
+- [x] **Punkt 5 · Mittelpunkte in der Metadatenzeile.** Im Glocken-Overlay,
   unter „Alle Benachrichtigungen“ und im Lesedialog trennen Mittelpunkte Herkunfts-Badge,
   Datum, Uhrzeit, Anhangszahl und Status-Badge. Die Anhangszahl steht nach der
   Uhrzeit als normaler Text, etwa „1 Anhang“ oder „3 Anhänge“.
@@ -76,24 +76,24 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   Entwurf auch nach dem Aufklappen bei „1 von 1“ und sperrt weitere Uploads.
   Offene Editoren übernehmen die neuen Werte jetzt per Server-Push. Gezielte
   JUnit-Prüfungen sind erfolgreich. Der Browser-Nachtest ist noch offen.
-- [ ] **Punkt 7 · Textbutton „Freigabe beantragen“.** In der Fehlermeldung bei
+- [x] **Punkt 7 · Textbutton „Freigabe beantragen“.** In der Fehlermeldung bei
   belegten Entwurfsplätzen oder ausgeschöpftem Speicherbudget den Stil von
   „Anhänge öffnen“ verwenden. Der Button ist rahmenlos, mit blauem Icon und
   hellgrauer Schrift, die beim Darüberfahren weiß wird. Als Icon ist das
   vorhandene Lucide-Symbol `message-square-plus` für den neuen Antrag vorgesehen.
-- [ ] **Punkt 8 · Eigener Tab für Entwurfsspeicher.** Im Ticketsystem neben
+- [x] **Punkt 8 · Eigener Tab für Entwurfsspeicher.** Im Ticketsystem neben
   „Wiederherstellung“ einen Tab „Entwurfsspeicher“ mit demselben Icon wie
   „Freigabe beantragen“ anbieten. Er zeigt die Freigabeanträge des eigenen
   Tickettyps. In der Ticketansicht steht „Beobachten“ links und der Button
   „Entwurfsspeicher freigeben“ rechtsbündig in derselben Aktionszeile.
-- [ ] **Punkt 9 · Freigabedialog und interner Vermerk.** Der Bestätigungsbutton
+- [x] **Punkt 9 · Freigabedialog und interner Vermerk.** Der Bestätigungsbutton
   im Dialog „Entwurfsspeicher freigeben“ heißt kurz „Freigeben“. Nach einer
   erfolgreichen Bereinigung erhält der Ticketverlauf automatisch einen
   internen Vermerk „Entwurfsspeicher freigegeben“ mit Zeitpunkt und Bearbeiter.
   Die erfolgreiche Freigabe wird bereits beim Bestätigen ausgeführt. Beim
   anschließenden Schließen des Tickets erhält der Antragsteller wie bisher
   seine Benachrichtigung.
-- [ ] **Punkt 10 · Benutzer und Ticket im Bereinigungsverlauf.** Für Läufe
+- [x] **Punkt 10 · Benutzer und Ticket im Bereinigungsverlauf.** Für Läufe
   „Auf Antrag“ ist der Anzeigename mit Benutzer-Icon und gepunkteter
   Unterstreichung in der Benutzerspalte vorgesehen. Der Tooltip nennt den
   vollständigen Namen. Per Klick, Tastatur oder Antippen öffnet sich wie in der mobilen
@@ -101,7 +101,7 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   Link zum zugehörigen Ticket, etwa „Ticket #10002“. „Alle Benutzer“ bleibt
   einfacher Text. Bei einem nicht mehr vorhandenen Konto bleibt die Kontonummer
   als Rückfall sichtbar.
-- [ ] **Punkt 11 · Cosmos-Switch bei der manuellen Bereinigung.** Für „Alle
+- [x] **Punkt 11 · Cosmos-Switch bei der manuellen Bereinigung.** Für „Alle
   ungesendeten Anhänge löschen“ die gemeinsame Switch-Darstellung aus „Benutzer
   anlegen“ und „Benachrichtigungen“ übernehmen. Schalter, Beschriftung und
   Abstand sollen dem vorhandenen Standard entsprechen.
@@ -112,9 +112,9 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   übernimmt die Miniatur den gleichen Bildausschnitt wie unter „Gespeicherte
   Anhänge“. Ihre Größe darf an den Dialog angepasst werden.
 
-Die Punkte 1 bis 3 und 12 sind umgesetzt. Java-Kompilierung, Spotless,
-Checkstyle, Prettier und Stylelint waren erfolgreich. Die Browsersichtung
-folgt im Prüfablauf.
+Die Punkte 1 bis 12 sind umgesetzt. Die Anhangskarten und die Freigabeabläufe
+bauen auf den vorhandenen Cosmos-Bausteinen auf. Die gemeinsame Sichtung
+bleibt offen. Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
 
 #### Prüfablauf nach der Umsetzung
 

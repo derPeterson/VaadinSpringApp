@@ -483,6 +483,12 @@ Titelbutton behält Flexdarstellung statt des früheren lokalen Blocklayouts,
 damit seine Shadow-DOM-Slots keinen zusätzlichen Textzeilenraum erzeugen.
 Die sichtbare Wirkung ist noch manuell zu beurteilen; XL ist keine Voreinstellung.
 
+In der Glockenvorschau und Gesamtübersicht ersetzen kleine Icons eingebettete
+Bilder und Dateiverweise direkt im Text. Vorhandene Alternativtexte und
+Beschreibungen erscheinen in Klammern. Linkbeschriftungen bleiben lesbar.
+Die Metadaten trennen Herkunft, Datum, Uhrzeit, gegebenenfalls Anhangszahl
+und Status durch Mittelpunkte.
+
 Die Nachrichtenkarte im geöffneten Dialog ist eine fachliche `Div`-Zusammensetzung.
 Ihr äußerer Innenabstand stammt aus `cosmos-notifications.css`, nicht aus Aura oder
 der nativen Card. Er ist einheitlich L. Für Übersicht und Detaildialog gilt:
@@ -1080,7 +1086,13 @@ Mittelpunkt zwischen den Angaben. Rechts steht das Drei-Punkte-Menü mit
 „Als Link einfügen“ und „Beschreibung bearbeiten“. Bilder bieten zusätzlich
 den direkten Button „In Text einfügen“. Die virtuelle Liste zeigt drei ganze
 Karten und scrollt ab dem vierten Anhang.
-Die Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
+Die Drei-Punkte-Aktionen verwenden im Cosmos-Popover rahmenlose Textbuttons.
+Eine eigene Linie trennt die rote Löschaktion. Vorschau und Lesedialog verwenden
+denselben Anhangskopf wie der Entwurf mit der reinen Anhangszahl und einer
+Trennlinie zum Nachrichtentext. Die Karten zeigen zusätzlich die Download-Aktion
+und scrollen nach drei sichtbaren Einträgen. Die Löschdialoge verwenden die
+Cosmos-Kontextkarte mit Dateimetadaten und optionaler Beschreibung. Bei Bildern
+entspricht der Ausschnitt dem der Miniatur aus der Anhangsliste.
 Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit
 abgedunkeltem Hintergrund. Über dem Bild steht der Standard-Schließen-Button
 `cosmos-overlay-close` mit einem dezenten blauen Glow.

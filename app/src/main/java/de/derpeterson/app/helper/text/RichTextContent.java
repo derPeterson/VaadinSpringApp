@@ -1,5 +1,6 @@
 package de.derpeterson.app.helper.text;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -13,8 +14,11 @@ import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.jsoup.nodes.TextNode;
 import org.jsoup.safety.Cleaner;
 import org.jsoup.safety.Safelist;
+import org.jsoup.select.NodeFilter.FilterResult;
+import org.jsoup.select.NodeTraversor;
 
 /** Unbekannte Formatierungen und Linkziele werden an der Eingabegrenze verworfen. */
 public final class RichTextContent {
@@ -165,6 +169,47 @@ public final class RichTextContent {
 
   public Set<UUID> attachmentIds() {
     return attachmentIds;
+  }
+
+  public record PreviewPart(String text, UUID attachmentId, String alternative) {}
+
+  /** Liefert Klartext und die Position interner Anhangsverweise in Lesereihenfolge. */
+  public List<PreviewPart> previewParts() {
+    List<PreviewPart> parts = new ArrayList<>();
+    StringBuilder text = new StringBuilder();
+    Element body = Jsoup.parseBodyFragment(html).body();
+    NodeTraversor.filter(
+        (node, _) -> {
+          if (node instanceof TextNode textNode) {
+            text.append(textNode.getWholeText());
+          }
+          if (!(node instanceof Element element)) {
+            return FilterResult.CONTINUE;
+          }
+          if (element.isBlock() && !text.isEmpty() || element.normalName().equals("br")) {
+            text.append(' ');
+          }
+          UUID attachmentId =
+              switch (element.normalName()) {
+                case "img" -> MessageAttachmentLink.id(element.attr("src"));
+                case "a" -> MessageAttachmentLink.referenceId(element.attr("href"));
+                default -> null;
+              };
+          if (attachmentId == null) {
+            return FilterResult.CONTINUE;
+          }
+          if (!text.isEmpty()) {
+            parts.add(new PreviewPart(text.toString(), null, ""));
+            text.setLength(0);
+          }
+          parts.add(new PreviewPart(element.text(), attachmentId, element.attr("alt")));
+          return FilterResult.SKIP_CHILDREN;
+        },
+        body);
+    if (!text.isEmpty()) {
+      parts.add(new PreviewPart(text.toString(), null, ""));
+    }
+    return List.copyOf(parts);
   }
 
   public static String changeImage(String html, UUID id, String alternative) {

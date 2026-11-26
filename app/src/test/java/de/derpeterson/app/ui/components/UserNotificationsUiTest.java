@@ -1170,8 +1170,13 @@ class UserNotificationsUiTest {
                 candidateSpan
                     .getText()
                     .equals(
-                        UserNotificationTexts.formatNotificationTimestamp(
+                        UserNotificationTexts.formatNotificationMetadataTimestamp(
                             inboxNotificationItem.createdAt(), testUi.getLocale()))));
+    assertEquals(
+        2,
+        streamComponentTree(notificationDetailDialog)
+            .filter(component -> component.hasClassName("cosmos-notification-meta-separator"))
+            .count());
   }
 
   @ParameterizedTest

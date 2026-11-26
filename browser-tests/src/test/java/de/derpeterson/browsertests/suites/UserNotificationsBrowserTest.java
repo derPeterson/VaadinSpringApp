@@ -157,7 +157,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Arrays.fill(content, (byte) 'a');
     Path oversized = Files.write(directory.resolve("oversized.txt"), content);
     browserPage.waitForFileChooser(() -> picker.press("Enter")).setFiles(oversized);
-    assertThat(attachments.locator("[role=status]")).containsText("25 MB");
+    new NotificationComposePage(browserPage)
+        .notice(uiTexts.getBaseFailedTitle(), uiTexts.getMessageFileUploadSizeError(25));
 
     byte[] exactSize = Arrays.copyOf(content, content.length - 1);
     Path one = Files.write(directory.resolve("one.txt"), exactSize);
@@ -240,6 +241,70 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       for (int index = 0; index < allLimits.size(); index++) {
         settings.enter(allLimits.get(index), originals.get(index));
       }
+      settings.save();
+    }
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @Description(
+      "Ein geöffneter Entwurf übernimmt geänderte Datei- und Mengenlimits ohne Neuladen oder Aufklappen.")
+  @DisplayName("EDITOR-15: Geöffnete Editoren übernehmen Uploadgrenzen aus einem anderen Tab")
+  void uploadLimitsRefreshInAnAlreadyOpenDraft(@TempDir Path directory) throws IOException {
+    admin();
+    AdminConfigurationPage settings = new AdminConfigurationPage(browserPage);
+    settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+    String fileSizeLabel = uiTexts.getAdminConfigMessageFileLimit();
+    String countLabel = uiTexts.getAdminConfigMessageImageCount();
+    String previousSize = settings.value(fileSizeLabel);
+    String previousCount = settings.value(countLabel);
+    settings.enter(fileSizeLabel, "20");
+    settings.enter(countLabel, "2");
+    settings.save();
+
+    byte[] bytes = new byte[21_071_872];
+    Arrays.fill(bytes, (byte) 'a');
+    Path file = Files.write(directory.resolve("large.txt"), bytes);
+    Path small = Files.writeString(directory.resolve("small.txt"), "another attachment");
+    try (Page draft = browserContext.newPage()) {
+      NotificationComposePage compose = new NotificationComposePage(draft);
+      compose.open();
+      Locator field = compose.root().locator("#admin-notifications-body");
+      Locator upload = RichEditorInput.toolbar(field, "cosmosattachimage");
+      Locator count = compose.root().locator(".cosmos-message-attachments-summary-meta").last();
+      assertThat(count).hasText(uiTexts.getMessageImageAttachmentCount("0", "2"));
+      draft.waitForFileChooser(upload::click).setFiles(file);
+      compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getMessageFileUploadSizeError(20));
+
+      settings.enter(fileSizeLabel, "22");
+      settings.save();
+      draft.waitForFileChooser(upload::click).setFiles(file);
+      assertThat(count).hasText(uiTexts.getMessageImageAttachmentCount("1", "2"));
+
+      settings.enter(fileSizeLabel, "20");
+      settings.save();
+      draft.waitForFileChooser(upload::click).setFiles(file);
+      compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getMessageFileUploadSizeError(20));
+
+      settings.enter(countLabel, "1");
+      settings.save();
+      assertThat(count).hasText(uiTexts.getMessageImageAttachmentCount("1", "1"));
+      settings.enter(countLabel, "3");
+      settings.save();
+      assertThat(count).hasText(uiTexts.getMessageImageAttachmentCount("1", "3"));
+      draft.waitForFileChooser(upload::click).setFiles(small);
+      assertThat(count).hasText(uiTexts.getMessageImageAttachmentCount("2", "3"));
+
+      Locator saved = RichEditorInput.openSavedAttachments(compose.root());
+      for (String filename : List.of("large.txt", "small.txt")) {
+        attachmentMenuAction(attachmentRow(saved, filename), uiTexts.getMessageFileDelete())
+            .click();
+        draft.locator("#message-image-delete-dialog-submit").click();
+        assertThat(attachmentRow(saved, filename)).hasCount(0);
+      }
+    } finally {
+      settings.enter(fileSizeLabel, previousSize);
+      settings.enter(countLabel, previousCount);
       settings.save();
     }
   }
@@ -797,11 +862,13 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
     assertThat(preview.locator(".cosmos-formatted-text img[alt='New Second screenshot']"))
         .isVisible();
-    assertThat(
-            preview.getByText(
-                uiTexts.getMessageImageAttachments() + " · 3",
-                new Locator.GetByTextOptions().setExact(true)))
-        .isVisible();
+    Locator previewAttachments = preview.locator(".cosmos-message-read-attachments");
+    Locator previewSummary = previewAttachments.locator(".cosmos-message-attachments-summary");
+    assertThat(previewSummary).containsText(uiTexts.getMessageImageAttachments());
+    assertThat(previewSummary.locator(".cosmos-message-attachments-summary-meta").last())
+        .hasText("3");
+    previewSummary.click();
+    assertThat(attachmentRow(previewAttachments, "readme.txt")).isVisible();
     Download fileDownload =
         browserPage.waitForDownload(() ->
             preview
@@ -1325,8 +1392,22 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       receiver.login(recipient, BrowserTestAccounts.USER_PASSWORD);
       NotificationInboxPage inbox = new NotificationInboxPage(page);
       inbox.open();
-      Locator entry = inbox.row(inbox.inbox(), subject).locator(".cosmos-notification-row-open");
+      Locator inboxRow = inbox.row(inbox.inbox(), subject);
+      String attachmentCount = uiTexts.getNotificationsAttachmentCount(1, "1");
+      assertThat(inboxRow.locator(".cosmos-notification-inline-attachment")).isVisible();
+      assertThat(inboxRow.locator(".cosmos-notification-inbox-message img")).hasCount(0);
+      assertThat(inboxRow.locator(".cosmos-notification-message-meta"))
+          .containsText(attachmentCount);
+      inbox.openPreview();
+      Locator previewRow = inbox.row(inbox.preview(), subject);
+      assertThat(previewRow.locator(".cosmos-notification-inline-attachment")).isVisible();
+      assertThat(previewRow.locator(".cosmos-notification-message-meta"))
+          .containsText(attachmentCount);
+      page.keyboard().press("Escape");
+      Locator entry = inboxRow.locator(".cosmos-notification-row-open");
       entry.click();
+      assertThat(inbox.dialog().locator(".cosmos-notification-message-meta"))
+          .containsText(attachmentCount);
       Locator image = displayedImage(inbox.dialog());
       assertThat(image).hasAttribute("role", "button");
       assertThat(image).hasAttribute("src", imagePath);
@@ -1422,7 +1503,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
             AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsMoreActions() + " · "))
         .click();
-    return browserPage
+    return row.page()
         .locator(".cosmos-message-attachment-menu:visible")
         .getByRole(
             AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(actionLabel).setExact(true));

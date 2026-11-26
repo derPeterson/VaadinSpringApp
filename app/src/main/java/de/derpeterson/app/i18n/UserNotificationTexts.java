@@ -5,6 +5,7 @@ import de.derpeterson.app.model.enums.UserNotificationType;
 import de.derpeterson.app.service.UserNotificationService.Item;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.FormatStyle;
 import java.util.EnumSet;
 import java.util.Locale;
@@ -105,6 +106,17 @@ public final class UserNotificationTexts {
       java.time.Instant notificationTimestamp, Locale displayLocale) {
     return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
         .withLocale(displayLocale)
+        .withZone(ZoneId.systemDefault())
+        .format(notificationTimestamp);
+  }
+
+  public static String formatNotificationMetadataTimestamp(
+      java.time.Instant notificationTimestamp, Locale displayLocale) {
+    return new DateTimeFormatterBuilder()
+        .appendLocalized(FormatStyle.SHORT, null)
+        .appendLiteral(" · ")
+        .appendLocalized(null, FormatStyle.SHORT)
+        .toFormatter(displayLocale)
         .withZone(ZoneId.systemDefault())
         .format(notificationTimestamp);
   }

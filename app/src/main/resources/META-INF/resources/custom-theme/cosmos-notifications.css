@@ -313,6 +313,22 @@ vaadin-popover[theme~="cosmos-notifications"]::part(content) {
     overflow-wrap: anywhere;
 }
 
+.cosmos-notification-body.cosmos-notification-rich-preview {
+    white-space: normal;
+}
+
+.cosmos-notification-inline-attachment {
+    display: inline-flex;
+    margin-inline: var(--cosmos-space-xs);
+    vertical-align: text-bottom;
+    color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-notification-inline-attachment > vaadin-icon {
+    inline-size: 1em;
+    block-size: 1em;
+}
+
 /* Persönlicher Posteingang: zentrierte Standard-Card, Header, Liste und Footer. */
 
 .cosmos-notification-inbox-card {
@@ -1516,6 +1532,11 @@ vaadin-app-layout.cosmos-reference-admin
 :is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-time {
     color: var(--cosmos-text-secondary-color);
     font: 400 var(--cosmos-font-size-2xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
+}
+
+.cosmos-notification-meta-separator {
+    color: var(--cosmos-text-secondary-color);
+    font-size: var(--cosmos-font-size-2xs);
 }
 
 :is(.cosmos-reference-portal, .cosmos-reference-overlay, .cosmos-reference-admin)

@@ -4,11 +4,33 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class RichTextContentTest {
+  @Test
+  void contentPreviewKeepsAttachmentPositionsAndLinkLabels() {
+    UUID image = UUID.randomUUID();
+    UUID file = UUID.randomUUID();
+    RichTextContent message =
+        RichTextContent.parse(
+            ("<p>Before <img src=\"%s\" alt=\"Preview &amp; settings\"> after "
+                    + "<a href=\"%s\"><strong>Review</strong></a> and <a href=\"https://example.org\">Help</a></p>")
+                .formatted(
+                    MessageAttachmentLink.url(image), MessageAttachmentLink.reference(file)));
+
+    assertEquals(
+        List.of(
+            new RichTextContent.PreviewPart("Before ", null, ""),
+            new RichTextContent.PreviewPart("", image, "Preview & settings"),
+            new RichTextContent.PreviewPart(" after ", null, ""),
+            new RichTextContent.PreviewPart("Review", file, ""),
+            new RichTextContent.PreviewPart(" and Help", null, "")),
+        message.previewParts());
+  }
+
   @Test
   void imageReferencesRoundTripWithoutForeignSourcesOrImageTextInTheCharacterCount() {
     UUID id = UUID.fromString("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11");

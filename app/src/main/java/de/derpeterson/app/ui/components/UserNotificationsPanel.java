@@ -9,6 +9,7 @@ import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_ICON;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_TITLE;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.REFERENCE_OVERLAY;
 
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
@@ -28,13 +29,17 @@ import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.QueryParameters;
+import de.derpeterson.app.helper.text.RichTextContent;
+import de.derpeterson.app.helper.text.RichTextContent.PreviewPart;
 import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.model.enums.UserNotificationRelevance;
 import de.derpeterson.app.model.enums.UserNotificationType;
+import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import de.derpeterson.app.service.UserNotificationService;
+import de.derpeterson.app.service.UserNotificationService.AttachmentPreview;
 import de.derpeterson.app.service.UserNotificationService.Item;
 import de.derpeterson.app.service.UserNotificationService.ReadFilter;
 import de.derpeterson.app.ui.components.AccountSettingsComponent.AccountSection;
@@ -42,6 +47,7 @@ import de.derpeterson.app.views.AccountView;
 import de.derpeterson.app.views.AdminView;
 import de.derpeterson.app.views.UserNotificationsView;
 import jakarta.servlet.http.HttpSession;
+import java.text.NumberFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -507,8 +513,16 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
                   ? messageProperties.getNotificationsSearchEmpty()
                   : messageProperties.getNotificationsEmpty()));
     }
+    List<Long> announcementIds =
+        notificationPage.stream()
+            .filter(item -> item.type() == UserNotificationType.ADMIN_ANNOUNCEMENT)
+            .map(Item::id)
+            .toList();
+    Map<Long, List<AttachmentPreview>> attachments =
+        userNotificationService.inboxAttachmentPreviews(httpSession, announcementIds);
     for (Item item : notificationPage) {
-      notificationRows.add(buildNotificationRow(item));
+      notificationRows.add(
+          buildNotificationRow(item, attachments.getOrDefault(item.id(), List.of())));
     }
   }
 
@@ -538,7 +552,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     CompactText.setText(notificationBodyDiv, notificationBodyText);
   }
 
-  private Div buildNotificationRow(Item item) {
+  private Div buildNotificationRow(Item item, List<AttachmentPreview> attachments) {
     Button notificationTitleButton =
         new Button(
             UserNotificationTexts.getNotificationTitleText(messageProperties, item),
@@ -548,10 +562,10 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     notificationTitleButton.addClassName("cosmos-notification-title");
 
     if (compact) {
-      return previewRow(item, notificationTitleButton);
+      return previewRow(item, notificationTitleButton, attachments);
     }
 
-    Div notificationMetadataDiv = messageMetadata(item);
+    Div notificationMetadataDiv = messageMetadata(item, attachments.size());
     notificationMetadataDiv.addClassName("cosmos-notification-inbox-meta");
     Button openNotificationButton =
         new Button(
@@ -578,7 +592,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         new Div(openNotificationButton, markNotificationReadButton, dismissButton(item));
     rowActionsDiv.addClassName("cosmos-notification-inbox-actions");
     Div notificationBodyDiv = new Div();
-    setNotificationBody(notificationBodyDiv, item);
+    setPreviewBody(notificationBodyDiv, item, attachments);
     notificationBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-inbox-message");
     Div notificationRowDiv =
@@ -608,11 +622,12 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     return dismiss;
   }
 
-  private Div previewRow(Item item, Button previewTitleButton) {
-    Div previewMetadataDiv = messageMetadata(item);
+  private Div previewRow(
+      Item item, Button previewTitleButton, List<AttachmentPreview> attachments) {
+    Div previewMetadataDiv = messageMetadata(item, attachments.size());
     previewMetadataDiv.addClassName("cosmos-notification-preview-meta");
     Div previewBodyDiv = new Div();
-    previewBodyDiv.setText(UserNotificationTexts.getNotificationBodyText(messageProperties, item));
+    setPreviewBody(previewBodyDiv, item, attachments);
     previewBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-preview-message");
     Button open =
@@ -702,7 +717,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         new PortalContextCard(
             AppIcon.BELL.create(),
             UserNotificationTexts.getNotificationTitleText(messageProperties, item));
-    card.addMetadata(messageMetadata(item));
+    card.addMetadata(messageMetadata(item, 0));
     return card;
   }
 
@@ -813,7 +828,50 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     }
   }
 
-  private Div messageMetadata(Item item, String... stateClasses) {
+  private void setPreviewBody(Div body, Item item, List<AttachmentPreview> attachments) {
+    if (item.bodyHtml() == null || attachments.isEmpty()) {
+      if (compact) {
+        body.setText(UserNotificationTexts.getNotificationBodyText(messageProperties, item));
+      } else {
+        setNotificationBody(body, item);
+      }
+      return;
+    }
+    body.addClassName("cosmos-notification-rich-preview");
+    for (PreviewPart part : RichTextContent.parse(item.bodyHtml()).previewParts()) {
+      AttachmentPreview attachment =
+          part.attachmentId() == null
+              ? null
+              : attachments.stream()
+                  .filter(candidate -> part.attachmentId().equals(candidate.id()))
+                  .findFirst()
+                  .orElse(null);
+      if (attachment != null) {
+        Span icon = new Span((attachment.image() ? AppIcon.PICTURE : AppIcon.FILE_TEXT).create());
+        icon.addClassName("cosmos-notification-inline-attachment");
+        icon.getElement().setAttribute("role", "img");
+        icon.getElement()
+            .setAttribute(
+                "aria-label",
+                attachment.image()
+                    ? messageProperties.getMessageImageAttachment()
+                    : messageProperties.getMessageFileAttachment());
+        body.add(icon);
+      }
+      if (!part.text().isEmpty()) {
+        body.add(new Text(part.text()));
+      }
+      if (attachment != null) {
+        String description =
+            part.alternative().isBlank() ? attachment.description() : part.alternative();
+        if (description != null && !description.isBlank()) {
+          body.add(new Text((part.text().isEmpty() ? "" : " ") + "(" + description + ")"));
+        }
+      }
+    }
+  }
+
+  private Div messageMetadata(Item item, int attachmentCount, String... stateClasses) {
     boolean administration = item.type() == UserNotificationType.ADMIN_ANNOUNCEMENT;
     Badge notificationSourceBadge = new Badge(resolveNotificationSourceText(item));
     notificationSourceBadge.addClassNames(
@@ -821,7 +879,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         administration ? "portal-notification-source-admin" : "portal-notification-source-system");
     Span notificationTimeSpan =
         new Span(
-            UserNotificationTexts.formatNotificationTimestamp(
+            UserNotificationTexts.formatNotificationMetadataTimestamp(
                 item.createdAt(), UI.getCurrent().getLocale()));
     notificationTimeSpan.addClassName("cosmos-notification-message-time");
     Badge notificationStatusBadge =
@@ -836,9 +894,25 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     }
 
     Div notificationMetadataDiv =
-        new Div(notificationSourceBadge, notificationTimeSpan, notificationStatusBadge);
+        new Div(notificationSourceBadge, metadataSeparator(), notificationTimeSpan);
     notificationMetadataDiv.addClassName("cosmos-notification-message-meta");
+    if (attachmentCount > 0) {
+      String count =
+          NumberFormat.getIntegerInstance(UI.getCurrent().getLocale()).format(attachmentCount);
+      Span attachments =
+          new Span(messageProperties.getNotificationsAttachmentCount(attachmentCount, count));
+      attachments.addClassName("cosmos-notification-message-time");
+      notificationMetadataDiv.add(metadataSeparator(), attachments);
+    }
+    notificationMetadataDiv.add(metadataSeparator(), notificationStatusBadge);
     return notificationMetadataDiv;
+  }
+
+  private static Span metadataSeparator() {
+    Span separator = new Span("·");
+    separator.addClassName("cosmos-notification-meta-separator");
+    separator.getElement().setAttribute(ARIA_HIDDEN, "true");
+    return separator;
   }
 
   private String resolveNotificationSourceText(Item item) {
@@ -895,8 +969,10 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     Div notificationTitleRowDiv = new Div(notificationTitleHeading);
     notificationTitleRowDiv.addClassName("cosmos-notification-detail-title-row");
 
+    List<Attachment> attachments =
+        userNotificationService.inboxAttachments(httpSession, openedNotification.id());
     Div notificationMetadataDiv =
-        messageMetadata(openedNotification, "cosmos-notification-detail-state");
+        messageMetadata(openedNotification, attachments.size(), "cosmos-notification-detail-state");
     notificationMetadataDiv.addClassName("cosmos-notification-detail-meta");
 
     Div notificationBodyDiv = new Div();
@@ -908,7 +984,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
               openedNotification.body(),
               openedNotification.bodyHtml(),
               userNotificationService.canOpenTickets(httpSession),
-              userNotificationService.inboxAttachments(httpSession, openedNotification.id()),
+              attachments,
               messageProperties));
     }
     notificationBodyDiv.addClassNames(

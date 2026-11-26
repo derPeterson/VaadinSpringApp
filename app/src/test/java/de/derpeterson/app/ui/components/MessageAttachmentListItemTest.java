@@ -96,12 +96,11 @@ class MessageAttachmentListItemTest {
     VerticalLayout draftMetadataLayout = item.draftMetadata();
 
     assertEquals(2, draftMetadataLayout.getComponentCount());
+    String expectedNameLine = description == null ? "archive.zip" : "archive.zip · Example File";
     assertEquals(
-        description == null ? "archive.zip" : "archive.zip · Example File",
-        draftMetadataLayout.getComponentAt(0).getElement().getTextRecursively());
-    if (description != null) {
-      assertEquals(description, item.metadata().getComponentAt(2).getElement().getText());
-    }
+        expectedNameLine, draftMetadataLayout.getComponentAt(0).getElement().getTextRecursively());
+    assertEquals(
+        expectedNameLine, item.metadata().getComponentAt(0).getElement().getTextRecursively());
   }
 
   private static Attachment attachment(String filename) {

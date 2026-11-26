@@ -4442,6 +4442,16 @@ public class MessageTexts {
     return getTranslation("messageImage.attachments");
   }
 
+  public String getMessageFileAttachment() {
+    return getTranslation("messageFile.attachment");
+  }
+
+  public String getNotificationsAttachmentCount(int count, String formattedCount) {
+    return getFormattedTranslation(
+        count == 1 ? "notifications.attachmentCount.one" : "notifications.attachmentCount.other",
+        formattedCount);
+  }
+
   public String getMessageFileSavedAttachments() {
     return getTranslation("messageFile.savedAttachments");
   }
