@@ -1,6 +1,7 @@
 package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -302,7 +303,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private static void configureAttachmentSection(Details details, Span titleSpan, Span countSpan) {
-    Span summarySpan = new Span(titleSpan, countSpan);
+    Span summarySpan = new Span(titleSpan, new Text(" "), countSpan);
     summarySpan.addClassName("cosmos-message-attachment-section-summary");
     details.setSummary(summarySpan);
     details.addClassName("cosmos-message-attachment-section");

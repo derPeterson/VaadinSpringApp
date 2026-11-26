@@ -1179,7 +1179,22 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   }
 
   private void assertAttachmentImageDialog(Locator row, String imagePath) {
-    row.locator(".cosmos-message-image-thumbnail-button").click();
+    Locator thumbnailButton = row.locator(".cosmos-message-image-thumbnail-button");
+    assertThat(thumbnailButton.locator("img")).isVisible();
+    assertTrue(
+        (Boolean)
+            thumbnailButton.evaluate(
+                """
+                button => {
+                  const buttonBounds = button.getBoundingClientRect();
+                  const imageBounds = button.querySelector('img').getBoundingClientRect();
+                  return ['left', 'right', 'top', 'bottom'].every(
+                    edge => Math.abs(buttonBounds[edge] - imageBounds[edge]) < 1
+                  );
+                }
+                """),
+        "Die Bildminiatur füllt den Button bis an alle vier Kanten aus.");
+    thumbnailButton.click();
     Locator dialog = browserPage.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
     assertThat(dialog.locator("img")).hasAttribute("src", imagePath);
     dialog

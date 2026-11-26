@@ -1055,16 +1055,20 @@ gerahmten Statuszeile. Eine eingerückte Trennlinie gliedert Warteschlange und
 Dateiliste. „Gespeicherte Anhänge (n)“ zeigt die Anzahl unterhalb der Trennlinie
 und ist standardmäßig eingeklappt. In der leeren aufgeklappten Liste erscheint
 „Keine gespeicherten Anhänge.“ mit der Büroklammer im Stil der Warteschlange.
-Beide Abschnittsüberschriften stehen in blauen Großbuchstaben mit Schriftgewicht
-500. Ein gespeicherter Upload erhält die gemeinsame grüne Cosmos-Notification.
+Die beiden Abschnittsüberschriften greifen den Stil von „Aktive Sitzungen“
+unter „Geräte und Sicherheit“ auf. Überschrift und Anzahl in Klammern stehen
+in blauer Inter-Schrift der Größe S mit Großbuchstaben und erweitertem Zeichenabstand.
+Ein gespeicherter Upload erhält die gemeinsame grüne Cosmos-Notification.
 Eine offene Fehlermeldung behält Vorrang.
 Vaadins `UploadManager` verbindet Dateiauswahl, Ablage und native Upload-Liste.
 Dateisymbol, Größe, Prozent oder Wartestatus und Abbrechen stehen in einer
-Zeile pro Datei. Die native Fortschrittsanzeige bewegt sich bei wartenden
+Zeile pro Datei. Der Dateiname steht in Inter, die Größe und der numerische
+Fortschritt in Monospace. Die native Fortschrittsanzeige bewegt sich bei wartenden
 Einträgen weiter. Erfolgreiche Uploads erscheinen in der Anhangsliste.
 Die gespeicherten Entwurfsanhänge stehen als einzelne Karten auf der
 Cosmos-Kartenfläche. Space S trennt die Karten. Die Fläche links zeigt eine
-anklickbare Bildminiatur oder ein passendes Tabler-Symbol für PDF, ZIP oder TXT.
+anklickbare, rahmenlose Bildminiatur oder ein passendes Tabler-Symbol für PDF,
+ZIP oder TXT. Die Miniatur füllt ihre quadratische Fläche zentriert aus.
 Die Karten richten den horizontalen Abstand an der vertikalen Position der
 Miniatur aus. Größe, Datum und Uhrzeit stehen in Monospace mit einem
 Mittelpunkt zwischen den Angaben. Rechts stehen die Einfügeaktion und das
@@ -1072,7 +1076,8 @@ Drei-Punkte-Menü. Die virtuelle Liste zeigt drei ganze Karten und scrollt ab
 dem vierten Anhang.
 Die Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
 Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit
-abgedunkeltem Hintergrund und einem Schließen-Button über dem Bild.
+abgedunkeltem Hintergrund. Über dem Bild steht der Standard-Schließen-Button
+`cosmos-overlay-close` mit einem dezenten blauen Glow.
 Die lokalen Stile stehen in `cosmos-message-attachments.css`.
 
 Das Absatzmenü, das Tabellenmenü und seine Untermenüs übernehmen Fläche,

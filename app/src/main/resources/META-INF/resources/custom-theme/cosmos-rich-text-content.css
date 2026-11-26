@@ -143,10 +143,6 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     max-inline-size: min(480px, 100%);
 }
 
-.cosmos-message-image-thumbnail-button {
-    height: auto;
-}
-
 .cosmos-message-image-thumbnail {
     display: block;
     width: auto;

@@ -158,7 +158,7 @@ public final class CosmosFormattedText extends Div {
     thumbnail.getElement().setAttribute("loading", "lazy");
     thumbnail.addClassName("cosmos-message-image-thumbnail");
     Button open = new Button(thumbnail, _ -> openImage(attachment, texts));
-    open.addClassName("cosmos-message-image-thumbnail-button");
+    open.addClassNames("cosmos-message-image-thumbnail-button", CosmosCssClasses.INLINE_BUTTON);
     open.setAriaLabel(label(attachment, texts));
     open.addThemeVariants(ButtonVariant.TERTIARY);
     return open;
@@ -172,10 +172,9 @@ public final class CosmosFormattedText extends Div {
     dialog.setCloseOnOutsideClick(true);
     dialog.getElement().setProperty("ariaLabel", texts.getMessageImageAttachment());
 
-    Button closeDialogButton =
-        new Button(
-            texts.getNotificationsClose(), AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
-    closeDialogButton.addClassName("cosmos-message-image-lightbox-close");
+    Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
+    closeDialogButton.setAriaLabel(texts.getNotificationsClose());
+    closeDialogButton.addClassNames("cosmos-overlay-close", "cosmos-message-image-lightbox-close");
     HorizontalLayout controlsLayout = new HorizontalLayout(closeDialogButton);
     controlsLayout.addClassName("cosmos-message-image-lightbox-controls");
     dialog.add(controlsLayout, image(attachment, texts));

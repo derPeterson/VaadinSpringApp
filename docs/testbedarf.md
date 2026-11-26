@@ -7,6 +7,8 @@
   (EDITOR-13). Die Zwischenablage-Fälle geben ihre Entwurfsplätze anschließend
   wieder frei (EDITOR-06). Gleichnamige Bilder und Dateien erhalten ab dem
   zweiten Upload Zusätze ab `(1)` (EDITOR-04, EDITOR-05 und EDITOR-09).
+  Die Bildminiatur füllt den anklickbaren Bereich vollständig aus und öffnet
+  das ausgewählte Bild (EDITOR-04).
   Zu große Dateien melden sich bei Auswahl und Drag-and-drop mit „Fehlgeschlagen“
   und ihrem Dateilimit. Übertragungsfehler bleiben an der Upload-Zeile (EDITOR-08).
   Dieselbe Prüfung erfasst die Trennlinie, den manuell geöffneten Leerzustand,

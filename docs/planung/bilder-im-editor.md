@@ -317,6 +317,8 @@ Sichtung offen.**
   „Gespeicherte Anhänge (n)“ steht als standardmäßig eingeklappter Abschnitt
   unter der Trennlinie. Sein Leerzustand zeigt eine Büroklammer in der
   Statuszeile. Die Kapazitätsanzeige steht im äußeren Kopf „Anhänge“.
+  Beide Unterabschnitte übernehmen die blaue Überschrift mit eingeklammerter
+  Anzahl von „Aktive Sitzungen“ unter „Geräte und Sicherheit“.
   Die Zeilen laufender Uploads zeigen Dateityp,
   Größe und rechts den Fortschritt oder „Wartet“. Bei wartenden Dateien läuft der Balken
   ohne feste Prozentzahl. Für die Gestaltung zeigen, welche
@@ -349,8 +351,9 @@ sind Beispieldaten.
 - **A · Untereinander (ausgewählt).** Der Editor nutzt die ganze Breite.
   Die Ablage aus Upload B und die Dateiliste stehen darunter. Gespeicherte
   Anhänge verwenden einzelne gerundete Karten in Cosmos-Farben mit Abstand.
-  PDF, ZIP und TXT zeigen die passenden Tabler-Dateisymbole. Bilder behalten
-  die anklickbare Miniatur. Größe, Datum und Uhrzeit stehen in Monospace und
+  PDF, ZIP und TXT zeigen die passenden Tabler-Dateisymbole. Bilder füllen
+  die anklickbare Miniaturfläche zentriert und ohne Rahmen aus.
+  Größe, Datum und Uhrzeit stehen in Monospace und
   sind durch Mittelpunkte getrennt. Die gemeinsame Sichtung steht aus.
   [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=cf0c770a41c343ef8bb2a4c0e317d45b)
 - **B · Ablage neben der Dateiliste.** Der Editor bleibt auf ganzer Breite.

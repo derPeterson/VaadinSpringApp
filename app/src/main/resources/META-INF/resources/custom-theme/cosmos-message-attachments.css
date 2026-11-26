@@ -167,11 +167,9 @@
 }
 
 .cosmos-message-attachment-section-summary {
-    display: flex;
-    gap: var(--cosmos-space-xs);
-    font-family: var(--cosmos-font-family-mono);
-    font-size: var(--cosmos-font-size-s);
-    font-weight: var(--cosmos-font-weight-medium);
+    font: var(--cosmos-font-weight-semibold) var(--cosmos-font-size-s) / var(--cosmos-line-height-xs)
+        var(--cosmos-font-family);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -253,6 +251,7 @@
 }
 
 .cosmos-message-upload-queue vaadin-upload-file::part(name) {
+    font-family: var(--cosmos-font-family);
     white-space: nowrap;
 }
 
@@ -346,7 +345,11 @@
 }
 
 .cosmos-message-attachment-file-info {
+    color: var(--cosmos-text-secondary-color);
     font-family: var(--cosmos-font-family-mono);
+    font-size: var(--cosmos-font-size-s);
+    font-weight: var(--cosmos-font-weight-regular);
+    line-height: var(--cosmos-line-height-s);
 }
 
 .cosmos-message-attachment-list .cosmos-message-attachment-row {
@@ -375,6 +378,9 @@
 }
 
 .cosmos-message-attachment-row .cosmos-message-image-thumbnail-button {
+    --vaadin-button-gap: 0;
+    inline-size: var(--cosmos-control-height);
+    block-size: var(--cosmos-control-height);
     padding: 0;
 }
 
@@ -382,6 +388,7 @@
     width: var(--cosmos-control-height);
     height: var(--cosmos-control-height);
     object-fit: cover;
+    object-position: center;
 }
 
 .cosmos-message-file-thumbnail {
@@ -482,7 +489,6 @@
 }
 
 .cosmos-message-image-dialog .cosmos-message-image-lightbox-close {
-    border-radius: var(--cosmos-control-height);
     box-shadow: 0 0 var(--cosmos-space-l) var(--cosmos-primary-color-10pct);
 }
 

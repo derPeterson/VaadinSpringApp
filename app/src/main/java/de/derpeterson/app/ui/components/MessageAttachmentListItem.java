@@ -68,8 +68,7 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
             .withZone(ZoneId.systemDefault())
             .format(attachment.createdAt());
     Span sizeAndTimestampSpan = new Span(sizeText + " · " + timestampText);
-    sizeAndTimestampSpan.addClassNames(
-        CosmosCssClasses.PANEL_DESCRIPTION, "cosmos-message-attachment-file-info");
+    sizeAndTimestampSpan.addClassName("cosmos-message-attachment-file-info");
     VerticalLayout metadata = new VerticalLayout(filenameSpan, sizeAndTimestampSpan);
     metadata.setPadding(false);
     metadata.setSpacing(false);

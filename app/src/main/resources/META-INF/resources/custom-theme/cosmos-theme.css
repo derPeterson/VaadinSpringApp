@@ -759,6 +759,7 @@ vaadin-notification-card[theme~="cosmos"] .cosmos-notification-message {
             .tracked-user-button,
             .account-navigation-toggle,
             .admin-user-activity-trigger,
+            .cosmos-message-image-thumbnail-button,
             #account-sidebar > vaadin-button
         )
     ) {
