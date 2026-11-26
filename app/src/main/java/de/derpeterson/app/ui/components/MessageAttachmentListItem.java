@@ -85,7 +85,7 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     String description = attachment.description();
     if (!attachment.isImage() && description != null) {
       if (inlineDescription) {
-        Span descriptionSpan = new Span(" (" + description + ")");
+        Span descriptionSpan = new Span(" · " + description);
         descriptionSpan.addClassName("cosmos-message-attachment-inline-description");
         nameLineSpan = new Span(filenameSpan, descriptionSpan);
       } else {

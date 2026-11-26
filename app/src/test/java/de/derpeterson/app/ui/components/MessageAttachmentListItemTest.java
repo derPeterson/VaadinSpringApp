@@ -97,7 +97,7 @@ class MessageAttachmentListItemTest {
 
     assertEquals(2, draftMetadataLayout.getComponentCount());
     assertEquals(
-        description == null ? "archive.zip" : "archive.zip (Example File)",
+        description == null ? "archive.zip" : "archive.zip · Example File",
         draftMetadataLayout.getComponentAt(0).getElement().getTextRecursively());
     if (description != null) {
       assertEquals(description, item.metadata().getComponentAt(2).getElement().getText());

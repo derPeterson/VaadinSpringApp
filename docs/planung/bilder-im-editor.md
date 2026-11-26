@@ -494,8 +494,8 @@ Sichtung steht aus.
   nimmt mehrere Bilddateien auf und berücksichtigt das Limit pro Beitrag.
 - **Dateiliste.** Eine kompakte Vaadin `VirtualList` mit einer Zeile pro
   Datei. Links öffnen anklickbare Miniaturen die Großansicht. Daneben
-  steht der Originaldateiname mit optionaler grauer Beschreibung in Klammern,
-  darunter Dateigröße, Upload-Datum und Uhrzeit mit Mittelpunkten dazwischen.
+  steht der Originaldateiname mit optionaler grauer Beschreibung nach einem
+  Mittelpunkt. Darunter folgen Dateigröße, Upload-Datum und Uhrzeit.
   Bei wenig Platz wird der Text gekürzt. Ein Doppelklick auf die Zeile
   außerhalb der Aktionsbuttons öffnet bei Bildern dieselbe Großansicht und
   startet bei weiteren Dateitypen den Download.

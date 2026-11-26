@@ -1074,7 +1074,7 @@ Cosmos-Kartenfläche. Space S trennt die Karten. Die Fläche links zeigt eine
 anklickbare, rahmenlose Bildminiatur oder ein passendes Tabler-Symbol für PDF,
 ZIP oder TXT. Die Miniatur füllt ihre quadratische Fläche zentriert aus.
 Die Karten richten den horizontalen Abstand an der vertikalen Position der
-Miniatur aus. Die Dateibeschreibung steht grau in Klammern hinter dem Namen.
+Miniatur aus. Ein Mittelpunkt trennt den Namen von der grauen Dateibeschreibung.
 Größe, Datum und Uhrzeit stehen darunter in Monospace mit einem
 Mittelpunkt zwischen den Angaben. Rechts steht das Drei-Punkte-Menü mit
 „Als Link einfügen“ und „Beschreibung bearbeiten“. Bilder bieten zusätzlich
