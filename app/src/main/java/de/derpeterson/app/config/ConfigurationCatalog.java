@@ -172,6 +172,7 @@ public final class ConfigurationCatalog {
       case MESSAGE_IMAGE_UPLOAD_MIB,
           MESSAGE_FILE_UPLOAD_MB,
           MESSAGE_IMAGE_MAX_COUNT,
+          MESSAGE_ATTACHMENT_OPEN_DRAFTS,
           AVATAR_IMAGE_UPLOAD_MIB ->
           AdminConfigGroup.IMAGE_UPLOADS;
       case EMAIL_FROM, EMAIL_ADMIN -> AdminConfigGroup.EMAIL_SENDER;

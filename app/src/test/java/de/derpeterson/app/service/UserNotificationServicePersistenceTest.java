@@ -611,7 +611,7 @@ class UserNotificationServicePersistenceTest {
 
   @Test
   void imageDraftKeepsDistinctSameNamedAttachmentsAndUsesConfiguredCount() throws IOException {
-    when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("1", "1", "0");
+    when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("1", "1", "2");
     MockHttpServletRequest request = imageRequest();
     Draft draft = messageAttachmentService.startDraft(request);
     Attachment firstImage =
@@ -673,11 +673,11 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
-  void configuredFileLimitRaisesDraftBudgetAcrossDrafts() throws IOException {
-    when(configService.getString(ConfigEntry.MESSAGE_FILE_UPLOAD_MB)).thenReturn("21");
+  void draftAcceptsThreeFilesAtTheConfiguredSizeAndRejectsOneByteOver() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_FILE_UPLOAD_MB)).thenReturn("25");
     MockHttpServletRequest request = imageRequest();
     Draft draft = messageAttachmentService.startDraft(request);
-    int allowedBytes = 21_000_000;
+    int allowedBytes = 25_000_000;
     byte[] oversizedPdf = new byte[allowedBytes + 1];
     byte[] pdfSignature = "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII);
     System.arraycopy(pdfSignature, 0, oversizedPdf, 0, pdfSignature.length);
@@ -691,22 +691,42 @@ class UserNotificationServicePersistenceTest {
                     request, draft, new ByteArrayInputStream(oversizedPdf), "reference.pdf"));
     assertEquals(MessageAttachmentService.Problem.FILE_TOO_LARGE, oversized.problem());
 
-    Attachment file =
-        messageAttachmentService.upload(
-            request,
-            draft,
-            new ByteArrayInputStream(oversizedPdf, 0, allowedBytes),
-            "reference.pdf");
-    assertEquals(allowedBytes, file.byteCount());
+    for (int index = 0; index < 3; index++) {
+      Attachment file =
+          messageAttachmentService.upload(
+              request,
+              draft,
+              new ByteArrayInputStream(oversizedPdf, 0, allowedBytes),
+              "reference.pdf");
+      assertEquals(allowedBytes, file.byteCount());
+    }
+    assertEquals(3, messageAttachmentService.draftAttachments(adminSession, draft).size());
+  }
 
-    Draft secondDraft = messageAttachmentService.startDraft(request);
-    MessageAttachmentService.Rejected quotaReached =
+  @Test
+  void fourthDraftCanUploadAfterAnAttachmentSlotBecomesAvailable() throws IOException {
+    MockHttpServletRequest request = imageRequest();
+    Draft firstDraft = messageAttachmentService.startDraft(request);
+    Attachment firstImage =
+        messageAttachmentService.upload(request, firstDraft, pngUpload(), "image.png");
+    for (int index = 0; index < 2; index++) {
+      Draft otherDraft = messageAttachmentService.startDraft(request);
+      messageAttachmentService.upload(request, otherDraft, pngUpload(), "image.png");
+    }
+
+    Draft fourthDraft = messageAttachmentService.startDraft(request);
+    assertTrue(messageAttachmentService.draftAttachments(adminSession, fourthDraft).isEmpty());
+    MessageAttachmentService.Rejected openDraftLimit =
         assertThrows(
             MessageAttachmentService.Rejected.class,
-            () ->
-                messageAttachmentService.upload(
-                    request, secondDraft, new ByteArrayInputStream(new byte[] {'A'}), "extra.txt"));
-    assertEquals(MessageAttachmentService.Problem.QUOTA, quotaReached.problem());
+            () -> messageAttachmentService.upload(request, fourthDraft, pngUpload(), "extra.png"));
+    assertEquals(MessageAttachmentService.Problem.OPEN_DRAFT_LIMIT, openDraftLimit.problem());
+
+    messageAttachmentService.remove(adminSession, firstDraft, firstImage.id());
+    Attachment added =
+        messageAttachmentService.upload(request, fourthDraft, pngUpload(), "extra.png");
+    assertEquals(
+        List.of(added), messageAttachmentService.draftAttachments(adminSession, fourthDraft));
   }
 
   @Test

@@ -943,7 +943,9 @@ class AdminConfigurationGroupTest {
     "de, AVATAR_IMAGE_UPLOAD_MIB, 6, Bei leerem Feld gilt der Standardwert von 6 MB.",
     "en, AVATAR_IMAGE_UPLOAD_MIB, 6, An empty field uses the default of 6 MB.",
     "de, MESSAGE_IMAGE_MAX_COUNT, 4, Bei leerem Feld gilt der Standardwert von 4.",
-    "en, MESSAGE_IMAGE_MAX_COUNT, 4, An empty field uses the default of 4."
+    "en, MESSAGE_IMAGE_MAX_COUNT, 4, An empty field uses the default of 4.",
+    "de, MESSAGE_ATTACHMENT_OPEN_DRAFTS, 3, Bei leerem Feld gilt der Standardwert von 3.",
+    "en, MESSAGE_ATTACHMENT_OPEN_DRAFTS, 3, An empty field uses the default of 3."
   })
   void uploadFieldHelpExplainsTheConfiguredDefault(
       String language, ConfigEntry configEntry, String configuredDefault, String expectedRule) {
@@ -976,19 +978,19 @@ class AdminConfigurationGroupTest {
     assertEquals(100, messageFileSize.getMax());
     assertEquals(1, avatarImageSize.getMin());
     assertEquals(100, avatarImageSize.getMax());
-    assertEquals(0, attachmentCount.getMin());
-    assertEquals(Integer.MAX_VALUE, attachmentCount.getMax());
+    assertEquals(1, attachmentCount.getMin());
+    assertEquals(20, attachmentCount.getMax());
 
     messageImageSize.setValue(100);
     messageFileSize.setValue(100);
     avatarImageSize.setValue(100);
-    attachmentCount.setValue(0);
+    attachmentCount.setValue(20);
     ReflectionTestUtils.invokeMethod(configurationSection, "saveConfigValues");
 
     verify(configService).set(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB, "100");
     verify(configService).set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "100");
     verify(configService).set(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB, "100");
-    verify(configService).set(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT, "0");
+    verify(configService).set(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT, "20");
   }
 
   private ConfigInfoButton fieldHelpButton(ConfigEntry entry) {

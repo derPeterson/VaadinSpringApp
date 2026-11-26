@@ -454,13 +454,13 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   @Tag("editor-regression")
   @DisplayName(
       "EDITOR-08: Dateianhänge lassen sich ablegen, erneut laden und nach dem Limit entfernen")
-  void remainingFileUploadsCanBeRetriedAndRespectTheDraftBudget() throws IOException {
+  void remainingFileUploadsCanBeRetriedAndRespectTheAttachmentLimit() throws IOException {
     admin();
     AdminConfigurationPage configuration = new AdminConfigurationPage(browserPage);
     String limitLabel = uiTexts.getAdminConfigMessageImageCount();
     configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
     String originalLimit = configuration.value(limitLabel);
-    configuration.enter(limitLabel, "0");
+    configuration.enter(limitLabel, "6");
     configuration.save();
     try {
       NotificationComposePage compose = new NotificationComposePage(browserPage);
@@ -506,9 +506,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 new FilePayload("five-c.txt", "text/plain", content),
                 new FilePayload("five-d.txt", "text/plain", content)
               });
-      assertThat(feedback).hasText(uiTexts.getMessageFileDraftQuota());
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
-          .hasText("6");
+          .hasText(uiTexts.getMessageImageAttachmentCount("6", "6"));
       Locator largeAttachment =
           list.locator(".cosmos-message-attachment-row")
               .filter(new Locator.FilterOptions().setHasText(Pattern.compile("five-[abc]\\.txt")))
@@ -516,12 +515,12 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       imageAttachmentAction(largeAttachment, uiTexts.getMessageFileDelete()).click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
-          .hasText("5");
+          .hasText(uiTexts.getMessageImageAttachmentCount("5", "6"));
       browserPage
           .waitForFileChooser(attach::click)
           .setFiles(new FilePayload("five-d.txt", "text/plain", content));
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
-          .hasText("6");
+          .hasText(uiTexts.getMessageImageAttachmentCount("6", "6"));
       assertThat(feedback).isHidden();
     } finally {
       configuration.open(AdminConfigGroup.IMAGE_UPLOADS);

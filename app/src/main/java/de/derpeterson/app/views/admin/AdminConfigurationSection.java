@@ -712,14 +712,15 @@ public class AdminConfigurationSection extends VerticalLayout {
     configIntegerField.setClearButtonVisible(true);
     boolean allowsZero =
         configEntry == ConfigEntry.EMAIL_QUEUE_MAX_RETRY
-            || configEntry == ConfigEntry.SELF_DEACTIVATION_REMINDER_DAYS
-            || configEntry == ConfigEntry.MESSAGE_IMAGE_MAX_COUNT;
+            || configEntry == ConfigEntry.SELF_DEACTIVATION_REMINDER_DAYS;
     configIntegerField.setMin(allowsZero ? 0 : 1);
 
     if (configEntry == ConfigEntry.MAIL_PORT) {
       configIntegerField.setMax(65535);
     } else if (UploadLimits.isSizeEntry(configEntry)) {
       configIntegerField.setMax(UploadLimits.MAX_MB);
+    } else if (configEntry == ConfigEntry.MESSAGE_IMAGE_MAX_COUNT) {
+      configIntegerField.setMax(UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
     }
 
     return configIntegerField;
@@ -916,14 +917,20 @@ public class AdminConfigurationSection extends VerticalLayout {
               messageProperties.getAdminConfigFileSizeRule(UploadLimits.MAX_MB),
               messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
                   defaultDisplayValue(configEntry)),
-              messageProperties.getAdminConfigAttachmentDraftBudget(
-                  UploadLimits.MINIMUM_DRAFT_BUDGET_MB));
+              messageProperties.getAdminConfigAttachmentDraftBudget());
       case MESSAGE_IMAGE_MAX_COUNT ->
           List.of(
-              messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
+              messageProperties.getAdminConfigRuleInteger(
+                  1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT),
               messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
                   defaultDisplayValue(configEntry)),
-              messageProperties.getAdminConfigAttachmentCountZeroRule());
+              messageProperties.getAdminConfigAttachmentDraftBudget());
+      case MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
+          List.of(
+              messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE),
+              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
+                  defaultDisplayValue(configEntry)),
+              messageProperties.getAdminConfigAttachmentAccountBudget());
       case EMAIL_QUEUE_MAX_RETRY, SELF_DEACTIVATION_REMINDER_DAYS ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE),
@@ -1125,7 +1132,12 @@ public class AdminConfigurationSection extends VerticalLayout {
       case MESSAGE_IMAGE_MAX_COUNT ->
           UploadLimits.validCount(trimmedConfigValue)
               ? null
-              : messageProperties.getAdminConfigRuleInteger(0, Integer.MAX_VALUE);
+              : messageProperties.getAdminConfigRuleInteger(
+                  1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
+      case MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
+          UploadLimits.validOpenDraftCount(trimmedConfigValue)
+              ? null
+              : messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           isValidCleanupDuration(trimmedConfigValue)
               ? null

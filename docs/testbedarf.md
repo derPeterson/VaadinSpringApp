@@ -12,8 +12,8 @@ Beim nächsten beauftragten Lauf die vorhandene Suite `editor-regression` in
 DE und EN auf demselben Image verwenden. Die Konfigurations- und Profilbildfälle
 gezielt ergänzen oder über vorhandene Fälle prüfen.
 
-- **Upload-Konfiguration und Feldhilfen (offen, Anhangszahl nach Umsetzung
-  der neuen Limits).** Unter „Uploads“ Nachrichten- und Profilbilder auf 1
+- **Upload-Konfiguration und Feldhilfen (offen).** Unter „Uploads“
+  Nachrichten- und Profilbilder auf 1
   oder 100 MB einstellen und speichern. 0 und 101 MB bei Bildgrößen ablehnen.
   Bei leeren Feldern den in der Feldhilfe ausgewiesenen Standardwert übernehmen.
   Für die Anhangszahl 1 und 20 akzeptieren, 0 und 21 ablehnen, bei leerem Feld
@@ -27,8 +27,8 @@ gezielt ergänzen oder über vorhandene Fälle prüfen.
 - **Dezimale Dateigrenze und Anhangsliste (offen).** `EDITOR-08` mit PDF, ZIP
   und TXT am Standardlimit von 5 MB wiederholen. Unter „Uploads“ ein
   abweichendes Dateilimit setzen. Genau das gewählte Limit annehmen, ein
-  Byte darüber ablehnen. Nach Umsetzung des neuen Entwurfsbudgets bei
-  25 MB pro Datei und 3 Anhängen drei Dateien à 25 MB in demselben Entwurf
+  Byte darüber ablehnen. Bei 25 MB pro Datei und 3 Anhängen drei Dateien à
+  25 MB in demselben Entwurf
   annehmen. Bei erreichtem Limit nach Löschen wieder hochladen können.
   Nach einem Verbindungsabbruch die Datei über „Wiederholen“ in derselben
   Upload-Zeile erneut übertragen. Größenangaben in B, kB und MB prüfen.
@@ -84,7 +84,7 @@ Menschliche Sonderprüfungen und Abnahmen stehen im
 
 ## JUnit-Tests
 
-- **Upload-Limits und Entwurfsbudget (wartet auf die neuen Regeln).** Die
+- **Upload-Limits und Entwurfsbudget (offen, teilweise geprüft).** Die
   Grenzen 1 bis 100 MB und 1 bis 20 Anhänge einschließlich Standardwert prüfen.
   Das Entwurfsbudget mit unterschiedlich hohen Bild- und Dateilimits in beiden
   Richtungen prüfen. Das jeweils höhere Limit mal Anhangszahl muss gelten.

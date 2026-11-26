@@ -42,6 +42,7 @@ public enum ConfigEntry {
   MESSAGE_IMAGE_UPLOAD_MIB("image.upload.message.mib", 5),
   MESSAGE_FILE_UPLOAD_MB("file.upload.message.mb", 5),
   MESSAGE_IMAGE_MAX_COUNT("image.upload.message.max.count", 3),
+  MESSAGE_ATTACHMENT_OPEN_DRAFTS("attachment.message.open.drafts", 3),
   AVATAR_IMAGE_UPLOAD_MIB("image.upload.avatar.mib", 5),
 
   // EMail Konfiguration

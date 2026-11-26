@@ -378,6 +378,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 switch (problem) {
                   case FULL -> texts.getMessageImageTooMany();
                   case QUOTA -> texts.getMessageFileDraftQuota();
+                  case OPEN_DRAFT_LIMIT ->
+                      texts.getMessageFileOpenDraftLimit(
+                          messageAttachmentService.maximumOpenDraftCount());
                   case FILE_TOO_LARGE ->
                       texts.getMessageFileUploadSizeError(
                           messageAttachmentService.fileUploadLimit() / UploadLimits.BYTES_PER_MB);
@@ -398,8 +401,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   private void updateUploadLimit() {
     int maximumCount = messageAttachmentService.maximumAttachmentCount();
-    // Vaadin prüft auch beim Start auf dem Server. Ein negativer Wert lehnt dort Uploads ab.
-    int remainingCount = maximumCount == 0 ? Integer.MAX_VALUE : maximumCount - attachments.size();
+    int remainingCount = maximumCount - attachments.size();
     if (upload != null) {
       upload.setMaxFiles(Math.max(1, remainingCount));
       upload.setEnabled(remainingCount > 0);
@@ -422,10 +424,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     String attachedCountText = numbers.format(attachments.size());
     int maximumCount = messageAttachmentService.maximumAttachmentCount();
     attachmentCountSpan.setText(
-        maximumCount == 0
-            ? attachedCountText
-            : texts.getMessageImageAttachmentCount(
-                attachedCountText, numbers.format(maximumCount)));
+        texts.getMessageImageAttachmentCount(attachedCountText, numbers.format(maximumCount)));
   }
 
   private Component buildAttachmentRow(MessageAttachmentListItem item) {

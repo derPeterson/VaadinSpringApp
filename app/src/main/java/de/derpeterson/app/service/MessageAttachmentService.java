@@ -6,6 +6,7 @@ import de.derpeterson.app.model.MessageAttachmentEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.repository.MessageAttachmentRepository;
 import de.derpeterson.app.repository.MessageAttachmentRepository.AttachmentRow;
+import de.derpeterson.app.repository.MessageAttachmentRepository.DraftUsage;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,8 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessageAttachmentService {
   public static final int DESCRIPTION_LIMIT = MessageAttachmentLink.DESCRIPTION_LIMIT;
   private static final int FILENAME_LIMIT = 255;
-  private static final long MINIMUM_DRAFT_BYTES_PER_ACCOUNT =
-      (long) UploadLimits.MINIMUM_DRAFT_BUDGET_MB * UploadLimits.BYTES_PER_MB;
   private static final Duration DRAFT_LIFETIME = Duration.ofHours(24);
   private static final String SESSION_KEY =
       MessageAttachmentService.class.getName() + ".sessionKey";
@@ -77,6 +76,7 @@ public class MessageAttachmentService {
   public enum Problem {
     FULL,
     QUOTA,
+    OPEN_DRAFT_LIMIT,
     UNAVAILABLE,
     DESCRIPTION,
     INVALID_FILE,
@@ -143,6 +143,11 @@ public class MessageAttachmentService {
         configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT));
   }
 
+  public int maximumOpenDraftCount() {
+    return UploadLimits.openDraftCount(
+        configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS));
+  }
+
   @Transactional
   public Attachment upload(
       HttpServletRequest request, Draft draft, InputStream stream, String originalFilename)
@@ -155,18 +160,7 @@ public class MessageAttachmentService {
     requireDraftSession(request.getSession(false), draft);
 
     Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-    int maximumAttachmentCount = maximumAttachmentCount();
-    if (maximumAttachmentCount > 0
-        && draftAttachments(draft, now).size() >= maximumAttachmentCount) {
-      throw new Rejected(Problem.FULL);
-    }
-    // Ein Konto kann höchstens das Budget belegen, auch verteilt auf mehrere offene Entwürfe.
-    long draftBudgetBytes = Math.max(MINIMUM_DRAFT_BYTES_PER_ACCOUNT, fileLimitBytes);
-    if (messageAttachmentRepository.activeDraftBytes(draft.ownerId(), now)
-            + attachment.getByteCount()
-        > draftBudgetBytes) {
-      throw new Rejected(Problem.QUOTA);
-    }
+    requireDraftCapacity(draft, now, attachment.getByteCount(), fileLimitBytes);
 
     attachment.setId(UUID.randomUUID());
     attachment.setDraftId(draft.id());
@@ -177,6 +171,32 @@ public class MessageAttachmentService {
     attachment.setOriginalFilename(displayFilename(filename));
     messageAttachmentRepository.saveAndFlush(attachment);
     return attachment(attachment);
+  }
+
+  private void requireDraftCapacity(Draft draft, Instant now, int newBytes, int fileLimitBytes) {
+    int attachmentLimit = maximumAttachmentCount();
+    int openDraftLimit = maximumOpenDraftCount();
+    List<DraftUsage> accountDrafts =
+        messageAttachmentRepository.activeDraftUsage(draft.ownerId(), now);
+    DraftUsage currentDraft =
+        accountDrafts.stream()
+            .filter(usage -> usage.getDraftId().equals(draft.id()))
+            .findFirst()
+            .orElse(null);
+    if (currentDraft != null && currentDraft.getAttachmentCount() >= attachmentLimit) {
+      throw new Rejected(Problem.FULL);
+    }
+    if (currentDraft == null && accountDrafts.size() >= openDraftLimit) {
+      throw new Rejected(Problem.OPEN_DRAFT_LIMIT);
+    }
+
+    long draftBudgetBytes = (long) Math.max(imageUploadLimit(), fileLimitBytes) * attachmentLimit;
+    long currentDraftBytes = currentDraft == null ? 0 : currentDraft.getStoredBytes();
+    long accountBytes = accountDrafts.stream().mapToLong(DraftUsage::getStoredBytes).sum();
+    if (currentDraftBytes + newBytes > draftBudgetBytes
+        || accountBytes + newBytes > draftBudgetBytes * openDraftLimit) {
+      throw new Rejected(Problem.QUOTA);
+    }
   }
 
   private MessageAttachmentEntity readAttachment(

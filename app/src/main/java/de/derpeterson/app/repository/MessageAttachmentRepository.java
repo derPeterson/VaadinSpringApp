@@ -35,6 +35,14 @@ public interface MessageAttachmentRepository extends JpaRepository<MessageAttach
     String getMediaType();
   }
 
+  interface DraftUsage {
+    UUID getDraftId();
+
+    long getAttachmentCount();
+
+    long getStoredBytes();
+  }
+
   @Query(
       "select "
           + ATTACHMENT_COLUMNS
@@ -57,10 +65,12 @@ public interface MessageAttachmentRepository extends JpaRepository<MessageAttach
 
   @Query(
       """
-      select coalesce(sum(i.byteCount), 0) from MessageAttachmentEntity i
+      select i.draftId as draftId, count(i) as attachmentCount,
+        sum(i.byteCount) as storedBytes from MessageAttachmentEntity i
       where i.draftOwnerId = :owner and i.draftExpiresAt > :now
+      group by i.draftId
       """)
-  long activeDraftBytes(Long owner, Instant now);
+  List<DraftUsage> activeDraftUsage(Long owner, Instant now);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(

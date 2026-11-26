@@ -2,6 +2,7 @@ package de.derpeterson.app.service;
 
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.events.SmtpSettingsChanged;
 import de.derpeterson.app.model.ConfigEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
@@ -209,6 +210,7 @@ public class ConfigService {
     requireAdministrativeAccess(configEntry);
     validateMailCleanupConfigValue(configEntry, configValue);
     validateAccountRetentionConfigValue(configEntry, configValue);
+    validateUploadConfigValue(configEntry, configValue);
 
     TransactionTemplate configWriteTransaction = new TransactionTemplate(transactionManager);
     configWriteTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -253,6 +255,20 @@ public class ConfigService {
       } else {
         log.debug("Configuration entry committed: key={}", configEntry.name());
       }
+    }
+  }
+
+  private static void validateUploadConfigValue(ConfigEntry configEntry, String configuredValue) {
+    boolean valid =
+        switch (configEntry) {
+          case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB ->
+              UploadLimits.valid(configuredValue);
+          case MESSAGE_IMAGE_MAX_COUNT -> UploadLimits.validCount(configuredValue);
+          case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> UploadLimits.validOpenDraftCount(configuredValue);
+          default -> true;
+        };
+    if (!valid) {
+      throw new IllegalArgumentException("Invalid upload configuration: " + configEntry.getKey());
     }
   }
 

@@ -6,7 +6,7 @@ import de.derpeterson.app.model.enums.ConfigEntry;
 public final class UploadLimits {
   public static final int BYTES_PER_MB = 1_000_000;
   public static final int MAX_MB = 100;
-  public static final int MINIMUM_DRAFT_BUDGET_MB = 20;
+  public static final int MAX_ATTACHMENTS_PER_DRAFT = 20;
 
   private UploadLimits() {}
 
@@ -33,10 +33,26 @@ public final class UploadLimits {
 
   public static boolean validCount(String value) {
     try {
-      return Integer.parseInt(value) >= 0;
+      int count = Integer.parseInt(value);
+      return count >= 1 && count <= MAX_ATTACHMENTS_PER_DRAFT;
     } catch (NumberFormatException _) {
       return false;
     }
+  }
+
+  public static boolean validOpenDraftCount(String value) {
+    try {
+      return Integer.parseInt(value) >= 1;
+    } catch (NumberFormatException _) {
+      return false;
+    }
+  }
+
+  public static int openDraftCount(String configured) {
+    return Integer.parseInt(
+        validOpenDraftCount(configured)
+            ? configured
+            : ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS.getDefaultValueString());
   }
 
   public static int attachmentCount(String configured) {

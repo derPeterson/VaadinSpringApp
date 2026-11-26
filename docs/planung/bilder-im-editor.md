@@ -16,10 +16,10 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ### Sammelticket für die Nachtarbeit
 
-**Stand** · Aufgaben werden gesammelt. Die Ausführung wartet auf die gemeinsame
-Freigabe. Der Upload-Fortschritt nach Variante B ist abgenommen.
+**Stand** · Die Umsetzung ist freigegeben und läuft. Der Upload-Fortschritt
+nach Variante B ist abgenommen.
 
-1. **Speicherbudget pro Entwurf berechnen (bestätigt).** Es gilt das höhere
+1. **Speicherbudget pro Entwurf berechnet (umgesetzt).** Es gilt das höhere
    der beiden Größenlimits für Bild- und Dateianhänge mal der
    Anzahl pro Beitrag. Bei 5 MB für Bilder, 25 MB für Dateien und drei Anhängen
    ergeben sich 75 MB pro Entwurf. Bei einem oberen Größenlimit von 50 MB sind
@@ -29,8 +29,8 @@ Freigabe. Der Upload-Fortschritt nach Variante B ist abgenommen.
    1 und 20, mit Standardwert drei. Die bisherige Einstellung „0 = unbegrenzt“
    entfällt. Am oberen Rand beider Einstellungen ergibt die Formel 2 GB pro
    Entwurf. Konfiguration, Feldhilfe und Zähler anpassen.
-   **Vorschlag für das Kontolimit.** Unter „Uploads“ die maximale Anzahl
-   offener Entwürfe mit Anhängen pro Benutzer konfigurieren, Standardwert drei.
+   **Kontolimit.** Unter „Uploads“ ist die maximale Anzahl offener Entwürfe
+   mit Anhängen pro Benutzer einstellbar. Standardwert ist drei.
    Ein Entwurf zählt ab dem ersten gültigen Anhang. Leere Editoren und reine
    Textentwürfe belegen keinen Platz in diesem Limit. Das Kontobudget ergibt
    sich aus dem Budget pro Entwurf mal der zulässigen Zahl der Entwürfe. Bei
@@ -38,6 +38,8 @@ Freigabe. Der Upload-Fortschritt nach Variante B ist abgenommen.
    letzten Anhangs, Verwerfen oder erfolgreichen Absenden wird ein Platz
    wieder frei. Beim Absenden werden die Anhänge dem Beitrag zugeordnet und
    fallen nach dem erfolgreichen Speichern aus dem Entwurfsbudget.
+   Die gezielten JUnit-Prüfungen für Uploads, Konfiguration und Persistenz
+   sind erfolgreich. Die Sichtung im Browser steht aus.
 2. **Entwurfsanhänge beim Anwendungsneustart aufräumen (bestätigt).** Ein Neustart
    meint das Stoppen und erneute Starten der Spring-Anwendung. Die Oberfläche
    baut ihre Entwürfe dabei neu auf. Unveröffentlichte Anhänge aus dem vorherigen
@@ -451,25 +453,19 @@ Sichtung steht aus.
 
 **Umgesetzt.** Die maximale Anhangsanzahl je Mitteilung, erster Ticketnachricht
 oder Ticketantwort ist unter „Uploads“ einstellbar. Sie gilt
-gemeinsam für Bilder und andere Anhänge. Standard und Startwert sind drei
-Anhänge. Eine positive Ganzzahl legt
-das Limit pro Beitrag fest, etwa eins für genau einen möglichen Anhang.
-Der Wert null hebt die Anzahlgrenze innerhalb des Entwurfsbudgets auf.
-Die bestätigte Ablösung dieser Einstellung steht im
-[Sammelticket für die Nachtarbeit](#sammelticket-für-die-nachtarbeit).
+gemeinsam für Bilder und andere Anhänge. Der Bereich reicht von 1 bis 20,
+mit 3 Anhängen als Standard. Pro Konto zählen standardmäßig höchstens drei
+Entwürfe ab dem ersten Anhang.
 
-Die Feldhilfen nennen beim Leeren den hinterlegten Standardwert. Sie erklären
-den Unterschied zwischen dem Wert null beim Mengenlimit und dem zulässigen
-Wertebereich der Bildgrößen. Bei Nachrichtenbildern nennen sie außerdem die
-feste Dateigrenze für PDF, ZIP und TXT. Gemeinsame Sichtung offen.
+Die Feldhilfen erklären Standardwerte, Wertebereiche und die Berechnung der
+Budgets je Entwurf und Konto. Gemeinsame Sichtung offen.
 
 Die Aufklappzeile zeigt auch im geschlossenen Zustand die aktuelle Anzahl
-und das konfigurierte Limit, etwa „Anhänge · 2 von 3“. Bei unbegrenzter
-Anhangsanzahl steht dort nur die aktuelle Anzahl, etwa „Anhänge · 2“.
+und das konfigurierte Limit, etwa „Anhänge · 2 von 3“.
 Der Zähler aktualisiert sich nach jedem erfolgreichen Upload und Löschen.
 
-Gezielte JUnit-Prüfungen mit isolierter H2-Datenbank decken das konfigurierte
-Limit, den Wert null und getrennte Uploads mit demselben Dateinamen ab.
+Gezielte JUnit-Prüfungen mit isolierter H2-Datenbank decken die Limits und
+getrennte Uploads mit demselben Dateinamen ab.
 
 ### 2. Dialoge für Bildanhänge im Cosmos-Stil
 
@@ -632,9 +628,10 @@ und Nachtests getrennt angeben.
 Startwerte sind **drei Anhänge pro Beitrag**, **5 MB pro
 Upload**, **höchstens 8192 Pixel pro Eingabekante und 20 Megapixel**,
 **1920 Pixel auf der längsten gespeicherten Kante** sowie **2 MiB je
-verarbeitetem Bild**. Das gemeinsame Speicherbudget für offene Entwürfe
-eines Kontos beträgt mindestens **20 MB** und steigt bei einem höheren
-Dateilimit auf dessen Wert. Es zählt gespeicherte Anhangsdaten nach der
+verarbeitetem Bild**. Das Speicherbudget je Entwurf ergibt sich aus dem
+höheren Größenlimit für Bilder oder Dateien mal der erlaubten Anhangszahl.
+Das Kontobudget ist das Entwurfsbudget mal der erlaubten Anzahl offener
+Entwürfe mit Anhängen. Es zählt die gespeicherte Größe nach der
 Bildverarbeitung.
 Unveröffentlichte Anhänge laufen nach **24 Stunden** ab.
 Beide Grenzen gelten auch bei mehreren Tabs.

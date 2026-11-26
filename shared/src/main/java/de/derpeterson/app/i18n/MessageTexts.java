@@ -1848,8 +1848,12 @@ public class MessageTexts {
     return getTranslation("adminView.config.imageUploads.message.count.help");
   }
 
-  public String getAdminConfigAttachmentCountZeroRule() {
-    return getTranslation("adminView.config.imageUploads.message.count.zero_rule");
+  public String getAdminConfigMessageOpenDraftLimit() {
+    return getTranslation("adminView.config.imageUploads.openDrafts");
+  }
+
+  public String getAdminConfigMessageOpenDraftLimitHelp() {
+    return getTranslation("adminView.config.imageUploads.openDrafts.help");
   }
 
   public String getAdminConfigImageSizeRule(int maximumMegabytes) {
@@ -1862,8 +1866,12 @@ public class MessageTexts {
         "adminView.config.imageUploads.file_size_rule", maximumMegabytes);
   }
 
-  public String getAdminConfigAttachmentDraftBudget(int minimumMegabytes) {
-    return getFormattedTranslation("adminView.config.imageUploads.draft_budget", minimumMegabytes);
+  public String getAdminConfigAttachmentDraftBudget() {
+    return getTranslation("adminView.config.imageUploads.draft_budget");
+  }
+
+  public String getAdminConfigAttachmentAccountBudget() {
+    return getTranslation("adminView.config.imageUploads.account_budget");
   }
 
   public String getAdminConfigAvatarImageLimit() {
@@ -4529,6 +4537,10 @@ public class MessageTexts {
 
   public String getMessageFileDraftQuota() {
     return getTranslation("messageFile.draftQuota");
+  }
+
+  public String getMessageFileOpenDraftLimit(int maximumDrafts) {
+    return getFormattedTranslation("messageFile.openDraftLimit", maximumDrafts);
   }
 
   public String getMessageFileReferenceUnavailable() {
