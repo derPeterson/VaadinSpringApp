@@ -314,9 +314,15 @@ Sichtung offen.**
   Der [Stitch-Entwurf für den Leerzustand](https://stitch.google.com/projects/8558999063336259907?node-id=487407ee84064131ac72b15e7838431b)
   ist als kompakte Statuszeile mit Upload-Symbol übernommen. Die aktiven
   Beispieldateien dienen der Orientierung im Entwurf. Sichtung in Vaadin offen.
-  „Gespeicherte Anhänge (n)“ steht als standardmäßig eingeklappter Abschnitt
+  Das äußere Panel startet geschlossen. Es behält die manuell gewählte
+  Stellung auch beim Einfügen aus der Zwischenablage und bei Uploads.
+  Bei geschlossenem Panel führt die Fehler-Notification über den Cosmos-Textbutton
+  „Anhänge öffnen“ mit Büroklammer zu der fehlgeschlagenen Datei. Im geöffneten
+  Panel steht der Fehler an der Datei mit der Möglichkeit zum Wiederholen.
+  „Gespeicherte Anhänge (n)“ steht als standardmäßig aufgeklappter Abschnitt
   unter der Trennlinie. Sein Leerzustand zeigt eine Büroklammer in der
-  Statuszeile. Die Kapazitätsanzeige steht im äußeren Kopf „Anhänge“.
+  Statuszeile. Der Abschnitt behält die manuelle Stellung. Die
+  Kapazitätsanzeige steht im äußeren Kopf „Anhänge“.
   Beide Unterabschnitte übernehmen die blaue Überschrift mit eingeklammerter
   Anzahl von „Aktive Sitzungen“ unter „Geräte und Sicherheit“.
   Die Zeilen laufender Uploads zeigen Dateityp,
@@ -481,9 +487,9 @@ Sichtung steht aus.
   Systemdateiauswahl mit Mehrfachauswahl. Der bisherige Textbutton unter
   dem Editor entfällt.
 - **Aufklappzeile und Ablagefläche.** Der Panelkopf folgt Variante B.
-  Links stehen die blaue Büroklammer, „Anhänge“, ein Mittelpunkt und der
-  Zähler in Monospace. Der native Aufklapppfeil sitzt rechts. Die Ablagefläche
-  „Datei auswählen oder hier ablegen“ übernimmt die
+  Links stehen die blaue Büroklammer, „Anhänge“ in Größe L, ein Mittelpunkt
+  und der Monospace-Zähler in Größe S. Der native Aufklapppfeil sitzt rechts.
+  Die Ablagefläche „Datei auswählen oder hier ablegen“ übernimmt die
   Gestaltung und die Hervorhebung beim Ziehen vom Profilbilddialog. Sie
   nimmt mehrere Bilddateien auf und berücksichtigt das Limit pro Beitrag.
 - **Dateiliste.** Eine kompakte Vaadin `VirtualList` mit einer Zeile pro

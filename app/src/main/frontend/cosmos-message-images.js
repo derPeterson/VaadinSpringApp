@@ -173,7 +173,7 @@ function dropImageFiles(field, event) {
   state.upload.addFiles(files);
 }
 
-async function connect(field, dropZone, chooseButton, queue) {
+async function connect(field, dropZone, chooseButton, queue, attachmentDetails) {
   await customElements.whenDefined(dropZone.localName);
   await new Promise(resolve => requestAnimationFrame(resolve));
   const upload = dropZone.manager;
@@ -187,6 +187,7 @@ async function connect(field, dropZone, chooseButton, queue) {
   state.dropZone = dropZone;
   state.chooseButton = chooseButton;
   const completedUploads = new WeakSet();
+  const uploadDraftIds = new WeakMap();
   // Die Upload-Reihenfolge bestimmt auch bei gleichnamigen Dateien die Listenreihenfolge.
   upload.maxConcurrentUploads = 1;
   if (!state.uploadConnected) {
@@ -215,15 +216,26 @@ async function connect(field, dropZone, chooseButton, queue) {
       queueMicrotask(() => {
         if (!signal.aborted) upload.removeFile(file);
       });
+      return;
+    }
+    const failedDraftId = uploadDraftIds.get(file);
+    if (failedDraftId && failedDraftId === dropZone.dataset.uploadDraft) {
+      queue.opened = true;
+      if (!attachmentDetails.opened) {
+        dropZone.dispatchEvent(new CustomEvent('cosmos-hidden-upload-failure', { detail: failedDraftId }));
+      }
     }
   }, { signal });
   upload.addEventListener('upload-request', event => {
-    event.detail.xhr.setRequestHeader('X-Message-Image-Draft', dropZone.dataset.uploadDraft);
-    const placement = inlineUploads.get(event.detail.file);
+    const { file, xhr } = event.detail;
+    const draftId = dropZone.dataset.uploadDraft;
+    uploadDraftIds.set(file, draftId);
+    xhr.setRequestHeader('X-Message-Image-Draft', draftId);
+    const placement = inlineUploads.get(file);
     if (placement) {
-      event.detail.xhr.setRequestHeader('X-Message-Image-Inline', placement.kind);
+      xhr.setRequestHeader('X-Message-Image-Inline', placement.kind);
       if (placement.clipboardId !== undefined) {
-        event.detail.xhr.setRequestHeader('X-Message-Image-Clipboard-Position', placement.clipboardId);
+        xhr.setRequestHeader('X-Message-Image-Clipboard-Position', placement.clipboardId);
       }
     }
   }, { signal });

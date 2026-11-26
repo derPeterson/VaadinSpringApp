@@ -22,6 +22,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.page.ExtendedClientDetails;
 import com.vaadin.flow.server.VaadinSession;
+import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosCssClasses;
 import de.derpeterson.app.ui.components.PageFrameComponent;
 import java.util.ArrayList;
@@ -107,6 +108,35 @@ class NotificationHelperIsolationTest {
 
     assertTrue(notification(helper).isOpened());
     assertEquals("Datei hochgeladen", message(helper).getText());
+  }
+
+  @Test
+  void repeatedTransferErrorOffersTheActionForTheLatestDraft() {
+    window(session());
+    NotificationHelper helper = NotificationHelper.getInstance();
+    AtomicReference<String> openedDraft = new AtomicReference<>();
+    helper.showErrorWithAction(
+        () -> "Übertragung fehlgeschlagen",
+        () -> "Anhänge öffnen",
+        AppIcon.PAPERCLIP,
+        () -> openedDraft.set("Erster Entwurf"));
+    Notification firstNotification = notification(helper);
+
+    helper.showErrorWithAction(
+        () -> "Übertragung fehlgeschlagen",
+        () -> "Anhänge öffnen",
+        AppIcon.PAPERCLIP,
+        () -> openedDraft.set("Zweiter Entwurf"));
+
+    Button openAttachmentsButton =
+        assertInstanceOf(Button.class, ReflectionTestUtils.getField(helper, "actionButton"));
+    assertFalse(firstNotification.isOpened());
+    assertTrue(notification(helper).isOpened());
+    assertTrue(openAttachmentsButton.hasClassName(CosmosCssClasses.INLINE_BUTTON));
+    assertEquals(
+        AppIcon.PAPERCLIP.getSource(), ((SvgIcon) openAttachmentsButton.getIcon()).getSrc());
+    openAttachmentsButton.click();
+    assertEquals("Zweiter Entwurf", openedDraft.get());
   }
 
   @ParameterizedTest

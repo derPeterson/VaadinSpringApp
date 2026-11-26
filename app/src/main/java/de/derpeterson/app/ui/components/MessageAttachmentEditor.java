@@ -135,10 +135,11 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       editor
           .getElement()
           .executeJs(
-              "window.CosmosMessageImages.connect(this, $0, $1, $2)",
+              "window.CosmosMessageImages.connect(this, $0, $1, $2, $3)",
               dropZone.getElement(),
               chooseFileButton.getElement(),
-              uploadQueue.getElement());
+              uploadQueue.getElement(),
+              attachmentDetails.getElement());
     });
     addDetachListener(_ -> {
       if (cleanupListener != null) {
@@ -181,7 +182,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     dropZone.setContent(chooseFileButton);
     dropZone.addClassName("cosmos-message-image-drop");
     dropZone.setWidthFull();
-    dropZone.getElement().addEventListener("cosmos-upload-selection", _ -> showFeedback(""));
+    dropZone.getElement().addEventListener("cosmos-upload-selection", _ -> clearFeedback());
     dropZone
         .getElement()
         .addEventListener(
@@ -191,14 +192,13 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 showUploadLimit(Problem.FULL);
               }
             });
+    dropZone.getElement().addEventListener("upload-start", _ -> uploadBatchActive = true);
     dropZone
         .getElement()
         .addEventListener(
-            "upload-start",
-            _ -> {
-              uploadBatchActive = true;
-              attachmentDetails.setOpened(true);
-            });
+            "cosmos-hidden-upload-failure",
+            event -> showHiddenUploadFailure(event.getEventData().get("event.detail").asString()))
+        .addEventData("event.detail");
   }
 
   private void connectUploadManager() {
@@ -227,7 +227,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 isImageFilename(event.getFileName())
                     ? Problem.IMAGE_TOO_LARGE
                     : Problem.FILE_TOO_LARGE);
-        default -> showFeedback(texts.getMessageImageUploadFailed());
+        default -> showFeedback(texts::getMessageImageUploadFailed);
       }
     });
     upload.addAllFinishedListener(_ -> {
@@ -279,6 +279,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     configureAttachmentSection(
         savedAttachmentsDetails, savedAttachmentsTitleSpan, savedAttachmentsCountSpan);
     savedAttachmentsDetails.addClassName("cosmos-message-saved-attachments");
+    savedAttachmentsDetails.setOpened(true);
     savedAttachmentsDetails.add(savedAttachmentsEmptyLayout, attachmentVirtualList);
 
     Hr uploadQueueSeparatorHr = new Hr();
@@ -396,7 +397,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   public DraftAttachments snapshot() {
     if (uploading()) {
-      showFeedback(texts.getMessageImageBusy());
+      showFeedback(texts::getMessageImageBusy);
       throw new MessageAttachmentService.Rejected(MessageAttachmentService.Problem.UNAVAILABLE);
     }
     return rememberedDraft();
@@ -421,9 +422,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     }
     uploadBatchActive = false;
     uploadQueue.setOpened(false);
-    savedAttachmentsDetails.setOpened(false);
-    attachmentDetails.setOpened(!attachments.isEmpty());
-    showFeedback("");
+    clearFeedback();
     renderRows();
     updateUploadLimit();
   }
@@ -463,7 +462,6 @@ public final class MessageAttachmentEditor extends VerticalLayout {
           .getUI()
           .accessSynchronously(() -> {
             if (uploadDraft.equals(draft)) {
-              attachmentDetails.setOpened(true);
               reload(session);
               if (insertInline && attachment.isImage()) {
                 insert(attachment, clipboardPosition);
@@ -723,7 +721,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             Boolean.class,
             downloaded -> {
               if (!Boolean.TRUE.equals(downloaded)) {
-                showFeedback(texts.getMessageFileDownloadFailed());
+                showFeedback(texts::getMessageFileDownloadFailed);
               }
             });
   }
@@ -904,12 +902,42 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     reload(request.getSession(false));
   }
 
-  private void showFeedback(String message) {
-    feedback.setText(message);
-    feedback.setVisible(!message.isEmpty());
-    if (!message.isEmpty()) {
-      attachmentDetails.setOpened(true);
+  private void showHiddenUploadFailure(String failedDraftId) {
+    Draft failedDraft = draft;
+    if (failedDraft == null || !failedDraft.id().toString().equals(failedDraftId)) {
+      return;
     }
+    NotificationHelper notifications = NotificationHelper.getInstance();
+    notifications.showErrorWithAction(
+        texts::getMessageFileTransferFailed,
+        texts::getMessageFileOpenAttachments,
+        AppIcon.PAPERCLIP,
+        () -> {
+          notifications.closeAndClearAllNotifications();
+          if (isAttached() && failedDraft.equals(draft)) {
+            attachmentDetails.setOpened(true);
+            uploadQueue.setOpened(true);
+            uploadQueue
+                .getElement()
+                .executeJs(
+                    "(this.querySelector('vaadin-upload-file[error]') ?? this).scrollIntoView({ block: 'nearest' })");
+          }
+        });
+  }
+
+  private void showFeedback(Supplier<String> message) {
+    if (attachmentDetails.isOpened()) {
+      feedback.setText(message.get());
+      feedback.setVisible(true);
+    } else {
+      NotificationHelper.getInstance()
+          .showTextNotification(texts::getBaseFailedTitle, message, NotificationType.ERROR);
+    }
+  }
+
+  private void clearFeedback() {
+    feedback.setText("");
+    feedback.setVisible(false);
   }
 
   private final class AttachmentUploadHandler implements UploadHandler {

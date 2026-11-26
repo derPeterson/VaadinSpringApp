@@ -15,10 +15,14 @@
   das automatische Öffnen beim Upload und das Einklappen mit Erfolgsmeldung
   beim letzten erfolgreichen Transfer. Bei einer Auswahl aus zulässiger und
   zu großer Datei bleibt die Limitmeldung beim erfolgreichen Upload sichtbar.
-  Gespeicherte Anhänge beginnen leer
-  und befüllt eingeklappt. Der Zähler aktualisiert sich auch eingeklappt und
-  beim Öffnen erscheint entweder die Leermeldung oder die Liste. Mit den
-  Abständen der Dateikarten bleiben im mobilen Vollbild drei Anhänge vollständig
+  Das äußere Panel startet geschlossen und bleibt beim Einfügen und bei Uploads
+  in seiner gewählten Stellung. Die gespeicherten Anhänge starten aufgeklappt
+  und behalten die manuelle Stellung. Der Zähler aktualisiert sich auch
+  eingeklappt. Beim Öffnen erscheint entweder die Leermeldung oder die Liste.
+  Bei einem Übertragungsfehler im geschlossenen Panel führt „Anhänge öffnen“
+  in der Notification zur fehlgeschlagenen Datei. Im geöffneten Panel erscheint
+  der Fehler an der Datei, und der Upload lässt sich wiederholen (EDITOR-08).
+  Mit den Abständen der Dateikarten bleiben im mobilen Vollbild drei Anhänge vollständig
   sichtbar und der vierte ist durch Scrollen erreichbar (EDITOR-14). Die Suite
   prüft auch die Fehlermeldung bei
   vollem Entwurf für Strg+V in beiden Ansichten und Drag-and-drop in „Formatiert“.

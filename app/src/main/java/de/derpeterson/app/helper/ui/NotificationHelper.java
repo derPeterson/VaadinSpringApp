@@ -138,7 +138,18 @@ public class NotificationHelper implements Serializable {
   /** Eine dauerhaft sichtbare Meldung mit einer optionalen nächsten Aktion. */
   public void showErrorWithAction(
       Supplier<String> message, Supplier<String> label, SerializableRunnable action) {
-    if (currentNotification.isOpened()
+    showErrorWithAction(message, label, null, action);
+  }
+
+  /** Mit Icon erscheint die Aktion als rahmenloser Cosmos-Textbutton. */
+  public void showErrorWithAction(
+      Supplier<String> message,
+      Supplier<String> label,
+      AppIcon textActionIcon,
+      SerializableRunnable action) {
+    // Dieselbe Textaktion kann einer anderen Datei oder einem anderen Entwurf gehören.
+    if (textActionIcon == null
+        && currentNotification.isOpened()
         && actionButton != null
         && messageSupplier != null
         && Objects.equals(messageSupplier.get(), message.get())) {
@@ -147,8 +158,16 @@ public class NotificationHelper implements Serializable {
     showTextNotification(null, message, 0, NotificationType.ERROR);
     actionLabel = label;
     actionButton = new Button(label.get(), _ -> action.run());
-    actionButton.addThemeVariants(ButtonVariant.SMALL);
     actionButton.addClassName("cosmos-toast-action");
+    if (textActionIcon == null) {
+      actionButton.addThemeVariants(ButtonVariant.SMALL);
+    } else {
+      actionButton.addThemeVariants(ButtonVariant.TERTIARY);
+      actionButton.addClassName(CosmosCssClasses.INLINE_BUTTON);
+      SvgIcon actionSvgIcon = textActionIcon.create();
+      actionSvgIcon.addClassName(CosmosCssClasses.TEXT_PRIMARY);
+      actionButton.setIcon(actionSvgIcon);
+    }
     textLayout.add(actionButton);
   }
 

@@ -6,14 +6,19 @@
 
 Die aufklappbare Upload-Liste zeigt pro Datei die Größe, den Fortschritt
 oder den Wartestatus. Übertragungsfehler sind direkt an der Datei markiert.
+Bleibt das Anhangspanel geschlossen, führt die Fehlermeldung über „Anhänge öffnen“
+direkt zur fehlgeschlagenen Datei. Uploads behalten den gewählten Aufklappzustand
+des Panels und der gespeicherten Anhänge bei.
 Beim Überschreiten eines Größen- oder Mengenlimits nennt eine Fehlermeldung
 die konfigurierte Grenze.
 
 ### EN
 
 The collapsible upload list shows each file's size and its progress or queued
-status. Transfer failures are marked on the affected file. If an attachment
-exceeds a size or count limit, an error message shows the configured limit.
+status. Transfer failures are marked on the affected file. If the attachment panel
+is closed, the error message offers “Open attachments” to jump to the failed upload.
+Uploads preserve the expanded or collapsed state of the panel and the saved attachments.
+If an attachment exceeds a size or count limit, an error message shows the configured limit.
 
 ## [0.4.0] - 2026-11-24
 

@@ -77,7 +77,7 @@ class MessageAttachmentEditorTest {
     "de, Gespeicherte Anhänge, Keine gespeicherten Anhänge.",
     "en, Saved attachments, No saved attachments."
   })
-  void savedAttachmentsStartCollapsedWithAndWithoutFiles(
+  void attachmentSectionsKeepTheirManualStateWhenRestoringFiles(
       String language, String expectedTitle, String expectedEmptyText) {
     MessageAttachmentService attachmentService = mock(MessageAttachmentService.class);
     MockHttpServletRequest uploadRequest = new MockHttpServletRequest();
@@ -88,6 +88,8 @@ class MessageAttachmentEditorTest {
             attachmentService, uploadRequest, texts, new CosmosRichTextEditor(2000));
     Details savedAttachmentsDetails =
         (Details) ReflectionTestUtils.getField(attachmentEditor, "savedAttachmentsDetails");
+    Details attachmentDetails =
+        (Details) ReflectionTestUtils.getField(attachmentEditor, "attachmentDetails");
     Span titleSpan =
         (Span) ReflectionTestUtils.getField(attachmentEditor, "savedAttachmentsTitleSpan");
     Span countSpan =
@@ -98,14 +100,15 @@ class MessageAttachmentEditorTest {
     VirtualList<?> savedAttachmentsList =
         (VirtualList<?>) ReflectionTestUtils.getField(attachmentEditor, "attachmentVirtualList");
 
-    assertFalse(savedAttachmentsDetails.isOpened());
+    assertFalse(attachmentDetails.isOpened());
+    assertTrue(savedAttachmentsDetails.isOpened());
     assertEquals(expectedTitle, titleSpan.getText());
     assertEquals("(0)", countSpan.getText());
     assertEquals(expectedEmptyText, emptyStateLayout.getElement().getTextRecursively());
     assertTrue(emptyStateLayout.isVisible());
     assertFalse(savedAttachmentsList.isVisible());
 
-    savedAttachmentsDetails.setOpened(true);
+    savedAttachmentsDetails.setOpened(false);
     Draft draft = new Draft(UUID.randomUUID(), 1L, UUID.randomUUID());
     Attachment file =
         new Attachment(UUID.randomUUID(), null, 0, 0, "notes.txt", 1, Instant.EPOCH, "text/plain");
@@ -113,10 +116,17 @@ class MessageAttachmentEditorTest {
         .thenReturn(List.of(file));
     attachmentEditor.restore(new DraftAttachments(draft, List.of(file)));
 
+    assertFalse(attachmentDetails.isOpened());
     assertFalse(savedAttachmentsDetails.isOpened());
     assertEquals("(1)", countSpan.getText());
     assertFalse(emptyStateLayout.isVisible());
     assertTrue(savedAttachmentsList.isVisible());
+
+    attachmentDetails.setOpened(true);
+    savedAttachmentsDetails.setOpened(true);
+    attachmentEditor.restore(new DraftAttachments(draft, List.of(file)));
+    assertTrue(attachmentDetails.isOpened());
+    assertTrue(savedAttachmentsDetails.isOpened());
   }
 
   @ParameterizedTest

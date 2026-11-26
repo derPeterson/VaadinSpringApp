@@ -1286,6 +1286,22 @@ vaadin-notification-card[theme~="cosmos-reference"] vaadin-button:not(.cosmos-to
     max-width: 100%;
     margin-block-start: var(--cosmos-space-s);
 }
+vaadin-notification-card vaadin-button.cosmos-toast-action.cosmos-inline-button {
+    margin-block-start: var(--cosmos-space-s);
+    color: var(--cosmos-label-color);
+    font-size: var(--cosmos-font-size-s);
+}
+vaadin-notification-card vaadin-button.cosmos-toast-action.cosmos-inline-button > vaadin-icon {
+    width: var(--cosmos-icon-size-s);
+    height: var(--cosmos-icon-size-s);
+}
+vaadin-notification-card vaadin-button.cosmos-toast-action.cosmos-inline-button:hover:not([disabled]) {
+    background: transparent;
+    color: var(--cosmos-heading-color);
+}
+vaadin-notification-card vaadin-button.cosmos-toast-action.cosmos-inline-button::before {
+    display: none;
+}
 /* Hoverflächen teilen einen Wert. Auswahl, aktive Seitennummern und Disabled bleiben erhalten. */
 .cosmos-theme
     vaadin-button:hover:not(

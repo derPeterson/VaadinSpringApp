@@ -909,9 +909,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           savedAttachments.getByText(uiTexts.getMessageFileSavedAttachmentsEmpty());
       assertThat(savedSummary.getByText(uiTexts.getMessageFileSavedAttachments())).isVisible();
       assertThat(savedCount).hasText("(0)");
-      assertThat(savedAttachments).hasJSProperty("opened", false);
-      assertThat(emptySaved).isHidden();
-      savedSummary.click();
+      assertThat(savedAttachments).hasJSProperty("opened", true);
       assertThat(emptySaved).isVisible();
       savedSummary.click();
 
@@ -1018,9 +1016,27 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     FilePayload retryFile = new FilePayload("retry.txt", "text/plain", new byte[] {'B'});
     Locator failedRow = attachments.locator("vaadin-upload-file[error]");
     Locator retryButton = failedRow.locator("[part=retry-button]");
+    Locator attachmentDetails = attachments.locator(".cosmos-message-attachments-details");
+    attachmentDetails.locator(".cosmos-message-attachments-summary").click();
     browserPage.route("**/*", interruptUpload);
     try {
       browserPage.waitForFileChooser(attach::click).setFiles(retryFile);
+      Locator notification =
+          browserPage
+              .locator("vaadin-notification-card:not([closing])")
+              .filter(
+                  new Locator.FilterOptions().setHasText(uiTexts.getMessageFileTransferFailed()));
+      assertThat(notification).isVisible();
+      assertThat(attachmentDetails).hasJSProperty("opened", false);
+      assertThat(retryButton).isHidden();
+      notification
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions()
+                  .setName(uiTexts.getMessageFileOpenAttachments())
+                  .setExact(true))
+          .click();
+      assertThat(attachmentDetails).hasJSProperty("opened", true);
       assertThat(failedRow.locator("[part=error]")).hasText(uiTexts.getMessageFileTransferFailed());
       assertThat(retryButton).isVisible();
       assertThat(attachments.getByText(uiTexts.getMessageFileUploadQueueEmpty())).isHidden();

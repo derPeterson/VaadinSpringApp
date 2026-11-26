@@ -50,7 +50,11 @@ public final class RichEditorInput {
   }
 
   public static Locator openSavedAttachments(Locator container) {
-    Locator savedAttachments = container.locator(".cosmos-message-saved-attachments:visible");
+    Locator attachmentDetails = container.locator(".cosmos-message-attachments-details:visible");
+    if (!Boolean.TRUE.equals(attachmentDetails.evaluate("details => details.opened"))) {
+      attachmentDetails.locator(".cosmos-message-attachments-summary").click();
+    }
+    Locator savedAttachments = attachmentDetails.locator(".cosmos-message-saved-attachments");
     if (!Boolean.TRUE.equals(savedAttachments.evaluate("details => details.opened"))) {
       savedAttachments.locator("vaadin-details-summary").click();
     }

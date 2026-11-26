@@ -4546,6 +4546,10 @@ public class MessageTexts {
     return getTranslation("messageFile.transferFailed");
   }
 
+  public String getMessageFileOpenAttachments() {
+    return getTranslation("messageFile.openAttachments");
+  }
+
   public String getMessageFileDraftQuota() {
     return getTranslation("messageFile.draftQuota");
   }

@@ -1047,17 +1047,21 @@ Das Anhangspanel übernimmt die Rundung der Referenzpanels. Unterhalb des
 Panelkopfs verwendet es dieselbe Hintergrundfarbe wie der übrige Panelinhalt.
 Der aufklappbare Kopf zeigt links Büroklammer, Titel und Anhangszähler. Ein
 Mittelpunkt trennt Titel und Zähler in Monospace. Der native Aufklapppfeil sitzt rechts.
+Das Anhangspanel startet geschlossen und folgt der manuellen Auswahl.
 Unter der Ablage steht die aufklappbare Upload-Warteschlange. Sie ist im
 Leerlauf eingeklappt, öffnet sich beim Start eines Transfers und schließt sich,
-sobald keine Einträge mehr offen sind. Der manuell geöffnete Leerzustand zeigt
-„Keine laufenden Uploads.“ neben dem Upload-Symbol in einer kompakten,
+sobald keine Einträge mehr offen sind. Übertragungsfehler bleiben direkt an
+der Datei wiederholbar. Bei geschlossenem Anhangspanel führt eine
+Fehlermeldung über „Anhänge öffnen“ zur Warteschlange. Der manuell geöffnete
+Leerzustand zeigt „Keine laufenden Uploads.“ neben dem Upload-Symbol in einer kompakten,
 gerahmten Statuszeile. Eine eingerückte Trennlinie gliedert Warteschlange und
-Dateiliste. „Gespeicherte Anhänge (n)“ zeigt die Anzahl unterhalb der Trennlinie
-und ist standardmäßig eingeklappt. In der leeren aufgeklappten Liste erscheint
+Dateiliste. „Gespeicherte Anhänge (n)“ zeigt die Anzahl unterhalb der Trennlinie.
+Der Abschnitt startet aufgeklappt und behält den manuell gewählten Zustand.
+In der leeren aufgeklappten Liste erscheint
 „Keine gespeicherten Anhänge.“ mit der Büroklammer im Stil der Warteschlange.
 Die beiden Abschnittsüberschriften greifen den Stil von „Aktive Sitzungen“
 unter „Geräte und Sicherheit“ auf. Überschrift und Anzahl in Klammern stehen
-in blauer Inter-Schrift der Größe S mit Großbuchstaben und erweitertem Zeichenabstand.
+in blauer Inter-Schrift der Größe XS mit Großbuchstaben und erweitertem Zeichenabstand.
 Ein gespeicherter Upload erhält die gemeinsame grüne Cosmos-Notification.
 Eine offene Fehlermeldung behält Vorrang.
 Vaadins `UploadManager` verbindet Dateiauswahl, Ablage und native Upload-Liste.

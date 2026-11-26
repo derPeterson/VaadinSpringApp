@@ -31,6 +31,7 @@
     display: flex;
     align-items: center;
     gap: var(--cosmos-space-s);
+    font-size: var(--cosmos-font-size-l);
     font-weight: var(--cosmos-font-weight-semibold);
 }
 
@@ -45,7 +46,7 @@
 .cosmos-message-attachments-summary-meta {
     color: var(--cosmos-text-secondary-color);
     font-family: var(--cosmos-font-family-mono);
-    font-size: var(--cosmos-font-size-m);
+    font-size: var(--cosmos-font-size-s);
     font-weight: var(--cosmos-font-weight-regular);
 }
 
@@ -163,11 +164,12 @@
 }
 
 .cosmos-message-attachment-section > vaadin-details-summary::part(toggle) {
+    --vaadin-icon-size: var(--cosmos-icon-size-s);
     color: var(--cosmos-primary-text-color);
 }
 
 .cosmos-message-attachment-section-summary {
-    font: var(--cosmos-font-weight-semibold) var(--cosmos-font-size-s) / var(--cosmos-line-height-xs)
+    font: var(--cosmos-font-weight-semibold) var(--cosmos-font-size-xs) / var(--cosmos-line-height-xs)
         var(--cosmos-font-family);
     letter-spacing: 0.08em;
     text-transform: uppercase;

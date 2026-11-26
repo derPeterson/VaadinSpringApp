@@ -102,3 +102,50 @@ test('opens for a transfer and closes only once all queued files are resolved', 
   assert.equal(count.textContent, '(0)');
   disconnectQueue();
 });
+
+test('reports transport failures hidden in the current draft and keeps their rows retryable', async () => {
+  const removedFiles = [];
+  const manager = Object.assign(new EventTarget(), {
+    files: [],
+    removeFile: file => removedFiles.push(file)
+  });
+  const dropZone = Object.assign(new EventTarget(), {
+    localName: 'vaadin-upload-drop-zone',
+    manager,
+    dataset: { uploadDraft: 'first-draft' }
+  });
+  const queue = { isConnected: false, opened: false, querySelector: () => null };
+  const attachmentDetails = { opened: false };
+  const notices = [];
+  dropZone.addEventListener('cosmos-hidden-upload-failure', event => notices.push(event.detail));
+  await window.CosmosMessageImages.connect(new EventTarget(), dropZone, new EventTarget(), queue, attachmentDetails);
+
+  const file = {};
+  const transport = { getResponseHeader: () => null, setRequestHeader() {} };
+  manager.dispatchEvent(new CustomEvent('upload-request', { detail: { file, xhr: transport } }));
+  manager.dispatchEvent(new CustomEvent('upload-error', { detail: { file, xhr: transport } }));
+  assert.deepEqual(notices, ['first-draft']);
+  assert.equal(attachmentDetails.opened, false);
+  assert.equal(queue.opened, true);
+
+  attachmentDetails.opened = true;
+  queue.opened = false;
+  manager.dispatchEvent(new CustomEvent('upload-error', { detail: { file, xhr: transport } }));
+  assert.deepEqual(notices, ['first-draft']);
+  assert.equal(queue.opened, true);
+
+  attachmentDetails.opened = false;
+  queue.opened = false;
+  dropZone.dataset.uploadDraft = 'second-draft';
+  manager.dispatchEvent(new CustomEvent('upload-error', { detail: { file, xhr: transport } }));
+  assert.deepEqual(notices, ['first-draft']);
+  assert.equal(queue.opened, false);
+
+  const limitFile = {};
+  const limited = { ...transport, getResponseHeader: () => 'true' };
+  manager.dispatchEvent(new CustomEvent('upload-request', { detail: { file: limitFile, xhr: limited } }));
+  manager.dispatchEvent(new CustomEvent('upload-error', { detail: { file: limitFile, xhr: limited } }));
+  await new Promise(setImmediate);
+  assert.deepEqual(notices, ['first-draft']);
+  assert.deepEqual(removedFiles, [limitFile]);
+});
