@@ -226,8 +226,12 @@ Bereinigungsassistenten und der Antragsmaske steht aus.
      Tab prüfen. Als Admin die Bereinigung für den Antragsteller auslösen,
      als Superadmin Zielkonto und Ticketnummer im Verlauf kontrollieren.
      Ticket abschließen und als Antragsteller Benachrichtigung und erneuten
-     Upload prüfen. Auch den Fehlerfall mit offenem Ticket und den Zugriff
-     aus Sicht eines anderen Testbenutzers erproben.
+     Upload prüfen. Die appweite Browser-Erkundung vom 26. November bestätigte
+     auch die beiden ausstehenden Varianten. Ein fremdes reguläres Konto
+     konnte den Antrag nicht öffnen. Eine vorübergehende Datenbanksperre für
+     das Testkonto ließ die Bereinigung fehlschlagen. Das Ticket blieb in
+     Bearbeitung und der Anhang blieb erhalten. Freigabe, Abschlussmeldung
+     und erneuter Upload gelangen im Nachtest.
    - **Zeitrahmen bestätigt.** Bis zur Rückmeldung des Benutzers weiterarbeiten.
      Ein früherer Abschluss ist möglich, wenn keine sinnvollen neuen Varianten
      mehr offen sind. Funde, Nachtests und offene Entscheidungen nach dem Skill
