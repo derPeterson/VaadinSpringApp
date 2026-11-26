@@ -34,9 +34,8 @@ public final class UserMenu {
 
   @Step("Sprache ausdrücklich über den Sprachschalter wechseln")
   public void selectLanguage(String language) {
-    // Nach einer Navigation erst die tatsächlich gelieferte Kopfzeile abwarten.
-    assertThat(browserPage.locator(".public-header, vaadin-button.tracked-user-button").first())
-        .isVisible();
+    // Nach einem vollständigen Seitenwechsel erst die gerenderte Kopfzeile abwarten.
+    browserPage.locator(".public-header, vaadin-button.tracked-user-button").first().waitFor();
     Locator publicLanguage =
         browserPage.locator(".public-languages vaadin-button[lang='" + language + "']");
     if (publicLanguage.isVisible()) {

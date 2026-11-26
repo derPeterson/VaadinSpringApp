@@ -185,6 +185,8 @@ public final class LoginPage {
   @Step("Admin-Dashboard und angemeldetes Konto sind sichtbar")
   public void assertAdminSignedIn(String email) {
     assertThat(browserPage).hasURL(urlPattern(ADMIN_ROUTE));
+    // Nach einem Neustart kann die URL schon stimmen, während Vaadin die Ansicht noch aufbaut.
+    browserPage.locator(".cosmos-admin-section--dashboard").waitFor();
     assertThat(
             browserPage.getByRole(
                 AriaRole.HEADING,
