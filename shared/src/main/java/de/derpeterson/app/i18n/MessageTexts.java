@@ -4420,10 +4420,6 @@ public class MessageTexts {
     return getTranslation("messageImage.description");
   }
 
-  public String getMessageImageEdit() {
-    return getTranslation("messageImage.edit");
-  }
-
   public String getMessageImageUnavailable() {
     return getTranslation("messageImage.unavailable");
   }

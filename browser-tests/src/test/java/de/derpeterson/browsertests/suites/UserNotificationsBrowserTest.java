@@ -133,7 +133,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                   """));
       Locator fourth = attachmentRow(list, "four.txt");
       fourth.scrollIntoViewIfNeeded();
-      assertThat(imageAttachmentAction(fourth, uiTexts.getMessageImageDownload())).isVisible();
+      assertThat(attachmentMenuAction(fourth, uiTexts.getMessageImageDownload())).isVisible();
       Locator menu = browserPage.locator(".cosmos-message-attachment-menu:visible");
       assertThat(menu).isVisible();
       browserPage.keyboard().press("Escape");
@@ -723,7 +723,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertAttachmentImageDialog(firstRow, firstImage);
     assertAttachmentImageDialog(secondRow, secondImage);
 
-    imageAttachmentAction(secondRow, uiTexts.getMessageImageEdit()).click();
+    attachmentMenuAction(secondRow, uiTexts.getMessageFileEdit()).click();
     Locator descriptionDialog =
         browserPage.locator(".cosmos-message-image-description-dialog[opened]");
     Locator descriptionField =
@@ -741,7 +741,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     Download downloadedImage =
         browserPage.waitForDownload(
-            () -> imageAttachmentAction(firstRow, uiTexts.getMessageImageDownload()).click());
+            () -> attachmentMenuAction(firstRow, uiTexts.getMessageImageDownload()).click());
     assertEquals("capture.jpeg", downloadedImage.suggestedFilename());
 
     secondRow
@@ -776,13 +776,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(compose.root().locator(".cosmos-message-attachments-summary"))
         .containsText(uiTexts.getMessageImageAttachmentCount("3", "3"));
 
-    fileRow
-        .getByRole(
-            AriaRole.BUTTON,
-            new Locator.GetByRoleOptions()
-                .setName(uiTexts.getMessageImageInsertLink())
-                .setExact(true))
-        .click();
+    assertThat(fileRow.locator(".cosmos-message-attachment-insert")).hasCount(0);
+    attachmentMenuAction(fileRow, uiTexts.getMessageImageInsertLink()).click();
     Locator linkDialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
     linkDialog
         .getByRole(
@@ -832,6 +827,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       compose.open();
       Locator editor = compose.root().locator("#admin-notifications-body");
       Locator attach = RichEditorInput.toolbar(editor, "cosmosattachimage");
+      Locator attachmentList = RichEditorInput.openSavedAttachments(compose.root());
       browserPage
           .waitForFileChooser(attach::click)
           .setFiles(
@@ -842,7 +838,6 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 new FilePayload("context.txt", "text/plain", new byte[] {'3'}),
                 new FilePayload("appendix.txt", "text/plain", new byte[] {'4'})
               });
-      Locator attachmentList = RichEditorInput.openSavedAttachments(compose.root());
       assertThat(attachmentRow(attachmentList, "report.txt")).isVisible();
       Locator secondVersion = attachmentRow(attachmentList, "report (1).txt");
       assertThat(secondVersion).isVisible();
@@ -851,12 +846,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           .hasText(uiTexts.getMessageImageAttachmentCount("4", "5"));
       assertThat(compose.root().locator(".cosmos-message-attachments [role='status']"))
           .containsText(uiTexts.getMessageImageUploadFailed());
-      secondVersion
-          .getByRole(
-              AriaRole.BUTTON,
-              new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageInsertLink()))
-          .filter(new Locator.FilterOptions().setVisible(true))
-          .click();
+      attachmentMenuAction(secondVersion, uiTexts.getMessageImageInsertLink()).click();
       Locator dialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
       assertThat(dialog.getByRole(AriaRole.TEXTBOX)).hasValue("report (1).txt");
       dialog
@@ -963,7 +953,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           list.locator(".cosmos-message-attachment-row")
               .filter(new Locator.FilterOptions().setHasText(Pattern.compile("five-[abc]\\.txt")))
               .first();
-      imageAttachmentAction(largeAttachment, uiTexts.getMessageFileDelete()).click();
+      attachmentMenuAction(largeAttachment, uiTexts.getMessageFileDelete()).click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
           .hasText(uiTexts.getMessageImageAttachmentCount("5", "6"));
@@ -1136,7 +1126,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
             .locator(".cosmos-message-attachment-row");
     for (int remaining = expectedImages; remaining > 0; remaining--) {
       assertThat(rows).hasCount(remaining);
-      imageAttachmentAction(rows.first(), uiTexts.getMessageImageDelete()).click();
+      attachmentMenuAction(rows.first(), uiTexts.getMessageImageDelete()).click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
     }
     assertThat(rows).hasCount(0);
@@ -1274,7 +1264,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(body.locator("img")).hasCount(2);
       String imagePath = body.locator("img").first().getAttribute("src");
       Locator list = RichEditorInput.openSavedAttachments(attachments);
-      imageAttachmentAction(attachmentRow(list, "capture (1).png"), uiTexts.getMessageImageDelete())
+      attachmentMenuAction(attachmentRow(list, "capture (1).png"), uiTexts.getMessageImageDelete())
           .click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
       assertThat(body.locator("img")).hasCount(1);
@@ -1427,13 +1417,15 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                         .getByText(filename, new Page.GetByTextOptions().setExact(true))));
   }
 
-  private Locator imageAttachmentAction(Locator row, String actionLabel) {
+  private Locator attachmentMenuAction(Locator row, String actionLabel) {
     row.getByRole(
             AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsMoreActions() + " · "))
         .click();
-    return browserPage.getByRole(
-        AriaRole.BUTTON, new Page.GetByRoleOptions().setName(actionLabel).setExact(true));
+    return browserPage
+        .locator(".cosmos-message-attachment-menu:visible")
+        .getByRole(
+            AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(actionLabel).setExact(true));
   }
 
   private void assertMessageContent(Locator message, String value) {

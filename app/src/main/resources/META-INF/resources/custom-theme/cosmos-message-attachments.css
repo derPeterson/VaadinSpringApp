@@ -122,7 +122,7 @@
 .cosmos-message-upload-queue {
     --vaadin-upload-file-list-divider-width: 0;
     --vaadin-upload-file-padding: var(--cosmos-space-m);
-    --vaadin-upload-file-name-font-size: var(--cosmos-font-size-m);
+    --vaadin-upload-file-name-font-size: var(--cosmos-font-size-s);
     --vaadin-upload-file-status-font-size: var(--cosmos-font-size-xs);
     --vaadin-upload-file-status-color: var(--cosmos-text-secondary-color);
     --vaadin-upload-file-button-text-color: var(--cosmos-text-secondary-color);
@@ -344,6 +344,16 @@
     color: var(--cosmos-heading-color);
     font-size: var(--cosmos-font-size-m);
     font-weight: var(--cosmos-font-weight-semibold);
+}
+
+.cosmos-message-attachment-list .cosmos-message-attachment-filename {
+    font-size: var(--cosmos-font-size-s);
+}
+
+.cosmos-message-attachment-inline-description {
+    color: var(--cosmos-text-secondary-color);
+    font-size: var(--cosmos-font-size-s);
+    font-weight: var(--cosmos-font-weight-regular);
 }
 
 .cosmos-message-attachment-file-info {

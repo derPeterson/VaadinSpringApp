@@ -612,27 +612,23 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private Component buildAttachmentRow(MessageAttachmentListItem item) {
     Attachment attachment = item.attachment();
     Component thumbnail = CosmosFormattedText.attachmentThumbnail(attachment, texts);
-    Button insertButton =
-        attachment.isImage()
-            ? new Button(
-                texts.getMessageImageInsert(), AppIcon.PLUS.create(), _ -> insert(attachment))
-            : new Button(
-                texts.getMessageImageInsertLink(),
-                AppIcon.EDITOR_LINK.create(),
-                _ -> insertAttachmentLink(item));
-    insertButton.setAriaLabel(insertButton.getText());
-    insertButton.addClassName("cosmos-message-attachment-insert");
-    insertButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
+    HorizontalLayout actionsLayout = new HorizontalLayout();
+    actionsLayout.addClassName("cosmos-message-attachment-actions");
+    if (attachment.isImage()) {
+      Button insertImageButton =
+          new Button(texts.getMessageImageInsert(), AppIcon.PLUS.create(), _ -> insert(attachment));
+      insertImageButton.setAriaLabel(insertImageButton.getText());
+      insertImageButton.addClassName("cosmos-message-attachment-insert");
+      insertImageButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
+      actionsLayout.add(insertImageButton);
+    }
     Button moreActionsButton = new Button(AppIcon.ELLIPSIS.create());
     moreActionsButton.setAriaLabel(
         texts.getNotificationsMoreActions() + " · " + item.displayName());
     moreActionsButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
     Popover actionsPopover = createActionsPopover(item, moreActionsButton);
-
-    HorizontalLayout actionsLayout =
-        new HorizontalLayout(insertButton, moreActionsButton, actionsPopover);
-    actionsLayout.addClassName("cosmos-message-attachment-actions");
-    HorizontalLayout row = new HorizontalLayout(thumbnail, item.metadata(), actionsLayout);
+    actionsLayout.add(moreActionsButton, actionsPopover);
+    HorizontalLayout row = new HorizontalLayout(thumbnail, item.draftMetadata(), actionsLayout);
     row.setAlignItems(Alignment.CENTER);
     row.addClassName("cosmos-message-attachment-row");
     row.getElement()
@@ -661,7 +657,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
     Button descriptionButton =
         createMenuAction(
-            item.attachment().isImage() ? texts.getMessageImageEdit() : texts.getMessageFileEdit(),
+            texts.getMessageFileEdit(),
             AppIcon.EDIT,
             actionsPopover,
             () -> editDescription(item.attachment()));
@@ -841,10 +837,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     Draft currentDraft = draft;
     boolean isImage = attachment.isImage();
     Dialog dialog =
-        CosmosFormattedText.imageDialog(
-            isImage ? texts.getMessageImageEdit() : texts.getMessageFileEdit(),
-            AppIcon.EDIT,
-            texts);
+        CosmosFormattedText.imageDialog(texts.getMessageFileEdit(), AppIcon.EDIT, texts);
     dialog.addClassName("cosmos-message-image-description-dialog");
     TextField description =
         new TextField(

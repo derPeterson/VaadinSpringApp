@@ -12,6 +12,9 @@ des Panels und der gespeicherten Anhänge bei.
 Beim Überschreiten eines Größen- oder Mengenlimits nennt eine Fehlermeldung
 die konfigurierte Grenze.
 
+Anhänge lassen sich über „Als Link einfügen“ im Drei-Punkte-Menü verlinken.
+Bilder lassen sich zusätzlich direkt in den Text einfügen.
+
 ### EN
 
 The collapsible upload list shows each file's size and its progress or queued
@@ -19,6 +22,9 @@ status. Transfer failures are marked on the affected file. If the attachment pan
 is closed, the error message offers “Open attachments” to jump to the failed upload.
 Uploads preserve the expanded or collapsed state of the panel and the saved attachments.
 If an attachment exceeds a size or count limit, an error message shows the configured limit.
+
+Use “Insert as link” in the three-dot menu to link to an attachment. Images can
+also be inserted directly into the message.
 
 ## [0.4.0] - 2026-11-24
 

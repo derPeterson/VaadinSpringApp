@@ -1074,10 +1074,12 @@ Cosmos-Kartenfläche. Space S trennt die Karten. Die Fläche links zeigt eine
 anklickbare, rahmenlose Bildminiatur oder ein passendes Tabler-Symbol für PDF,
 ZIP oder TXT. Die Miniatur füllt ihre quadratische Fläche zentriert aus.
 Die Karten richten den horizontalen Abstand an der vertikalen Position der
-Miniatur aus. Größe, Datum und Uhrzeit stehen in Monospace mit einem
-Mittelpunkt zwischen den Angaben. Rechts stehen die Einfügeaktion und das
-Drei-Punkte-Menü. Die virtuelle Liste zeigt drei ganze Karten und scrollt ab
-dem vierten Anhang.
+Miniatur aus. Die Dateibeschreibung steht grau in Klammern hinter dem Namen.
+Größe, Datum und Uhrzeit stehen darunter in Monospace mit einem
+Mittelpunkt zwischen den Angaben. Rechts steht das Drei-Punkte-Menü mit
+„Als Link einfügen“ und „Beschreibung bearbeiten“. Bilder bieten zusätzlich
+den direkten Button „In Text einfügen“. Die virtuelle Liste zeigt drei ganze
+Karten und scrollt ab dem vierten Anhang.
 Die Drei-Punkte-Aktionen stehen in einem helleren Cosmos-Popover.
 Große Bildvorschauen verwenden einen transparenten Vaadin-Dialog mit
 abgedunkeltem Hintergrund. Über dem Bild steht der Standard-Schließen-Button

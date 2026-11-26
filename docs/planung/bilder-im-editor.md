@@ -494,15 +494,16 @@ Sichtung steht aus.
   nimmt mehrere Bilddateien auf und berücksichtigt das Limit pro Beitrag.
 - **Dateiliste.** Eine kompakte Vaadin `VirtualList` mit einer Zeile pro
   Datei. Links öffnen anklickbare Miniaturen die Großansicht. Daneben
-  steht der Originaldateiname, darunter sekundär die Dateigröße und das
-  Upload-Datum mit Uhrzeit, getrennt durch einen Mittelpunkt. Auf schmalen
-  Geräten darf die Metadatenzeile umbrechen. Ein Doppelklick auf die Zeile
-  außerhalb der Aktionsbuttons öffnet bei Bildern dieselbe Großansicht.
-  Bei weiteren Dateitypen startet der Doppelklick später den Download.
+  steht der Originaldateiname mit optionaler grauer Beschreibung in Klammern,
+  darunter Dateigröße, Upload-Datum und Uhrzeit mit Mittelpunkten dazwischen.
+  Bei wenig Platz wird der Text gekürzt. Ein Doppelklick auf die Zeile
+  außerhalb der Aktionsbuttons öffnet bei Bildern dieselbe Großansicht und
+  startet bei weiteren Dateitypen den Download.
 - **Aktionen.** Bei Bildern bleibt „In Text einfügen“ direkt sichtbar.
-  Rechts stehen im Drei-Punkte-Menü „Beschreibung bearbeiten“,
-  „Herunterladen“ und „Löschen“. Die Aktionen verwenden die gemeinsamen
-  Cosmos-Buttons und -Icons. Die Bestätigung zum Löschen folgt Punkt 2.
+  „Als Link einfügen“ steht für alle Anhänge im Drei-Punkte-Menü. Dazu kommen
+  „Beschreibung bearbeiten“, „Herunterladen“ und „Löschen“. Die Aktionen
+  verwenden die gemeinsamen Cosmos-Buttons und -Icons. Die Bestätigung zum
+  Löschen folgt Punkt 2.
   Die Miniatur und „Herunterladen“ sind auch per Tipp und Tastatur bedienbar.
   Downloads unterliegen denselben Zugriffsrechten wie die Bildansicht.
 - **Gleichnamige Uploads.** Jeder Upload bleibt ein eigener Anhang mit
@@ -548,8 +549,8 @@ vereinbarten Cosmos-Vorlagen.
   und Hintergrund des Inhaltsbereichs aus der Referenz übernehmen. Eine
   Sekundärzeile ist bei einem sinnvollen Zusatz möglich. Im Footer steht
   allein „Schließen“.
-- **Bildbeschreibung bearbeiten.** Referenz ist „Passwort ändern“. Im Header
-  das Icon der Aktion „Bildbeschreibung bearbeiten“ und rechts das
+- **Beschreibung bearbeiten.** Referenz ist „Passwort ändern“. Im Header
+  das Icon der Aktion „Beschreibung bearbeiten“ und rechts das
   Schließen-Icon verwenden. Das Textfeld erhält einen sinnvollen Platzhalter
   und das gemeinsame X zum Leeren. Optional erklärt ein kurzer Hinweis
   unter dem Feld, dass die Beschreibung den Bildinhalt für Screenreader

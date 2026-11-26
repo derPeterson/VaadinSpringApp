@@ -3,6 +3,7 @@ package de.derpeterson.app.ui.components;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.service.MessageAttachmentService.Attachment;
@@ -15,6 +16,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MessageAttachmentListItemTest {
   private final MessageProperties messageProperties =
@@ -72,6 +75,32 @@ class MessageAttachmentListItemTest {
       assertEquals(expectedFileInfo, item.metadata().getComponentAt(1).getElement().getText());
     } finally {
       UI.setCurrent(previousUi);
+    }
+  }
+
+  @ParameterizedTest
+  @NullSource
+  @ValueSource(strings = "Example File")
+  void draftMetadataKeepsTheFilenameAndItsOptionalDescriptionOnOneLine(String description) {
+    Attachment attachment =
+        new Attachment(
+            UUID.randomUUID(),
+            description,
+            0,
+            0,
+            "archive.zip",
+            1,
+            Instant.EPOCH,
+            "application/zip");
+    MessageAttachmentListItem item = new MessageAttachmentListItem(attachment, "archive.zip");
+    VerticalLayout draftMetadataLayout = item.draftMetadata();
+
+    assertEquals(2, draftMetadataLayout.getComponentCount());
+    assertEquals(
+        description == null ? "archive.zip" : "archive.zip (Example File)",
+        draftMetadataLayout.getComponentAt(0).getElement().getTextRecursively());
+    if (description != null) {
+      assertEquals(description, item.metadata().getComponentAt(2).getElement().getText());
     }
   }
 

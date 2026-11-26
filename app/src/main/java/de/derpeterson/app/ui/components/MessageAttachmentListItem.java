@@ -55,6 +55,14 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
   }
 
   VerticalLayout metadata() {
+    return metadata(false);
+  }
+
+  VerticalLayout draftMetadata() {
+    return metadata(true);
+  }
+
+  private VerticalLayout metadata(boolean inlineDescription) {
     Span filenameSpan = new Span(displayName);
     filenameSpan.addClassName("cosmos-message-attachment-filename");
     Locale locale = CustomI18NProvider.getCurrentLocale();
@@ -69,15 +77,24 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
             .format(attachment.createdAt());
     Span sizeAndTimestampSpan = new Span(sizeText + " · " + timestampText);
     sizeAndTimestampSpan.addClassName("cosmos-message-attachment-file-info");
-    VerticalLayout metadata = new VerticalLayout(filenameSpan, sizeAndTimestampSpan);
-    metadata.setPadding(false);
-    metadata.setSpacing(false);
-    metadata.addClassName("cosmos-message-attachment-metadata");
-    if (!attachment.isImage() && attachment.description() != null) {
-      Span description = new Span(attachment.description());
-      description.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
-      metadata.add(description);
+    VerticalLayout metadataLayout = new VerticalLayout(sizeAndTimestampSpan);
+    metadataLayout.setPadding(false);
+    metadataLayout.setSpacing(false);
+    metadataLayout.addClassName("cosmos-message-attachment-metadata");
+    Span nameLineSpan = filenameSpan;
+    String description = attachment.description();
+    if (!attachment.isImage() && description != null) {
+      if (inlineDescription) {
+        Span descriptionSpan = new Span(" (" + description + ")");
+        descriptionSpan.addClassName("cosmos-message-attachment-inline-description");
+        nameLineSpan = new Span(filenameSpan, descriptionSpan);
+      } else {
+        Span descriptionSpan = new Span(description);
+        descriptionSpan.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
+        metadataLayout.add(descriptionSpan);
+      }
     }
-    return metadata;
+    metadataLayout.addComponentAtIndex(0, nameLineSpan);
+    return metadataLayout;
   }
 }

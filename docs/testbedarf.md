@@ -9,6 +9,10 @@
   zweiten Upload Zusätze ab `(1)` (EDITOR-04, EDITOR-05 und EDITOR-09).
   Die Bildminiatur füllt den anklickbaren Bereich vollständig aus und öffnet
   das ausgewählte Bild (EDITOR-04).
+  Der direkte Einfügebutton steht nur bei Bildern. Dateilinks lassen sich über
+  das Drei-Punkte-Menü einfügen und behalten den angezeigten Dateinamen als
+  Vorschlag. „Beschreibung bearbeiten“ öffnet auch bei Bildern den Dialog
+  mit dem Eingabefeld für den Alternativtext (EDITOR-04, EDITOR-05).
   Zu große Dateien melden sich bei Auswahl und Drag-and-drop mit „Fehlgeschlagen“
   und ihrem Dateilimit. Übertragungsfehler bleiben an der Upload-Zeile (EDITOR-08).
   Dieselbe Prüfung erfasst die Trennlinie, den manuell geöffneten Leerzustand,
