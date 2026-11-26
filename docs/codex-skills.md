@@ -8,6 +8,7 @@ oder diese Anleitung zu lesen startet keinen Ablauf.
 | Ich möchte … | Auftrag | Skill |
 | --- | --- | --- |
 | vollständig testen und sinnvolle Regressionen ergänzen | „Starte die große Testrunde“ | [grosse-testrunde](../.agents/skills/grosse-testrunde/SKILL.md) |
+| die Anwendung im Browser eigenständig erkunden und Verbesserungen finden | „Erkunde die Anwendung im Browser“, „Erkunde Uploads zwei Stunden“ oder „Erkunde das Ticketsystem bis ich mich zurückmelde“ | [browser-erkundungen](../.agents/skills/browser-erkundungen/SKILL.md) |
 | Sonar bewerten oder bereinigen | „Sonar analysieren und planen“, „Sonar-Paket X umsetzen“ oder „Sonar komplett bereinigen“ | [sonar-bereinigen](../.agents/skills/sonar-bereinigen/SKILL.md) |
 | ein Feature planen und schrittweise umsetzen | „Umsetzung starten: FEATURE“ | [umsetzung-starten](../.agents/skills/umsetzung-starten/SKILL.md) |
 | den Zwischenstand prüfen und auf Wunsch committen | „Gib mir bitte eine Commit-Message“ oder „Review und committe“ | [aenderungen-pruefen](../.agents/skills/aenderungen-pruefen/SKILL.md) |
@@ -253,6 +254,19 @@ Klassen, Funktionen, Pakete oder die beauftragte Sprache projektweit umfassen.
 „Frontend“ schließt eigenes JavaScript und CSS ein. Ein Prüfauftrag liefert
 Fundstellen und Vorschläge. Ein Überarbeitungsauftrag umfasst Änderungen im
 vereinbarten Bereich.
+
+## Browser-Erkundungen
+
+Ein Erkundungsauftrag kann die gesamte Anwendung, einen Bereich wie Konfiguration
+oder Tickets oder einen Teilbereich wie Uploads oder einen Tickettyp umfassen.
+Ohne Bereichsvorgabe wählt die Erkundung zufällig aus den verfügbaren Bereichen.
+Vorgaben zur Dauer, zur Rückmeldung oder zum Kontingent werden zusammen mit der
+tatsächlich erreichten Abdeckung festgehalten.
+
+Die Arbeit erfolgt durch direkte Bedienung mit isolierten Testdaten. Ungewöhnliche
+Kombinationen sowie Bedienbarkeit und Abweichungen vom bestehenden Cosmos-Stil
+gehören dazu. Der Bericht zeigt die geprüften Abläufe, bestätigte Korrekturen und
+offene Vorschläge. Regeln und Beispiele stehen im [Skill](../.agents/skills/browser-erkundungen/SKILL.md).
 
 ## Große Testrunde
 

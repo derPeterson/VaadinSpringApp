@@ -163,30 +163,46 @@ Freigabe. Der Upload-Fortschritt nach Variante B ist abgenommen.
      Abdeckung und erfolgreichem Nachtest entfernen. Einträge, die auf eine
      Entscheidung oder ein späteres Paket warten, mit Grund und dem noch
      nötigen Nachtest offen halten. Ergebnis für die Übergabe festhalten.
-9. **Eigene Arbeit im Browser frei erkunden.** Nach den gezielten Nachtests
-   die isolierte Anwendung eigenständig bedienen und neue Kombinationen
-   ausprobieren. Die vorhandenen automatisierten Fälle dienen zur Orientierung.
-   Ziel ist es, bisher unbekannte Fehler in vollständigen Abläufen zu finden.
-   - Editor, Formate, Uploads, Anhangsgrenzen, mehrere Tabs, Fensterbreiten
-     und Rollen in wechselnder Reihenfolge kombinieren. Auch höhere erlaubte
-     Limits sowie unterbrochene, wiederholte oder gleichzeitige Aktionen prüfen.
-   - Beispielsweise als Benutzer einen Antrag stellen, als Admin die
-     Bereinigung aus dem Ticket auslösen, als Superadmin den Verlauf prüfen,
-     das Ticket schließen und als Antragsteller Benachrichtigung und erneuten
-     Upload kontrollieren. Reguläre und sofortige Bereinigung mit laufenden
-     Uploads und noch geöffneten Entwürfen kombinieren. Weitere Varianten aus
-     den Beobachtungen ableiten.
-   - Reproduzierbare Fehler mit Auswirkung und Schritten festhalten. Eindeutige
-     Fehler im vereinbarten Umfang beheben und direkt nachprüfen. Größere
-     Befunde, die eine Entscheidung zur Planung oder Umsetzung brauchen, in
-     [BUGS.md](../../BUGS.md) festhalten. Fehlende automatisierte Abdeckung im
-     [Testbedarf](../testbedarf.md) erfassen. Grundsätzliche Änderungen gemeinsam
-     entscheiden.
-   - **Zeitrahmen bestätigt.** Nach Start der Erkundung bis zur Rückmeldung
-     des Benutzers weiterarbeiten. Ein früherer Abschluss ist möglich, wenn
-     keine sinnvollen neuen Varianten mehr offen sind. Beginn und Ende mit
-     Zeitzone, geprüfte Kombinationen, gefundene Fehler, bestätigte Korrekturen
-     und offene Entscheidungen für die Übergabe festhalten.
+9. **Editor, Uploads und Speicherfreigabe im Browser erkunden.** Den
+   [Skill Browser-Erkundungen](../../.agents/skills/browser-erkundungen/SKILL.md)
+   nach Umsetzung der Funktionspakete und den gezielten Nachtests anwenden.
+   In der isolierten Anwendung Testkonten für Antragsteller, Admin und
+   Superadmin verwenden. Die folgenden Abläufe als Ausgangspunkte nehmen und
+   Varianten aus den Beobachtungen ableiten.
+   - **Editor mit Upload.** In Mitteilungen, Anfrageerstellung und
+     Ticketantworten Bilder und weitere Dateien per Auswahl, Ablage und für
+     Bilder per Zwischenablage einfügen. Warteschlange, Abbruch, Wiederholen,
+     erneute Auswahl und Mehrfachupload mit „Formatiert“, „Markdown“ und
+     Vollbild kombinieren. Einfügeort, Bilddarstellung, Warnungen und Verhalten
+     auf Desktop und Smartphone prüfen. Anhänge in der Vorschau und später
+     im veröffentlichten Beitrag öffnen oder herunterladen.
+   - **Konfiguration unter „Uploads“.** Bild- und Dateilimits getrennt ändern
+     und die nächste Auswahl prüfen. Kleine und höhere zulässige Limits,
+     Anhangszahl, Standardwerte und Feldhilfen variieren. Mit mehreren Tabs
+     das Budget pro Entwurf und den vorgesehenen vierten Entwurf prüfen.
+     Absenden, Entfernen des letzten Anhangs, Verwerfen und Neustart der
+     isolierten Anwendung mit anschließendem Upload kombinieren.
+   - **Manuelle Bereinigung.** Als Superadmin den Standard „Alle Benutzer“
+     sowie einzelne und mehrere Konten durchspielen. Reguläre und sofortige
+     Bereinigung vergleichen. Beim Rücksprung auf alle Benutzer den Schalter,
+     in der Bestätigung den gewählten Umfang und danach den Lauf im Verlauf
+     prüfen. Offene Editoren, laufende Uploads und veröffentlichte Anhänge in
+     die Kombinationen einbeziehen. Karten, Bestätigung und Verlauf bei
+     gleicher Fensterbreite mit der E-Mail-Queue vergleichen und Abweichungen
+     bei Gestaltung oder Bedienung mit Aufnahmen festhalten.
+   - **Antrag auf Freigabe des Entwurfsspeichers.** Als Antragsteller das
+     Limit erreichen und prüfen, dass die Notification bis zum Schließen
+     sichtbar bleibt. Antrag stellen und einen zweiten Versuch im anderen
+     Tab prüfen. Als Admin die Bereinigung für den Antragsteller auslösen,
+     als Superadmin Zielkonto und Ticketnummer im Verlauf kontrollieren.
+     Ticket abschließen und als Antragsteller Benachrichtigung und erneuten
+     Upload prüfen. Auch den Fehlerfall mit offenem Ticket und den Zugriff
+     aus Sicht eines anderen Testbenutzers erproben.
+   - **Zeitrahmen bestätigt.** Bis zur Rückmeldung des Benutzers weiterarbeiten.
+     Ein früherer Abschluss ist möglich, wenn keine sinnvollen neuen Varianten
+     mehr offen sind. Funde, Nachtests und offene Entscheidungen nach dem Skill
+     festhalten. Eindeutige Fehler im vereinbarten Umfang beheben. Der zentrale
+     Testbedarf erfasst daraus entstehende automatisierte Nachprüfungen.
 
 ### Nächste Wünsche aus der Sichtung
 
