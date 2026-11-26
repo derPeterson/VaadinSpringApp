@@ -639,7 +639,8 @@ und Nachtests getrennt angeben.
 Startwerte sind **drei Anhänge pro Beitrag**, **5 MB pro
 Upload**, **höchstens 8192 Pixel pro Eingabekante und 20 Megapixel**,
 **1920 Pixel auf der längsten gespeicherten Kante** sowie **2 MiB je
-verarbeitetem Bild**. Das Speicherbudget je Entwurf ergibt sich aus dem
+verarbeitetem Bild**. Detailreiche Bilder werden bei Bedarf weiter
+proportional verkleinert. Das Speicherbudget je Entwurf ergibt sich aus dem
 höheren Größenlimit für Bilder oder Dateien mal der erlaubten Anhangszahl.
 Das Kontobudget ist das Entwurfsbudget mal der erlaubten Anzahl offener
 Entwürfe mit Anhängen. Es zählt die gespeicherte Größe nach der

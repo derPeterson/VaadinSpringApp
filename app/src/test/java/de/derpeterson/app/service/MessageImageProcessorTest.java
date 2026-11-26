@@ -11,6 +11,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Random;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +43,32 @@ class MessageImageProcessorTest {
     assertEquals(32, image.width());
     assertEquals(16, image.height());
     assertEquals(32, ImageIO.read(new ByteArrayInputStream(image.bytes())).getWidth());
+  }
+
+  @Test
+  void detailRichPngIsResizedFurtherToFitTheStorageLimit() throws IOException {
+    int width = 1100;
+    int height = 900;
+    BufferedImage raster = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+    Random colors = new Random(22);
+    int[] pixels = new int[width];
+    try (ByteArrayOutputStream upload = new ByteArrayOutputStream()) {
+      for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+          pixels[x] = colors.nextInt();
+        }
+        raster.setRGB(0, y, width, 1, pixels, 0, width);
+      }
+      assertTrue(ImageIO.write(raster, "png", upload));
+      assertTrue(upload.size() > MessageImageProcessor.MAX_RESULT_BYTES);
+      Image image = normalize(upload.toByteArray());
+      assertTrue(image.width() < width);
+      assertEquals(width / (double) height, image.width() / (double) image.height(), 0.002);
+      assertTrue(image.bytes().length <= MessageImageProcessor.MAX_RESULT_BYTES);
+      assertTrue(ImageIO.read(new ByteArrayInputStream(image.bytes())).getColorModel().hasAlpha());
+    } finally {
+      raster.flush();
+    }
   }
 
   @Test
