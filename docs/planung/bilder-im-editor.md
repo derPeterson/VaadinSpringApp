@@ -127,14 +127,16 @@ bleibt offen. Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
   an demselben Anwendungsimage. Die in den Erstläufen fehlgeschlagenen Fälle
   bestanden in gezielten Nachläufen. Zahlen, geprüfter Stand und Korrekturen
   stehen im [Prüfstand](../status.md).
-- [ ] **Punkt 15 · Eigenständige Browser-Erkundung.** Anschließend etwa eine
-  Stunde die in dieser Liste besprochenen Abläufe in einer isolierten Instanz
-  selbst im Browser durchspielen. Dabei Eingabewege, Formularzustände,
-  Bildschirmgrößen und Reihenfolgen variieren. Die Dialoge direkt mit den
-  vorhandenen Cosmos-Referenzen und die Anhangsansichten mit den freigegebenen
-  Entwürfen vergleichen. Auffälligkeiten mit nachvollziehbaren Schritten
-  festhalten. Behebbare Fehler korrigieren und erneut prüfen. Beginn, Ende
-  und Ergebnisse der Erkundung dokumentieren.
+- [x] **Punkt 15 · Eigenständige Browser-Erkundung.** Die isolierte
+  Erkundung in Chrome lief am 26.11.2026 von 22:01:57 bis 23:01:32 MEZ
+  mit 101 verschiedenen Fällen. Dazu gehörten Uploads über verschiedene
+  Eingabewege, Größenlimits während des Betriebs, mehrere Tabs, die
+  Anhangskarten im Dialog und der vollständige Freigabeablauf. Die falsche
+  feste Größenangabe bei einer abgewiesenen Dateiendung und der alleinstehende
+  Trennpunkt in der mobilen Glockenvorschau wurden korrigiert und im
+  Browser nachgeprüft. Die gezielte Editor-Suite bestand am korrigierten
+  Stand erneut in beiden Sprachen. Die gemeinsame Sichtung bleibt offen.
+  Beginn, Ergebnis und Teststand stehen im [Prüfstand](../status.md).
 
 ### Sammelticket für die Nachtarbeit
 

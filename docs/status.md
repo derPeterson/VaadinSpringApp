@@ -44,6 +44,28 @@ demselben Anwendungsimage.
 Der deutsche Volltest dauerte 77 Minuten, der englische 60 Minuten.
 Die Nachweise liegen in der lokal konfigurierten Browser-Ablage.
 
+### Browser-Erkundung und Nachtests
+
+Die eigenständige Erkundung lief am 26.11.2026 von 22:01:57 bis 23:01:32
+MEZ mit 101 verschiedenen Fällen. Die Browsersteuerung variierte unter
+anderem Upload-Wege, Ansichten, Bildschirmbreiten, Konfigurationswechsel,
+gleichzeitige Entwürfe und Berechtigungen. Im Testordner
+`editor-folgeerkundung-20261126` liegen das Erkundungsprotokoll und
+Bildbelege zu den Cosmos-Vergleichen.
+
+Eine abgewiesene Dateiendung nannte pauschal 5 MB, obwohl 22 MB
+konfiguriert waren. Die Meldung verweist jetzt auf die gültigen Angaben
+unter „Anhänge“. In der schmalen Glockenvorschau brachen Trennpunkt und
+Anhangszahl getrennt um. Trennpunkte bleiben jetzt bei ihrem jeweiligen
+Metadatenwert.
+
+Die genaue Reproduktion mit Rückmeldung im Panel und als Benachrichtigung
+sowie die Umbruchprobe bei 320, 390, 480 und 820 px bestanden auf dem
+korrigierten Anwendungsstand `71926666`. Ebenfalls bestanden 207 gezielte
+JUnit-Prüfungen und die Editor-Suite mit je 15 von 15 Fällen auf Deutsch
+und Englisch. Beide Sprachen liefen auf demselben korrigierten Image
+`sha256:813131dc1bd77bbe7d99376db3a5edca8d0a8f5f690883cb1663dd8db70de039`.
+
 ### Sonar und offene Nachweise
 
 Die vorhandene Sonar-Analyse von `main` meldet ein grünes Quality Gate.
