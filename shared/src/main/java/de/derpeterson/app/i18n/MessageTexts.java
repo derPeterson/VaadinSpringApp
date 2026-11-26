@@ -4432,7 +4432,9 @@ public class MessageTexts {
   }
 
   public String getMessageImageTooMany(int maximumAttachments) {
-    return getFormattedTranslation("messageImage.tooMany", maximumAttachments);
+    return maximumAttachments == 1
+        ? getTranslation("messageImage.onlyOne")
+        : getFormattedTranslation("messageImage.tooMany", maximumAttachments);
   }
 
   public String getMessageImageBusy() {
@@ -4540,7 +4542,9 @@ public class MessageTexts {
   }
 
   public String getMessageFileOpenDraftLimit(int maximumDrafts) {
-    return getFormattedTranslation("messageFile.openDraftLimit", maximumDrafts);
+    return maximumDrafts == 1
+        ? getTranslation("messageFile.singleDraftLimit")
+        : getFormattedTranslation("messageFile.openDraftLimit", maximumDrafts);
   }
 
   public String getMessageFileReferenceUnavailable() {

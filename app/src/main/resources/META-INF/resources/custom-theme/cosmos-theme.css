@@ -1261,7 +1261,7 @@ vaadin-notification-card .cosmos-notification-message.cosmos-notification-detail
     font-weight: 700;
     overflow-wrap: anywhere;
 }
-vaadin-notification-card[theme~="cosmos-reference"] vaadin-button {
+vaadin-notification-card[theme~="cosmos-reference"] vaadin-button:not(.cosmos-toast-action) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1276,10 +1276,14 @@ vaadin-notification-card[theme~="cosmos-reference"] vaadin-button {
     background: var(--cosmos-base-color);
     color: var(--cosmos-primary-text-color);
 }
-vaadin-notification-card[theme~="cosmos-reference"] vaadin-button::part(label) {
+vaadin-notification-card[theme~="cosmos-reference"] vaadin-button:not(.cosmos-toast-action)::part(label) {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+.cosmos-toast-action {
+    max-width: 100%;
+    margin-block-start: var(--cosmos-space-s);
 }
 /* Hoverflächen teilen einen Wert. Auswahl, aktive Seitennummern und Disabled bleiben erhalten. */
 .cosmos-theme

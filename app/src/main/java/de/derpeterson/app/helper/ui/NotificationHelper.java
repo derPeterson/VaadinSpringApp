@@ -27,6 +27,7 @@ import de.derpeterson.app.ui.components.CosmosCssClasses;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Supplier;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -129,11 +130,17 @@ public class NotificationHelper implements Serializable {
   /** Eine dauerhaft sichtbare Meldung mit einer optionalen nächsten Aktion. */
   public void showErrorWithAction(
       Supplier<String> message, Supplier<String> label, SerializableRunnable action) {
+    if (currentNotification.isOpened()
+        && actionButton != null
+        && messageSupplier != null
+        && Objects.equals(messageSupplier.get(), message.get())) {
+      return;
+    }
     showTextNotification(null, message, 0, NotificationType.ERROR);
     actionLabel = label;
     actionButton = new Button(label.get(), _ -> action.run());
     actionButton.addThemeVariants(ButtonVariant.SMALL);
-    textLayout.setSpacing(true);
+    actionButton.addClassName("cosmos-toast-action");
     textLayout.add(actionButton);
   }
 
@@ -340,6 +347,9 @@ public class NotificationHelper implements Serializable {
       detailsList.addClassNames("cosmos-notification-message", "cosmos-notification-details");
       detailsSupplier.get().forEach(detailText -> detailsList.add(new ListItem(detailText)));
       textLayout.add(detailsList);
+    }
+    if (actionButton != null) {
+      textLayout.add(actionButton);
     }
   }
 
