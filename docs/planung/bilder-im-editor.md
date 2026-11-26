@@ -14,6 +14,121 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
 
+### Abarbeitungsliste für die nächste Sichtung
+
+**Stand** · Die Folgearbeiten zur Anhangsliste, zur Benachrichtigungsvorschau
+und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
+
+- [ ] **Punkt 1 · Abstand am Mittelpunkt.** In der oberen Zeile der gespeicherten
+  Anhänge erhält der Mittelpunkt zwischen Dateiname und grauer Beschreibung
+  links und rechts je 6 px festen Abstand. Der Abstand ist lokal, da die
+  gemeinsamen Space-Tokens zwischen 4 und 8 px keinen 6-px-Wert haben.
+- [ ] **Punkt 2 · Drei-Punkte-Menü der Anhänge.** Der Popover erhält rundum
+  mehr Innenabstand nach [Stitch-Variante B](#4-drei-punkte-menü-der-anhänge).
+  Als Referenz für die rahmenlosen Textbuttons dienen „Startseite“ und
+  „Abmelden“ im Benutzermenü. Die Beschriftung steht in 13 px. Reguläre
+  Aktionen haben blaue Icons und graue Schrift, die beim Darüberfahren weiß
+  wird. Die Fläche bleibt dabei transparent. Die Löschaktion übernimmt die
+  rote Darstellung von „Abmelden“ und erhält einen eigenen horizontalen
+  Trennstrich oberhalb.
+- [ ] **Punkt 3 · Anhänge in Vorschau und Lesedialog.** Die Vorschau beim
+  Erstellen und der Lesedialog beim Öffnen einer Benachrichtigung verwenden
+  dieselbe Anhangsdarstellung. Den Kopf aus dem Entwurf übernehmen, mit
+  Büroklammer, „Anhänge · 2“ als Beispiel für die reine Anzahl und dem
+  Aufklapppfeil rechts. Der äußere Kopf öffnet die gesamte Liste.
+  Eingeklappt bleibt der Kopf kompakt. Bei vorhandenen Anhängen trennt eine
+  eigene horizontale Linie mit Abstand zum Nachrichteninhalt und zum Anhangskopf
+  die beiden Bereiche. Ohne Anhänge endet der Inhaltsbereich mit der Nachricht.
+  Darunter erscheint je Anhang eine eigene Karte im Stil der gespeicherten
+  Anhänge, mit Abstand zur nächsten Karte. Links stehen Dateityp-Icon oder
+  Bildminiatur, daneben der Dateiname mit optionaler Beschreibung und darunter
+  Größe, Datum und Uhrzeit. Rechts bleibt der Download-Button. Unter der letzten
+  Karte den gleichen Innenabstand zur unteren Panelkante wie im Entwurf vorsehen.
+  Wie im Entwurf sind bis zu drei Karten vollständig sichtbar. Ab dem vierten
+  Anhang scrollt nur die Liste unter dem Kopf. Der Kopf bleibt sichtbar und
+  zeigt die Gesamtzahl der Anhänge.
+  Beide Ansichten bauen auf der vorhandenen gemeinsamen Anhangsanzeige auf.
+- [ ] **Punkt 4 · Bilder und Links im Vorschautext.** Die kompakte Vorschau im
+  Glocken-Overlay und die größere Vorschau unter „Alle Benachrichtigungen“ zeigen
+  an der Position eines eingebetteten Bildes oder Dateiverweises ein kleines
+  Bild- oder Dateisymbol.
+  Wenn vorhanden, steht der Alternativtext beziehungsweise die Beschreibung
+  in Klammern dabei. Fehlt sie, genügt das Symbol. Vorhandener Linktext bleibt
+  an seiner Stelle als normaler Text sichtbar. Beim Öffnen der Benachrichtigung
+  zeigt der Lesedialog die eingebetteten Bilder, anklickbare Links und die
+  vollständige Anhangsliste aus Punkt 3.
+- [ ] **Punkt 5 · Mittelpunkte in der Metadatenzeile.** Im Glocken-Overlay,
+  unter „Alle Benachrichtigungen“ und im Lesedialog trennen Mittelpunkte Herkunfts-Badge,
+  Datum, Uhrzeit, Anhangszahl und Status-Badge. Die Anhangszahl steht nach der
+  Uhrzeit als normaler Text, etwa „1 Anhang“ oder „3 Anhänge“.
+  Beispiel „Administration · 26.11.26 · 16:27 · 3 Anhänge · Ungelesen“.
+  Ohne Anhänge folgt auf die Uhrzeit direkt der Status.
+- [ ] **Punkt 6 · Upload-Limits im laufenden Betrieb.** Nach dem Speichern
+  gelten die neuen Größen- und Mengenlimits bei der nächsten Dateiauswahl,
+  beim Ablegen und beim Einfügen aus der Zwischenablage im bereits offenen
+  Editor. Anzeige und Prüfung im Browser müssen dieselben Werte verwenden wie
+  der Server. Den Fall einer rund 21,07 MB großen Datei bei 22 MB Limit
+  sowie Erhöhen und Senken in offenen und neu geöffneten Editoren nachstellen.
+  Im ersten Nachtest blockiert der offene Editor nach der Erhöhung von 20 auf 22 MB
+  die rund 21,07 MB große Datei noch vor dem Upload, meldet aber bereits
+  ein Limit von 22 MB. Nach erneutem Aufklappen der Anhänge wird die Datei
+  angenommen. Bei einer Erhöhung von einem auf drei Anhänge bleibt ein voller
+  Entwurf auch nach dem Aufklappen bei „1 von 1“ und sperrt weitere Uploads.
+- [ ] **Punkt 7 · Textbutton „Freigabe beantragen“.** In der Fehlermeldung bei
+  belegten Entwurfsplätzen oder ausgeschöpftem Speicherbudget den Stil von
+  „Anhänge öffnen“ verwenden. Der Button ist rahmenlos, mit blauem Icon und
+  hellgrauer Schrift, die beim Darüberfahren weiß wird. Als Icon ist das
+  vorhandene Lucide-Symbol `message-square-plus` für den neuen Antrag vorgesehen.
+- [ ] **Punkt 8 · Eigener Tab für Entwurfsspeicher.** Im Ticketsystem neben
+  „Wiederherstellung“ einen Tab „Entwurfsspeicher“ mit demselben Icon wie
+  „Freigabe beantragen“ anbieten. Er zeigt die Freigabeanträge des eigenen
+  Tickettyps. In der Ticketansicht steht „Beobachten“ links und der Button
+  „Entwurfsspeicher freigeben“ rechtsbündig in derselben Aktionszeile.
+- [ ] **Punkt 9 · Freigabedialog und interner Vermerk.** Der Bestätigungsbutton
+  im Dialog „Entwurfsspeicher freigeben“ heißt kurz „Freigeben“. Nach einer
+  erfolgreichen Bereinigung erhält der Ticketverlauf automatisch einen
+  internen Vermerk „Entwurfsspeicher freigegeben“ mit Zeitpunkt und Bearbeiter.
+  Die erfolgreiche Freigabe wird bereits beim Bestätigen ausgeführt. Beim
+  anschließenden Schließen des Tickets erhält der Antragsteller wie bisher
+  seine Benachrichtigung.
+- [ ] **Punkt 10 · Benutzer und Ticket im Bereinigungsverlauf.** Für Läufe
+  „Auf Antrag“ ist der Anzeigename mit Benutzer-Icon und gepunkteter
+  Unterstreichung in der Benutzerspalte vorgesehen. Der Tooltip nennt den
+  vollständigen Namen. Per Klick, Tastatur oder Antippen öffnet sich wie in der mobilen
+  Benutzerverwaltung ein kleines Popover mit Name, E-Mail-Adresse und einem
+  Link zum zugehörigen Ticket, etwa „Ticket #10002“. „Alle Benutzer“ bleibt
+  einfacher Text. Bei einem nicht mehr vorhandenen Konto bleibt die Kontonummer
+  als Rückfall sichtbar.
+- [ ] **Punkt 11 · Cosmos-Switch bei der manuellen Bereinigung.** Für „Alle
+  ungesendeten Anhänge löschen“ die gemeinsame Switch-Darstellung aus „Benutzer
+  anlegen“ und „Benachrichtigungen“ übernehmen. Schalter, Beschriftung und
+  Abstand sollen dem vorhandenen Standard entsprechen.
+- [ ] **Punkt 12 · Karten in den Löschdialogen für Anhänge.** Die mittlere
+  Karte in „Datei löschen“ und „Bild löschen“ übernimmt Hintergrund und Rahmen
+  der Benutzerkarte aus „Benutzer löschen“. Die Karte zeigt Dateiname und
+  Metadaten sowie die Beschreibung, sofern vorhanden. In „Bild löschen“
+  übernimmt die Miniatur den gleichen Bildausschnitt wie unter „Gespeicherte
+  Anhänge“. Ihre Größe darf an den Dialog angepasst werden.
+
+#### Prüfablauf nach der Umsetzung
+
+- [ ] **Punkt 13 · Offene Browsertests.** Die betroffenen Fälle aus dem
+  [offenen Testbedarf](../testbedarf.md#browser-tests) am neuen Stand abarbeiten.
+  Vorhandene Tests aktualisieren und fehlende funktionale Prüfungen ergänzen.
+  Erfolgreich geprüfte und abgedeckte Fälle aus dem Testbedarf entfernen.
+- [ ] **Punkt 14 · Große Testrunde.** Danach die projektweite Testrunde mit
+  JUnit und den vollständigen Browser-Suiten auf Deutsch und Englisch
+  durchführen. Befunde beheben, gezielt nachprüfen und den aktuellen Prüfstand
+  dokumentieren.
+- [ ] **Punkt 15 · Eigenständige Browser-Erkundung.** Anschließend etwa eine
+  Stunde die in dieser Liste besprochenen Abläufe in einer isolierten Instanz
+  selbst im Browser durchspielen. Dabei Eingabewege, Formularzustände,
+  Bildschirmgrößen und Reihenfolgen variieren. Die Dialoge direkt mit den
+  vorhandenen Cosmos-Referenzen und die Anhangsansichten mit den freigegebenen
+  Entwürfen vergleichen. Auffälligkeiten mit nachvollziehbaren Schritten
+  festhalten. Behebbare Fehler korrigieren und erneut prüfen. Beginn, Ende
+  und Ergebnisse der Erkundung dokumentieren.
+
 ### Sammelticket für die Nachtarbeit
 
 **Stand** · Die Nachtarbeit ist umgesetzt und nachgeprüft. Der Upload-Fortschritt
