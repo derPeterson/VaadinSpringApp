@@ -305,7 +305,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       RichEditorInput.body(adminEditor).fill("Internal file for the support team");
       Locator adminFullscreen = RichEditorInput.toolbar(adminEditor, "cosmosfullscreen");
       adminFullscreen.click();
-      browserPage.locator(".cosmos-message-attachments-summary:visible").click();
+      browserPage
+          .locator(".cosmos-message-attachments .cosmos-message-attachments-summary:visible")
+          .click();
       byte[] internalFile = "Private test note".getBytes(StandardCharsets.UTF_8);
       attachToTicket(
           browserPage, adminEditor, new FilePayload("internal.txt", "text/plain", internalFile));

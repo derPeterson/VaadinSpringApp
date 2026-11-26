@@ -3,6 +3,7 @@ package de.derpeterson.app.ui.components;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.ModalityMode;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -141,7 +142,7 @@ public final class CosmosFormattedText extends Div {
     separator.addClassName("cosmos-message-attachments-summary-meta");
     separator.getElement().setAttribute("aria-hidden", "true");
     count.addClassName("cosmos-message-attachments-summary-meta");
-    Span summary = new Span(icon, title, separator, count);
+    Span summary = new Span(icon, title, new Text(" "), separator, new Text(" "), count);
     summary.addClassName("cosmos-message-attachments-summary");
     return summary;
   }

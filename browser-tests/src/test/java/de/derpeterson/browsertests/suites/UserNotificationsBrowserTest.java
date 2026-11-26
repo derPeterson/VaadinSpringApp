@@ -302,6 +302,9 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         draft.locator("#message-image-delete-dialog-submit").click();
         assertThat(attachmentRow(saved, filename)).hasCount(0);
       }
+      assertThat(count).hasText(uiTexts.getMessageImageAttachmentCount("0", "3"));
+      assertThat(compose.root().getByText(uiTexts.getMessageFileSavedAttachmentsEmpty()))
+          .isVisible();
     } finally {
       settings.enter(fileSizeLabel, previousSize);
       settings.enter(countLabel, previousCount);
@@ -867,7 +870,9 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(previewSummary).containsText(uiTexts.getMessageImageAttachments());
     assertThat(previewSummary.locator(".cosmos-message-attachments-summary-meta").last())
         .hasText("3");
-    previewSummary.click();
+    if (previewAttachments.getAttribute("opened") == null) {
+      previewSummary.click();
+    }
     assertThat(attachmentRow(previewAttachments, "readme.txt")).isVisible();
     Download fileDownload =
         browserPage.waitForDownload(() ->
@@ -1024,6 +1029,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       browserPage.locator("#message-image-delete-dialog-submit").click();
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
           .hasText(uiTexts.getMessageImageAttachmentCount("5", "6"));
+      assertThat(browserPage.locator("vaadin-notification-card:not([closing])")).hasCount(0);
       browserPage
           .waitForFileChooser(attach::click)
           .setFiles(new FilePayload("five-d.txt", "text/plain", content));
@@ -1190,13 +1196,14 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     Locator rows =
         RichEditorInput.openSavedAttachments(compose.root())
-            .locator(".cosmos-message-attachment-row");
+            .locator(".cosmos-message-attachment-row:visible");
     for (int remaining = expectedImages; remaining > 0; remaining--) {
       assertThat(rows).hasCount(remaining);
       attachmentMenuAction(rows.first(), uiTexts.getMessageImageDelete()).click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
     }
     assertThat(rows).hasCount(0);
+    assertThat(compose.root().getByText(uiTexts.getMessageFileSavedAttachmentsEmpty())).isVisible();
   }
 
   private void pasteImageWhileWritingElsewhere(
@@ -1489,7 +1496,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
   private static Locator attachmentRow(Locator attachmentList, String filename) {
     return attachmentList
-        .locator(".cosmos-message-attachment-row")
+        .locator(".cosmos-message-attachment-row:visible")
         .filter(
             new Locator.FilterOptions()
                 .setHas(

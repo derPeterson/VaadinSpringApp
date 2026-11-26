@@ -1148,11 +1148,12 @@ public final class SupportTicketsComponent extends VerticalLayout {
         && (directJump || !ticketFilterPanel.matches(matchingTicket, administratorId))) {
       ticketFilterPanel.resetApplied();
     }
-    if (administration && matchingTicket != null && matchingTicket.type() != Type.RECOVERY) {
-      ticketCategories.setSelectedTab(allTickets);
-    }
     if (administration) {
       if (matchingTicket != null) {
+        Type categoryType = selectedCategoryType();
+        if (categoryType != null && matchingTicket.type() != categoryType) {
+          ticketCategories.setSelectedTab(allTickets);
+        }
         currentPage =
             supportTicketService.findTicketPageIndex(
                 httpRequest, matchingTicket.id(), inboxQuery().filter(), pageSize);
@@ -1175,13 +1176,16 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private InboxQuery inboxQuery() {
-    Type type =
-        switch (selectedCategory()) {
-          case ALL -> null;
-          case RECOVERY -> Type.RECOVERY;
-          case DRAFT_STORAGE -> Type.DRAFT_STORAGE_RELEASE;
-        };
-    return new InboxQuery(ticketFilterPanel.appliedFilter().withType(type), currentPage, pageSize);
+    return new InboxQuery(
+        ticketFilterPanel.appliedFilter().withType(selectedCategoryType()), currentPage, pageSize);
+  }
+
+  private Type selectedCategoryType() {
+    return switch (selectedCategory()) {
+      case ALL -> null;
+      case RECOVERY -> Type.RECOVERY;
+      case DRAFT_STORAGE -> Type.DRAFT_STORAGE_RELEASE;
+    };
   }
 
   private void applyInbox(LiveView state) {
