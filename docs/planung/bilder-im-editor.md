@@ -16,8 +16,9 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ### Sammelticket für die Nachtarbeit
 
-**Stand** · Die Umsetzung ist freigegeben und läuft. Der Upload-Fortschritt
-nach Variante B ist abgenommen.
+**Stand** · Die Nachtarbeit ist umgesetzt und nachgeprüft. Der Upload-Fortschritt
+nach Variante B ist abgenommen. Die gemeinsame Sichtung des neuen
+Bereinigungsassistenten und der Antragsmaske steht aus.
 
 1. **Speicherbudget pro Entwurf berechnet (umgesetzt).** Es gilt das höhere
    der beiden Größenlimits für Bild- und Dateianhänge mal der
@@ -39,7 +40,9 @@ nach Variante B ist abgenommen.
    wieder frei. Beim Absenden werden die Anhänge dem Beitrag zugeordnet und
    fallen nach dem erfolgreichen Speichern aus dem Entwurfsbudget.
    Die gezielten JUnit-Prüfungen für Uploads, Konfiguration und Persistenz
-   sind erfolgreich. Die Sichtung im Browser steht aus.
+   sind erfolgreich. Im Browser wurden drei Dateien à 25 MB im selben
+   Entwurf angenommen. Der Upload im vierten Entwurf wurde abgewiesen.
+   In diesem Entwurf konnte der Benutzer weiter schreiben.
 2. **Entwurfsanhänge beim Anwendungsneustart aufräumen (umgesetzt).** Ein Neustart
    meint das Stoppen und erneute Starten der Spring-Anwendung. Die Oberfläche
    baut ihre Entwürfe dabei neu auf. Unveröffentlichte Anhänge aus dem vorherigen
@@ -50,6 +53,8 @@ nach Variante B ist abgenommen.
    jeder Anhang 24 Stunden nach dem Upload ab. Der stündliche Hintergrundjob
    entfernt abgelaufene Einträge. Die Persistenzprüfung bestätigt, dass der Start
    unveröffentlichte Anhänge entfernt und veröffentlichte Anhänge erhält.
+   Ein isolierter Browser-Nachtest bestätigte nach dem Neustart einen neuen
+   Upload und den bytegleichen Download des zuvor gesendeten Anhangs.
 3. **Rückmeldungen für drei Upload-Fehlerfälle (umgesetzt).**
    - **Anhangszahl im Entwurf erreicht.** Ist die Liste voll, bleibt der
      Upload deaktiviert. Bei einer Mehrfachauswahl mit zu vielen Dateien oder
@@ -70,14 +75,15 @@ nach Variante B ist abgenommen.
    Verbindung und den ersten Anhang im vierten Entwurf getrennt im Browser prüfen.
    Die 242 gezielten JUnit-Tests für Persistenz, Uploads und betroffene Ansichten
    sowie der Produktionsbuild sind erfolgreich.
-4. **Editor und Anhänge im Browser erkunden.** Benachrichtigungen,
+4. **Editor und Anhänge im Browser erkundet.** Benachrichtigungen,
    Anfrageerstellung und Ticketantworten auf Desktop und Smartphone bedienen.
    Mehrfachauswahl, Warteschlange, Abbruch, Wiederholung, Moduswechsel und
    Vollbild kombinieren. Bildvorschau, Löschdialoge, Anhangsliste und
    Drei-Punkte-Menü im Browser aufnehmen und neben die freigegebenen Referenzen
    legen. Eindeutige Abweichungen im vereinbarten Stil korrigieren und offene
-   Gestaltungsfragen für die gemeinsame Sichtung festhalten.
-5. **Nachprüfen und Ergebnisse festhalten.** Bei freigegebenen Budgetänderungen
+   Gestaltungsfragen für die gemeinsame Sichtung festhalten. Die Ergebnisse
+   stehen im [Erkundungsprotokoll](editor-anhang-browser-erkundung.md).
+5. **Grenzwerte und Neustart im Browser nachgeprüft.** Bei freigegebenen Budgetänderungen
    drei Dateien à 25 MB im selben Entwurf, Ablehnung der vierten Datei, parallele
    Entwürfe und einen Anwendungsneustart mit weiterhin abrufbaren gesendeten
    Anhängen prüfen. In der Konfiguration sind 100 MB und 20 Anhänge zulässig.
@@ -90,6 +96,10 @@ nach Variante B ist abgenommen.
    Beginn und Ende mit Zeitzone, geprüfte Abläufe, gefundene und behobene Fehler
    sowie offene Punkte erfassen. Offene automatisierte Prüfungen gehören in den
    [Testbedarf](../testbedarf.md).
+   Konfigurationsgrenzen, ein JPEG über 20 MB, das Budget bei drei großen Dateien
+   und den Neustart in isolierten Umgebungen nachgeprüft. Löschen des letzten
+   Anhangs und Absenden gaben den belegten Platz im schon geöffneten anderen
+   Tab wieder frei.
 6. **Bereinigungsassistent unter „Konfiguration → Uploads“ (umgesetzt).** Die
    getrennte Registerkarte verwendet die gemeinsamen Cosmos-Bausteine. Die
    gezielten 142 JUnit-Tests und der Produktionsbuild sind erfolgreich.
@@ -109,9 +119,9 @@ nach Variante B ist abgenommen.
      denselben Bestätigungsschritt mit Warnung und Informationen. Ein
      suchbares Mehrfachauswahlfeld „Benutzer“ bietet alle Konten, ein Konto
      oder mehrere Konten an, einschließlich des eigenen Superadmin-Kontos.
-     Zu Beginn sind alle Benutzer ausgewählt. Die Darstellung übernimmt
-     den zuletzt ausgewählten Namen und den überlappenden Zähler für die
-     übrigen ausgewählten Konten aus der Empfängerauswahl.
+     Zu Beginn steht „Alle Benutzer“ im Feld. Bei mehreren einzeln gewählten
+     Konten übernimmt die Darstellung den zuletzt ausgewählten Namen und
+     den überlappenden Zähler aus der Empfängerauswahl.
      Der reguläre Lauf löscht die Anhänge, deren Aufbewahrungsfrist erreicht ist.
      „Jetzt bereinigen“ startet den Lauf. Abschicken und laufende Uploads vor
      konkurrierender Bereinigung schützen und die Auswahl beim Löschen erneut
@@ -126,7 +136,8 @@ nach Variante B ist abgenommen.
      auf „Alle Benutzer“ zurück und schaltet die Sofortbereinigung aus.
      Im Verlauf den Auslöser „Manuell“ und die Sofortbereinigung kenntlich
      machen. Einzelauswahl, Mehrfachauswahl, alle Konten und den Rücksprung
-     bei eingeschalteter Sofortbereinigung gezielt prüfen.
+     bei eingeschalteter Sofortbereinigung im Browser nachgeprüft. Die erzwungene
+     Einzelauswahl ließ die Anhänge des zweiten Testkontos bestehen.
    - **Bereinigungsläufe.** Unter dem Assistenten denselben aufklappbaren Verlauf
      wie in der E-Mail-Queue verwenden. Manuelle und automatische Läufe mit
      Zeitpunkt, Ergebnis, Umfang, Anzahl gelöschter Anhänge und freigegebener
@@ -158,8 +169,10 @@ nach Variante B ist abgenommen.
      Benachrichtigung, dass wieder Entwurfsspeicher zur Verfügung steht.
      Gezielte Tests bestätigen Antragssperre, Rollen, Rollback, Freigabe und
      Benachrichtigung. Der Produktionsbuild mit 592 gezielten JUnit-Prüfungen
-     war erfolgreich. Der neue Browserfall prüft die gesamte Bedienfolge.
-8. **Offenen Testbedarf abarbeiten.** Nach der Umsetzung und der
+     war erfolgreich. Der direkte Browserlauf bestätigte den Ablauf bis zum
+     erneuten Upload und zur Nachricht im Postfach. Der neue automatisierte
+     Browserfall prüft den Weg auch mit getrennten Benutzer- und Adminsitzungen.
+8. **Offenen Testbedarf abgearbeitet.** Nach der Umsetzung und der
    Browser-Erkundung aus Punkt 4 die Änderungen und bestätigten Fehler mit den
    vorhandenen Tests und dem [zentralen Testbedarf](../testbedarf.md) abgleichen. Neu
    entstandenen Bedarf dort als konkreten Funktionsfall erfassen und mit
@@ -176,7 +189,11 @@ nach Variante B ist abgenommen.
      Abdeckung und erfolgreichem Nachtest entfernen. Einträge, die auf eine
      Entscheidung oder ein späteres Paket warten, mit Grund und dem noch
      nötigen Nachtest offen halten. Ergebnis für die Übergabe festhalten.
-9. **Editor, Uploads und Speicherfreigabe im Browser erkunden.** Den
+   Unter `editor-regression` waren 14 Fälle je Sprache auf demselben
+   App-Image erfolgreich. Die JUnit- und JavaScript-Prüfungen decken die
+   Speicherregeln, den HTML-Markdown-Wechsel und verspätete Ergebnisse der
+   Spracherkennung ab. Der zentrale Testbedarf ist abgearbeitet.
+9. **Editor, Uploads und Speicherfreigabe im Browser erkundet.** Den
    [Skill Browser-Erkundungen](../../.agents/skills/browser-erkundungen/SKILL.md)
    nach Umsetzung der Funktionspakete und den gezielten Nachtests anwenden.
    In der isolierten Anwendung Testkonten für Antragsteller, Admin und
@@ -216,6 +233,9 @@ nach Variante B ist abgenommen.
      mehr offen sind. Funde, Nachtests und offene Entscheidungen nach dem Skill
      festhalten. Eindeutige Fehler im vereinbarten Umfang beheben. Der zentrale
      Testbedarf erfasst daraus entstehende automatisierte Nachprüfungen.
+   Der [Bericht zur Nacht-Erkundung](editor-anhang-browser-erkundung.md#ergebnis-der-nacht-erkundung)
+   enthält 33 Prüfgruppen vom 26. November 2026 zwischen 03:37:50 und
+   04:20:42 Uhr MEZ sowie die bestätigten Korrekturen und lokalen Nachweise.
 
 ### Nächste Wünsche aus der Sichtung
 
@@ -415,7 +435,7 @@ Beginn und Ende mit Zeitzone sowie die Zahl der geprüften Abläufe,
 bestätigten Fehler und erfolgreichen Nachprüfungen festhalten. Die Prüfung
 erfolgt durch direkte Bedienung im Browser. Aus reproduzierbaren Funden
 bei Bedarf später gezielte automatisierte Fälle ableiten. Der
-[Testbedarf](../testbedarf.md#nachtest-nach-der-editorerkundung) dokumentiert
+[Testbedarf](../testbedarf.md#browser-tests) dokumentiert
 offene Prüfszenarien und verweist auf vorhandene Fälle.
 
 ### Vorabaufgabe – Anhangsliste im Editor nach Variante B

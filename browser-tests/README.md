@@ -111,7 +111,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | Suite | Inhalt | Fälle |
 | --- | --- | ---: |
 | `inbox-pagination` | Versandhistorie und Postfach am Smartphone mit zweiter Seite, Größenwechsel, Suche und begrenzter Glockenvorschau | 1 |
-| `editor-regression` | Mitteilung, Ticketantwort am Smartphone, Syntaxfarben, Anhänge, Zwischenablage, Tab-Sprache und Editorlayout | 9 |
+| `editor-regression` | Mitteilung, Ticketantwort am Smartphone, Syntaxfarben, Anhänge, Zwischenablage, Tab-Sprache, Editorlayout, Markdown-Werkzeuge, Uploadgrenzen und Freigabe des Entwurfsspeichers | 14 |
 | `optimization-pilot` | Anmeldung, Konfigurations- und Kontoformulare, Reiter, Benachrichtigungen, Kontoaktionen, lange Kontodaten und segmentierte Auswahl | 35 |
 | `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, bedienbare Überlaufpfeile und Auswahl | 4 |
 | `identity-overflow` | Lange Benutzerangaben in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 2 |
@@ -132,8 +132,8 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `external-login-flow` | Google und Microsoft mit eigenem Anbieter, den jeweiligen Nachweisen, Anbietereinstellungen, Verknüpfungen, Kontaktänderung und Wiederanmeldung | 19 |
 | `external-login-settings` | Superadmin-Konfiguration mit 2FA, Neustart und Kontozugriff bei deaktivierten Anbietern | 3 |
 | `follow-up-regressions` | Anmeldewege, aktive und gespeicherte Sitzungen, 2FA-Hilfe und Ersatzcodes, Ticketliste und Live-Updates, Benachrichtigungsziele und Anwesenheitsauswahl | 14 |
-| `two-factor` | Faktoreinrichtung und Wiederanmeldung, Ersatzcode und geschützte Ausgabe, Richtlinien, echte Neustarts, Tickets und Push | 23 |
-| `two-factor-and-tickets` | Vollständige 2FA-, Lifecycle- und Push-Klassen mit Ticketabläufen | 26 |
+| `two-factor` | Faktoreinrichtung und Wiederanmeldung, Ersatzcode und geschützte Ausgabe, Richtlinien, echte Neustarts, Tickets und Push | 25 |
+| `two-factor-and-tickets` | Vollständige 2FA-, Lifecycle- und Push-Klassen mit Ticketabläufen | 28 |
 | `two-factor-confirmation` | Bestätigung mit OTP- und Ersatzcodewechsel, geschützter Faktorwechsel und erreichbare Hilfe | 1 |
 | `two-factor-otp` | Sechsstellige Codes mit Fokus, Tastatur und Einfügen. Gültige Eingaben bestätigen automatisch in Einrichtung, Anmeldung, Wechsel und Wiederherstellung. | 1 |
 | `two-factor-ticket-filters` | Vorgangsfilter und Ticketsprung sowie kompakte Pagination mit 10, 20 und 50 Einträgen, erhaltenen Details und Antwortentwurf auf Desktop/Smartphone | 2 |
@@ -205,8 +205,8 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | `portal-view-layout` | Gemeinsame Auswahl der Klassen für Seitenrahmen und externe Anmeldeansichten | 20 |
 | `fast` | Explizit markierte Kernfälle, Auswahl und Grenzen siehe unten | 32 |
 | `maintenance` | Wartung, Rollenmatrix, erhaltene Sitzungen, alte Formulare, echte Mailtokens und Remember-me-Neustart | 9 |
-| `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 15 |
-| `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 15 |
+| `notifications` | Versand, persönliches Postfach, Glockenvorschau, Lesestatus, Löschaktionen und Versandarchiv | 20 |
+| `notification-interaction` | Vollständige Klassen für Postfach, Versand, Anhänge und Vorschau der Empfänger | 22 |
 | `form-details` | Scrollen, Rollenauswahl, feste Tagesfelder, mobile Navigation und Formularschutz bei Fokus, Schließen und Neuladen | 8 |
 | `cosmos-components` | Rollensuche, native Scrollbereiche, Zeitfelder, Konfigurationsschalter, Navigation, Feldhilfe und Kontomenü | 10 |
 | `component-interaction` | Gemeinsame Auswahl der Komponentenbedienung und 2FA-Inaktivitätsdauer | 11 |

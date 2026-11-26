@@ -16,6 +16,7 @@ import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.ForcedColors;
 import com.microsoft.playwright.options.KeyboardModifier;
 import com.microsoft.playwright.options.ViewportSize;
+import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
@@ -61,6 +62,113 @@ import org.junit.jupiter.params.provider.CsvSource;
 public class TwoFactorBrowserTest extends BrowserFixture {
   @Test
   @Tag("editor-regression")
+  @DisplayName("EDITOR-10: Entwurfsspeicher pro Konto beantragen, freigeben und erneut nutzen")
+  void draftStorageReleaseFromLimitFreesOnlyTheRequestersAttachments() {
+    LoginPage login = new LoginPage(browserPage);
+    login.open();
+    login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
+    new UserMenu(browserPage).selectTestLanguage();
+    String email = "draft-release-" + UUID.randomUUID() + "@example.test";
+    new AdminUsersPage(browserPage).createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
+    AdminConfigurationPage configuration = new AdminConfigurationPage(browserPage);
+    String limitLabel = uiTexts.getAdminConfigMessageOpenDraftLimit();
+    configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
+    String previousLimit = configuration.value(limitLabel);
+    configuration.enter(limitLabel, "1");
+    configuration.save();
+
+    try (BrowserActor requester = new BrowserActor(testBrowser, true);
+        BrowserActor administrator = new BrowserActor(testBrowser);
+        Page unrelatedDraft = browserContext.newPage()) {
+      unrelatedDraft.navigate("/admin?section=notifications");
+      attachToTicket(
+          unrelatedDraft,
+          unrelatedDraft.locator("#admin-notifications-body"),
+          new FilePayload("kept.txt", "text/plain", new byte[] {66}));
+      requester.login(email, BrowserTestAccounts.USER_PASSWORD);
+      new UserMenu(requester.browserPage).selectTestLanguage();
+      administrator.loginAdmin(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
+      Page openDraft = requester.browserPage;
+      openDraft.navigate("/recovery-help");
+      FilePayload retainedFile = new FilePayload("draft.txt", "text/plain", new byte[] {65});
+      attachToTicket(openDraft, openDraft.locator("#support-reply"), retainedFile);
+
+      try (Page nextDraft = requester.browserContext.newPage()) {
+        nextDraft.navigate("/recovery-help");
+        requestDraftStorageRelease(nextDraft, retainedFile);
+        String notice = nextDraft.getByText(Pattern.compile("#[0-9]+")).first().innerText();
+        String ticketNumber =
+            Pattern.compile("#[0-9]+").matcher(notice).results().findFirst().orElseThrow().group();
+        requestDraftStorageRelease(nextDraft, retainedFile);
+        assertThat(nextDraft.getByText(uiTexts.getDraftStorageRequestAlreadyOpen())).isVisible();
+
+        Page support = administrator.browserPage;
+        support.navigate("/admin?section=support&ticket=" + ticketNumber.substring(1));
+        UiActions.complete(support, () -> support.locator("#support-claim").click());
+        assertThat(support.locator("#support-close")).isDisabled();
+        support.locator("#support-draft-storage-action").click();
+        UiActions.complete(
+            support, () -> support.locator("#support-draft-storage-release-submit").click());
+        assertThat(openDraft.getByText("draft.txt", new Page.GetByTextOptions().setExact(true)))
+            .isHidden();
+        assertThat(unrelatedDraft.getByText("kept.txt", new Page.GetByTextOptions().setExact(true)))
+            .isVisible();
+        UiActions.complete(support, () -> support.locator("#support-close").click());
+
+        browserPage.navigate("/admin?section=configuration&group=image_uploads");
+        browserPage
+            .locator("#admin-uploads-tabs")
+            .getByRole(
+                AriaRole.TAB,
+                new Locator.GetByRoleOptions().setName(uiTexts.getAdminQueueCleanupAssistantsTab()))
+            .click();
+        browserPage
+            .locator(
+                "#admin-attachment-cleanup .admin-queue-cleanup-history-details > vaadin-details-summary")
+            .click();
+        assertThat(browserPage.getByText(uiTexts.getDraftStorageRunOnRequest())).isVisible();
+        assertThat(browserPage.locator("#admin-attachment-cleanup vaadin-grid"))
+            .containsText(ticketNumber);
+        attachToTicket(nextDraft, nextDraft.locator("#support-reply"), retainedFile);
+        // Der Wiederherstellungsbereich lässt den Zugriff auf das Portal erst nach Anmeldung zu.
+        try (BrowserActor signedInRequester = new BrowserActor(testBrowser, true)) {
+          signedInRequester.login(email, BrowserTestAccounts.USER_PASSWORD);
+          NotificationInboxPage inbox = new NotificationInboxPage(signedInRequester.browserPage);
+          inbox.open();
+          assertThat(inbox.row(inbox.inbox(), uiTexts.getDraftStorageReleasedTitle())).isVisible();
+        }
+      }
+    } finally {
+      configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
+      configuration.enter(limitLabel, previousLimit);
+      configuration.save();
+    }
+  }
+
+  private void requestDraftStorageRelease(Page draft, FilePayload file) {
+    Locator field = draft.locator("#support-reply");
+    draft
+        .waitForFileChooser(() -> RichEditorInput.toolbar(field, "cosmosattachimage").click())
+        .setFiles(file);
+    Locator notification =
+        draft
+            .locator("vaadin-notification-card:not([closing])")
+            .filter(
+                new Locator.FilterOptions().setHasText(uiTexts.getMessageFileOpenDraftLimit(1)));
+    assertThat(notification).isVisible();
+    notification
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(uiTexts.getDraftStorageRequestAction())
+                .setExact(true))
+        .click();
+    assertThat(draft.getByText(uiTexts.getDraftStorageRequestWarning())).isVisible();
+    UiActions.complete(draft, () -> draft.locator("#draft-storage-request-submit").click());
+  }
+
+  @Test
+  @Tag("editor-regression")
   @DisplayName("EDITOR-02: Ticketantwort am Smartphone in beiden Schreibansichten bearbeiten")
   void mobileRecoveryReplyRetainsItsFormattingAndTicketLink() throws IOException {
     LoginPage administrator = new LoginPage(browserPage);
@@ -89,6 +197,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       Locator field = phone.locator("#support-reply");
       Locator body = RichEditorInput.body(field);
       body.fill("Synthetic recovery request");
+      Locator fullscreen = RichEditorInput.toolbar(field, "cosmosfullscreen");
+      fullscreen.tap();
+      Locator uploadPanel = phone.locator(".support-user-editor .cosmos-message-attachments");
+      uploadPanel.locator(".cosmos-message-attachments-summary").tap();
       byte[] publicPdf = "%PDF-1.7\n% recovery test\n".getBytes(StandardCharsets.US_ASCII);
       attachToTicket(phone, field, new FilePayload("recovery.pdf", "application/pdf", publicPdf));
       body.tap();
@@ -97,6 +209,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       Locator draftImage = body.locator("img");
       assertThat(draftImage).isVisible();
       String imagePath = draftImage.getAttribute("src");
+      fullscreen.tap();
+      assertThat(field.locator("[data-editor-fullscreen]")).hasCount(0);
       UiActions.complete(phone, () -> phone.locator("#support-create").tap());
       Locator ownTicket =
           phone
@@ -166,9 +280,14 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       browserPage.locator("#support-internal-note").click();
       Locator adminEditor = browserPage.locator("#support-reply");
       RichEditorInput.body(adminEditor).fill("Internal file for the support team");
+      Locator adminFullscreen = RichEditorInput.toolbar(adminEditor, "cosmosfullscreen");
+      adminFullscreen.click();
+      browserPage.locator(".cosmos-message-attachments-summary:visible").click();
       byte[] internalFile = "Private test note".getBytes(StandardCharsets.UTF_8);
       attachToTicket(
           browserPage, adminEditor, new FilePayload("internal.txt", "text/plain", internalFile));
+      adminFullscreen.click();
+      assertThat(adminEditor.locator("[data-editor-fullscreen]")).hasCount(0);
       UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());
       Locator internalNote =
           browserPage

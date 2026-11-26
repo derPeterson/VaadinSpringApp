@@ -1,6 +1,7 @@
 package de.derpeterson.browsertests.suites;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static de.derpeterson.app.config.AppRouteConstants.ACCOUNT_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.ADMIN_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.LOGIN_ROUTE;
 import static de.derpeterson.app.config.AppRouteConstants.NOTIFICATIONS_ROUTE;
@@ -14,6 +15,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Route;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.BoundingBox;
 import com.microsoft.playwright.options.FilePayload;
@@ -43,8 +45,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -53,12 +57,21 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.zip.ZipOutputStream;
+import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageTypeSpecifier;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.metadata.IIOMetadata;
+import javax.imageio.stream.ImageOutputStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 @Tag("browser")
 @Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
@@ -70,6 +83,405 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     login.signIn(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.SUPERADMIN_PASSWORD);
     new UserMenu(browserPage).selectTestLanguage();
     return new AdminUsersPage(browserPage);
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-14: Tastatur-Upload und vier Anhänge im mobilen Vollbild")
+  void keyboardUploadKeepsFourAttachmentsReachableInMobileFullscreen(@TempDir Path directory)
+      throws IOException {
+    admin();
+    AdminConfigurationPage settings = new AdminConfigurationPage(browserPage);
+    settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+    String count = uiTexts.getAdminConfigMessageImageCount();
+    String size = uiTexts.getAdminConfigMessageFileLimit();
+    String originalCount = settings.value(count);
+    String originalSize = settings.value(size);
+    settings.enter(count, "4");
+    settings.enter(size, "25");
+    settings.save();
+    try {
+      browserPage.setViewportSize(390, 900);
+      NotificationComposePage compose = new NotificationComposePage(browserPage);
+      compose.open();
+      Locator field = compose.root().locator("#admin-notifications-body");
+      RichEditorInput.selectMode(field, true);
+      Locator markdown = RichEditorInput.markdown(field);
+      markdown.fill("**Keep the draft**");
+      RichEditorInput.toolbar(field, "cosmosfullscreen").click();
+      Locator surface = field.locator("[data-editor-fullscreen]");
+      assertThat(surface).isVisible();
+      Locator attachments = compose.root().locator(".cosmos-message-attachments");
+      attachments.locator(".cosmos-message-attachments-summary").click();
+      Locator picker = attachments.locator("vaadin-upload-drop-zone vaadin-upload-button");
+      verifyConfiguredSizeLimitWithKeyboard(directory, attachments, picker);
+
+      Locator list = attachments.locator(".cosmos-message-attachment-list");
+      list.scrollIntoViewIfNeeded();
+      assertThat(attachmentRow(list, "three.txt")).isVisible();
+      assertTrue(
+          (Boolean)
+              list.evaluate(
+                  """
+                  list => {
+                    const rows = [...list.querySelectorAll('.cosmos-message-attachment-row')];
+                    const bottom = list.getBoundingClientRect().bottom;
+                    return rows.length === 4 && list.scrollHeight > list.clientHeight
+                      && rows.slice(0, 3).every(row => row.getBoundingClientRect().bottom <= bottom + 1)
+                      && rows[3].getBoundingClientRect().bottom > bottom;
+                  }
+                  """));
+      Locator fourth = attachmentRow(list, "four.txt");
+      fourth.scrollIntoViewIfNeeded();
+      assertThat(imageAttachmentAction(fourth, uiTexts.getMessageImageDownload())).isVisible();
+      Locator menu = browserPage.locator(".cosmos-message-attachment-menu:visible");
+      assertThat(menu).isVisible();
+      browserPage.keyboard().press("Escape");
+      assertThat(menu).hasCount(0);
+      assertThat(surface).isVisible();
+      markdown.press("Escape");
+      assertThat(surface).hasCount(0);
+      assertEquals("**Keep the draft**", RichEditorInput.markdownValue(field));
+    } finally {
+      browserPage.setViewportSize(1280, 900);
+      settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+      settings.enter(count, originalCount);
+      settings.enter(size, originalSize);
+      settings.save();
+    }
+  }
+
+  private void verifyConfiguredSizeLimitWithKeyboard(
+      Path directory, Locator attachments, Locator picker) throws IOException {
+    byte[] content = new byte[25_000_001];
+    Arrays.fill(content, (byte) 'a');
+    Path oversized = Files.write(directory.resolve("oversized.txt"), content);
+    browserPage.waitForFileChooser(() -> picker.press("Enter")).setFiles(oversized);
+    assertThat(attachments.locator("[role=status]")).containsText("25 MB");
+
+    byte[] exactSize = Arrays.copyOf(content, content.length - 1);
+    Path one = Files.write(directory.resolve("one.txt"), exactSize);
+    Path two = Files.write(directory.resolve("two.txt"), exactSize);
+    Path three = Files.write(directory.resolve("three.txt"), exactSize);
+    Path four = Files.writeString(directory.resolve("four.txt"), "small");
+    browserPage
+        .waitForFileChooser(() -> picker.press("Enter"))
+        .setFiles(new Path[] {one, two, three, four});
+    assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
+        .hasText(
+            uiTexts.getMessageImageAttachmentCount("4", "4"),
+            new LocatorAssertions.HasTextOptions().setTimeout(30_000));
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-13: Uploadgrenzen und Feldhilfen erklären gültige Werte und Standards")
+  void uploadLimitsAndFieldHelpExplainTheConfiguredRanges() {
+    admin();
+    AdminConfigurationPage settings = new AdminConfigurationPage(browserPage);
+    settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+    String imageLimit = uiTexts.getAdminConfigMessageImageLimit();
+    String avatarLimit = uiTexts.getAdminConfigAvatarImageLimit();
+    String fileLimit = uiTexts.getAdminConfigMessageFileLimit();
+    String countLimit = uiTexts.getAdminConfigMessageImageCount();
+    List<String> sizeLimits = List.of(imageLimit, avatarLimit, fileLimit);
+    List<String> allLimits = List.of(imageLimit, avatarLimit, fileLimit, countLimit);
+    List<String> originals = allLimits.stream().map(settings::value).toList();
+
+    settings.explain(
+        imageLimit,
+        uiTexts.getAdminConfigMessageImageLimitHelp(),
+        uiTexts.getAdminConfigImageSizeRule(100));
+    settings.explain(
+        avatarLimit,
+        uiTexts.getAdminConfigAvatarImageLimitHelp(),
+        uiTexts.getAdminConfigImageSizeRule(100));
+    settings.explain(
+        fileLimit,
+        uiTexts.getAdminConfigMessageFileLimitHelp(),
+        uiTexts.getAdminConfigFileSizeRule(100),
+        uiTexts.getAdminConfigAttachmentDraftBudget());
+    settings.explain(
+        countLimit,
+        uiTexts.getAdminConfigMessageImageCountHelp(),
+        uiTexts.getAdminConfigRuleInteger(1, 20),
+        uiTexts.getAdminConfigRuleEmptyUsesConfiguredDefault("3"));
+    try {
+      assertInvalidUploadLimits(settings, allLimits, "0", "0");
+      assertInvalidUploadLimits(settings, allLimits, "101", "21");
+      allLimits.forEach(label -> settings.enter(label, "1"));
+      settings.save();
+      settings.reload();
+      allLimits.forEach(label -> assertThat(settings.input(label)).hasValue("1"));
+
+      sizeLimits.forEach(label -> settings.enter(label, "100"));
+      settings.enter(countLimit, "20");
+      settings.save();
+      settings.reload();
+      sizeLimits.forEach(label -> assertThat(settings.input(label)).hasValue("100"));
+      assertThat(settings.input(countLimit)).hasValue("20");
+
+      allLimits.forEach(label -> settings.enter(label, ""));
+      settings.save();
+      settings.reload();
+      sizeLimits.forEach(label -> assertThat(settings.input(label)).hasValue("5"));
+      assertThat(settings.input(countLimit)).hasValue("3");
+    } finally {
+      settings.reload();
+      for (int index = 0; index < allLimits.size(); index++) {
+        settings.enter(allLimits.get(index), originals.get(index));
+      }
+      settings.save();
+    }
+  }
+
+  private void assertInvalidUploadLimits(
+      AdminConfigurationPage settings, List<String> labels, String size, String count) {
+    for (int index = 0; index < labels.size() - 1; index++) {
+      settings.enter(labels.get(index), size);
+    }
+    settings.enter(labels.getLast(), count);
+    settings.submit();
+    for (String label : labels) {
+      Locator field =
+          browserPage
+              .locator("vaadin-integer-field")
+              .filter(new Locator.FilterOptions().setHas(settings.input(label)));
+      assertThat(field).hasJSProperty("invalid", true);
+    }
+    Locator notice =
+        browserPage
+            .locator("vaadin-notification-card:not([closing])")
+            .filter(
+                new Locator.FilterOptions().setHasText(uiTexts.getAdminConfigRuleInteger(1, 100)));
+    assertThat(notice).isVisible();
+    notice.getByRole(AriaRole.BUTTON).click();
+    assertThat(notice).isHidden();
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-12: Großes JPEG folgt den getrennten Nachrichten- und Profilbildlimits")
+  void largeJpegFollowsIndependentUploadLimits(@TempDir Path directory) throws IOException {
+    AdminUsersPage users = admin();
+    String email = "large-avatar-" + UUID.randomUUID() + "@example.test";
+    users.createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
+    Path jpeg = writeLargeJpeg(directory);
+    AdminConfigurationPage settings = new AdminConfigurationPage(browserPage);
+    String imageLimit = uiTexts.getAdminConfigMessageImageLimit();
+    String avatarLimit = uiTexts.getAdminConfigAvatarImageLimit();
+    String fileLimit = uiTexts.getAdminConfigMessageFileLimit();
+    settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+    String originalImageLimit = settings.value(imageLimit);
+    String originalAvatarLimit = settings.value(avatarLimit);
+    String originalFileLimit = settings.value(fileLimit);
+    try (BrowserActor profile = new BrowserActor(testBrowser)) {
+      profile.login(email, BrowserTestAccounts.USER_PASSWORD);
+      new UserMenu(profile.browserPage).selectTestLanguage();
+      settings.enter(imageLimit, "5");
+      settings.enter(avatarLimit, "5");
+      // Das größere Dateilimit lässt den Transfer bis zur serverseitigen Bildprüfung gelangen.
+      settings.enter(fileLimit, "100");
+      settings.save();
+      NotificationComposePage compose = new NotificationComposePage(browserPage);
+      compose.open();
+      Locator editor = compose.root().locator("#admin-notifications-body");
+      browserPage
+          .waitForFileChooser(RichEditorInput.toolbar(editor, "cosmosattachimage")::click)
+          .setFiles(jpeg);
+      assertThat(browserPage.getByText(uiTexts.getImageUploadSizeError(5)))
+          .isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(20_000));
+      chooseProfileJpeg(profile.browserPage, jpeg);
+      assertThat(profile.browserPage.getByText(uiTexts.getImageUploadSizeError(5))).isVisible();
+      profile.browserPage.locator("#account-avatar-cancel").click();
+
+      settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+      settings.enter(imageLimit, "100");
+      settings.enter(avatarLimit, "100");
+      settings.save();
+      compose.open();
+      compose.select(email);
+      compose.title().fill("Large JPEG preview");
+      Locator attachments = compose.root().locator(".cosmos-message-attachments");
+      attachments.locator(".cosmos-message-attachments-summary").click();
+      browserPage
+          .waitForFileChooser(RichEditorInput.toolbar(editor, "cosmosattachimage")::click)
+          .setFiles(jpeg);
+      Locator attachment =
+          attachmentRow(
+              attachments.locator(".cosmos-message-attachment-list"),
+              jpeg.getFileName().toString());
+      assertThat(attachment).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(30_000));
+      attachment
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions()
+                  .setName(uiTexts.getMessageImageInsert())
+                  .setExact(true))
+          .click();
+      assertThat(RichEditorInput.body(editor).locator("img")).hasCount(1);
+      compose.review().click();
+      Locator previewImage =
+          displayedImage(browserPage.locator(".cosmos-notification-compose-preview-content"));
+      assertImageLoaded(browserPage, previewImage);
+      chooseProfileJpeg(profile.browserPage, jpeg);
+      assertThat(profile.browserPage.locator("account-avatar-editor"))
+          .hasAttribute(
+              "data-local-image",
+              "true",
+              new LocatorAssertions.HasAttributeOptions().setTimeout(20_000));
+      profile.browserPage.locator("#account-avatar-save").click();
+      new AccountPage(profile.browserPage).assertMessage(uiTexts.getAccountAvatarSaved());
+    } finally {
+      settings.open(AdminConfigGroup.IMAGE_UPLOADS);
+      settings.enter(imageLimit, originalImageLimit);
+      settings.enter(avatarLimit, originalAvatarLimit);
+      settings.enter(fileLimit, originalFileLimit);
+      settings.save();
+    }
+  }
+
+  private void chooseProfileJpeg(Page page, Path jpeg) {
+    page.navigate(path(ACCOUNT_ROUTE));
+    new AccountPage(page).section("account-avatar-edit");
+    page.locator("#account-avatar-custom-tab").click();
+    page.waitForFileChooser(() -> page.locator("#account-avatar-choose").click()).setFiles(jpeg);
+  }
+
+  private static Path writeLargeJpeg(Path directory) throws IOException {
+    int edge = 3300;
+    BufferedImage raster = new BufferedImage(edge, edge, BufferedImage.TYPE_INT_RGB);
+    Random colors = new Random(20261126);
+    int[] pixels = new int[edge];
+    for (int y = 0; y < edge; y++) {
+      for (int x = 0; x < edge; x++) {
+        pixels[x] = colors.nextInt(1 << 24);
+      }
+      raster.setRGB(0, y, edge, 1, pixels, 0, edge);
+    }
+    Path jpeg = directory.resolve("large-fixture.jpg");
+    Iterator<ImageWriter> jpegWriters = ImageIO.getImageWritersByFormatName("jpeg");
+    ImageWriter writer = jpegWriters.next();
+    try (ImageOutputStream stream = ImageIO.createImageOutputStream(jpeg.toFile())) {
+      writer.setOutput(stream);
+      ImageWriteParam settings = writer.getDefaultWriteParam();
+      settings.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+      settings.setCompressionQuality(1f);
+      IIOMetadata metadata =
+          writer.getDefaultImageMetadata(
+              ImageTypeSpecifier.createFromRenderedImage(raster), settings);
+      String format = metadata.getNativeMetadataFormatName();
+      Element tree = (Element) metadata.getAsTree(format);
+      // Volle Farbauflösung ergibt eine Datei über 20 MB bei weniger als 20 Megapixeln.
+      NodeList components = tree.getElementsByTagName("componentSpec");
+      for (int index = 0; index < components.getLength(); index++) {
+        Element component = (Element) components.item(index);
+        component.setAttribute("HsamplingFactor", "1");
+        component.setAttribute("VsamplingFactor", "1");
+      }
+      metadata.setFromTree(format, tree);
+      writer.write(null, new IIOImage(raster, null, metadata), settings);
+    } finally {
+      writer.dispose();
+      raster.flush();
+    }
+    assertTrue(Files.size(jpeg) > 20_000_000 && Files.size(jpeg) < 100_000_000);
+    return jpeg;
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-11: Codeblock und Markdown-Werkzeuge arbeiten im jeweiligen Modus")
+  void codeBlockToolbarAndMarkdownToolsPreserveTheEditableContent() {
+    admin();
+    NotificationComposePage compose = new NotificationComposePage(browserPage);
+    compose.open();
+    Locator field = compose.root().locator("#admin-notifications-body");
+    Locator body = RichEditorInput.body(field);
+    String javaCode =
+        """
+        private static void restoreDateFilter(
+            AdminDateTimeFilter filterField, LocalDateTime appliedValue) {
+          if (appliedValue == null) {
+            filterField.clear();
+          } else {
+            filterField.setValue(appliedValue);
+          }
+        }\
+        """;
+    browserContext.grantPermissions(List.of("clipboard-read", "clipboard-write"));
+    browserPage.evaluate("text => navigator.clipboard.writeText(text)", javaCode);
+    body.click();
+    body.press("Control+v");
+    assertThat(body.locator("pre")).hasCount(0);
+    body.press("Control+a");
+    RichEditorInput.toolbar(field, "cosmoscodeblock").click();
+    assertThat(body.locator("pre.language-java")).isVisible();
+
+    RichEditorInput.selectMode(field, true);
+    Locator markdown = RichEditorInput.markdown(field);
+    assertTrue(RichEditorInput.markdownValue(field).contains("```java\n" + javaCode + "\n```"));
+    markdown.fill("Markdown label");
+    markdown.press("Control+a");
+    RichEditorInput.toolbar(field, "cosmosmarkdownbold").click();
+    assertEquals("**Markdown label**", RichEditorInput.markdownValue(field));
+    RichEditorInput.toolbar(field, "cosmosmarkdownundo").click();
+    assertEquals("Markdown label", RichEditorInput.markdownValue(field));
+    RichEditorInput.toolbar(field, "cosmosmarkdownredo").click();
+    assertEquals("**Markdown label**", RichEditorInput.markdownValue(field));
+
+    markdown.press("Control+End");
+    markdown.press("Enter");
+    markdown.press("Enter");
+    RichEditorInput.toolbar(field, "cosmosmarkdowntable").click();
+    RichEditorInput.menuItem(browserPage, "Insert table", "Tabelle einfügen").click();
+    assertTrue(RichEditorInput.markdownValue(field).contains("---"));
+    RichEditorInput.toolbar(field, "cosmosmarkdowntable").click();
+    RichEditorInput.menuItem(browserPage, "Row", "Zeile").hover();
+    RichEditorInput.menuItem(browserPage, "Insert row after", "Neue Zeile danach einfügen").click();
+    RichEditorInput.toolbar(field, "cosmosmarkdowntable").click();
+    RichEditorInput.menuItem(browserPage, "Column", "Spalte").hover();
+    RichEditorInput.menuItem(browserPage, "Insert column after", "Neue Spalte danach einfügen")
+        .click();
+    RichEditorInput.selectMode(field, false);
+    assertThat(body.locator("strong")).hasText("Markdown label");
+    assertThat(body.locator("table thead th")).hasCount(3);
+    assertThat(body.locator("table tbody tr")).hasCount(2);
+
+    field.locator(".cosmos-rich-editor-clear").click();
+    RichEditorInput.toolbar(field, "cosmoscodeblock").click();
+    Locator emptyBlock = body.locator("pre");
+    assertThat(emptyBlock).isVisible();
+    assertThat(emptyBlock).not().hasClass(Pattern.compile("language-java"));
+    emptyBlock.press("Control+v");
+    assertThat(body.locator("pre.language-java")).hasText(javaCode);
+
+    RichEditorInput.selectMode(field, true);
+    markdown.fill("```python\n" + javaCode + "\n```");
+    RichEditorInput.selectMode(field, false);
+    assertThat(body.locator("pre.language-python")).hasText(javaCode);
+
+    field.locator(".cosmos-rich-editor-clear").click();
+    body.fill("count = 1");
+    body.press("Control+a");
+    RichEditorInput.toolbar(field, "cosmoscodeblock").click();
+    assertThat(body.locator("pre")).hasText("count = 1");
+    RichEditorInput.toolbar(field, "undo").click();
+    assertThat(body.locator("pre")).hasCount(0);
+    assertThat(body).hasText("count = 1");
+
+    RichEditorInput.selectMode(field, true);
+    markdown.fill("Caret");
+    markdown.press("Control+End");
+    markdown.press("Enter");
+    markdown.press("Enter");
+    RichEditorInput.toolbar(field, "cosmosmarkdownbold").click();
+    assertEquals("Caret\n\n****", RichEditorInput.markdownValue(field));
+    RichEditorInput.toolbar(field, "cosmosmarkdownundo").click();
+    assertEquals("Caret\n\n", RichEditorInput.markdownValue(field));
+    RichEditorInput.toolbar(field, "cosmosmarkdownbold").click();
+    markdown.pressSequentially("nested");
+    assertEquals("Caret\n\n**nested**", RichEditorInput.markdownValue(field));
   }
 
   @Test
@@ -394,14 +806,14 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
   @Test
   @Tag("editor-regression")
-  @DisplayName("EDITOR-05: Unbegrenzte Anhänge und gleichnamige Dateien im Editor")
-  void unlimitedAttachmentsAcceptTheWholeBatchAndIdentifyFileVersions() {
+  @DisplayName("EDITOR-05: Mehrfach-Upload mit konfigurierter Grenze und gleichnamigen Dateien")
+  void attachmentBatchKeepsFileVersionsAtTheConfiguredLimit() {
     admin();
     AdminConfigurationPage configuration = new AdminConfigurationPage(browserPage);
     String limitLabel = uiTexts.getAdminConfigMessageImageCount();
     configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
     String originalLimit = configuration.value(limitLabel);
-    configuration.enter(limitLabel, "0");
+    configuration.enter(limitLabel, "5");
     configuration.save();
     try {
       NotificationComposePage compose = new NotificationComposePage(browserPage);
@@ -424,7 +836,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(secondVersion).isVisible();
       assertThat(attachmentRow(attachmentList, "appendix.txt")).isVisible();
       assertThat(compose.root().locator(".cosmos-message-attachments-summary > span").last())
-          .hasText("4");
+          .hasText(uiTexts.getMessageImageAttachmentCount("4", "5"));
       assertThat(compose.root().locator(".cosmos-message-attachments [role='status']"))
           .containsText(uiTexts.getMessageImageUploadFailed());
       secondVersion
@@ -747,8 +1159,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       browserPage
           .waitForFileChooser(() -> RichEditorInput.toolbar(field, "cosmosattachimage").click())
           .setFiles(largerImage);
-      assertThat(attachments.locator("[role=status]"))
-          .hasText(uiTexts.getMessageImageUploadFailed());
+      assertThat(attachments.locator("[role=status]")).hasText(uiTexts.getImageUploadSizeError(1));
 
       body.click();
       RichEditorInput.dropFiles(
@@ -765,6 +1176,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       compose.review().click();
       Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
       assertThat(displayedImage(preview)).hasAttribute("src", imagePath);
+      assertImageLoaded(browserPage, displayedImage(preview));
       compose.send().click();
       compose.notice(uiTexts.getNotificationsSent());
       Locator archive =
@@ -773,6 +1185,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
               .filter(new Locator.FilterOptions().setHasText(subject));
       archive.locator(".cosmos-notification-sent-toggle").click();
       assertThat(displayedImage(archive)).hasAttribute("src", imagePath);
+      assertImageLoaded(browserPage, displayedImage(archive));
       verifyImageAsRecipientAndUnrelatedUser(subject, imagePath, recipient, unrelated);
     } finally {
       browserPage.navigate(path(ADMIN_ROUTE));
@@ -801,6 +1214,13 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     return message.locator(".cosmos-formatted-text img[src^='/editor-bilder/']");
   }
 
+  private static void assertImageLoaded(Page page, Locator image) {
+    image.scrollIntoViewIfNeeded();
+    page.waitForCondition(
+        () -> Boolean.TRUE.equals(image.evaluate("img => img.complete && img.naturalWidth > 0")));
+    assertThat(image).isVisible();
+  }
+
   private void verifyImageAsRecipientAndUnrelatedUser(
       String subject, String imagePath, String recipient, String unrelated) {
     try (BrowserActor receiver = new BrowserActor(testBrowser)) {
@@ -813,9 +1233,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       Locator image = displayedImage(inbox.dialog());
       assertThat(image).hasAttribute("role", "button");
       assertThat(image).hasAttribute("src", imagePath);
+      assertImageLoaded(page, image);
       image.click();
       Locator largeImage = page.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
       assertThat(largeImage.locator("img")).hasAttribute("src", imagePath);
+      assertImageLoaded(page, largeImage.locator("img"));
       largeImage
           .getByRole(
               AriaRole.BUTTON,
@@ -1012,7 +1434,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   }
 
   private void dragEditorGrip(Locator grip, int verticalDistance) {
-    grip.scrollIntoViewIfNeeded();
+    grip.evaluate("handle => handle.scrollIntoView({block: 'center', inline: 'nearest'})");
     BoundingBox bounds = grip.boundingBox();
     double x = bounds.x + bounds.width / 2;
     double y = bounds.y + bounds.height / 2;

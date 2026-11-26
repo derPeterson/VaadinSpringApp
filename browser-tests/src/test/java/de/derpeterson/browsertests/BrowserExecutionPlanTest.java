@@ -165,12 +165,17 @@ class BrowserExecutionPlanTest {
                   "formattedNotificationSurvivesMarkdownReviewAndDelivery",
                   "mobileRecoveryReplyRetainsItsFormattingAndTicketLink",
                   "multipleAttachmentsRemainDistinctInTheEditorAndPreview",
-                  "unlimitedAttachmentsAcceptTheWholeBatchAndIdentifyFileVersions",
+                  "attachmentBatchKeepsFileVersionsAtTheConfiguredLimit",
                   "delayedClipboardImagePreservesItsPositionAndTheCurrentCaret",
                   "draftPreviewRetainsItsTabLanguage",
-                  "remainingFileUploadsCanBeRetriedAndRespectTheDraftBudget",
+                  "remainingFileUploadsCanBeRetriedAndRespectTheAttachmentLimit",
                   "imageOnlyNotificationUsesSeparateLimitsAndKeepsItsAttachmentPrivate",
-                  "modesShareHeightFullscreenBoundsAndClearAction");
+                  "modesShareHeightFullscreenBoundsAndClearAction",
+                  "codeBlockToolbarAndMarkdownToolsPreserveTheEditableContent",
+                  "largeJpegFollowsIndependentUploadLimits",
+                  "uploadLimitsAndFieldHelpExplainTheConfiguredRanges",
+                  "keyboardUploadKeepsFourAttachmentsReachableInMobileFullscreen",
+                  "draftStorageReleaseFromLimitFreesOnlyTheRequestersAttachments");
           case "aura-fields" -> Set.of("calendarAndTimePickerKeepTheirCosmosPresentation");
           case "avatar-group" ->
               Set.of(
@@ -319,7 +324,7 @@ class BrowserExecutionPlanTest {
       testCaseCount +=
           valueSource == null ? 1 : valueSource.ints().length + valueSource.booleans().length;
     }
-    assertEquals(13, testCaseCount);
+    assertEquals(17, testCaseCount);
     assertTrue(BrowserSuites.select("all").contains(NotificationInboxBrowserTest.class));
     assertEquals(2, BrowserSuites.select("notifications").size());
     assertFalse(BrowserExecutionPlan.classes("fast").contains(NotificationInboxBrowserTest.class));

@@ -28,9 +28,9 @@ public final class AdminConfigurationPage {
     assertThat(findActionButtonLocator(uiTexts.getAdminConfigSave())).isVisible();
   }
 
-  private void selectQueueSettingsTab(String fieldLabelText) {
-    Locator queueTabsLocator = browserPage.locator("#admin-queue-tabs");
-    if (!queueTabsLocator.isVisible()) {
+  private void selectSettingsTab(String fieldLabelText) {
+    Locator tabs = browserPage.locator("#admin-queue-tabs:visible, #admin-uploads-tabs:visible");
+    if (!tabs.isVisible()) {
       return;
     }
     boolean cleanupSetting =
@@ -38,27 +38,33 @@ public final class AdminConfigurationPage {
                 uiTexts.getAdminQueueCleanupEnabled(),
                 uiTexts.getAdminQueueCleanupInterval(),
                 uiTexts.getAdminQueueCleanupMinimumAge(),
-                uiTexts.getAdminQueueCleanupHistoryDays())
+                uiTexts.getAdminQueueCleanupHistoryDays(),
+                uiTexts.getAdminAttachmentCleanupEnabled(),
+                uiTexts.getAdminAttachmentCleanupInterval(),
+                uiTexts.getAdminAttachmentCleanupMinimumAge(),
+                uiTexts.getAdminAttachmentCleanupHistoryDays())
             .contains(fieldLabelText);
     String selectedTabLabel =
         cleanupSetting
             ? uiTexts.getAdminQueueCleanupAssistantsTab()
             : uiTexts.getAdminQueueCleanupGeneralTab();
-    queueTabsLocator
-        .getByRole(
-            AriaRole.TAB, new Locator.GetByRoleOptions().setName(selectedTabLabel).setExact(true))
-        .click();
+    Locator tab =
+        tabs.getByRole(
+            AriaRole.TAB, new Locator.GetByRoleOptions().setName(selectedTabLabel).setExact(true));
+    if (!"true".equals(tab.getAttribute("aria-selected"))) {
+      tab.click();
+    }
   }
 
   public Locator input(String fieldLabelText) {
-    selectQueueSettingsTab(fieldLabelText);
+    selectSettingsTab(fieldLabelText);
     return browserPage
         .getByLabel(fieldLabelText, new Page.GetByLabelOptions().setExact(true))
         .and(browserPage.locator("input"));
   }
 
   public Locator info(String fieldLabelText) {
-    selectQueueSettingsTab(fieldLabelText);
+    selectSettingsTab(fieldLabelText);
     return browserPage
         .getByLabel(fieldLabelText, new Page.GetByLabelOptions().setExact(true))
         .and(browserPage.locator("vaadin-button.cosmos-config-info"));

@@ -613,7 +613,7 @@ abgeschnittene Hochformate und die Markdown-Ausgabe von Java-Codeblöcken.
 Der letzte Produktionsbuild lief mit 44 bestandenen gezielten JUnit-Tests.
 Die CSS- und Java-Stilprüfungen waren erfolgreich. Die Browsererkundung
 wurde direkt auf Deutsch und Englisch ausgeführt. Offene automatisierte
-Prüfungen stehen im [Testbedarf](../testbedarf.md#nachtest-nach-der-editorerkundung).
+Prüfungen stehen im [Testbedarf](../testbedarf.md#browser-tests).
 
 ## Entwurfsbudget und Bereinigungsassistent
 
@@ -635,3 +635,160 @@ brauchte einen erneuten Lauf mit einem Klick direkt auf den Schalter.
 
 Vergleichsaufnahmen und der Beleg für 75 MB liegen im lokalen Laufordner
 `bereinigung-sichtung-c73c77fd`.
+
+### Nachtest mit Anwendungsneustart
+
+Die Prüfung lief am **26.11.2026 von 03:29:11 bis 03:29:52 Uhr MEZ** mit einer
+eigenen Testdatenbank. Zuerst wurde eine Mitteilung mit TXT-Anhang gesendet.
+Anschließend belegten drei offene Tabs die drei Entwurfsplätze. Der vierte
+Upload wurde abgewiesen. Nach dem Neustart war die Mitteilung im Postfach
+verfügbar und die heruntergeladene Datei stimmte bytegenau mit der Testdatei
+überein. Ein neuer Entwurf zeigte null Anhänge und nahm die nächste Datei an.
+Der Beleg liegt im Laufordner `entwurf-neustart-a5a4eee4`.
+
+### Uploadgrenzen und großes JPEG
+
+Die Prüfung lief am **26.11.2026 von 03:32:06 bis 03:32:37 Uhr MEZ**.
+Sie umfasste neun Prüfgruppen. Die Konfiguration wies 0 und 101 MB sowie
+21 Anhänge zurück, akzeptierte 1 und 100 MB sowie 1 und 20 Anhänge und
+setzte leere Felder auf die vorgesehenen Standardwerte zurück.
+
+Ein JPEG mit 44.827.310 Byte wurde bei niedrigen Dateigrenzen abgelehnt.
+Mit 100 MB war dasselbe Bild im Nachrichtenentwurf vorhanden und ließ
+sich als Profilbild speichern. Eine Mehrfachauswahl von 21 Dateien ergab
+genau 20 Anhänge. Der Laufordner heißt `upload-grenzen-55d1e1e2`.
+
+## Erkundung von Entwurfsspeicher und Antragsablauf
+
+Die erste Runde begann am **26.11.2026 um 03:37:50 Uhr MEZ**. Ein PNG mit
+1.892.027 Bytes wurde beim Einfügen abgelehnt. Die Verarbeitung machte aus
+dem RGB-Bild eine größere ARGB-Datei. Für Bilder ohne Transparenz bleibt
+das RGB-Format erhalten. Bei Bedarf verkleinert der Editor PNG und JPEG
+weiter proportional bis zum bestehenden Speicherlimit. Ein gezielter
+JUnit-Test prüft zusätzlich ein detailreiches PNG mit Transparenz.
+
+Der erfolgreiche Nachtest lief von **03:43:33 bis 03:44:10 Uhr MEZ**.
+Er umfasst folgende acht Prüfgruppen einschließlich des Nachtests.
+
+1. Die Karten der E-Mail-Queue und des Upload-Assistenten waren bei
+   1.440 px Fensterbreite jeweils 894 px breit, bei 390 px jeweils 324 px.
+2. Drei parallele Tabs konnten unabhängig hochladen, auch das zuvor
+   abgelehnte PNG. Der vierte Editor blieb zum Schreiben benutzbar.
+3. Die rote Limitmeldung blieb beim Wechsel in einen weiteren Tab sichtbar.
+4. Eine geleerte Benutzerauswahl sprang auf alle Konten zurück und
+   schaltete die Sofortbereinigung aus.
+5. Abbrechen des Antragsdialogs ließ Entwurf und Limitmeldung bestehen.
+6. Der zweite Antrag für dasselbe Konto wurde als Duplikat erkannt.
+7. Die Bereinigung aus dem Ticket aktualisierte die noch geöffneten
+   Entwürfe. Der nächste Upload gelang und der Markdown-Text blieb erhalten.
+8. Verlauf und Postfach zeigten Konto, Ticket und Abschlussmeldung.
+
+Aufnahmen und Dialogvergleich liegen im Laufordner
+`editor-nachterkundung-1d4dad84`.
+
+### Manuelle Bereinigung für einzelne und mehrere Konten
+
+Der Lauf mit zwei getrennten Benutzerkonten und einem Superadmin lief am
+**26.11.2026 von 03:45:29 bis 03:45:55 Uhr MEZ**. Er umfasste sechs Prüfgruppen.
+
+1. Zwei Konten konnten parallel in getrennten Browserkontexten hochladen.
+2. Die Mehrfachauswahl war bei 390 px bedienbar. Leeren sprang auf alle
+   Benutzer zurück und schaltete die Sofortbereinigung aus.
+3. Der reguläre Lauf für alle ließ die frischen Anhänge beider Konten bestehen.
+4. Bei der Sofortbereinigung war der Warnhinweis auf das ausgewählte Konto bezogen.
+5. Der Lauf entfernte nur dessen Anhang. Die betroffene Ansicht wurde direkt
+   aktualisiert, der zweite Entwurf behielt seinen Anhang.
+6. Die Sofortbereinigung für alle entfernte den verbliebenen Anhang. Ein neuer
+   Upload gelang danach.
+
+Die Aufnahme der Mehrfachauswahl liegt im Laufordner
+`bereinigung-kontoumfang-d786382c`.
+
+### Vollbild und Anhänge in drei schmalen Ansichten
+
+Der erfolgreiche Lauf bei 390 px lief am **26.11.2026 von 04:00:44 bis
+04:01:06 Uhr MEZ**. Die Aufnahmen liegen in
+`editor-vollbild-kombinationen-5674df4b`. Drei Prüfgruppen wurden ausgeführt.
+
+1. In der Mitteilung blieben drei Anhangszeilen vollständig sichtbar,
+   die vierte war durch Scrollen erreichbar. Escape schloss zuerst das
+   Menü und beim zweiten Drücken das Vollbild. Markdown blieb erhalten.
+2. In der Wiederherstellungsanfrage ließ sich ein Hochformatbild im
+   maximierten Editor einfügen. Nach dem Verkleinern konnte der Benutzer
+   weiterschreiben und die Anfrage mitsamt Bild absenden.
+3. Die Verwaltung konnte in der maximierten Markdown-Ansicht auf dieselbe
+   Anfrage mit einem Bild antworten. Der Antragsteller sah das geladene
+   Bild ohne erneute Navigation im Nachrichtenverlauf.
+
+### Entwurfsplatz durch Löschen und Absenden freigeben
+
+Der erfolgreiche Lauf mit einem Entwurfsplatz lief am **26.11.2026 von
+04:03:40 bis 04:03:55 Uhr MEZ**. Der erste Tab belegte den Platz. Der zweite
+Tab zeigte beim Upload die Meldung für einen belegten Platz. Nach dem Löschen
+des letzten Anhangs konnte derselbe zweite Tab die Datei hochladen. Nach dem
+Absenden dieser Mitteilung nahm der erste Tab die Datei erneut an. Der Beleg
+für die drei Prüfgruppen liegt in `editor-entwurfsplatz-freigabe-5ca04c54`.
+
+### Ablauf der Aufbewahrungsfrist
+
+Der Lauf mit jeweils einer Minute für Prüfintervall und Aufbewahrung lief
+am **26.11.2026 von 04:02:50 bis 04:04:53 Uhr MEZ**. Der reguläre manuelle
+Lauf ließ den frischen Anhang bestehen. Nach Ablauf der Frist entfernte
+die Automatik die Datei und aktualisierte den geöffneten Editor. Der Text
+blieb erhalten, der Lauf erschien im Verlauf und ein erneuter Upload war
+möglich. Die drei Prüfgruppen samt Aufnahme liegen in
+`editor-automatische-bereinigung-f9ffa431`.
+
+### Upload während der Sofortbereinigung
+
+Der Lauf begann am **26.11.2026 um 04:05:03 Uhr MEZ** und endete um
+**04:05:15 Uhr MEZ**. Ein zweiter Transfer wartete vor dem Absenden der
+Dateidaten. Die Sofortbereinigung entfernte den bereits gespeicherten Anhang
+und aktualisierte den geöffneten Editor. Nachdem der Transfer weiterlief,
+erschien ausschließlich der danach gespeicherte Anhang. Die drei Prüfgruppen
+stehen im lokalen Lauf `editor-upload-waehrend-bereinigung-e5e4bb93`.
+
+### Tastaturbedienung an der Dateigrenze
+
+Der direkte Lauf lief am **26.11.2026 von 04:06:28 bis 04:06:40 Uhr
+MEZ**. Die Dateiauswahl öffnete sich mit Enter. In der Anhangsliste erschienen
+Bytes, kB und MB. Eine TXT-Datei mit genau 25.000.000 Bytes wurde übernommen,
+eine mit 25.000.001 Bytes mit einem Hinweis auf 25 MB abgelehnt. In Markdown
+setzte „Fett“ ohne Auswahl den Cursor zwischen die Sternchen. Einmal
+„Rückgängig“ entfernte genau die eingefügten Zeichen. Die drei Prüfgruppen
+stehen in `editor-tastatur-dateigrenze-f745a751`.
+
+### Codeblock und Rückgängig
+
+Der Nachtest lief am **26.11.2026 von 04:15:30 bis 04:15:41 Uhr MEZ**. In
+einem frischen Editor ließ sich ein leerer Codeblock mit einem Schritt
+entfernen. Bei markiertem Java-Code nahm der erste Schritt die automatisch
+erkannte Sprache zurück. Der zweite stellte den Text vor der Umwandlung
+wieder her. „Wiederholen“ stellte den Codeblock wieder her. Der lokale Lauf
+heißt `editor-codeblock-rueckgaengig-a8c38aed`.
+
+### Reihenfolge zweier Bilder beim Ansichtswechsel
+
+Der Nachtest lief am **26.11.2026 von 04:20:26 bis 04:20:42 Uhr MEZ**. Zwei
+PNG-Dateien mit 41 und 77 Pixeln Bildbreite wurden nacheinander an derselben
+Stelle aus der Zwischenablage eingefügt, während der erste Transfer noch
+wartete. Beim Wechsel in beide Richtungen blieben beide Bilder in dieser
+Reihenfolge. Der Text im folgenden Absatz blieb ebenfalls erhalten. Die zwei
+Prüfgruppen stehen in `editor-reihenfolge-doppelupload-3487cce7`.
+
+### Ergebnis der Nacht-Erkundung
+
+Das Erkundungsfenster aus Punkt 9 begann am **26.11.2026 um 03:37:50 Uhr MEZ**
+und endete mit dem Nachtest für die Bildreihenfolge um **04:20:42 Uhr MEZ**.
+Darin lagen 33 auswertbare Prüfgruppen
+einschließlich gezielter Nachprüfungen und der Wartezeit auf den
+automatischen Lauf. Die Erkundung endete nach den vorgesehenen Rollen,
+Ansichten und Grenzfällen sowie den daraus abgeleiteten Kombinationen.
+
+Im direkten Erkundungslauf fiel das abgelehnte, detailreiche PNG auf. Es ließ
+sich nach der Korrektur im selben Szenario hochladen. Die parallelen
+gezielten Nachtests bestätigten weitere Korrekturen am lesbaren Freigabehinweis,
+am ausgegebenen Bildgrößenlimit und am Einfügeort zweier verzögert hochgeladener
+Bilder. Die separate automatische Editor-Suite prüft den Prozess mit festen
+Regressionen. Die gemeinsame Sichtung des Upload-Assistenten und seines
+Bestätigungsdialogs bleibt im Umsetzungsplan.
