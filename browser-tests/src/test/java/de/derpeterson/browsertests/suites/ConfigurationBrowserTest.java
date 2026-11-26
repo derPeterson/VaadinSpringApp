@@ -876,6 +876,7 @@ public class ConfigurationBrowserTest extends BrowserFixture {
   void offlineSaveHasNoFalseSuccessAndCanBeContinued() {
     AdminConfigurationPage settings = admin();
     settings.open(AdminConfigGroup.GENERAL);
+    String configurationRoute = path(ADMIN_ROUTE) + "?section=configuration&group=general";
     String label = uiTexts.getAdminConfigEntryServiceName();
     String original = settings.value(label);
     String draft = "Offline " + UUID.randomUUID().toString().substring(0, 8);
@@ -905,7 +906,8 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       // Ein noch offener Vaadin-Client könnte den Aufruf beim Wiederverbinden erneut senden.
       browserPage.navigate("about:blank");
       browserContext.setOffline(false);
-      settings.open(AdminConfigGroup.GENERAL);
+      browserPage.navigate(configurationRoute);
+      settings.input(label).waitFor();
 
       assertThat(settings.input(label)).hasValue(original);
       settings.enter(label, draft);
@@ -915,7 +917,7 @@ public class ConfigurationBrowserTest extends BrowserFixture {
       assertThat(settings.input(label)).hasValue(draft);
     } finally {
       browserContext.setOffline(false);
-      settings.open(AdminConfigGroup.GENERAL);
+      browserPage.navigate(configurationRoute);
       settings.enter(label, original);
       settings.save();
     }
