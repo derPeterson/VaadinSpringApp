@@ -9,7 +9,7 @@ Bildgrenzen sowie Entwurfszuordnung, Veröffentlichung, Rollback, Zugriff
 und Löschung. Unter „Uploads“ sind beide Bildgrößenlimits getrennt
 von 1 bis 100 MB konfigurierbar. Der Standardwert beträgt jeweils 5 MB.
 Dateigrößen erscheinen in B, kB oder MB. Ein MB entspricht 1.000.000 Bytes.
-Die Browserprüfung steht im [Testbedarf](../testbedarf.md#browser-tests).
+Weitere Prüfungen stehen im [Prüfablauf](#prüfablauf-nach-der-umsetzung).
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
@@ -75,7 +75,7 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   angenommen. Bei einer Erhöhung von einem auf drei Anhänge bleibt ein voller
   Entwurf auch nach dem Aufklappen bei „1 von 1“ und sperrt weitere Uploads.
   Offene Editoren übernehmen die neuen Werte jetzt per Server-Push. Gezielte
-  JUnit-Prüfungen sind erfolgreich. Der Browser-Nachtest ist noch offen.
+  JUnit-Prüfungen und der gezielte Browser-Nachtest in DE und EN sind erfolgreich.
 - [x] **Punkt 7 · Textbutton „Freigabe beantragen“.** In der Fehlermeldung bei
   belegten Entwurfsplätzen oder ausgeschöpftem Speicherbudget den Stil von
   „Anhänge öffnen“ verwenden. Der Button ist rahmenlos, mit blauem Icon und
@@ -118,10 +118,10 @@ bleibt offen. Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
 
 #### Prüfablauf nach der Umsetzung
 
-- [ ] **Punkt 13 · Offene Browsertests.** Die betroffenen Fälle aus dem
-  [offenen Testbedarf](../testbedarf.md#browser-tests) am neuen Stand abarbeiten.
-  Vorhandene Tests aktualisieren und fehlende funktionale Prüfungen ergänzen.
-  Erfolgreich geprüfte und abgedeckte Fälle aus dem Testbedarf entfernen.
+- [x] **Punkt 13 · Offene Browsertests.** Die aktiven Editorfälle wurden an
+  die neue Anhangsdarstellung angepasst. `EDITOR-15` prüft die Übernahme der
+  Upload-Limits im offenen Entwurf. Jeweils 15 von 15 Fällen bestanden auf Deutsch
+  und Englisch am selben Image für `63853a0f`. Der zugehörige Testbedarf ist erledigt.
 - [ ] **Punkt 14 · Große Testrunde.** Danach die projektweite Testrunde mit
   JUnit und den vollständigen Browser-Suiten auf Deutsch und Englisch
   durchführen. Befunde beheben, gezielt nachprüfen und den aktuellen Prüfstand
