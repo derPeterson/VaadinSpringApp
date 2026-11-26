@@ -55,14 +55,14 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
   }
 
   VerticalLayout metadata() {
-    return metadata(false);
-  }
-
-  VerticalLayout draftMetadata() {
     return metadata(true);
   }
 
-  private VerticalLayout metadata(boolean inlineDescription) {
+  VerticalLayout draftMetadata() {
+    return metadata(false);
+  }
+
+  private VerticalLayout metadata(boolean includeImageDescription) {
     Span filenameSpan = new Span(displayName);
     filenameSpan.addClassName("cosmos-message-attachment-filename");
     Locale locale = CustomI18NProvider.getCurrentLocale();
@@ -83,16 +83,13 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     metadataLayout.addClassName("cosmos-message-attachment-metadata");
     Span nameLineSpan = filenameSpan;
     String description = attachment.description();
-    if (!attachment.isImage() && description != null) {
-      if (inlineDescription) {
-        Span descriptionSpan = new Span(" · " + description);
-        descriptionSpan.addClassName("cosmos-message-attachment-inline-description");
-        nameLineSpan = new Span(filenameSpan, descriptionSpan);
-      } else {
-        Span descriptionSpan = new Span(description);
-        descriptionSpan.addClassName(CosmosCssClasses.PANEL_DESCRIPTION);
-        metadataLayout.add(descriptionSpan);
-      }
+    if (description != null && (includeImageDescription || !attachment.isImage())) {
+      Span separator = new Span("·");
+      separator.addClassName("cosmos-message-attachment-description-separator");
+      separator.getElement().setAttribute("aria-hidden", "true");
+      Span descriptionSpan = new Span(separator, new Span(description));
+      descriptionSpan.addClassName("cosmos-message-attachment-inline-description");
+      nameLineSpan = new Span(filenameSpan, descriptionSpan);
     }
     metadataLayout.addComponentAtIndex(0, nameLineSpan);
     return metadataLayout;

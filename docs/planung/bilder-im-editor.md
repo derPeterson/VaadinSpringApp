@@ -19,11 +19,11 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 **Stand** · Die Folgearbeiten zur Anhangsliste, zur Benachrichtigungsvorschau
 und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
 
-- [ ] **Punkt 1 · Abstand am Mittelpunkt.** In der oberen Zeile der gespeicherten
+- [x] **Punkt 1 · Abstand am Mittelpunkt.** In der oberen Zeile der gespeicherten
   Anhänge erhält der Mittelpunkt zwischen Dateiname und grauer Beschreibung
   links und rechts je 6 px festen Abstand. Der Abstand ist lokal, da die
   gemeinsamen Space-Tokens zwischen 4 und 8 px keinen 6-px-Wert haben.
-- [ ] **Punkt 2 · Drei-Punkte-Menü der Anhänge.** Der Popover erhält rundum
+- [x] **Punkt 2 · Drei-Punkte-Menü der Anhänge.** Der Popover erhält rundum
   mehr Innenabstand nach [Stitch-Variante B](#4-drei-punkte-menü-der-anhänge).
   Als Referenz für die rahmenlosen Textbuttons dienen „Startseite“ und
   „Abmelden“ im Benutzermenü. Die Beschriftung steht in 13 px. Reguläre
@@ -31,7 +31,7 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   wird. Die Fläche bleibt dabei transparent. Die Löschaktion übernimmt die
   rote Darstellung von „Abmelden“ und erhält einen eigenen horizontalen
   Trennstrich oberhalb.
-- [ ] **Punkt 3 · Anhänge in Vorschau und Lesedialog.** Die Vorschau beim
+- [x] **Punkt 3 · Anhänge in Vorschau und Lesedialog.** Die Vorschau beim
   Erstellen und der Lesedialog beim Öffnen einer Benachrichtigung verwenden
   dieselbe Anhangsdarstellung. Den Kopf aus dem Entwurf übernehmen, mit
   Büroklammer, „Anhänge · 2“ als Beispiel für die reine Anzahl und dem
@@ -103,12 +103,16 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   ungesendeten Anhänge löschen“ die gemeinsame Switch-Darstellung aus „Benutzer
   anlegen“ und „Benachrichtigungen“ übernehmen. Schalter, Beschriftung und
   Abstand sollen dem vorhandenen Standard entsprechen.
-- [ ] **Punkt 12 · Karten in den Löschdialogen für Anhänge.** Die mittlere
+- [x] **Punkt 12 · Karten in den Löschdialogen für Anhänge.** Die mittlere
   Karte in „Datei löschen“ und „Bild löschen“ übernimmt Hintergrund und Rahmen
   der Benutzerkarte aus „Benutzer löschen“. Die Karte zeigt Dateiname und
   Metadaten sowie die Beschreibung, sofern vorhanden. In „Bild löschen“
   übernimmt die Miniatur den gleichen Bildausschnitt wie unter „Gespeicherte
   Anhänge“. Ihre Größe darf an den Dialog angepasst werden.
+
+Die Punkte 1 bis 3 und 12 sind umgesetzt. Java-Kompilierung, Spotless,
+Checkstyle, Prettier und Stylelint waren erfolgreich. Die Browsersichtung
+folgt im Prüfablauf.
 
 #### Prüfablauf nach der Umsetzung
 

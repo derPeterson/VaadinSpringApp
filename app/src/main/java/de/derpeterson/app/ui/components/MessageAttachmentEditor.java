@@ -252,17 +252,6 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void configureAttachmentList() {
-    Span attachmentIconSpan = new Span(AppIcon.PAPERCLIP.create());
-    attachmentIconSpan.addClassName(CosmosCssClasses.PANEL_ICON);
-    attachmentIconSpan.getElement().setAttribute("aria-hidden", "true");
-    Span separatorSpan = new Span("·");
-    separatorSpan.addClassName("cosmos-message-attachments-summary-meta");
-    separatorSpan.getElement().setAttribute("aria-hidden", "true");
-    attachmentCountSpan.addClassName("cosmos-message-attachments-summary-meta");
-    Span summarySpan =
-        new Span(attachmentIconSpan, attachmentsTitleSpan, separatorSpan, attachmentCountSpan);
-    summarySpan.addClassName("cosmos-message-attachments-summary");
-
     attachmentVirtualList.addClassName("cosmos-message-attachment-list");
     attachmentVirtualList.setWidthFull();
     attachmentVirtualList.setRenderer(new ComponentRenderer<>(this::buildAttachmentRow));
@@ -293,7 +282,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     attachmentDetails.addClassName("cosmos-message-attachments-details");
     attachmentDetails.addThemeVariants(DetailsVariant.REVERSE);
     attachmentDetails.setWidthFull();
-    attachmentDetails.setSummary(summarySpan);
+    attachmentDetails.setSummary(
+        CosmosFormattedText.attachmentSummary(attachmentsTitleSpan, attachmentCountSpan));
     attachmentDetails.add(detailsContentLayout);
     attachmentDetails.addOpenedChangeListener(event -> {
       if (event.isOpened()) {
@@ -681,10 +671,11 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             AppIcon.TRASH,
             actionsPopover,
             () -> confirmDeletion(item));
-    deleteButton.addThemeVariants(ButtonVariant.ERROR);
     deleteButton.addClassName("cosmos-message-attachment-delete-action");
+    Hr separator = new Hr();
+    separator.addClassName("cosmos-message-attachment-menu-separator");
     VerticalLayout menuLayout =
-        new VerticalLayout(linkButton, descriptionButton, downloadButton, deleteButton);
+        new VerticalLayout(linkButton, descriptionButton, downloadButton, separator, deleteButton);
     menuLayout.setPadding(false);
     menuLayout.setSpacing(false);
     menuLayout.addClassNames("cosmos-message-attachment-menu", "cosmos-theme");
@@ -748,13 +739,12 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     Attachment attachment = item.attachment();
     Component preview =
         attachment.isImage()
-            ? CosmosFormattedText.image(attachment, texts)
+            ? CosmosFormattedText.imageThumbnail(attachment, texts)
             : CosmosFormattedText.attachmentThumbnail(attachment, texts);
-    preview.addClassName("cosmos-message-attachment-delete-preview");
     HorizontalLayout contextLayout = new HorizontalLayout(preview, item.metadata());
     contextLayout.setAlignItems(Alignment.CENTER);
     contextLayout.setWidthFull();
-    contextLayout.addClassName("cosmos-message-attachment-delete-context");
+    contextLayout.addClassNames("portal-context-card", "cosmos-message-attachment-delete-context");
     return contextLayout;
   }
 
