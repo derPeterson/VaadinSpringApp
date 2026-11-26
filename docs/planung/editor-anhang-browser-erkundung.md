@@ -614,3 +614,24 @@ Der letzte Produktionsbuild lief mit 44 bestandenen gezielten JUnit-Tests.
 Die CSS- und Java-Stilprüfungen waren erfolgreich. Die Browsererkundung
 wurde direkt auf Deutsch und Englisch ausgeführt. Offene automatisierte
 Prüfungen stehen im [Testbedarf](../testbedarf.md#nachtest-nach-der-editorerkundung).
+
+## Entwurfsbudget und Bereinigungsassistent
+
+Der direkte Vergleich im isolierten Browser lief am **26.11.2026 von
+03:05:22 bis 03:05:44 Uhr MEZ**. Ein vorausgehender Lauf von 02:59:46 bis
+03:00:17 Uhr bestätigte den Upload und die ersten Aufnahmen. Der Mobiltest
+brauchte einen erneuten Lauf mit einem Klick direkt auf den Schalter.
+
+- Im selben Entwurf wurden drei TXT-Dateien mit jeweils 25.000.000 Bytes
+  vollständig hochgeladen. Die Liste zeigte drei von drei Anhängen.
+- Bei 1.440 und 390 px wurden Assistent und Bestätigung jeweils mit der
+  E-Mail-Queue verglichen. Abbrechen ließ den Entwurf bestehen.
+- Am Smartphone zeigte die Sofortbereinigung die Warnung. Der Lauf entfernte
+  alle drei Anhänge und erschien mit Anzahl und freigegebenem Speicher im
+  Verlauf.
+- Die Gegenüberstellung zeigte Unterschiede bei Kartenabständen und Status-Badge.
+  Der Upload-Assistent verwendet für diese Elemente jetzt dieselben CSS-Regeln
+  wie die E-Mail-Queue. Die abschließende Sichtung ist Teil des Nachtests.
+
+Vergleichsaufnahmen und der Beleg für 75 MB liegen im lokalen Laufordner
+`bereinigung-sichtung-c73c77fd`.

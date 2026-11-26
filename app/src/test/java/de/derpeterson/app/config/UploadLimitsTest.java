@@ -25,4 +25,10 @@ class UploadLimitsTest {
     assertEquals(expectedBytes, UploadLimits.bytes(setting, ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB));
     assertEquals(expectedBytes, UploadLimits.bytes(setting, ConfigEntry.MESSAGE_FILE_UPLOAD_MB));
   }
+
+  @ParameterizedTest
+  @CsvSource({"1,1", "20,20", "0,3", "21,3", "'',3"})
+  void attachmentCountUsesTheConfiguredRangeAndDefault(String setting, int expectedCount) {
+    assertEquals(expectedCount, UploadLimits.attachmentCount(setting));
+  }
 }

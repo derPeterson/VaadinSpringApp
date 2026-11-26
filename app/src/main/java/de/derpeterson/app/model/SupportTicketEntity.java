@@ -26,7 +26,8 @@ import org.hibernate.annotations.OnDeleteAction;
 public class SupportTicketEntity {
   public enum Type {
     RECOVERY,
-    GENERAL
+    GENERAL,
+    DRAFT_STORAGE_RELEASE
   }
 
   public enum Status {
@@ -79,6 +80,8 @@ public class SupportTicketEntity {
   private Instant publicUpdatedAt;
 
   private Instant instructionSentAt;
+
+  private Instant draftStorageReleasedAt;
 
   // Nur der letzte eigene Auftrag sperrt weitere Anleitungen; Queue-Bereinigung bleibt unabhängig.
   private Long instructionEmailQueueId;

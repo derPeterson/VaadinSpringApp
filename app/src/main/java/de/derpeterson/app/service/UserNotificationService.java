@@ -645,6 +645,15 @@ public class UserNotificationService {
 
   /** Der Ticketdienst hält die Vorgangssperre; Zustandswechsel und Hinweise committen gemeinsam. */
   @Transactional(propagation = Propagation.MANDATORY)
+  public void recordDraftStorageReleased(String ticketNumber, UserEntity requester) {
+    UserNotificationEntity event = new UserNotificationEntity();
+    event.setRequestKey("draft-storage-released:" + ticketNumber);
+    event.setType(UserNotificationType.DRAFT_STORAGE_RELEASED);
+    event.setSupportTicketNumber(ticketNumber);
+    persistNotificationAndRecipients(event, List.of(requester));
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
   public void retireTicketNotifications(String number, UserNotificationRelevance relevance) {
     Set<UserNotificationType> types =
         relevance == UserNotificationRelevance.TICKET_ASSIGNED
@@ -710,7 +719,8 @@ public class UserNotificationService {
           m.getSender().getId(),
           selected.size());
     } else if (m.getType() != UserNotificationType.SUPPORT_REPLY
-        && m.getType() != UserNotificationType.SUPPORT_REQUESTER_CLOSED) {
+        && m.getType() != UserNotificationType.SUPPORT_REQUESTER_CLOSED
+        && m.getType() != UserNotificationType.DRAFT_STORAGE_RELEASED) {
       AfterCommitLog.info(
           log,
           "Account security event recorded: userId={}, type={}",

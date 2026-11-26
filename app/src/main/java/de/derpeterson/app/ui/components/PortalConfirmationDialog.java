@@ -290,6 +290,10 @@ public class PortalConfirmationDialog extends ConfirmDialog {
     confirmationNoticeDiv.setVisible(!confirmationHintSpan.getText().isBlank());
     confirmButton.setText(confirmationPrompt.actionLabel().get());
     confirmationContextDiv.removeAll();
-    confirmationContextDiv.add(confirmationPrompt.confirmationContext().get());
+    Component context = confirmationPrompt.confirmationContext().get();
+    confirmationContextDiv.setVisible(context != null);
+    if (context != null) {
+      confirmationContextDiv.add(context);
+    }
   }
 }

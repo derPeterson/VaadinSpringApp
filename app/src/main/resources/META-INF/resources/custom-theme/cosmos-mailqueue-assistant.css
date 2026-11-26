@@ -3,16 +3,17 @@
 #admin-mail-queue-resolution .cosmos-security-warning > span {
     white-space: pre-line;
 }
-.cosmos-config-form:has(> #admin-queue-tabs:not([hidden])) {
+.cosmos-config-form:has(> :is(#admin-queue-tabs, #admin-uploads-tabs):not([hidden])) {
     gap: 0;
 }
-.cosmos-config-form:has(> #admin-queue-tabs:not([hidden])) > .cosmos-config-card-header {
+.cosmos-config-form:has(> :is(#admin-queue-tabs, #admin-uploads-tabs):not([hidden])) > .cosmos-config-card-header {
     border-bottom: 0;
 }
-#admin-queue-tabs {
+#admin-queue-tabs,
+#admin-uploads-tabs {
     align-self: stretch;
 }
-#admin-queue-tabs .admin-mail-queue-resolution {
+:is(#admin-queue-tabs, #admin-uploads-tabs) .admin-mail-queue-resolution {
     width: calc(100% - 48px);
     margin: 24px;
 }
@@ -69,7 +70,7 @@
     gap: var(--cosmos-space-s);
 }
 /* Dieselben kompakten Badge-Maße wie bei Verifikation und Portalpasswort. */
-#admin-mail-queue-status {
+:is(#admin-mail-queue-status, #admin-attachment-cleanup-status) {
     box-sizing: border-box;
     margin: 0;
     padding: var(--cosmos-badge-compact-padding);
@@ -79,13 +80,13 @@
     border: 1px solid var(--cosmos-status-badge-border);
     background-color: var(--cosmos-status-badge-surface);
 }
-#admin-mail-queue-status[theme~="success"] {
+:is(#admin-mail-queue-status, #admin-attachment-cleanup-status)[theme~="success"] {
     --vaadin-badge-text-color: var(--cosmos-success-color);
 }
-#admin-mail-queue-status[theme~="warning"] {
+:is(#admin-mail-queue-status, #admin-attachment-cleanup-status)[theme~="warning"] {
     --vaadin-badge-text-color: var(--cosmos-warning-color);
 }
-#admin-mail-queue-status[theme~="error"] {
+:is(#admin-mail-queue-status, #admin-attachment-cleanup-status)[theme~="error"] {
     --vaadin-badge-text-color: var(--cosmos-error-color);
 }
 .admin-queue-cleanup-explanation {
@@ -183,7 +184,7 @@
     color: var(--cosmos-error-color);
 }
 @media (max-width: 700px) {
-    #admin-queue-tabs .admin-mail-queue-resolution {
+    :is(#admin-queue-tabs, #admin-uploads-tabs) .admin-mail-queue-resolution {
         width: calc(100% - 32px);
         margin: 16px;
     }

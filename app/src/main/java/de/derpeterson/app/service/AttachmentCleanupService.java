@@ -11,8 +11,10 @@ import de.derpeterson.app.repository.MessageAttachmentRepository.CleanupUsage;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.repository.UserRepository.NotificationTargetRow;
 import de.derpeterson.app.security.AdminRolePolicy;
+import de.derpeterson.app.websocket.DraftAttachmentsBroadcaster;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,12 +27,20 @@ import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class AttachmentCleanupService {
+  private record Job(
+      Trigger trigger, Set<Long> scope, boolean force, Instant started, Long ticketId) {}
+
   private final AttachmentCleanupRunRepository runs;
   private final MessageAttachmentRepository attachments;
   private final UserRepository accounts;
@@ -38,6 +48,7 @@ public class AttachmentCleanupService {
   private final ConfigService config;
   private final TaskScheduler scheduler;
   private final TransactionTemplate transactions;
+  private final DraftAttachmentsBroadcaster broadcaster;
   private final AtomicBoolean running = new AtomicBoolean();
 
   public boolean canManageCleanup() {
@@ -76,7 +87,7 @@ public class AttachmentCleanupService {
           () -> {
             try {
               adminRolePolicy.requireSuperadmin(requester);
-              execute(Trigger.MANUAL, scope, force, Instant.now());
+              execute(new Job(Trigger.MANUAL, scope, force, Instant.now(), null));
             } finally {
               running.set(false);
             }
@@ -103,54 +114,90 @@ public class AttachmentCleanupService {
               .map(run -> !run.getStartedAt().plus(interval).isAfter(now))
               .orElse(true);
       if (due) {
-        execute(Trigger.AUTOMATIC, null, false, now);
+        execute(new Job(Trigger.AUTOMATIC, null, false, now, null));
       }
     } finally {
       running.set(false);
     }
   }
 
-  private void execute(Trigger trigger, Set<Long> scope, boolean force, Instant started) {
+  /** Der Ticketdienst prüft Vorgang, Berechtigung und Auftraggeber unter der Ticketsperre. */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void removeForTicket(Long accountId, Long ticketId) {
+    Job job = new Job(Trigger.REQUEST, Set.of(accountId), true, Instant.now(), ticketId);
+    if (!running.compareAndSet(false, true)) {
+      throw new IllegalStateException("Attachment cleanup is already running");
+    }
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCompletion(int completion) {
+            try {
+              if (completion == STATUS_ROLLED_BACK) {
+                TransactionTemplate failureTransaction =
+                    new TransactionTemplate(transactions.getTransactionManager());
+                failureTransaction.setPropagationBehavior(
+                    TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+                failureTransaction.executeWithoutResult(_ -> record(job, false, 0, 0));
+              }
+            } finally {
+              running.set(false);
+            }
+          }
+        });
+    performCleanup(job);
+  }
+
+  private void execute(Job job) {
     try {
-      int historyDays = config.getInteger(ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS);
-      transactions.executeWithoutResult(status -> {
-        long removedCount = 0;
-        long releasedBytes = 0;
-        for (Long owner : attachments.cleanupCandidateOwners(started, force)) {
-          if ((scope != null && !scope.contains(owner))
-              || accounts.findByIdForUpdate(owner).isEmpty()) {
-            continue;
-          }
-          // Senden, Entfernen und Speichern des Uploads benutzen dieselbe Kontosperre.
-          CleanupUsage usage = attachments.cleanupUsage(owner, started, force);
-          if (usage.getAttachmentCount() > 0) {
-            attachments.deleteCleanupCandidates(owner, started, force);
-            removedCount += usage.getAttachmentCount();
-            releasedBytes += usage.getStoredBytes();
-          }
-        }
-        record(trigger, scope, force, started, true, removedCount, releasedBytes);
-        runs.deleteByStartedAtBefore(started.minus(Duration.ofDays(historyDays)));
-      });
+      transactions.executeWithoutResult(_ -> performCleanup(job));
     } catch (RuntimeException failure) {
-      log.error("Draft attachment cleanup failed: trigger={}", trigger, safeFailure(failure));
-      transactions.executeWithoutResult(
-          status -> record(trigger, scope, force, started, false, 0, 0));
+      log.error("Draft attachment cleanup failed: trigger={}", job.trigger(), safeFailure(failure));
+      transactions.executeWithoutResult(_ -> record(job, false, 0, 0));
     }
   }
 
-  private void record(
-      Trigger trigger,
-      Set<Long> scope,
-      boolean force,
-      Instant started,
-      boolean successful,
-      long count,
-      long bytes) {
+  private void performCleanup(Job job) {
+    long removedCount = 0;
+    long releasedBytes = 0;
+    Set<Long> affectedAccounts = new HashSet<>();
+    List<Long> candidates =
+        job.scope() == null
+            ? attachments.cleanupCandidateOwners(job.started(), job.force())
+            : job.scope().stream().sorted().toList();
+    for (Long owner : candidates) {
+      // Senden, Entfernen und Speichern des Uploads benutzen dieselbe Kontosperre.
+      if (accounts.findByIdForUpdate(owner).isEmpty()) {
+        continue;
+      }
+      CleanupUsage usage = attachments.cleanupUsage(owner, job.started(), job.force());
+      if (usage.getAttachmentCount() > 0) {
+        attachments.deleteCleanupCandidates(owner, job.started(), job.force());
+        removedCount += usage.getAttachmentCount();
+        releasedBytes += usage.getStoredBytes();
+        affectedAccounts.add(owner);
+      }
+    }
+    record(job, true, removedCount, releasedBytes);
+    int historyDays = config.getInteger(ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS);
+    runs.deleteByStartedAtBefore(job.started().minus(Duration.ofDays(historyDays)));
+    broadcaster.afterCleanup(affectedAccounts);
+  }
+
+  private void record(Job job, boolean successful, long count, long bytes) {
+    Set<Long> scope = job.scope();
     Integer selected = scope == null ? null : scope.size();
     Long target = scope != null && scope.size() == 1 ? scope.iterator().next() : null;
     runs.save(
         new AttachmentCleanupRun(
-            started, trigger, selected, target, force, successful, count, bytes));
+            job.started(),
+            job.trigger(),
+            selected,
+            target,
+            job.ticketId(),
+            job.force(),
+            successful,
+            count,
+            bytes));
   }
 }

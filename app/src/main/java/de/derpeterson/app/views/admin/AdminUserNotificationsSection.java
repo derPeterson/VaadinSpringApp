@@ -45,6 +45,7 @@ import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.MaintenanceService.State;
 import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
+import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.UserNotificationService;
 import de.derpeterson.app.service.UserNotificationService.Preview;
 import de.derpeterson.app.service.UserNotificationService.Rejected;
@@ -293,6 +294,12 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     sendNotificationButton.addThemeVariants(ButtonVariant.PRIMARY);
     sendNotificationButton.setEnabled(false);
     sendNotificationButton.addClickListener(_ -> sendReviewedNotification());
+  }
+
+  public void configureDraftStorageRelease(SupportTicketService supportTicketService) {
+    if (attachmentEditor != null) {
+      attachmentEditor.configureDraftStorageRelease(supportTicketService);
+    }
   }
 
   private VerticalLayout buildNotificationComposeLayout() {

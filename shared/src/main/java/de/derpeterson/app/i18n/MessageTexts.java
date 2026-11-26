@@ -5297,6 +5297,74 @@ public class MessageTexts {
     return getTranslation("admin.attachmentCleanup.title");
   }
 
+  public String getDraftStorageRequestSubject() {
+    return getTranslation("draftStorage.requestSubject");
+  }
+
+  public String getDraftStorageRequestBody() {
+    return getTranslation("draftStorage.requestBody");
+  }
+
+  public String getDraftStorageRequestAction() {
+    return getTranslation("draftStorage.requestAction");
+  }
+
+  public String getDraftStorageRequestQuestion() {
+    return getTranslation("draftStorage.requestQuestion");
+  }
+
+  public String getDraftStorageRequestWarning() {
+    return getTranslation("draftStorage.requestWarning");
+  }
+
+  public String getDraftStorageRequestHint() {
+    return getTranslation("draftStorage.requestHint");
+  }
+
+  public String getDraftStorageRequestCreated(String number) {
+    return getFormattedTranslation("draftStorage.requestCreated", number);
+  }
+
+  public String getDraftStorageRequestAlreadyOpen() {
+    return getTranslation("draftStorage.requestAlreadyOpen");
+  }
+
+  public String getDraftStorageRequestFailed() {
+    return getTranslation("draftStorage.requestFailed");
+  }
+
+  public String getDraftStorageReleaseAction() {
+    return getTranslation("draftStorage.releaseAction");
+  }
+
+  public String getDraftStorageReleaseQuestion() {
+    return getTranslation("draftStorage.releaseQuestion");
+  }
+
+  public String getDraftStorageReleaseWarning() {
+    return getTranslation("draftStorage.releaseWarning");
+  }
+
+  public String getDraftStorageReleaseSuccessful() {
+    return getTranslation("draftStorage.releaseSuccessful");
+  }
+
+  public String getDraftStorageReleaseFailed() {
+    return getTranslation("draftStorage.releaseFailed");
+  }
+
+  public String getDraftStorageReleasedTitle() {
+    return getTranslation("draftStorage.releasedTitle");
+  }
+
+  public String getDraftStorageReleasedBody() {
+    return getTranslation("draftStorage.releasedBody");
+  }
+
+  public String getDraftStorageRunOnRequest() {
+    return getTranslation("draftStorage.runOnRequest");
+  }
+
   public String getAdminAttachmentCleanupDescription() {
     return getTranslation("admin.attachmentCleanup.description");
   }
@@ -5399,6 +5467,14 @@ public class MessageTexts {
 
   public String getAdminAttachmentCleanupScopeColumn() {
     return getTranslation("admin.attachmentCleanup.scopeColumn");
+  }
+
+  public String getAdminAttachmentCleanupRunTime() {
+    return getTranslation("admin.attachmentCleanup.runTime");
+  }
+
+  public String getAdminAttachmentCleanupLastRun(String timestamp) {
+    return getFormattedTranslation("admin.attachmentCleanup.lastRun", timestamp);
   }
 
   public String getAdminAttachmentCleanupResultColumn() {

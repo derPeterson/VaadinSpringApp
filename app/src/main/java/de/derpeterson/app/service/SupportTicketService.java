@@ -69,6 +69,7 @@ public class SupportTicketService {
   private final MaintenanceService maintenanceService;
   private final SupportTicketBroadcaster supportTicketBroadcaster;
   private final MessageAttachmentService messageAttachmentService;
+  private final AttachmentCleanupService attachmentCleanupService;
 
   public record Ticket(
       Long id,
@@ -85,7 +86,8 @@ public class SupportTicketService {
       long unreadMessages,
       boolean subscribed,
       boolean subscriptionAllowed,
-      UserIdentity requesterIdentity)
+      UserIdentity requesterIdentity,
+      boolean draftStorageReleased)
       implements java.io.Serializable {}
 
   public enum InstructionBlock {
@@ -447,7 +449,7 @@ public class SupportTicketService {
     Owner owner = liveViewer(httpSession, administration);
     SupportTicketEntity ticket = lockTicketEntity(id);
     requireTicketAccess(owner, ticket, administration);
-    if (!administration && ticket.getType() == Type.GENERAL) {
+    if (!administration && ticket.getType() != Type.RECOVERY) {
       twoFactorAuthorization.requireSession(httpSession);
     }
     SupportReplyEntity reply = supportReplyRepository.findById(replyId).orElse(null);
@@ -590,6 +592,39 @@ public class SupportTicketService {
         owner.id());
     return buildTicketView(ticket, false);
   }
+
+  @Transactional
+  public Ticket requestDraftStorageRelease(HttpServletRequest request) {
+    Owner owner = twoFactorAuthorization.owner(request);
+    UserEntity user = requireCurrentTicketOwner(owner);
+    if (!owner.verifiedContact()) {
+      throw new AccessDeniedException("Verified current account required");
+    }
+    if (supportTicketRepository.openFor(
+            owner.id(), Type.DRAFT_STORAGE_RELEASE, List.of(Status.OPEN, Status.IN_PROGRESS))
+        != 0) {
+      throw new DraftStorageRequestAlreadyOpen();
+    }
+    MessageProperties recipientTexts = accountSecurityMail.messagePropertiesForRecipient(user);
+    SupportTicketEntity ticket =
+        createTicket(
+            user, Type.DRAFT_STORAGE_RELEASE, recipientTexts.getDraftStorageRequestSubject());
+    appendTicketReply(
+        ticket,
+        user,
+        recipientTexts.getDraftStorageRequestBody(),
+        ReplyAuthor.REQUESTER,
+        false,
+        Kind.MESSAGE);
+    AfterCommitLog.info(
+        log,
+        "Draft storage release requested: ticketId={}, accountId={}",
+        ticket.getId(),
+        owner.id());
+    return buildTicketView(ticket, false);
+  }
+
+  public static final class DraftStorageRequestAlreadyOpen extends IllegalStateException {}
 
   private UserEntity requireCurrentTicketOwner(Owner owner) {
     UserEntity user = userRepository.findByIdForUpdate(owner.id()).orElseThrow();
@@ -787,6 +822,27 @@ public class SupportTicketService {
   }
 
   @Transactional
+  public Ticket releaseDraftStorage(HttpServletRequest request, Long id, Long version) {
+    Owner administrator = requireAdministrator(request);
+    SupportTicketEntity ticket = lockTicketEntityAtVersion(id, version);
+    requireAssignee(ticket, administrator);
+    if (ticket.getType() != Type.DRAFT_STORAGE_RELEASE
+        || !ticket.getStatus().acceptsMessages()
+        || ticket.getDraftStorageReleasedAt() != null) {
+      throw new IllegalStateException("Draft storage release is not pending");
+    }
+    attachmentCleanupService.removeForTicket(ticket.getOwner().getId(), ticket.getId());
+    ticket.setDraftStorageReleasedAt(Instant.now());
+    ticket.setUpdatedAt(ticket.getDraftStorageReleasedAt());
+    ticket.setPublicUpdatedAt(ticket.getUpdatedAt());
+    supportTicketRepository.saveAndFlush(ticket);
+    supportTicketBroadcaster.ticketChanged(ticket.getOwner().getId());
+    AfterCommitLog.info(
+        log, "Draft storage released: ticketId={}, administratorId={}", id, administrator.id());
+    return buildTicketView(ticket, true);
+  }
+
+  @Transactional
   public Ticket closeTicketAsAdministrator(HttpServletRequest httpRequest, Long id, Long version) {
     TwoFactorAuthorization.Owner actor = requireAdministrator(httpRequest);
     SupportTicketEntity ticket = lockTicketEntityAtVersion(id, version);
@@ -798,7 +854,17 @@ public class SupportTicketService {
     } else {
       requireAssignee(ticket, actor);
     }
-    return updateStatus(ticket, Status.CLOSED, true, actor.id());
+    boolean release = ticket.getType() == Type.DRAFT_STORAGE_RELEASE;
+    if (release
+        && ticket.getDraftStorageReleasedAt() == null
+        && ticket.getStatus().acceptsMessages()) {
+      throw new IllegalStateException("Draft storage has not been released");
+    }
+    Ticket result = updateStatus(ticket, Status.CLOSED, true, actor.id());
+    if (release && ticket.getDraftStorageReleasedAt() != null) {
+      userNotificationService.recordDraftStorageReleased(ticketNumber(id), ticket.getOwner());
+    }
+    return result;
   }
 
   @Transactional
@@ -919,7 +985,7 @@ public class SupportTicketService {
             .findById(id)
             .orElseThrow(() -> new AccessDeniedException(TICKET_UNAVAILABLE));
     requireTicketAccess(actor, ticket, administration);
-    if (!administration && ticket.getType() == Type.GENERAL) {
+    if (!administration && ticket.getType() != Type.RECOVERY) {
       twoFactorAuthorization.requireSession(httpRequest);
     }
     return ticket;
@@ -1084,7 +1150,8 @@ public class SupportTicketService {
         unread,
         subscribed && allowed,
         allowed,
-        requesterIdentity);
+        requesterIdentity,
+        ticket.getDraftStorageReleasedAt() != null);
   }
 
   private static String validateTicketMessageText(String text, int maximum) {

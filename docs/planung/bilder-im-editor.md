@@ -93,7 +93,10 @@ nach Variante B ist abgenommen.
 6. **Bereinigungsassistent unter „Konfiguration → Uploads“ (umgesetzt).** Die
    getrennte Registerkarte verwendet die gemeinsamen Cosmos-Bausteine. Die
    gezielten 142 JUnit-Tests und der Produktionsbuild sind erfolgreich.
-   Sichtprüfung und Benutzerabnahme stehen aus. Die verbindliche Vorlage für
+   Assistent und Bestätigung wurden bei 1.440 und 390 px mit der E-Mail-Queue
+   verglichen. Die Sofortbereinigung von drei Dateien à 25 MB und der Eintrag im
+   Verlauf wurden direkt im Browser bestätigt. Die Benutzerabnahme steht aus.
+   Die verbindliche Vorlage für
    Gestaltung und Ablauf ist
    [E-Mail-Queue → Assistenten](../theme.md#administrative-mailqueue-bereinigung).
    Vorhandene Cosmos-Bausteine, Reihenfolge, Abstände und responsive Anordnung
@@ -134,8 +137,8 @@ nach Variante B ist abgenommen.
      Bestätigung, Status und Verlauf auf Desktop und Smartphone aufnehmen.
      Abweichungen zum vorhandenen Design vor der Übergabe korrigieren und mit
      Vergleichsbildern belegen.
-7. **Tickettyp „Freigabe des Entwurfsspeichers“ (Folgepaket).** Nach dem
-   Bereinigungsassistenten umsetzen. Die Notification zum ausgeschöpften
+7. **Tickettyp „Freigabe des Entwurfsspeichers“ (umgesetzt).** Die
+   Notification zum ausgeschöpften
    Entwurfslimit bleibt bis zum Schließen sichtbar. Die Aktion „Freigabe
    beantragen“ steht mit eigenem Abstand unter dem Hinweistext und bleibt auf
    schmalen Bildschirmen bedienbar. Vor dem Antrag erklären, dass die Freigabe
@@ -153,6 +156,9 @@ nach Variante B ist abgenommen.
      fehlgeschlagener Lauf lässt das Ticket offen. Nach erfolgreicher
      Bereinigung erhält der Antragsteller beim Schließen des Tickets eine
      Benachrichtigung, dass wieder Entwurfsspeicher zur Verfügung steht.
+     Gezielte Tests bestätigen Antragssperre, Rollen, Rollback, Freigabe und
+     Benachrichtigung. Der Produktionsbuild mit 592 gezielten JUnit-Prüfungen
+     war erfolgreich. Der neue Browserfall prüft die gesamte Bedienfolge.
 8. **Offenen Testbedarf abarbeiten.** Nach der Umsetzung und der
    Browser-Erkundung aus Punkt 4 die Änderungen und bestätigten Fehler mit den
    vorhandenen Tests und dem [zentralen Testbedarf](../testbedarf.md) abgleichen. Neu

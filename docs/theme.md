@@ -712,6 +712,9 @@ auch deaktivierte Felder. Beide Reiter werden gemeinsam gespeichert.
 Die innere `CosmosCardComponent` hat einen blauen Brush im Kopf. Automatik und
 Historienfrist stehen vor den Zeitfeldern; darunter Warnung, Ausführung und Info-Box.
 Laden/Speichern bleiben im äußeren Footer. Gestaltung: `cosmos-mailqueue-assistant.css`.
+  „Uploads → Assistenten“ verwendet dieselbe Anordnung für die Entwurfsbereinigung.
+  Der Bestätigungsdialog ergänzt die Kontenauswahl und den Schalter für die
+  sofortige Bereinigung.
 
 - Äußere Startaktion und Dialogtitel: „Manuelle Bereinigung“.
 - Bestätigungsdialog: roter Brush, gelbe Warnbox „Späterer Empfang möglich:“ mit

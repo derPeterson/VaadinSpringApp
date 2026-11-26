@@ -1,5 +1,6 @@
 package de.derpeterson.app.service;
 
+import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.model.MessageAttachmentEntity;
@@ -9,6 +10,7 @@ import de.derpeterson.app.repository.MessageAttachmentRepository.AttachmentRow;
 import de.derpeterson.app.repository.MessageAttachmentRepository.DraftUsage;
 import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.mfa.TwoFactorAuthorization;
+import de.derpeterson.app.websocket.DraftAttachmentsBroadcaster;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
@@ -41,6 +43,7 @@ public class MessageAttachmentService {
   private final MessageImageProcessor messageImageProcessor;
   private final TwoFactorAuthorization twoFactorAuthorization;
   private final ConfigService configService;
+  private final DraftAttachmentsBroadcaster draftAttachmentsBroadcaster;
   private final Semaphore imageDecoders = new Semaphore(2);
 
   public record Attachment(
@@ -144,6 +147,14 @@ public class MessageAttachmentService {
   public int maximumOpenDraftCount() {
     return UploadLimits.openDraftCount(
         configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS));
+  }
+
+  public Registration onCleanup(Long ownerId, Runnable refreshDraft) {
+    return draftAttachmentsBroadcaster.register(accounts -> {
+      if (accounts.contains(ownerId)) {
+        refreshDraft.run();
+      }
+    });
   }
 
   @Transactional

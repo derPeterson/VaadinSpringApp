@@ -251,7 +251,8 @@ class AdminViewNavigationTest {
             0L,
             false,
             false,
-            null);
+            null,
+            false);
     when(mockSupportTicketService.findForAdministration(eq(mockHttpRequest), any()))
         .thenAnswer(call -> "10001".equals(call.getArgument(1)) ? ticket : null);
     when(mockSupportTicketService.loadTicketInbox(eq(mockHttpRequest), any(), any()))
@@ -320,7 +321,7 @@ class AdminViewNavigationTest {
   void notificationsNavigationIsHiddenAndDirectUrlFallsBackForOrdinaryAdmin() {
     UserNotificationService notifications =
         mock(de.derpeterson.app.service.UserNotificationService.class);
-    adminView.configureAdminNotifications(notifications, null);
+    adminView.configureAdminNotifications(notifications, null, null);
     enter("?section=notifications");
 
     assertFalse((getNotificationsNavItem()).isVisible());

@@ -38,6 +38,7 @@ import de.derpeterson.app.repository.UserRepository;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.SecurityService;
 import de.derpeterson.app.service.AccountSecurityMail;
+import de.derpeterson.app.service.AttachmentCleanupService;
 import de.derpeterson.app.service.ConfigService;
 import de.derpeterson.app.service.EmailQueueService;
 import de.derpeterson.app.service.SupportTicketFilter;
@@ -94,6 +95,7 @@ class SupportTicketServiceTest {
   @Autowired UserRepository userRepository;
   @Autowired TransactionTemplate transactionTemplate;
   @Autowired EmailQueueService emailQueueService;
+  @Autowired AttachmentCleanupService attachmentCleanup;
   @Autowired UserNotificationService userNotificationService;
   @Autowired UserNotificationRecipientRepository notificationRecipients;
   @Autowired SecurityService securityService;
@@ -111,11 +113,72 @@ class SupportTicketServiceTest {
         org.springframework.test.util.AopTestUtils.getUltimateTargetObject(userNotificationService);
     emailQueueService =
         org.springframework.test.util.AopTestUtils.getUltimateTargetObject(emailQueueService);
-    reset(emailQueueService, userNotificationService);
+    attachmentCleanup =
+        org.springframework.test.util.AopTestUtils.getUltimateTargetObject(attachmentCleanup);
+    reset(emailQueueService, userNotificationService, attachmentCleanup);
     testUserEntity = create(RoleType.ROLE_USER);
     owner = TwoFactorAuthorizationTest.requestFor(testUserEntity.getEmail());
     administrator = confirmedAdmin();
     otherAdministrator = confirmedAdmin();
+  }
+
+  @Test
+  void storageReleaseRequiresRequesterConsentAndTheAssignedAdministrator() {
+    Ticket request = supportTicketService.requestDraftStorageRelease(owner);
+    assertEquals(Type.DRAFT_STORAGE_RELEASE, request.type());
+    assertThrows(
+        SupportTicketService.DraftStorageRequestAlreadyOpen.class,
+        () -> supportTicketService.requestDraftStorageRelease(owner));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.releaseDraftStorage(owner, request.id(), request.version()));
+    assertThrows(
+        AccessDeniedException.class,
+        () ->
+            supportTicketService.releaseDraftStorage(
+                administrator, request.id(), request.version()));
+    Ticket claimed =
+        supportTicketService.claimTicket(administrator, request.id(), request.version());
+    assertThrows(
+        AccessDeniedException.class,
+        () ->
+            supportTicketService.releaseDraftStorage(
+                otherAdministrator, claimed.id(), claimed.version()));
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            supportTicketService.closeTicketAsAdministrator(
+                administrator, claimed.id(), claimed.version()));
+
+    doThrow(new IllegalStateException("Busy"))
+        .doNothing()
+        .when(attachmentCleanup)
+        .removeForTicket(testUserEntity.getId(), claimed.id());
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            supportTicketService.releaseDraftStorage(
+                administrator, claimed.id(), claimed.version()));
+    Ticket released =
+        supportTicketService.releaseDraftStorage(administrator, claimed.id(), claimed.version());
+    assertTrue(released.draftStorageReleased());
+    assertEquals(Status.IN_PROGRESS, released.status());
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            supportTicketService.releaseDraftStorage(
+                administrator, released.id(), released.version()));
+    verify(userNotificationService, never()).recordDraftStorageReleased(any(), any());
+
+    Ticket closed =
+        supportTicketService.closeTicketAsAdministrator(
+            administrator, released.id(), released.version());
+    assertEquals(Status.CLOSED, closed.status());
+    verify(userNotificationService)
+        .recordDraftStorageReleased(
+            eq(SupportTicketService.ticketNumber(closed.id())),
+            argThat(account -> testUserEntity.getId().equals(account.getId())));
+    assertEquals(Status.OPEN, supportTicketService.requestDraftStorageRelease(owner).status());
   }
 
   @Test
@@ -1443,6 +1506,11 @@ class SupportTicketServiceTest {
     }
 
     @Bean
+    AttachmentCleanupService attachmentCleanup() {
+      return mock(AttachmentCleanupService.class);
+    }
+
+    @Bean
     SupportTicketService support(
         TwoFactorAuthorization twoFactorAuthorization,
         SupportTicketRepository tickets,
@@ -1454,7 +1522,8 @@ class SupportTicketServiceTest {
         AccountSecurityMail templates,
         EmailQueueService emailQueueService,
         ConfigService config,
-        SupportTicketBroadcaster events) {
+        SupportTicketBroadcaster events,
+        AttachmentCleanupService attachmentCleanup) {
       return new SupportTicketService(
           twoFactorAuthorization,
           tickets,
@@ -1467,7 +1536,8 @@ class SupportTicketServiceTest {
           emailQueueService,
           new MaintenanceService(config),
           events,
-          mock(de.derpeterson.app.service.MessageAttachmentService.class));
+          mock(de.derpeterson.app.service.MessageAttachmentService.class),
+          attachmentCleanup);
     }
   }
 }

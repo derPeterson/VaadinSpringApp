@@ -18,6 +18,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.page.WindowSize;
+import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.signals.Signal;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -46,6 +47,8 @@ public class NotificationHelper implements Serializable {
   private transient Supplier<List<String>> detailsSupplier;
   private VerticalLayout textLayout = null;
   private Button closeButton;
+  private Button actionButton;
+  private transient Supplier<String> actionLabel;
 
   public enum NotificationType {
     NORMAL,
@@ -121,6 +124,17 @@ public class NotificationHelper implements Serializable {
         displayDurationMillis,
         notificationType,
         null);
+  }
+
+  /** Eine dauerhaft sichtbare Meldung mit einer optionalen nächsten Aktion. */
+  public void showErrorWithAction(
+      Supplier<String> message, Supplier<String> label, SerializableRunnable action) {
+    showTextNotification(null, message, 0, NotificationType.ERROR);
+    actionLabel = label;
+    actionButton = new Button(label.get(), _ -> action.run());
+    actionButton.addThemeVariants(ButtonVariant.SMALL);
+    textLayout.setSpacing(true);
+    textLayout.add(actionButton);
   }
 
   /** Hebt das erste genaue Vorkommen des gelieferten Texts hervor; wertet kein HTML aus. */
@@ -361,11 +375,16 @@ public class NotificationHelper implements Serializable {
     this.highlightedTextSupplier = null;
     this.detailsSupplier = null;
     this.closeButton = null;
+    this.actionButton = null;
+    this.actionLabel = null;
 
     currentNotification = new Notification();
   }
 
   public void updateText() {
+    if (actionButton != null && actionLabel != null) {
+      actionButton.setText(actionLabel.get());
+    }
     if (closeButton != null) {
       closeButton.setAriaLabel(localizedCloseLabel());
     }

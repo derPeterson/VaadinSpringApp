@@ -21,6 +21,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.shared.Registration;
+import de.derpeterson.app.helper.ui.CompactText;
 import de.derpeterson.app.helper.ui.FileSizeText;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
@@ -31,6 +32,7 @@ import de.derpeterson.app.model.AttachmentCleanupRun;
 import de.derpeterson.app.model.AttachmentCleanupRun.Trigger;
 import de.derpeterson.app.repository.UserRepository.NotificationTargetRow;
 import de.derpeterson.app.service.AttachmentCleanupService;
+import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosCardComponent;
 import de.derpeterson.app.ui.components.CosmosComboBoxStyling;
@@ -54,6 +56,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   private final H3 title = new H3();
   private final Span description = new Span();
   private final FormLayout settings = new FormLayout();
+  private final Span warningTitle = new Span();
   private final Span warningText = new Span();
   private final Span statusTitle = new Span();
   private final Badge status = new Badge();
@@ -98,7 +101,9 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     settings.setResponsiveSteps(
         new FormLayout.ResponsiveStep("0", 1), new FormLayout.ResponsiveStep("700px", 2));
     settings.addClassName("admin-queue-cleanup-fields");
-    VerticalLayout content = vertical(settings, warning(warningText), createStatus());
+    warningTitle.addClassName("cosmos-security-warning-label");
+    VerticalLayout content =
+        vertical(settings, warning(new Span(warningTitle, warningText)), createStatus());
     content.addClassName("admin-queue-cleanup-content");
 
     timeColumn =
@@ -178,6 +183,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   public void refreshTexts() {
     title.setText(texts.getAdminAttachmentCleanupTitle());
     description.setText(texts.getAdminAttachmentCleanupDescription());
+    warningTitle.setText(texts.getSupportSecurityNoticeLabel() + " ");
     warningText.setText(texts.getAdminAttachmentCleanupWarning());
     statusTitle.setText(texts.getAdminQueueCleanupStatusTitle());
     manualHint.setText(texts.getAdminAttachmentCleanupManualHint());
@@ -186,7 +192,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     refresh.setAriaLabel(texts.getAdminQueueHistoryRefreshTooltip());
     historyTitle.setText(texts.getAdminQueueHistoryTitle());
     historyEmpty.setText(texts.getAdminQueueHistoryEmpty());
-    timeColumn.setHeader(texts.getAdminQueueHistoryFinishedAt());
+    timeColumn.setHeader(texts.getAdminAttachmentCleanupRunTime());
     sourceColumn.setHeader(texts.getAdminQueueHistoryTrigger());
     outcomeColumn.setHeader(texts.getAdminQueueHistoryOutcome());
     scopeColumn.setHeader(texts.getAdminAttachmentCleanupScopeColumn());
@@ -200,19 +206,24 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     try {
       boolean running = cleanup.isRunning();
       AttachmentCleanupRun latest = cleanup.history(0, 1).stream().findFirst().orElse(null);
-      status.setVisible(running || latest != null);
       if (running) {
         setStatus(status, texts.getAdminQueueCleanupStatusRunning(), BadgeVariant.WARNING);
       } else if (latest != null) {
         setOutcome(status, latest);
+      } else {
+        status.removeThemeVariants(BadgeVariant.WARNING, BadgeVariant.SUCCESS, BadgeVariant.ERROR);
+        status.setText(texts.getAdminQueueCleanupNeverRun());
       }
-      lastRun.setText(
+      String timestamp =
           latest == null
-              ? texts.getAdminQueueCleanupNeverRun()
+              ? "—"
               : UserNotificationTexts.formatNotificationTimestamp(
-                      latest.getStartedAt(), CustomI18NProvider.getCurrentLocale())
-                  + " · "
-                  + resultLabel(latest));
+                  latest.getStartedAt(), CustomI18NProvider.getCurrentLocale());
+      CompactText.setText(
+          lastRun,
+          texts.getAdminAttachmentCleanupLastRun(timestamp)
+              + "\n"
+              + (latest == null ? "—" : resultLabel(latest)));
       run.setEnabled(!running);
       updatePolling(running);
       if (!running && history.isOpened()) {
@@ -396,10 +407,12 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     if (item.getTriggerType() == Trigger.AUTOMATIC) {
       badge.setText(texts.getAdminQueueHistoryAutomatic());
       badge.addClassName("admin-queue-cleanup-automatic-badge");
+    } else if (item.getTriggerType() == Trigger.REQUEST) {
+      badge.setText(texts.getDraftStorageRunOnRequest());
     } else {
       badge.setText(
           item.isForced()
-              ? texts.getAdminAttachmentCleanupForced()
+              ? texts.getAdminQueueHistoryManual() + " · " + texts.getAdminAttachmentCleanupForced()
               : texts.getAdminQueueHistoryManual());
       badge.addThemeVariants(BadgeVariant.WARNING);
     }
@@ -429,7 +442,10 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
 
   private String scopeLabel(AttachmentCleanupRun item) {
     if (item.getTargetAccountId() != null) {
-      return texts.getAdminAttachmentCleanupAccountScope(item.getTargetAccountId());
+      String account = texts.getAdminAttachmentCleanupAccountScope(item.getTargetAccountId());
+      return item.getTicketId() == null
+          ? account
+          : account + " · " + SupportTicketService.ticketNumber(item.getTicketId());
     }
     return item.getSelectedAccounts() == null
         ? texts.getAdminAttachmentCleanupAllUsers()

@@ -215,7 +215,8 @@ class TwoFactorFlowViewTest {
         0,
         subscribed,
         true,
-        null);
+        null,
+        false);
   }
 
   @ParameterizedTest
@@ -250,7 +251,8 @@ class TwoFactorFlowViewTest {
             baseTicket.unreadMessages(),
             baseTicket.subscribed(),
             baseTicket.subscriptionAllowed(),
-            baseTicket.requesterIdentity());
+            baseTicket.requesterIdentity(),
+            false);
     stubInbox(ticketService, List.of(ticket));
     when(ticketService.administratorId(mockHttpRequest)).thenReturn(9L);
     SupportTicketsComponent ticketsComponent =
@@ -374,7 +376,8 @@ class TwoFactorFlowViewTest {
             available.unreadMessages(),
             available.subscribed(),
             available.subscriptionAllowed(),
-            available.requesterIdentity());
+            available.requesterIdentity(),
+            false);
     List<Ticket> visibleTickets = new ArrayList<>(List.of(waiting));
     stubInbox(ticketService, visibleTickets);
     when(ticketService.administratorId(mockHttpRequest)).thenReturn(9L);
@@ -1012,7 +1015,8 @@ class TwoFactorFlowViewTest {
             0,
             false,
             false,
-            null);
+            null,
+            false);
     Ticket active =
         new Ticket(
             2L,
@@ -1029,7 +1033,8 @@ class TwoFactorFlowViewTest {
             0,
             false,
             false,
-            null);
+            null,
+            false);
     when(mockSupportTicketService.listTicketsForViewer(mockHttpRequest, false))
         .thenReturn(List.of(closed, active));
 
@@ -1234,7 +1239,8 @@ class TwoFactorFlowViewTest {
             0,
             false,
             false,
-            null);
+            null,
+            false);
     Ticket closed =
         new Ticket(
             1L,
@@ -1251,7 +1257,8 @@ class TwoFactorFlowViewTest {
             0,
             false,
             false,
-            null);
+            null,
+            false);
     when(mockSupportTicketService.listTicketsForViewer(mockHttpRequest, false))
         .thenReturn(List.of(active));
     RecoveryHelpView help =
@@ -1559,7 +1566,8 @@ class TwoFactorFlowViewTest {
         unread,
         false,
         false,
-        null);
+        null,
+        false);
   }
 
   @ParameterizedTest
@@ -1748,7 +1756,8 @@ class TwoFactorFlowViewTest {
             0,
             false,
             false,
-            new UserIdentity("Riley", "Antrag", "riley@example.test"));
+            new UserIdentity("Riley", "Antrag", "riley@example.test"),
+            false);
     stubInbox(mockSupportTicketService, List.of(assigned));
     when(mockSupportTicketService.loadTicketConversation(mockHttpRequest, assigned.id(), true))
         .thenReturn(

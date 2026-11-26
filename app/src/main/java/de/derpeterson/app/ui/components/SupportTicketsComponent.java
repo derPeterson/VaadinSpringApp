@@ -176,6 +176,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private final Button sendReplyButton = new Button();
   private final Button closeTicketButton = new Button();
   private final Button sendInstructionsButton = new Button();
+  private final Button releaseDraftStorageButton = new Button();
   private final HorizontalLayout instructionButtonTargetLayout = new HorizontalLayout();
   private final Tooltip instructionBlockedTooltip =
       Tooltip.forComponent(instructionButtonTargetLayout);
@@ -189,6 +190,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private int currentPage;
   private int pageSize = 10;
   private final PortalConfirmationDialog instructionDialog;
+  private final PortalConfirmationDialog releaseDraftStorageDialog;
   private RecoveryInstructionsComponent instructionPreview;
   private final AccountPanelComponent ticketWorkspacePanel =
       new AccountPanelComponent("support-panel", AppIcon.INFO_CIRCLE);
@@ -256,6 +258,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
     instructionDialog =
         new PortalConfirmationDialog(messageProperties, "support-instruction-preview");
+    releaseDraftStorageDialog =
+        new PortalConfirmationDialog(messageProperties, "support-draft-storage-release");
     instructionDialog.addClassName("support-instructions");
     setId(administration ? "admin-support" : "account-support");
     setWidthFull();
@@ -282,7 +286,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       buildUserWorkspace(sensitiveNotice);
     }
 
-    add(ticketWorkspacePanel, instructionDialog);
+    add(ticketWorkspacePanel, instructionDialog, releaseDraftStorageDialog);
     refreshTexts();
   }
 
@@ -481,6 +485,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     attachmentEditor =
         new MessageAttachmentEditor(
             messageAttachmentService, httpRequest, messageProperties, ticketMessageInput);
+    attachmentEditor.configureDraftStorageRelease(supportTicketService);
     attachmentEditor.addMutationListener(_ -> {
       ticketMessageInput.setInvalid(false);
       ticketMessageInput.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
@@ -618,6 +623,10 @@ public final class SupportTicketsComponent extends VerticalLayout {
     sendInstructionsButton.setId("support-instructions");
     sendInstructionsButton.setPrefixComponent(AppIcon.ENVELOPE.create());
     sendInstructionsButton.addClickListener(event -> previewInstructions());
+    releaseDraftStorageButton.setId("support-draft-storage-action");
+    releaseDraftStorageButton.setPrefixComponent(AppIcon.BRUSH_CLEANING.create());
+    releaseDraftStorageButton.addClassName(CosmosCssClasses.DELETE_BUTTON);
+    releaseDraftStorageButton.addClickListener(_ -> confirmDraftStorageRelease());
     reloadTicketsButton.setPrefixComponent(AppIcon.REFRESH.create());
     reloadTicketsButton.addClassName(CosmosCssClasses.ICON_BUTTON);
     reloadTicketsButton.setId("support-reload");
@@ -877,7 +886,11 @@ public final class SupportTicketsComponent extends VerticalLayout {
                     .find(candidate => candidate.target === this);
                 tooltip?.classList.add('support-instructions-tooltip');
                 """));
-    adminTicketTools.add(watchTicketSwitch, claimTicketButton, instructionButtonTargetLayout);
+    adminTicketTools.add(
+        watchTicketSwitch,
+        claimTicketButton,
+        instructionButtonTargetLayout,
+        releaseDraftStorageButton);
     adminPolicyLabelSpan.addClassName("support-admin-policy-label");
     Span ticketPolicySpan = new Span(adminPolicyLabelSpan, new Text(" "), adminRecoveryHintSpan);
     adminRecoveryInfoLayout.add(AppIcon.INFO_CIRCLE.create(), ticketPolicySpan);
@@ -1038,6 +1051,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
             ? messageProperties.getSupportClose()
             : messageProperties.getSupportCloseOwn());
     sendInstructionsButton.setText(messageProperties.getSupportInstructions());
+    releaseDraftStorageButton.setText(messageProperties.getDraftStorageReleaseAction());
+    releaseDraftStorageDialog.refreshTexts();
     reloadTicketsButton.setAriaLabel(messageProperties.getSessionRefresh());
     reloadTicketsButton.setTooltipText(messageProperties.getSessionRefresh());
     if (administration) {
@@ -1470,6 +1485,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     return switch (ticket.type()) {
       case RECOVERY -> messageProperties.getSupportRecoverySubject();
       case GENERAL -> ticket.subject();
+      case DRAFT_STORAGE_RELEASE -> messageProperties.getDraftStorageRequestSubject();
     };
   }
 
@@ -1567,12 +1583,19 @@ public final class SupportTicketsComponent extends VerticalLayout {
     sendReplyButton.setVisible(canReply);
     closeTicketButton.setVisible(
         administration ? canReply || requesterClosed && (unassigned || assignedToMe) : active);
+    boolean pendingRelease =
+        selectedTicket != null
+            && selectedTicket.type() == Type.DRAFT_STORAGE_RELEASE
+            && !selectedTicket.draftStorageReleased();
+    releaseDraftStorageButton.setVisible(administration && canReply && pendingRelease);
+    closeTicketButton.setEnabled(!administration || !active || !pendingRelease);
     updateSendInstructionsButton(canReply);
 
     if (administration) {
       adminTicketTools.setVisible(
           watchTicketSwitch.isVisible()
               || claimTicketButton.isVisible()
+              || releaseDraftStorageButton.isVisible()
               || sendInstructionsButton.isVisible());
       adminActionFooter.setVisible(closeTicketButton.isVisible() || sendReplyButton.isVisible());
     }
@@ -1604,6 +1627,37 @@ public final class SupportTicketsComponent extends VerticalLayout {
       instructionButtonTargetLayout.getElement().removeAttribute("tabindex");
       stopInstructionPolling();
     }
+  }
+
+  private void confirmDraftStorageRelease() {
+    Ticket ticket = selectedTicket;
+    if (ticket == null) {
+      return;
+    }
+    releaseDraftStorageDialog.open(
+        new PortalConfirmationDialog.Prompt(
+            messageProperties::getDraftStorageReleaseAction,
+            () -> SupportTicketService.ticketNumber(ticket.id()),
+            messageProperties::getDraftStorageReleaseQuestion,
+            messageProperties::getDraftStorageReleaseWarning,
+            () -> null,
+            () -> "",
+            messageProperties::getDraftStorageReleaseAction,
+            true,
+            AppIcon.BRUSH_CLEANING::create),
+        () -> {
+          try {
+            selectedTicket =
+                supportTicketService.releaseDraftStorage(
+                    httpRequest, ticket.id(), ticket.version());
+            succeeded(messageProperties::getDraftStorageReleaseSuccessful);
+            refreshTicketWorkspace();
+          } catch (OptimisticLockingFailureException conflict) {
+            handleActionFailure(conflict);
+          } catch (RuntimeException _) {
+            failed(messageProperties::getDraftStorageReleaseFailed);
+          }
+        });
   }
 
   private void startInstructionPolling() {

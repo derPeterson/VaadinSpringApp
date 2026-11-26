@@ -20,7 +20,8 @@ import lombok.NoArgsConstructor;
 public class AttachmentCleanupRun {
   public enum Trigger {
     AUTOMATIC,
-    MANUAL
+    MANUAL,
+    REQUEST
   }
 
   @Id
@@ -36,6 +37,7 @@ public class AttachmentCleanupRun {
 
   private Integer selectedAccounts;
   private Long targetAccountId;
+  private Long ticketId;
   private boolean forced;
   private boolean successful;
   private long removedCount;
@@ -46,6 +48,7 @@ public class AttachmentCleanupRun {
       Trigger triggerType,
       Integer selectedAccounts,
       Long targetAccountId,
+      Long ticketId,
       boolean forced,
       boolean successful,
       long removedCount,
@@ -54,6 +57,7 @@ public class AttachmentCleanupRun {
     this.triggerType = triggerType;
     this.selectedAccounts = selectedAccounts;
     this.targetAccountId = targetAccountId;
+    this.ticketId = ticketId;
     this.forced = forced;
     this.successful = successful;
     this.removedCount = removedCount;

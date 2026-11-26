@@ -1,6 +1,7 @@
 package de.derpeterson.app.ui.components;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -41,6 +42,8 @@ import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import de.derpeterson.app.service.MessageAttachmentService.Draft;
 import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
 import de.derpeterson.app.service.MessageAttachmentService.Problem;
+import de.derpeterson.app.service.SupportTicketService;
+import de.derpeterson.app.service.SupportTicketService.DraftStorageRequestAlreadyOpen;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
@@ -48,6 +51,8 @@ import java.io.InputStream;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
+import org.springframework.security.access.AccessDeniedException;
 
 /** Native Upload-Aktion und bearbeitbare Anhänge zu einem konkreten Nachrichtenentwurf. */
 @StyleSheet("custom-theme/cosmos-message-attachments.css")
@@ -74,6 +79,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final Details attachmentDetails = new Details();
   private final VirtualList<MessageAttachmentListItem> attachmentVirtualList = new VirtualList<>();
   private final PortalConfirmationDialog deleteImageDialog;
+  private final PortalConfirmationDialog storageRequestDialog;
+  private transient SupportTicketService supportTickets;
+  private transient Registration cleanupListener;
   private final Span feedback = new Span();
   private final AtomicInteger activeUploads = new AtomicInteger();
   private UploadManager upload;
@@ -91,6 +99,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     this.texts = texts;
     this.editor = editor;
     deleteImageDialog = new PortalConfirmationDialog(texts, "message-image-delete-dialog");
+    storageRequestDialog = new PortalConfirmationDialog(texts, "draft-storage-request");
     editor.getElement().setAttribute("data-image-attachments", "");
     setPadding(false);
     setWidthFull();
@@ -100,10 +109,17 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     configureAttachmentList();
     refreshTexts();
 
-    addAttachListener(_ -> {
+    addAttachListener(event -> {
       connectUploadManager();
       if (draft == null) {
         restore(null);
+      }
+      if (draft != null) {
+        UI ui = event.getUI();
+        HttpSession session = request.getSession(false);
+        cleanupListener =
+            messageAttachmentService.onCleanup(
+                draft.ownerId(), () -> ui.access(() -> refreshAfterCleanup(session)));
       }
       editor
           .getElement()
@@ -113,6 +129,31 @@ public final class MessageAttachmentEditor extends VerticalLayout {
               chooseFileButton.getElement(),
               uploadQueue.getElement());
     });
+    addDetachListener(_ -> {
+      if (cleanupListener != null) {
+        cleanupListener.remove();
+        cleanupListener = null;
+      }
+      storageRequestDialog.close();
+    });
+    add(storageRequestDialog);
+  }
+
+  public void configureDraftStorageRelease(SupportTicketService supportTickets) {
+    this.supportTickets = supportTickets;
+  }
+
+  private void refreshAfterCleanup(HttpSession session) {
+    if (draft != null && isAttached()) {
+      try {
+        List<Attachment> refreshed = messageAttachmentService.draftAttachments(session, draft);
+        if (!attachments.equals(refreshed)) {
+          reload(session);
+        }
+      } catch (MessageAttachmentService.Rejected | AccessDeniedException _) {
+        // Die Sitzung kann zwischen Bereinigung und Aktualisierung abgelaufen sein.
+      }
+    }
   }
 
   private void configureUpload() {
@@ -226,6 +267,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   public void refreshTexts() {
+    storageRequestDialog.refreshTexts();
     String chooseFileLabel = texts.getMessageFileChoose();
     chooseFileLabelSpan.setText(chooseFileLabel);
     chooseFileButton.setAriaLabel(chooseFileLabel);
@@ -410,18 +452,52 @@ public final class MessageAttachmentEditor extends VerticalLayout {
           notificationHelper.showTextNotification(
               () -> texts.getMessageImageTooMany(messageAttachmentService.maximumAttachmentCount()),
               NotificationType.ERROR);
-      case QUOTA ->
-          notificationHelper.showTextNotification(
-              null, texts::getMessageFileDraftQuota, 0, NotificationType.ERROR);
+      case QUOTA -> showDraftStorageLimit(texts::getMessageFileDraftQuota);
       case OPEN_DRAFT_LIMIT ->
-          notificationHelper.showTextNotification(
-              null,
-              () ->
-                  texts.getMessageFileOpenDraftLimit(
-                      messageAttachmentService.maximumOpenDraftCount()),
-              0,
-              NotificationType.ERROR);
+          showDraftStorageLimit(() ->
+              texts.getMessageFileOpenDraftLimit(messageAttachmentService.maximumOpenDraftCount()));
       default -> throw new IllegalArgumentException("Not an attachment limit: " + problem);
+    }
+  }
+
+  private void showDraftStorageLimit(Supplier<String> message) {
+    NotificationHelper notifications = NotificationHelper.getInstance();
+    if (supportTickets == null) {
+      notifications.showTextNotification(null, message, 0, NotificationType.ERROR);
+    } else {
+      notifications.showErrorWithAction(
+          message, texts::getDraftStorageRequestAction, this::confirmDraftStorageRequest);
+    }
+  }
+
+  private void confirmDraftStorageRequest() {
+    storageRequestDialog.open(
+        new PortalConfirmationDialog.Prompt(
+            texts::getDraftStorageRequestAction,
+            texts::getDraftStorageRequestSubject,
+            texts::getDraftStorageRequestQuestion,
+            texts::getDraftStorageRequestWarning,
+            () -> null,
+            texts::getDraftStorageRequestHint,
+            texts::getDraftStorageRequestAction,
+            false,
+            AppIcon.CHECK::create),
+        this::requestDraftStorageRelease);
+  }
+
+  private void requestDraftStorageRelease() {
+    NotificationHelper notifications = NotificationHelper.getInstance();
+    try {
+      SupportTicketService.Ticket ticket = supportTickets.requestDraftStorageRelease(request);
+      notifications.showTextNotification(
+          () -> texts.getDraftStorageRequestCreated(SupportTicketService.ticketNumber(ticket.id())),
+          NotificationType.SUCCESS);
+    } catch (DraftStorageRequestAlreadyOpen _) {
+      notifications.showTextNotification(
+          texts::getDraftStorageRequestAlreadyOpen, NotificationType.WARNING);
+    } catch (RuntimeException _) {
+      notifications.showTextNotification(
+          texts::getDraftStorageRequestFailed, NotificationType.ERROR);
     }
   }
 

@@ -23,6 +23,7 @@ public final class UserNotificationTexts {
       case EMAIL_CHANGED -> messageProperties.getNotificationsEmailChangedTitle();
       case ROLES_CHANGED -> messageProperties.getNotificationsRolesChangedTitle();
       case RECOVERY_REQUEST -> messageProperties.getSupportRecoverySubject();
+      case DRAFT_STORAGE_RELEASED -> messageProperties.getDraftStorageReleasedTitle();
       case SUPPORT_REPLY ->
           messageProperties.getSupportReplyNotificationTitle(
               notificationItem.supportTicketNumber());
@@ -41,6 +42,7 @@ public final class UserNotificationTexts {
       case EMAIL_CHANGED -> messageProperties.getNotificationsEmailChangedBody();
       case ROLES_CHANGED -> messageProperties.getNotificationsRolesChangedBody();
       case RECOVERY_REQUEST -> messageProperties.getSupportRecoveryNotification();
+      case DRAFT_STORAGE_RELEASED -> messageProperties.getDraftStorageReleasedBody();
       case SUPPORT_REPLY -> messageProperties.getSupportReplyNotificationBody();
       case SUPPORT_REQUESTER_CLOSED ->
           messageProperties.getSupportRequesterClosedNotificationBody();

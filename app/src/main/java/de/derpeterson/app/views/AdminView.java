@@ -252,7 +252,8 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
   @Autowired
   public void configureAdminNotifications(
       UserNotificationService userNotificationService,
-      MessageAttachmentService messageAttachmentService) {
+      MessageAttachmentService messageAttachmentService,
+      SupportTicketService supportTicketService) {
     this.userNotificationService = userNotificationService;
 
     notificationsNavItem = createNavigationItem(AppIcon.BELL, AdminSection.NOTIFICATIONS, null);
@@ -263,6 +264,7 @@ public class AdminView extends IsAuthenticatedBaseView implements BeforeLeaveObs
     notificationsSection =
         new AdminUserNotificationsSection(
             messageProperties, userNotificationService, request, messageAttachmentService);
+    notificationsSection.configureDraftStorageRelease(supportTicketService);
   }
 
   @Autowired

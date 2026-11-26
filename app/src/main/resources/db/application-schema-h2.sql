@@ -256,7 +256,7 @@ CREATE TABLE IF NOT EXISTS user_notifications (
     title varchar(120),
     body varchar(4000),
     body_html clob,
-    type enum ('ADMIN_ANNOUNCEMENT','EMAIL_CHANGED','PASSWORD_CHANGED','PASSWORD_RESET','ROLES_CHANGED','RECOVERY_REQUEST','SUPPORT_REPLY','SUPPORT_REQUESTER_CLOSED') not null,
+    type enum ('ADMIN_ANNOUNCEMENT','EMAIL_CHANGED','PASSWORD_CHANGED','PASSWORD_RESET','ROLES_CHANGED','RECOVERY_REQUEST','SUPPORT_REPLY','SUPPORT_REQUESTER_CLOSED','DRAFT_STORAGE_RELEASED') not null,
     support_ticket_number varchar(24),
     support_reply_id bigint,
     support_ticket_version bigint,
@@ -315,13 +315,14 @@ create table if not exists support_tickets (
  version bigint not null,
  owner_id bigint not null references users(id) on delete cascade,
  assignee_id bigint references users(id) on delete set null,
- type enum ('RECOVERY','GENERAL') not null,
+ type enum ('RECOVERY','GENERAL','DRAFT_STORAGE_RELEASE') not null,
  status enum ('OPEN','IN_PROGRESS','CLOSED','CLOSED_BY_REQUESTER') not null,
  subject varchar(120) not null,
  created_at timestamp(6) with time zone not null,
  updated_at timestamp(6) with time zone not null,
  public_updated_at timestamp(6) with time zone not null,
  instruction_sent_at timestamp(6) with time zone,
+ draft_storage_released_at timestamp(6) with time zone,
  instruction_email_queue_id bigint
 );
 create index if not exists idx_support_owner on support_tickets(owner_id, public_updated_at);
@@ -381,6 +382,7 @@ create table if not exists attachment_cleanup_runs (
  trigger_type varchar(16) not null,
  selected_accounts integer,
  target_account_id bigint,
+ ticket_id bigint,
  forced boolean not null,
  successful boolean not null,
  removed_count bigint not null,
