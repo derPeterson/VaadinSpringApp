@@ -730,6 +730,32 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
+  void startupCleanupOnlyRemovesUnpublishedAttachments() throws IOException {
+    MockHttpServletRequest request = imageRequest();
+    Draft publishedDraft = messageAttachmentService.startDraft(request);
+    Attachment publishedImage =
+        messageAttachmentService.upload(request, publishedDraft, pngUpload(), "published.png");
+    Sent sent =
+        userNotificationService.sendFormatted(
+            adminSession,
+            UUID.randomUUID(),
+            "Image",
+            "<img src=\"" + MessageAttachmentLink.url(publishedImage.id()) + "\">",
+            userNotificationService.preview(
+                adminSession, new Selection(false, Set.of(ordinary.getId()))),
+            new DraftAttachments(publishedDraft, List.of(publishedImage)));
+    Draft oldDraft = messageAttachmentService.startDraft(request);
+    Attachment unpublishedImage =
+        messageAttachmentService.upload(request, oldDraft, pngUpload(), "unpublished.png");
+
+    new MessageAttachmentStartupCleanup(messageAttachmentService).afterSingletonsInstantiated();
+
+    assertFalse(messageAttachmentRepository.existsById(unpublishedImage.id()));
+    assertEquals(
+        List.of(publishedImage), messageAttachmentService.notificationAttachments(sent.id()));
+  }
+
+  @Test
   void sharesCountAndRightsBetweenImagesAndFilesWhileOnlyImagesCanBeEmbedded() throws IOException {
     when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("2");
     MockHttpServletRequest request = imageRequest();

@@ -40,7 +40,7 @@ nach Variante B ist abgenommen.
    fallen nach dem erfolgreichen Speichern aus dem Entwurfsbudget.
    Die gezielten JUnit-Prüfungen für Uploads, Konfiguration und Persistenz
    sind erfolgreich. Die Sichtung im Browser steht aus.
-2. **Entwurfsanhänge beim Anwendungsneustart aufräumen (bestätigt).** Ein Neustart
+2. **Entwurfsanhänge beim Anwendungsneustart aufräumen (umgesetzt).** Ein Neustart
    meint das Stoppen und erneute Starten der Spring-Anwendung. Die Oberfläche
    baut ihre Entwürfe dabei neu auf. Unveröffentlichte Anhänge aus dem vorherigen
    Lauf beim Start entfernen, bevor neue Uploads ihr Budget prüfen. Veröffentlichte
@@ -48,8 +48,9 @@ nach Variante B ist abgenommen.
    dessen Speicher sofort frei werden. Neuladen und parallele Tabs separat
    prüfen, damit weiter erreichbare Entwürfe ihre Anhänge behalten. Heute läuft
    jeder Anhang 24 Stunden nach dem Upload ab. Der stündliche Hintergrundjob
-   entfernt abgelaufene Einträge.
-3. **Rückmeldungen für drei Upload-Fehlerfälle (bestätigt).**
+   entfernt abgelaufene Einträge. Die Persistenzprüfung bestätigt, dass der Start
+   unveröffentlichte Anhänge entfernt und veröffentlichte Anhänge erhält.
+3. **Rückmeldungen für drei Upload-Fehlerfälle (umgesetzt).**
    - **Anhangszahl im Entwurf erreicht.** Ist die Liste voll, bleibt der
      Upload deaktiviert. Bei einer Mehrfachauswahl mit zu vielen Dateien oder
      einer serverseitig abgelehnten Anfrage eine rote Notification über
@@ -66,7 +67,9 @@ nach Variante B ist abgenommen.
      Entwurfsplätze abgelehnt. Die Meldung erklärt, wie der Benutzer Speicher
      oder einen Platz freigeben kann.
    Mehrfachauswahl am Mengenlimit, erneuten Upload nach einer unterbrochenen
-   Verbindung und den ersten Anhang im vierten Entwurf getrennt prüfen.
+   Verbindung und den ersten Anhang im vierten Entwurf getrennt im Browser prüfen.
+   Die 242 gezielten JUnit-Tests für Persistenz, Uploads und betroffene Ansichten
+   sowie der Produktionsbuild sind erfolgreich.
 4. **Editor und Anhänge im Browser erkunden.** Benachrichtigungen,
    Anfrageerstellung und Ticketantworten auf Desktop und Smartphone bedienen.
    Mehrfachauswahl, Warteschlange, Abbruch, Wiederholung, Moduswechsel und

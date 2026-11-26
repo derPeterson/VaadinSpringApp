@@ -4431,8 +4431,8 @@ public class MessageTexts {
     return getTranslation("messageImage.uploadFailed");
   }
 
-  public String getMessageImageTooMany() {
-    return getTranslation("messageImage.tooMany");
+  public String getMessageImageTooMany(int maximumAttachments) {
+    return getFormattedTranslation("messageImage.tooMany", maximumAttachments);
   }
 
   public String getMessageImageBusy() {

@@ -196,6 +196,15 @@ async function connect(field, dropZone, chooseButton, queue) {
       if (!signal.aborted) upload.removeFile(file);
     });
   }, { signal });
+  upload.addEventListener('upload-error', event => {
+    const { file, xhr } = event.detail;
+    if (xhr.getResponseHeader('X-Cosmos-Upload-Limit') === 'true') {
+      // Für fachliche Limits zeigt der Server eine Meldung mit der passenden Abhilfe.
+      queueMicrotask(() => {
+        if (!signal.aborted) upload.removeFile(file);
+      });
+    }
+  }, { signal });
   upload.addEventListener('upload-request', event => {
     event.detail.xhr.setRequestHeader('X-Message-Image-Draft', dropZone.dataset.uploadDraft);
     const placement = inlineUploads.get(event.detail.file);

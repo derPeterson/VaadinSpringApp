@@ -93,4 +93,8 @@ public interface MessageAttachmentRepository extends JpaRepository<MessageAttach
   @Modifying
   @Query("delete from MessageAttachmentEntity i where i.draftExpiresAt <= :now")
   int removeExpiredDraftAttachments(Instant now);
+
+  @Modifying
+  @Query("delete from MessageAttachmentEntity i where i.draftId is not null")
+  void removeUnpublishedAttachments();
 }

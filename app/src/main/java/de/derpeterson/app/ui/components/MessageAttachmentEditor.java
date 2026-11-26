@@ -31,6 +31,8 @@ import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.helper.text.RichTextContent;
+import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.service.AvatarImageProcessor;
@@ -51,6 +53,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @StyleSheet("custom-theme/cosmos-message-attachments.css")
 public final class MessageAttachmentEditor extends VerticalLayout {
   private static final String DRAFT_HEADER = "X-Message-Image-Draft";
+  private static final String LIMIT_REJECTION_HEADER = "X-Cosmos-Upload-Limit";
   private static final String INLINE_HEADER = "X-Message-Image-Inline";
   private static final String CLIPBOARD_POSITION_HEADER = "X-Message-Image-Clipboard-Position";
 
@@ -155,15 +158,19 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     chooseFileButton.setUploadManager(upload);
     dropZone.setUploadManager(upload);
     uploadFiles.setUploadManager(upload);
-    upload.addFileRejectedListener(event ->
-        showFeedback(
-            switch (event.getReason()) {
-              case TOO_MANY_FILES -> texts.getMessageImageTooMany();
-              case FILE_TOO_LARGE ->
-                  texts.getMessageFileUploadSizeError(
-                      messageAttachmentService.uploadLimit() / UploadLimits.BYTES_PER_MB);
-              default -> texts.getMessageImageUploadFailed();
-            }));
+    upload.addFileRejectedListener(event -> {
+      if (event.getReason() == UploadManager.FileRejectionReason.TOO_MANY_FILES) {
+        showUploadLimit(Problem.FULL);
+        return;
+      }
+      showFeedback(
+          switch (event.getReason()) {
+            case FILE_TOO_LARGE ->
+                texts.getMessageFileUploadSizeError(
+                    messageAttachmentService.uploadLimit() / UploadLimits.BYTES_PER_MB);
+            default -> texts.getMessageImageUploadFailed();
+          });
+    });
     upload.addAllFinishedListener(_ -> {
       uploadBatchActive = false;
       updateUploadLimit();
@@ -255,7 +262,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 new UploadFileListI18N.Error()
                     .setIncorrectFileType(texts.getMessageImageUploadFailed())
                     .setFileIsTooBig(texts.getMessageImageUploadFailed())
-                    .setTooManyFiles(texts.getMessageImageTooMany())));
+                    .setTooManyFiles(
+                        texts.getMessageImageTooMany(
+                            messageAttachmentService.maximumAttachmentCount()))));
     renderRows();
   }
 
@@ -369,18 +378,22 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
+    boolean limitReached =
+        problem == Problem.FULL || problem == Problem.QUOTA || problem == Problem.OPEN_DRAFT_LIMIT;
+    if (limitReached) {
+      event.getResponse().setHeader(LIMIT_REJECTION_HEADER, "true");
+    }
     event.reject();
     event
         .getUI()
         .access(() -> {
           if (uploadDraft.equals(draft)) {
+            if (limitReached) {
+              showUploadLimit(problem);
+              return;
+            }
             showFeedback(
                 switch (problem) {
-                  case FULL -> texts.getMessageImageTooMany();
-                  case QUOTA -> texts.getMessageFileDraftQuota();
-                  case OPEN_DRAFT_LIMIT ->
-                      texts.getMessageFileOpenDraftLimit(
-                          messageAttachmentService.maximumOpenDraftCount());
                   case FILE_TOO_LARGE ->
                       texts.getMessageFileUploadSizeError(
                           messageAttachmentService.fileUploadLimit() / UploadLimits.BYTES_PER_MB);
@@ -388,6 +401,28 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 });
           }
         });
+  }
+
+  private void showUploadLimit(Problem problem) {
+    NotificationHelper notificationHelper = NotificationHelper.getInstance();
+    switch (problem) {
+      case FULL ->
+          notificationHelper.showTextNotification(
+              () -> texts.getMessageImageTooMany(messageAttachmentService.maximumAttachmentCount()),
+              NotificationType.ERROR);
+      case QUOTA ->
+          notificationHelper.showTextNotification(
+              null, texts::getMessageFileDraftQuota, 0, NotificationType.ERROR);
+      case OPEN_DRAFT_LIMIT ->
+          notificationHelper.showTextNotification(
+              null,
+              () ->
+                  texts.getMessageFileOpenDraftLimit(
+                      messageAttachmentService.maximumOpenDraftCount()),
+              0,
+              NotificationType.ERROR);
+      default -> throw new IllegalArgumentException("Not an attachment limit: " + problem);
+    }
   }
 
   private void reload(HttpSession session) {

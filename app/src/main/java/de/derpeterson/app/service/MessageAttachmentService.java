@@ -379,6 +379,12 @@ public class MessageAttachmentService {
     messageAttachmentRepository.removeExpiredDraftAttachments(Instant.now());
   }
 
+  /** Beim Start dieser Instanz existiert die Oberfläche der früheren Entwürfe nicht mehr. */
+  @Transactional
+  public void removePreviousRunDrafts() {
+    messageAttachmentRepository.removeUnpublishedAttachments();
+  }
+
   private static Attachment attachment(MessageAttachmentEntity item) {
     return new Attachment(
         item.getId(),
