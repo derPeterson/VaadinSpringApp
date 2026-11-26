@@ -31,7 +31,8 @@ Bereinigungsassistenten und der Antragsmaske steht aus.
    entfällt. Am oberen Rand beider Einstellungen ergibt die Formel 2 GB pro
    Entwurf. Konfiguration, Feldhilfe und Zähler anpassen.
    **Kontolimit.** Unter „Uploads“ ist die maximale Anzahl offener Entwürfe
-   mit Anhängen pro Benutzer einstellbar. Standardwert ist drei.
+   mit Anhängen pro Benutzer von 1 bis 10 einstellbar. Ohne Startvorgabe gilt
+   der Standardwert drei.
    Ein Entwurf zählt ab dem ersten gültigen Anhang. Leere Editoren und reine
    Textentwürfe belegen keinen Platz in diesem Limit. Das Kontobudget ergibt
    sich aus dem Budget pro Entwurf mal der zulässigen Zahl der Entwürfe. Bei
@@ -55,13 +56,19 @@ Bereinigungsassistenten und der Antragsmaske steht aus.
    unveröffentlichte Anhänge entfernt und veröffentlichte Anhänge erhält.
    Ein isolierter Browser-Nachtest bestätigte nach dem Neustart einen neuen
    Upload und den bytegleichen Download des zuvor gesendeten Anhangs.
-3. **Rückmeldungen für drei Upload-Fehlerfälle (umgesetzt).**
+3. **Rückmeldungen bei Upload-Fehlern (umgesetzt).**
    - **Anhangszahl im Entwurf erreicht.** Ist die Liste voll, bleibt der
      Upload deaktiviert. Bei einer Mehrfachauswahl mit zu vielen Dateien oder
      einer serverseitig abgelehnten Anfrage eine rote Notification über
      `NotificationHelper` mit der tatsächlich eingestellten Anzahl anzeigen,
      etwa „Dieser Entwurf erlaubt höchstens 3 Anhänge.“ Die serverseitige
-     Prüfung bleibt maßgeblich.
+     Prüfung bleibt maßgeblich. Auch eingefügte Bilder aus der Zwischenablage
+     und direkt in den formatierten Editor gezogene Bilder zeigen am Limit
+     diese Meldung.
+   - **Dateigröße überschritten.** Eine rote Notification mit dem Titel
+     „Fehlgeschlagen“ nennt das konfigurierte Größenlimit für Bildanhänge oder
+     Dateianhänge, sowohl bei der Vorauswahl als auch bei einer Ablehnung durch
+     den Server.
    - **Übertragung fehlgeschlagen.** Bei Verbindungsabbruch, Zeitüberschreitung
      oder vorübergehender Serverstörung die rote Meldung „Versuchen Sie es
      erneut“ und den Wiederholen-Button an der betroffenen Dateizeile erhalten.
@@ -197,8 +204,10 @@ Bereinigungsassistenten und der Antragsmaske steht aus.
    [Skill Browser-Erkundungen](../../.agents/skills/browser-erkundungen/SKILL.md)
    nach Umsetzung der Funktionspakete und den gezielten Nachtests anwenden.
    In der isolierten Anwendung Testkonten für Antragsteller, Admin und
-   Superadmin verwenden. Die folgenden Abläufe als Ausgangspunkte nehmen und
-   Varianten aus den Beobachtungen ableiten.
+   Superadmin verwenden. Die folgenden Bereiche liefern den fachlichen Rahmen
+   für den Lauf. `browser-erkundungen` erzeugt Bedienfolgen aus den tatsächlich
+   erreichbaren Zuständen und Aktionen. Konkrete Nachtests stehen im
+   [Testbedarf](../testbedarf.md).
    - **Editor mit Upload.** In Mitteilungen, Anfrageerstellung und
      Ticketantworten Bilder und weitere Dateien per Auswahl, Ablage und für
      Bilder per Zwischenablage einfügen. Warteschlange, Abbruch, Wiederholen,
@@ -298,8 +307,9 @@ Sichtung offen.**
   Drag-and-drop und Dateiauswahl erlauben weitere Dateien während eines
   laufenden Uploads, solange Platz im Anhangslimit ist. Die Warteschlange
   arbeitet die Dateien nacheinander ab. „Laufende Uploads“ zeigt die aktuelle
-  Anzahl und ist zunächst geöffnet. Die Zeilen zeigen Dateityp, Größe und
-  rechts den Fortschritt oder „Wartet“. Bei wartenden Dateien läuft der Balken
+  Anzahl und ist zunächst geöffnet. Bei null Uploads bleibt der Bereich mit
+  dem Hinweis „Keine laufenden Uploads.“ sichtbar. Die Zeilen zeigen Dateityp,
+  Größe und rechts den Fortschritt oder „Wartet“. Bei wartenden Dateien läuft der Balken
   ohne feste Prozentzahl. Für die Gestaltung zeigen, welche
   Datei gerade hochlädt, welche wartet und wo weitere Dateien abgelegt
   werden können. Den Fortschrittsbalken passend zur Ablage gestalten.
@@ -476,9 +486,10 @@ Sichtung steht aus.
 - **Gleichnamige Uploads.** Jeder Upload bleibt ein eigener Anhang mit
   eigenem Zeitpunkt und eigener Kennung. Ältere Dateien bleiben abrufbar,
   und vorhandene Verweise öffnen weiterhin den ausgewählten Anhang.
-  Ein nummerierter Namenszusatz bei gleichnamigen Einträgen soll die
-  Unterscheidung neben dem Upload-Zeitpunkt erleichtern, etwa `bericht.pdf`
-  und `bericht (2).pdf`. Der Originaldateiname bleibt gespeichert.
+  Der Namenszusatz für weitere gleichnamige Einträge beginnt bei `(1)`, etwa
+  `bericht.pdf`, `bericht (1).pdf` und `bericht (2).pdf`. JUnit prüft die
+  Nummerierung und übersprungene Namen bei Kollisionen. Der Originaldateiname
+  bleibt gespeichert.
   Erneutes Hochladen genügt für diesen Ablauf.
 - **Späterer Ausbau.** Beschreibung und Download auch für PDF, ZIP und
   weitere Dateitypen vorsehen. Gleichnamige Uploads werden dort ebenfalls
@@ -492,8 +503,10 @@ gemeinsam für Bilder und andere Anhänge. Der Bereich reicht von 1 bis 20,
 mit 3 Anhängen als Standard. Pro Konto zählen standardmäßig höchstens drei
 Entwürfe ab dem ersten Anhang.
 
-Die Feldhilfen erklären Standardwerte, Wertebereiche und die Berechnung der
-Budgets je Entwurf und Konto. Gemeinsame Sichtung offen.
+Die Feldhilfen zeigen den wirksamen Standard beim Leeren und erklären die
+Wertebereiche einheitlich. Die Budgetregeln stehen bei der Anhangsanzahl und der
+Zahl offener Entwürfe. JUnit deckt Startvorgaben, gespeicherte Werte und die
+Entwurfsgrenze ab. Gemeinsame Sichtung offen.
 
 Die Aufklappzeile zeigt auch im geschlossenen Zustand die aktuelle Anzahl
 und das konfigurierte Limit, etwa „Anhänge · 2 von 3“.

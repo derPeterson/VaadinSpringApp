@@ -939,31 +939,37 @@ class AdminConfigurationGroupTest {
 
   @ParameterizedTest
   @CsvSource({
-    "de, MESSAGE_IMAGE_UPLOAD_MIB, 8, Bei leerem Feld gilt der Standardwert von 8 MB.",
-    "en, MESSAGE_IMAGE_UPLOAD_MIB, 8, An empty field uses the default of 8 MB.",
-    "de, MESSAGE_FILE_UPLOAD_MB, 15, Bei leerem Feld gilt der Standardwert von 15 MB.",
-    "en, MESSAGE_FILE_UPLOAD_MB, 15, An empty field uses the default of 15 MB.",
-    "de, AVATAR_IMAGE_UPLOAD_MIB, 6, Bei leerem Feld gilt der Standardwert von 6 MB.",
-    "en, AVATAR_IMAGE_UPLOAD_MIB, 6, An empty field uses the default of 6 MB.",
-    "de, MESSAGE_IMAGE_MAX_COUNT, 4, Bei leerem Feld gilt der Standardwert von 4.",
-    "en, MESSAGE_IMAGE_MAX_COUNT, 4, An empty field uses the default of 4.",
-    "de, MESSAGE_ATTACHMENT_OPEN_DRAFTS, 3, Bei leerem Feld gilt der Standardwert von 3.",
-    "en, MESSAGE_ATTACHMENT_OPEN_DRAFTS, 3, An empty field uses the default of 3."
+    "de, MESSAGE_IMAGE_UPLOAD_MIB, 8, 8 MB",
+    "en, MESSAGE_IMAGE_UPLOAD_MIB, 8, 8 MB",
+    "de, MESSAGE_FILE_UPLOAD_MB, 15, 15 MB",
+    "en, MESSAGE_FILE_UPLOAD_MB, 15, 15 MB",
+    "de, AVATAR_IMAGE_UPLOAD_MIB, 6, 6 MB",
+    "en, AVATAR_IMAGE_UPLOAD_MIB, 6, 6 MB",
+    "de, MESSAGE_IMAGE_MAX_COUNT, 4, 4",
+    "en, MESSAGE_IMAGE_MAX_COUNT, 4, 4",
+    "de, MESSAGE_ATTACHMENT_OPEN_DRAFTS, 7, 7",
+    "en, MESSAGE_ATTACHMENT_OPEN_DRAFTS, 7, 7"
   })
   void uploadFieldHelpExplainsTheConfiguredDefault(
-      String language, ConfigEntry configEntry, String configuredDefault, String expectedRule) {
+      String language, ConfigEntry configEntry, String configuredDefault, String displayedDefault) {
     when(configService.getDefaultValue(configEntry)).thenReturn(configuredDefault);
     localeReference.set(Locale.forLanguageTag(language));
     configurationSection.showGroup(AdminConfigGroup.IMAGE_UPLOADS);
 
     fieldHelpButton(configEntry).click();
 
+    MessageProperties messages = new MessageProperties(i18nProvider);
     String helpText = fieldHelpPanel().getElement().getTextRecursively();
-    assertTrue(helpText.contains(expectedRule), helpText);
+    assertTrue(helpText.contains(messages.getAdminConfigDefault() + displayedDefault), helpText);
+    assertTrue(helpText.contains(messages.getAdminConfigRuleEmptyUsesDefault()), helpText);
+
+    ((IntegerField) getConfigInputsByEntry().get(configEntry)).clear();
+    ReflectionTestUtils.invokeMethod(configurationSection, "saveConfigValues");
+    verify(configService).set(configEntry, configuredDefault);
   }
 
   @Test
-  void uploadSizeAndAttachmentCountHaveIndependentLimits() {
+  void uploadSizesAttachmentCountAndOpenDraftCountHaveIndependentLimits() {
     configurationSection.showGroup(AdminConfigGroup.IMAGE_UPLOADS);
     Map<?, ?> configInputs = getConfigInputsByEntry();
     IntegerField messageImageSize =
@@ -974,6 +980,8 @@ class AdminConfigurationGroupTest {
         (IntegerField) configInputs.get(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB);
     IntegerField attachmentCount =
         (IntegerField) configInputs.get(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT);
+    IntegerField openDraftCount =
+        (IntegerField) configInputs.get(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS);
 
     assertEquals(1, messageImageSize.getMin());
     assertEquals(100, messageImageSize.getMax());
@@ -983,17 +991,21 @@ class AdminConfigurationGroupTest {
     assertEquals(100, avatarImageSize.getMax());
     assertEquals(1, attachmentCount.getMin());
     assertEquals(20, attachmentCount.getMax());
+    assertEquals(1, openDraftCount.getMin());
+    assertEquals(10, openDraftCount.getMax());
 
     messageImageSize.setValue(100);
     messageFileSize.setValue(100);
     avatarImageSize.setValue(100);
     attachmentCount.setValue(20);
+    openDraftCount.setValue(10);
     ReflectionTestUtils.invokeMethod(configurationSection, "saveConfigValues");
 
     verify(configService).set(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB, "100");
     verify(configService).set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "100");
     verify(configService).set(ConfigEntry.AVATAR_IMAGE_UPLOAD_MIB, "100");
     verify(configService).set(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT, "20");
+    verify(configService).set(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS, "10");
   }
 
   private ConfigInfoButton fieldHelpButton(ConfigEntry entry) {
@@ -1044,6 +1056,7 @@ class AdminConfigurationGroupTest {
     "de,SELF_DEACTIVATION_RETENTION_DAYS,0", "en,SELF_DEACTIVATION_RETENTION_DAYS,0",
     "de,USER_NOTIFICATIONS_INBOX_RETENTION_DAYS,0", "en,USER_NOTIFICATIONS_INBOX_RETENTION_DAYS,0",
     "de,EMAIL_QUEUE_CAPACITY,0", "en,EMAIL_QUEUE_CAPACITY,0",
+    "de,MESSAGE_ATTACHMENT_OPEN_DRAFTS,11", "en,MESSAGE_ATTACHMENT_OPEN_DRAFTS,11",
     "de,EMAIL_QUEUE_CLEANUP_MINIMUM_AGE,PT0S", "en,EMAIL_QUEUE_CLEANUP_MINIMUM_AGE,PT0S"
   })
   void savingInvalidConfigurationReportsTheConcreteRuleWithoutInlineText(

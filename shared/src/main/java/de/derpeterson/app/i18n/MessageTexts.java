@@ -1856,14 +1856,8 @@ public class MessageTexts {
     return getTranslation("adminView.config.imageUploads.openDrafts.help");
   }
 
-  public String getAdminConfigImageSizeRule(int maximumMegabytes) {
-    return getFormattedTranslation(
-        "adminView.config.imageUploads.image_size_rule", Integer.toString(maximumMegabytes));
-  }
-
-  public String getAdminConfigFileSizeRule(int maximumMegabytes) {
-    return getFormattedTranslation(
-        "adminView.config.imageUploads.file_size_rule", maximumMegabytes);
+  public String getAdminConfigUploadSizeRule(int maximumMegabytes) {
+    return getFormattedTranslation("adminView.config.imageUploads.size_rule", maximumMegabytes);
   }
 
   public String getAdminConfigAttachmentDraftBudget() {
@@ -2174,11 +2168,6 @@ public class MessageTexts {
 
   public String getAdminConfigRuleEmptyUsesDefault() {
     return getTranslation("adminView.config.rule.empty_uses_default");
-  }
-
-  public String getAdminConfigRuleEmptyUsesConfiguredDefault(String defaultDisplayValue) {
-    return getFormattedTranslation(
-        "adminView.config.rule.empty_uses_configured_default", defaultDisplayValue);
   }
 
   public String getAdminConfigRuleBoolean() {
@@ -4365,6 +4354,10 @@ public class MessageTexts {
     return getFormattedTranslation("messageFile.upload.size_error", maximumMegabytes);
   }
 
+  public String getMessageImageUploadSizeError(int maximumMegabytes) {
+    return getFormattedTranslation("messageImage.upload.size_error", maximumMegabytes);
+  }
+
   public String getMessageFileUploadHintWithImageLimit(
       int imageLimitMegabytes, int fileLimitMegabytes) {
     return getFormattedTranslation(
@@ -4381,6 +4374,10 @@ public class MessageTexts {
 
   public String getMessageFileUploadQueueTitle() {
     return getTranslation("messageFile.upload.queueTitle");
+  }
+
+  public String getMessageFileUploadQueueEmpty() {
+    return getTranslation("messageFile.upload.queueEmpty");
   }
 
   public String getMessageFileUploadQueueStatus() {

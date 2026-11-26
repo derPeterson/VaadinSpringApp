@@ -7,6 +7,7 @@ public final class UploadLimits {
   public static final int BYTES_PER_MB = 1_000_000;
   public static final int MAX_MB = 100;
   public static final int MAX_ATTACHMENTS_PER_DRAFT = 20;
+  public static final int MAX_OPEN_DRAFTS_PER_ACCOUNT = 10;
 
   private UploadLimits() {}
 
@@ -42,7 +43,8 @@ public final class UploadLimits {
 
   public static boolean validOpenDraftCount(String value) {
     try {
-      return Integer.parseInt(value) >= 1;
+      int count = Integer.parseInt(value);
+      return count >= 1 && count <= MAX_OPEN_DRAFTS_PER_ACCOUNT;
     } catch (NumberFormatException _) {
       return false;
     }

@@ -73,7 +73,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final UploadFileList uploadFiles = new UploadFileList();
   private final Details uploadQueue = new Details();
   private final Span uploadQueueTitle = new Span();
-  private final Span uploadQueueCount = new Span();
+  private final Span uploadQueueCount = new Span("(0)");
+  private final Span uploadQueueEmptyTextSpan = new Span();
   private final Span chooseFileLabelSpan = new Span();
   private final Span uploadHintSpan = new Span();
   private final Span attachmentsTitleSpan = new Span();
@@ -176,6 +177,15 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     dropZone
         .getElement()
         .addEventListener(
+            "cosmos-upload-limit-reached",
+            _ -> {
+              if (attachments.size() >= messageAttachmentService.maximumAttachmentCount()) {
+                showUploadLimit(Problem.FULL);
+              }
+            });
+    dropZone
+        .getElement()
+        .addEventListener(
             "upload-start",
             _ -> {
               uploadBatchActive = true;
@@ -202,15 +212,15 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     dropZone.setUploadManager(upload);
     uploadFiles.setUploadManager(upload);
     upload.addFileRejectedListener(event -> {
-      if (event.getReason() == UploadManager.FileRejectionReason.TOO_MANY_FILES) {
-        showUploadLimit(Problem.FULL);
-        return;
+      switch (event.getReason()) {
+        case TOO_MANY_FILES -> showUploadLimit(Problem.FULL);
+        case FILE_TOO_LARGE ->
+            showUploadLimit(
+                isImageFilename(event.getFileName())
+                    ? Problem.IMAGE_TOO_LARGE
+                    : Problem.FILE_TOO_LARGE);
+        default -> showFeedback(texts.getMessageImageUploadFailed());
       }
-      showFeedback(
-          switch (event.getReason()) {
-            case FILE_TOO_LARGE -> uploadSizeFeedback(isImageFilename(event.getFileName()));
-            default -> texts.getMessageImageUploadFailed();
-          });
     });
     upload.addAllFinishedListener(_ -> {
       uploadBatchActive = false;
@@ -225,9 +235,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     return lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg");
   }
 
-  private String uploadSizeFeedback(boolean image) {
+  private String uploadSizeLimitMessage(boolean image) {
     return image
-        ? texts.getImageUploadSizeError(
+        ? texts.getMessageImageUploadSizeError(
             messageAttachmentService.imageUploadLimit() / UploadLimits.BYTES_PER_MB)
         : texts.getMessageFileUploadSizeError(
             messageAttachmentService.fileUploadLimit() / UploadLimits.BYTES_PER_MB);
@@ -255,7 +265,9 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     Span uploadQueueSummary = new Span(uploadQueueTitle, uploadQueueCount);
     uploadQueueSummary.addClassName("cosmos-message-upload-queue-summary");
     uploadQueue.setSummary(uploadQueueSummary);
-    uploadQueue.add(uploadFiles);
+    uploadQueueEmptyTextSpan.addClassNames(
+        CosmosCssClasses.PANEL_DESCRIPTION, "cosmos-message-upload-queue-empty");
+    uploadQueue.add(uploadQueueEmptyTextSpan, uploadFiles);
     uploadQueue.addClassName("cosmos-message-upload-queue");
     uploadQueue.addThemeVariants(DetailsVariant.REVERSE);
     uploadQueue.setOpened(true);
@@ -287,6 +299,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     refreshUploadLimits();
     attachmentsTitleSpan.setText(texts.getMessageImageAttachments());
     uploadQueueTitle.setText(texts.getMessageFileUploadQueueTitle());
+    uploadQueueEmptyTextSpan.setText(texts.getMessageFileUploadQueueEmpty());
     uploadQueue
         .getElement()
         .setAttribute("lang", CustomI18NProvider.getCurrentLocale().toLanguageTag());
@@ -439,25 +452,21 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
     boolean limitReached =
-        problem == Problem.FULL || problem == Problem.QUOTA || problem == Problem.OPEN_DRAFT_LIMIT;
-    if (limitReached) {
-      event.getResponse().setHeader(LIMIT_REJECTION_HEADER, "true");
+        switch (problem) {
+          case FULL, QUOTA, OPEN_DRAFT_LIMIT, FILE_TOO_LARGE, IMAGE_TOO_LARGE -> true;
+          default -> false;
+        };
+    if (!limitReached) {
+      event.reject();
+      return;
     }
+    event.getResponse().setHeader(LIMIT_REJECTION_HEADER, "true");
     event.reject();
     event
         .getUI()
         .access(() -> {
           if (uploadDraft.equals(draft)) {
-            if (limitReached) {
-              showUploadLimit(problem);
-              return;
-            }
-            showFeedback(
-                switch (problem) {
-                  case FILE_TOO_LARGE -> uploadSizeFeedback(false);
-                  case IMAGE_TOO_LARGE -> uploadSizeFeedback(true);
-                  default -> texts.getMessageImageUploadFailed();
-                });
+            showUploadLimit(problem);
           }
         });
   }
@@ -467,7 +476,13 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     switch (problem) {
       case FULL ->
           notificationHelper.showTextNotification(
+              texts::getBaseFailedTitle,
               () -> texts.getMessageImageTooMany(messageAttachmentService.maximumAttachmentCount()),
+              NotificationType.ERROR);
+      case FILE_TOO_LARGE, IMAGE_TOO_LARGE ->
+          notificationHelper.showTextNotification(
+              texts::getBaseFailedTitle,
+              () -> uploadSizeLimitMessage(problem == Problem.IMAGE_TOO_LARGE),
               NotificationType.ERROR);
       case QUOTA -> showDraftStorageLimit(texts::getMessageFileDraftQuota);
       case OPEN_DRAFT_LIMIT ->

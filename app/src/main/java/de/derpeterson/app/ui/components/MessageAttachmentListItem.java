@@ -23,12 +23,11 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     for (Attachment attachment : attachments) {
       reservedNames.add(filename(attachment, texts));
     }
-    Map<String, Integer> filenameCounters = new HashMap<>();
+    Map<String, Integer> lastCopyNumberByFilename = new HashMap<>();
     return attachments.stream()
         .map(attachment -> {
           String filename = filename(attachment, texts);
-          int occurrence = filenameCounters.merge(filename, 1, Integer::sum);
-          if (occurrence == 1) {
+          if (lastCopyNumberByFilename.putIfAbsent(filename, 0) == null) {
             return new MessageAttachmentListItem(attachment, filename);
           }
           int extensionStartIndex = filename.lastIndexOf('.');
@@ -37,11 +36,11 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
           }
           String baseName = filename.substring(0, extensionStartIndex);
           String extension = filename.substring(extensionStartIndex);
-          String displayName = baseName + " (" + occurrence + ")" + extension;
-          while (!reservedNames.add(displayName)) {
-            occurrence = filenameCounters.merge(filename, 1, Integer::sum);
-            displayName = baseName + " (" + occurrence + ")" + extension;
-          }
+          String displayName;
+          do {
+            int copyNumber = lastCopyNumberByFilename.merge(filename, 1, Integer::sum);
+            displayName = baseName + " (" + copyNumber + ")" + extension;
+          } while (!reservedNames.add(displayName));
           return new MessageAttachmentListItem(attachment, displayName);
         })
         .toList();

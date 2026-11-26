@@ -5,12 +5,15 @@
 ### DE
 
 Die aufklappbare Upload-Liste zeigt pro Datei die Größe, den Fortschritt
-oder den Wartestatus. Fehlgeschlagene Uploads sind direkt an der Datei markiert.
+oder den Wartestatus. Übertragungsfehler sind direkt an der Datei markiert.
+Beim Überschreiten eines Größen- oder Mengenlimits nennt eine Fehlermeldung
+die konfigurierte Grenze.
 
 ### EN
 
 The collapsible upload list shows each file's size and its progress or queued
-status. Failed uploads are marked on the affected file.
+status. Transfer failures are marked on the affected file. If an attachment
+exceeds a size or count limit, an error message shows the configured limit.
 
 ## [0.4.0] - 2026-11-24
 

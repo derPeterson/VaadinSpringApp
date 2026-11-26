@@ -1,6 +1,6 @@
 ---
 name: browser-erkundungen
-description: "VaadinSpringApp auf ausdrücklichen Auftrag eigenständig im Browser erkunden. Geltungsbereich und Zeitrahmen aus dem Auftrag übernehmen, ungewöhnliche Bedienabläufe ausprobieren und Funktionsfehler, Usability sowie Cosmos-Design vergleichen. Auch für ‚Erkunde die Anwendung im Browser‘ und für gezielte Erkundungen einzelner Ansichten verwenden."
+description: "VaadinSpringApp auf ausdrücklichen Auftrag eigenständig im Browser erkunden. Im vereinbarten Bereich und Zeitrahmen aus erreichbaren Zuständen, Aktionen und Eingaben systematisch Bedienfolgen erzeugen und ausführen. Neue Funktionsfehler, Usability-Probleme und Abweichungen vom Cosmos-Design finden. Für appweite und gezielte Erkundungen verwenden."
 ---
 
 # Browser-Erkundungen
@@ -33,23 +33,43 @@ vereinbarten Umfang. Erstellung und Prüfung dieses Skills lösen keinen Lauf au
 Eigene isolierte Anwendungsdaten, Testkonten und Dienste verwenden. Den lokalen
 Ablageort aus `browser-tests/local.properties` für Nachweise verwenden.
 
-1. Den erwarteten Ablauf einmal durchspielen. Danach Eingaben, Abfolge,
-   Rollen, Fensterbreiten und Zustand variieren. Aus einer Beobachtung
-   jeweils eine nächste Frage für die Browserbedienung ableiten.
-2. Realistische Grenz- und Fehlerfälle ausprobieren. Beispiele sind das
-   Wechseln des Tabs während einer Aktion, zwei parallele Entwürfe, ein
-   Wiederholungsversuch nach unterbrochener Übertragung, Rückkehr aus einem
-   Dialog, Werte am Limit und derselbe Vorgang mit einer anderen Testrolle.
-   Den Ablauf bis zum beobachtbaren Ergebnis verfolgen, etwa die Anzeige
-   beim Empfänger oder einen erneuten Upload nach der Bereinigung.
-3. Auf unnötige Klickwege, schwer auffindbare Aktionen und unklare Texte
-   achten. Lesbarkeit, Karten, Buttons und Dialoge mit einem vorhandenen
-   Cosmos-Gegenstück bei gleicher Fensterbreite vergleichen. Für einen
-   sichtbaren Fund nach Möglichkeit Aufnahmen der beiden Ansichten sichern.
+### Fälle erzeugen und automatisch ausführen
 
-Vorhandene Tests und bekannte Fehler dienen als Ausgangspunkte. Die große
-Testrunde, wiederholbare Browser-Suites und vollständige Regressionen haben
-ihre eigenen Aufträge und Freigaben.
+1. Die Oberfläche im beauftragten Bereich beobachten und erreichbare Aktionen
+   und Zustände erfassen. Nach jedem Testschritt neu erkennen, welche Elemente
+   sichtbar oder bedienbar werden. Einen Zustand anhand fachlich relevanter
+   Merkmale unterscheiden, etwa Ansicht, Eingaben, Rolle, Auswahl und laufende
+   Vorgänge. Flüchtige Werte wie Uhrzeiten aus dieser Einordnung auslassen.
+2. Aus diesem Bestand selbst Kombinationen erzeugen. Aus Feldern und Regeln
+   sinnvolle Eingabeklassen ableiten, etwa leer, gültig, genau an einer Grenze
+   sowie knapp darunter und darüber. Für kleine Variantenmengen alle sinnvollen
+   Kombinationen ausführen. Bei großen Mengen zunächst jede erreichbare Aktion
+   und jede Grenzklasse abdecken, danach Ausprägungen verschiedener Merkmale
+   paarweise kombinieren. Anschließend längere Folgen mit Abbruch, Wiederholung,
+   anderer Reihenfolge oder Wechsel zwischen Ansichten, Rollen oder Tabs erzeugen,
+   soweit diese erreichbar sind.
+3. Die Folgen mit temporärer Browsersteuerung in wiederholbaren Gruppen
+   ausführen. Neue Zustände und Aktionen in die weitere Erkundung aufnehmen.
+   Unbesuchte Übergänge und auffällige Zustände bevorzugen. Bei großen
+   Variantenmengen die Reihenfolge mit einem protokollierten Startwert streuen.
+   Vergleichbare Folgen vom selben definierten Ausgangszustand aus starten.
+4. Nach relevanten Schritten sichtbare Rückmeldung, Ergebnis und weiteren
+   Zustand mit dem Fachvertrag abgleichen. Auch ohne beschriebenen Einzelfall
+   prüfen, ob eine Aktion genau einmal wirkt, eine Ablehnung oder ein Abbruch
+   die übrigen Eingaben erhält und unterschiedliche Wege zur gleichen Aktion
+   dasselbe fachliche Ergebnis liefern. Den Endzustand bei Bedarf an einer
+   weiteren Stelle prüfen, etwa nach erneutem Öffnen oder in der Gegenansicht.
+   Auffällige Folgen aus demselben Ausgangszustand wiederholen und bis zur
+   kleinsten reproduzierbaren Folge kürzen.
+5. Bei der Bedienung auch unnötige Klickwege, schwer auffindbare Aktionen und
+   unklare Texte erfassen. Sichtbare Abweichungen mit einem vorhandenen
+   Cosmos-Gegenstück bei gleicher Fensterbreite vergleichen und möglichst
+   belegen.
+
+Bekannte Fehler gezielt nachtesten. Die Erkundungsabdeckung entsteht aus
+den im aktuellen Lauf entdeckten Zuständen und Aktionen. Temporäre Folgen nur
+als Laufnachweis ablegen. Dauerhafte Browserfälle, vollständige Regressionen
+und die große Testrunde haben ihre eigenen Aufträge und Freigaben.
 
 ## Funde und Übergabe
 
@@ -63,5 +83,8 @@ ihre eigenen Aufträge und Freigaben.
   bestätigte Fehler, behobene und nachgeprüfte Fehler, Usability- und
   Designvorschläge sowie offene Varianten berichten. Wiederholungen als
   Nachtest ausweisen. Zeiten für Korrekturen und Erkundung unterscheiden.
+  Erreichte Zustände, geprüfte Übergänge und Grenzklassen benennen. Bei Funden
+  Eingabevariante, Ausgangszustand, Soll, Beobachtung und gegebenenfalls den
+  Startwert protokollieren. Ungeprüfte Kombinationen als offen ausweisen.
   Eine angeforderte Markdown-Zusammenfassung bei den vereinbarten Nachweisen
   ablegen. Den Prüfstand der großen Testrunde dabei erhalten.

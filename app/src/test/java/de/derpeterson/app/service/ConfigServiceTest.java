@@ -19,6 +19,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import de.derpeterson.app.config.ConfigurationCatalog;
 import de.derpeterson.app.model.ConfigEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
 import de.derpeterson.app.repository.ConfigRepository;
@@ -51,15 +52,17 @@ import org.springframework.transaction.TransactionDefinition;
 class ConfigServiceTest {
   @Mock private ConfigRepository configRepository;
   @Mock private PlatformTransactionManager transactionManager;
+  private MockEnvironment environment;
   private ConfigService configService;
 
   @BeforeEach
   void setUp() {
+    environment = new MockEnvironment();
     configService =
         new ConfigService(
             configRepository,
             transactionManager,
-            new MockEnvironment(),
+            environment,
             mock(AdminRolePolicy.class),
             mock(ApplicationEventPublisher.class));
   }
@@ -97,6 +100,40 @@ class ConfigServiceTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> configService.set(ConfigEntry.EMAIL_QUEUE_CLEANUP_MINIMUM_AGE, durationValue));
+    verifyNoInteractions(configRepository, transactionManager);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "MESSAGE_ATTACHMENT_OPEN_DRAFTS, 7, 10, 7, 10",
+    "MESSAGE_ATTACHMENT_OPEN_DRAFTS, 7, 1000, 7, 7",
+    "MESSAGE_ATTACHMENT_OPEN_DRAFTS, 11, 1000, 3, 3",
+    "MESSAGE_FILE_UPLOAD_MB, 25, 15, 25, 15",
+    "AVATAR_IMAGE_UPLOAD_MIB, 2, '', 2, 2",
+    "MESSAGE_IMAGE_UPLOAD_MIB, 101, '', 5, 5"
+  })
+  void uploadsUseTheFirstValidValueFromSavedSettingsAndStartupDefaults(
+      ConfigEntry entry,
+      String startupValue,
+      String savedValue,
+      String defaultValue,
+      String activeValue) {
+    environment.setProperty(ConfigurationCatalog.property(entry), startupValue);
+    stored(entry, savedValue);
+    when(configRepository.findByKeyIn(List.of(entry.getKey())))
+        .thenReturn(List.of(new ConfigEntity(1L, entry.getKey(), savedValue)));
+
+    assertEquals(defaultValue, configService.getDefaultValue(entry));
+    assertEquals(activeValue, configService.getString(entry));
+    assertEquals(activeValue, configService.snapshot(List.of(entry)).get(entry));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"0", "11", "1000"})
+  void invalidOpenDraftCountsAreRejectedBeforeWriting(String value) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> configService.set(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS, value));
     verifyNoInteractions(configRepository, transactionManager);
   }
 

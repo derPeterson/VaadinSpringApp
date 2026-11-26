@@ -191,21 +191,30 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     settings.explain(
         imageLimit,
         uiTexts.getAdminConfigMessageImageLimitHelp(),
-        uiTexts.getAdminConfigImageSizeRule(100));
+        uiTexts.getAdminConfigUploadSizeRule(100),
+        uiTexts.getAdminConfigRuleEmptyUsesDefault());
     settings.explain(
         avatarLimit,
         uiTexts.getAdminConfigAvatarImageLimitHelp(),
-        uiTexts.getAdminConfigImageSizeRule(100));
+        uiTexts.getAdminConfigUploadSizeRule(100),
+        uiTexts.getAdminConfigRuleEmptyUsesDefault());
     settings.explain(
         fileLimit,
         uiTexts.getAdminConfigMessageFileLimitHelp(),
-        uiTexts.getAdminConfigFileSizeRule(100),
-        uiTexts.getAdminConfigAttachmentDraftBudget());
+        uiTexts.getAdminConfigUploadSizeRule(100),
+        uiTexts.getAdminConfigRuleEmptyUsesDefault());
     settings.explain(
         countLimit,
         uiTexts.getAdminConfigMessageImageCountHelp(),
         uiTexts.getAdminConfigRuleInteger(1, 20),
-        uiTexts.getAdminConfigRuleEmptyUsesConfiguredDefault("3"));
+        uiTexts.getAdminConfigRuleEmptyUsesDefault(),
+        uiTexts.getAdminConfigAttachmentDraftBudget());
+    settings.explain(
+        uiTexts.getAdminConfigMessageOpenDraftLimit(),
+        uiTexts.getAdminConfigMessageOpenDraftLimitHelp(),
+        uiTexts.getAdminConfigRuleInteger(1, 10),
+        uiTexts.getAdminConfigRuleEmptyUsesDefault(),
+        uiTexts.getAdminConfigAttachmentAccountBudget());
     try {
       assertInvalidUploadLimits(settings, allLimits, "0", "0");
       assertInvalidUploadLimits(settings, allLimits, "101", "21");
@@ -289,7 +298,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       browserPage
           .waitForFileChooser(RichEditorInput.toolbar(editor, "cosmosattachimage")::click)
           .setFiles(jpeg);
-      assertThat(browserPage.getByText(uiTexts.getImageUploadSizeError(5)))
+      assertThat(
+              browserPage
+                  .locator("vaadin-notification-card")
+                  .filter(new Locator.FilterOptions().setHasText(uiTexts.getBaseFailedTitle()))
+                  .getByText(uiTexts.getMessageImageUploadSizeError(5)))
           .isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(20_000));
       chooseProfileJpeg(profile.browserPage, jpeg);
       assertThat(profile.browserPage.getByText(uiTexts.getImageUploadSizeError(5))).isVisible();
@@ -700,7 +713,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
     Locator attachmentList = compose.root().locator(".cosmos-message-attachment-list");
     Locator firstRow = attachmentRow(attachmentList, "capture.jpeg");
-    Locator secondRow = attachmentRow(attachmentList, "capture (2).jpeg");
+    Locator secondRow = attachmentRow(attachmentList, "capture (1).jpeg");
     assertThat(firstRow).isVisible();
     assertThat(secondRow).isVisible();
     assertThat(compose.root().locator(".cosmos-message-attachments-summary"))
@@ -832,7 +845,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 new FilePayload("appendix.txt", "text/plain", new byte[] {'4'})
               });
       assertThat(attachmentRow(attachmentList, "report.txt")).isVisible();
-      Locator secondVersion = attachmentRow(attachmentList, "report (2).txt");
+      Locator secondVersion = attachmentRow(attachmentList, "report (1).txt");
       assertThat(secondVersion).isVisible();
       assertThat(attachmentRow(attachmentList, "appendix.txt")).isVisible();
       assertThat(compose.root().locator(".cosmos-message-attachments-summary > span").last())
@@ -846,7 +859,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           .filter(new Locator.FilterOptions().setVisible(true))
           .click();
       Locator dialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
-      assertThat(dialog.getByRole(AriaRole.TEXTBOX)).hasValue("report (2).txt");
+      assertThat(dialog.getByRole(AriaRole.TEXTBOX)).hasValue("report (1).txt");
       dialog
           .getByRole(
               AriaRole.BUTTON,
@@ -882,6 +895,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       Locator attachments = compose.root().locator(".cosmos-message-attachments");
       Locator list = attachments.locator(".cosmos-message-attachment-list");
       attachments.locator(".cosmos-message-attachments-summary").click();
+      Locator queue = attachments.locator(".cosmos-message-upload-queue");
+      Locator emptyQueue = queue.getByText(uiTexts.getMessageFileUploadQueueEmpty());
+      assertThat(queue.locator(".cosmos-message-upload-queue-count")).hasText("(0)");
+      assertThat(emptyQueue).isVisible();
       try (ByteArrayOutputStream zipBytes = new ByteArrayOutputStream()) {
         try (ZipOutputStream zip = new ZipOutputStream(zipBytes)) {
           zip.finish();
@@ -903,11 +920,15 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       int limit = 5_000_000;
       byte[] content = new byte[limit];
       Arrays.fill(content, (byte) 'A');
-      browserPage
-          .waitForFileChooser(attach::click)
-          .setFiles(
-              new FilePayload("too-large.txt", "text/plain", Arrays.copyOf(content, limit + 1)));
-      assertThat(feedback).isVisible();
+      FilePayload oversizedFile =
+          new FilePayload("too-large.txt", "text/plain", Arrays.copyOf(content, limit + 1));
+      browserPage.waitForFileChooser(attach::click).setFiles(oversizedFile);
+      compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getMessageFileUploadSizeError(5));
+      RichEditorInput.dropFiles(
+          attachments.locator("vaadin-upload-drop-zone"), List.of(oversizedFile));
+      compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getMessageFileUploadSizeError(5));
+      assertThat(feedback).isHidden();
+      assertThat(attachments.locator("vaadin-upload-file[error]")).hasCount(0);
       assertThat(attachmentRow(list, "too-large.txt")).hasCount(0);
       browserPage
           .waitForFileChooser(attach::click)
@@ -934,11 +955,33 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(attachments.locator(".cosmos-message-attachments-summary > span").last())
           .hasText(uiTexts.getMessageImageAttachmentCount("6", "6"));
       assertThat(feedback).isHidden();
+      assertThat(emptyQueue).isVisible();
+      verifyFullEditorRejectsAnImage(compose, editor);
     } finally {
       configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
       configuration.enter(limitLabel, originalLimit);
       configuration.save();
     }
+  }
+
+  private void verifyFullEditorRejectsAnImage(NotificationComposePage compose, Locator editor)
+      throws IOException {
+    assertThat(editor).hasAttribute("data-attachment-limit-reached", "");
+    FilePayload image = attachmentImage(0x2266ff);
+    String clipboardImage = Base64.getEncoder().encodeToString(image.buffer);
+    String limitMessage = uiTexts.getMessageImageTooMany(6);
+    Locator body = RichEditorInput.body(editor);
+    pasteClipboardImage(body, clipboardImage);
+    compose.notice(uiTexts.getBaseFailedTitle(), limitMessage);
+    RichEditorInput.dropFiles(body, List.of(image));
+    compose.notice(uiTexts.getBaseFailedTitle(), limitMessage);
+    assertThat(body.locator("img")).hasCount(0);
+
+    RichEditorInput.selectMode(editor, true);
+    String markdown = RichEditorInput.markdownValue(editor);
+    pasteClipboardImage(RichEditorInput.markdown(editor), clipboardImage);
+    compose.notice(uiTexts.getBaseFailedTitle(), limitMessage);
+    assertEquals(markdown, RichEditorInput.markdownValue(editor));
   }
 
   private void verifyInterruptedFileTransfer(Locator attach, Locator attachments, Locator list) {
@@ -958,6 +1001,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       browserPage.waitForFileChooser(attach::click).setFiles(retryFile);
       assertThat(failedRow.locator("[part=error]")).hasText(uiTexts.getMessageFileTransferFailed());
       assertThat(retryButton).isVisible();
+      assertThat(attachments.getByText(uiTexts.getMessageFileUploadQueueEmpty())).isHidden();
       assertThat(attachmentRow(list, "retry.txt")).hasCount(0);
     } finally {
       browserPage.unroute("**/*", interruptUpload);
@@ -1048,6 +1092,15 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       browserPage.keyboard().type(" again");
       assertThat(formatted.locator("p").last()).hasText("Keep writing here later again");
     }
+
+    Locator rows =
+        compose.root().locator(".cosmos-message-attachment-list .cosmos-message-attachment-row");
+    for (int remaining = expectedImages; remaining > 0; remaining--) {
+      assertThat(rows).hasCount(remaining);
+      imageAttachmentAction(rows.first(), uiTexts.getMessageImageDelete()).click();
+      browserPage.locator("#message-image-delete-dialog-submit").click();
+    }
+    assertThat(rows).hasCount(0);
   }
 
   private void pasteImageWhileWritingElsewhere(
@@ -1159,7 +1212,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       browserPage
           .waitForFileChooser(() -> RichEditorInput.toolbar(field, "cosmosattachimage").click())
           .setFiles(largerImage);
-      assertThat(attachments.locator("[role=status]")).hasText(uiTexts.getImageUploadSizeError(1));
+      compose.notice(uiTexts.getBaseFailedTitle(), uiTexts.getMessageImageUploadSizeError(1));
 
       body.click();
       RichEditorInput.dropFiles(
@@ -1167,7 +1220,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(body.locator("img")).hasCount(2);
       String imagePath = body.locator("img").first().getAttribute("src");
       Locator list = attachments.locator(".cosmos-message-attachment-list");
-      imageAttachmentAction(attachmentRow(list, "capture (2).png"), uiTexts.getMessageImageDelete())
+      imageAttachmentAction(attachmentRow(list, "capture (1).png"), uiTexts.getMessageImageDelete())
           .click();
       browserPage.locator("#message-image-delete-dialog-submit").click();
       assertThat(body.locator("img")).hasCount(1);

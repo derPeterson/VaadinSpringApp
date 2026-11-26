@@ -122,12 +122,21 @@ function finishModeTransfer(field, transferId, remap, marked) {
   for (const [src, alternative, id] of transfer.queuedImages) insert(field, src, alternative, id);
 }
 
+function rejectImageAtAttachmentLimit(field, state) {
+  if (!field.hasAttribute('data-attachment-limit-reached')) return false;
+  state.dropZone.dispatchEvent(new Event('cosmos-upload-limit-reached'));
+  return true;
+}
+
 function pasteImage(field, event) {
   const state = stateFor(field);
   const file = Array.from(event.clipboardData?.files ?? []).find(isRasterImage);
-  if (!file || !state.upload || state.upload.disabled) return;
+  if (!file || !state.upload) return;
+  const limitReached = rejectImageAtAttachmentLimit(field, state);
+  if (!limitReached && state.upload.disabled) return;
   event.preventDefault();
   event.stopImmediatePropagation();
+  if (limitReached) return;
   if (state.editor?.hasFocus()) state.bookmark = state.editor.selection.getBookmark(2, true);
   const filename = file.type === 'image/png' ? 'clipboard.png' : 'clipboard.jpg';
   const uploadFile = file.name ? file : new File([file], filename, { type: file.type });
@@ -143,7 +152,8 @@ function dropImageFiles(field, event) {
   event.stopImmediatePropagation();
   const files = Array.from(event.dataTransfer.files).filter(isRasterImage);
   const state = stateFor(field);
-  if (!files.length || !state.editor || !state.upload || state.upload.disabled) return;
+  if (!files.length || !state.editor || !state.upload) return;
+  if (rejectImageAtAttachmentLimit(field, state) || state.upload.disabled) return;
 
   const editorDocument = state.editor.getDoc();
   const position = editorDocument.caretPositionFromPoint?.(event.clientX, event.clientY);

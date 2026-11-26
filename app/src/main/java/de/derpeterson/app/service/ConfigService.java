@@ -87,6 +87,7 @@ public class ConfigService {
     return configRepository
         .findByKey(configEntry.getKey())
         .map(ConfigEntity::getValue)
+        .filter(value -> isValidUploadConfigValue(configEntry, value))
         .orElseGet(() -> getDefaultValue(configEntry));
   }
 
@@ -101,7 +102,10 @@ public class ConfigService {
     for (ConfigEntry configEntry : configEntries) {
       String configValue = storedValuesByConfigKey.get(configEntry.getKey());
       configSnapshot.put(
-          configEntry, configValue == null ? getDefaultValue(configEntry) : configValue);
+          configEntry,
+          configValue != null && isValidUploadConfigValue(configEntry, configValue)
+              ? configValue
+              : getDefaultValue(configEntry));
     }
     return configSnapshot;
   }
@@ -143,11 +147,13 @@ public class ConfigService {
     return smtpRevision.get();
   }
 
-  /** Backend-Standard aus app.config.defaults.*, unabhängig vom gespeicherten Wert. */
+  /** Backend-Standard aus app.config.defaults.* mit gültigen Grenzen für Uploads. */
   public String getDefaultValue(ConfigEntry configEntry) {
     Objects.requireNonNull(configEntry, CONFIG_ENTRY_PARAMETER_NAME);
-    return springEnvironment.getProperty(
-        ConfigurationCatalog.property(configEntry), configEntry.getDefaultValueString());
+    String builtInDefault = configEntry.getDefaultValueString();
+    String startupDefault =
+        springEnvironment.getProperty(ConfigurationCatalog.property(configEntry), builtInDefault);
+    return isValidUploadConfigValue(configEntry, startupDefault) ? startupDefault : builtInDefault;
   }
 
   public String getString(ConfigEntry configEntry, String defaultValue) {
@@ -158,11 +164,7 @@ public class ConfigService {
   }
 
   public int getInteger(ConfigEntry configEntry) {
-    return configRepository
-        .findByKey(configEntry.getKey())
-        .map(ConfigEntity::getValue)
-        .map(Integer::parseInt)
-        .orElseGet(() -> Integer.parseInt(getDefaultValue(configEntry)));
+    return Integer.parseInt(getString(configEntry));
   }
 
   public int getInteger(ConfigEntry configEntry, int defaultValue) {
@@ -259,17 +261,19 @@ public class ConfigService {
   }
 
   private static void validateUploadConfigValue(ConfigEntry configEntry, String configuredValue) {
-    boolean valid =
-        switch (configEntry) {
-          case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB ->
-              UploadLimits.valid(configuredValue);
-          case MESSAGE_IMAGE_MAX_COUNT -> UploadLimits.validCount(configuredValue);
-          case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> UploadLimits.validOpenDraftCount(configuredValue);
-          default -> true;
-        };
-    if (!valid) {
+    if (!isValidUploadConfigValue(configEntry, configuredValue)) {
       throw new IllegalArgumentException("Invalid upload configuration: " + configEntry.getKey());
     }
+  }
+
+  private static boolean isValidUploadConfigValue(ConfigEntry configEntry, String configuredValue) {
+    return switch (configEntry) {
+      case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB ->
+          UploadLimits.valid(configuredValue);
+      case MESSAGE_IMAGE_MAX_COUNT -> UploadLimits.validCount(configuredValue);
+      case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> UploadLimits.validOpenDraftCount(configuredValue);
+      default -> true;
+    };
   }
 
   private void validateCleanupConfigValue(ConfigEntry configEntry, String configValue) {

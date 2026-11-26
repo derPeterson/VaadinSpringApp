@@ -31,4 +31,10 @@ class UploadLimitsTest {
   void attachmentCountUsesTheConfiguredRangeAndDefault(String setting, int expectedCount) {
     assertEquals(expectedCount, UploadLimits.attachmentCount(setting));
   }
+
+  @ParameterizedTest
+  @CsvSource({"1,1", "10,10", "0,3", "11,3", "1000,3", "'',3"})
+  void openDraftCountUsesTheConfiguredRangeAndDefault(String setting, int expectedCount) {
+    assertEquals(expectedCount, UploadLimits.openDraftCount(setting));
+  }
 }

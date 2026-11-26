@@ -263,10 +263,11 @@ Ohne Bereichsvorgabe wählt die Erkundung zufällig aus den verfügbaren Bereich
 Vorgaben zur Dauer, zur Rückmeldung oder zum Kontingent werden zusammen mit der
 tatsächlich erreichten Abdeckung festgehalten.
 
-Die Arbeit erfolgt durch direkte Bedienung mit isolierten Testdaten. Ungewöhnliche
-Kombinationen sowie Bedienbarkeit und Abweichungen vom bestehenden Cosmos-Stil
-gehören dazu. Der Bericht zeigt die geprüften Abläufe, bestätigte Korrekturen und
-offene Vorschläge. Regeln und Beispiele stehen im [Skill](../.agents/skills/browser-erkundungen/SKILL.md).
+Die Erkundung erzeugt aus erreichbaren Aktionen, Eingaben und Zuständen eigene
+Bedienfolgen und führt sie automatisiert mit isolierten Testdaten im Browser aus.
+Neu beobachtete Zustände liefern weitere Kombinationen. Der Bericht zeigt die
+tatsächlich geprüften Varianten, reproduzierbare Funde und verbleibende Lücken.
+Anleitung und Prüfkriterien stehen im [Skill](../.agents/skills/browser-erkundungen/SKILL.md).
 
 ## Große Testrunde
 

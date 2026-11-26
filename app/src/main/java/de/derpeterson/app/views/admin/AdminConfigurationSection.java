@@ -784,6 +784,8 @@ public class AdminConfigurationSection extends VerticalLayout {
       configIntegerField.setMax(UploadLimits.MAX_MB);
     } else if (configEntry == ConfigEntry.MESSAGE_IMAGE_MAX_COUNT) {
       configIntegerField.setMax(UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
+    } else if (configEntry == ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS) {
+      configIntegerField.setMax(UploadLimits.MAX_OPEN_DRAFTS_PER_ACCOUNT);
     }
 
     return configIntegerField;
@@ -971,29 +973,21 @@ public class AdminConfigurationSection extends VerticalLayout {
           List.of(
               messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE),
               messageProperties.getAdminConfigRuleEmptyUnlimited());
-      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB ->
+      case MESSAGE_IMAGE_UPLOAD_MIB, AVATAR_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB ->
           List.of(
-              messageProperties.getAdminConfigImageSizeRule(UploadLimits.MAX_MB),
-              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
-                  defaultDisplayValue(configEntry)));
-      case MESSAGE_FILE_UPLOAD_MB ->
-          List.of(
-              messageProperties.getAdminConfigFileSizeRule(UploadLimits.MAX_MB),
-              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
-                  defaultDisplayValue(configEntry)),
-              messageProperties.getAdminConfigAttachmentDraftBudget());
+              messageProperties.getAdminConfigUploadSizeRule(UploadLimits.MAX_MB),
+              messageProperties.getAdminConfigRuleEmptyUsesDefault());
       case MESSAGE_IMAGE_MAX_COUNT ->
           List.of(
               messageProperties.getAdminConfigRuleInteger(
                   1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT),
-              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
-                  defaultDisplayValue(configEntry)),
+              messageProperties.getAdminConfigRuleEmptyUsesDefault(),
               messageProperties.getAdminConfigAttachmentDraftBudget());
       case MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
           List.of(
-              messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE),
-              messageProperties.getAdminConfigRuleEmptyUsesConfiguredDefault(
-                  defaultDisplayValue(configEntry)),
+              messageProperties.getAdminConfigRuleInteger(
+                  1, UploadLimits.MAX_OPEN_DRAFTS_PER_ACCOUNT),
+              messageProperties.getAdminConfigRuleEmptyUsesDefault(),
               messageProperties.getAdminConfigAttachmentAccountBudget());
       case EMAIL_QUEUE_MAX_RETRY, SELF_DEACTIVATION_REMINDER_DAYS ->
           List.of(
@@ -1206,7 +1200,8 @@ public class AdminConfigurationSection extends VerticalLayout {
       case MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
           UploadLimits.validOpenDraftCount(trimmedConfigValue)
               ? null
-              : messageProperties.getAdminConfigRuleInteger(1, Integer.MAX_VALUE);
+              : messageProperties.getAdminConfigRuleInteger(
+                  1, UploadLimits.MAX_OPEN_DRAFTS_PER_ACCOUNT);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           isValidCleanupDuration(trimmedConfigValue)
               ? null

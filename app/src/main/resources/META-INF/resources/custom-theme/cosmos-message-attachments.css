@@ -124,7 +124,7 @@
     --vaadin-upload-file-button-text-color: var(--cosmos-text-secondary-color);
 }
 
-.cosmos-message-upload-queue:not([data-files]) {
+.cosmos-message-upload-queue[data-files] .cosmos-message-upload-queue-empty {
     display: none;
 }
 

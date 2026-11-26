@@ -82,7 +82,15 @@ Sitzungs-Timeout werden in Sekunden angegeben. Die Aufbewahrung von
 Benachrichtigungen wird in Tagen angegeben.
 Die Startvorgaben `APP_CFG_MESSAGE_IMAGE_UPLOAD_MIB`,
 `APP_CFG_MESSAGE_FILE_UPLOAD_MB` und `APP_CFG_AVATAR_IMAGE_UPLOAD_MIB`
-werden in dezimalen MB ausgewertet.
+werden in dezimalen MB ausgewertet. `APP_CFG_MESSAGE_ATTACHMENT_OPEN_DRAFTS`
+erlaubt 1 bis 10 offene Entwürfe mit Anhängen pro Konto. Für Upload-Einstellungen
+zeigt die Feldhilfe die wirksame Startvorgabe an. Sie kann beispielsweise aus
+der `.env` oder einem Startparameter wie
+`--app.config.defaults.attachment.message.open.drafts=7` kommen.
+Fehlt eine gültige Startvorgabe, gilt der in der Anwendung hinterlegte Wert.
+Beim Leeren und Speichern wird der angezeigte Standard als Adminwert übernommen.
+Gespeicherte Upload-Werte außerhalb des zulässigen Bereichs fallen auf diesen
+Standard zurück.
 Der Servicename wird mit `APP_CFG_SERVICE_NAME=derPeter` in der `.env` vorgegeben.
 Ohne diese Variable gilt `{ServiceName}`. Änderungen benötigen einen Neustart und
 überschreiben keinen bereits gespeicherten Servicenamen.

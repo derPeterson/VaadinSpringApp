@@ -1048,6 +1048,8 @@ Panelkopfs verwendet es dieselbe Hintergrundfarbe wie der übrige Panelinhalt.
 Der aufklappbare Kopf zeigt links Büroklammer, Titel und Anhangszähler. Ein
 Mittelpunkt trennt Titel und Zähler in Monospace. Der native Aufklapppfeil sitzt rechts.
 Unter der Ablage steht die anfangs geöffnete, aufklappbare Upload-Warteschlange.
+Sie bleibt bei null Uploads sichtbar und zeigt im geöffneten Zustand
+„Keine laufenden Uploads.“ in der Farbe für Beschreibungen.
 Vaadins `UploadManager` verbindet Dateiauswahl, Ablage und native Upload-Liste.
 Dateisymbol, Größe, Prozent oder Wartestatus und Abbrechen stehen in einer
 Zeile pro Datei. Die native Fortschrittsanzeige bewegt sich bei wartenden

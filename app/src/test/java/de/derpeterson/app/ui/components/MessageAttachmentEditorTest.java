@@ -1,16 +1,37 @@
 package de.derpeterson.app.ui.components;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.upload.UploadManager.FileRejectedEvent;
+import com.vaadin.flow.component.upload.UploadManager.FileRejectionReason;
+import com.vaadin.flow.server.Command;
+import com.vaadin.flow.server.VaadinResponse;
+import com.vaadin.flow.server.streams.UploadEvent;
 import de.derpeterson.app.config.UploadLimits;
+import de.derpeterson.app.helper.ui.NotificationHelper;
+import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
 import de.derpeterson.app.service.MessageAttachmentService;
+import de.derpeterson.app.service.MessageAttachmentService.Draft;
+import de.derpeterson.app.service.MessageAttachmentService.Problem;
 import java.util.Locale;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -41,5 +62,94 @@ class MessageAttachmentEditorTest {
         (Button) ReflectionTestUtils.getField(attachmentEditor, "chooseFileButton");
     assertEquals(expectedHintText, uploadHintSpan.getText());
     assertEquals(expectedHintText, chooseFileButton.getElement().getAttribute("aria-description"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "de, archive.zip, FILE_TOO_LARGE, Fehlgeschlagen, Dateianhänge dürfen maximal 25 MB groß sein.",
+    "de, capture.PNG, IMAGE_TOO_LARGE, Fehlgeschlagen, Bildanhänge dürfen maximal 5 MB groß sein.",
+    "en, archive.zip, FILE_TOO_LARGE, Failed, File attachments must not exceed 25 MB each.",
+    "en, capture.PNG, IMAGE_TOO_LARGE, Failed, Image attachments must not exceed 5 MB each."
+  })
+  void oversizedAttachmentsReportTheirLimitBeforeAndDuringTransfer(
+      String language,
+      String filename,
+      Problem problem,
+      String expectedTitle,
+      String expectedMessage) {
+    MessageAttachmentService attachmentService = mock(MessageAttachmentService.class);
+    when(attachmentService.imageUploadLimit()).thenReturn(5 * UploadLimits.BYTES_PER_MB);
+    when(attachmentService.fileUploadLimit()).thenReturn(25 * UploadLimits.BYTES_PER_MB);
+    Draft draft = new Draft(UUID.randomUUID(), 1L, UUID.randomUUID());
+    MockHttpServletRequest uploadRequest = new MockHttpServletRequest();
+    when(attachmentService.startDraft(uploadRequest)).thenReturn(draft);
+    MessageProperties texts =
+        MessageProperties.forLocale(new CustomI18NProvider(), Locale.forLanguageTag(language));
+    MessageAttachmentEditor attachmentEditor =
+        new MessageAttachmentEditor(
+            attachmentService, uploadRequest, texts, new CosmosRichTextEditor(2000));
+    NotificationHelper notificationHelper = mock(NotificationHelper.class);
+    UI ui = new UI();
+    UI previousUi = UI.getCurrent();
+    UI.setCurrent(ui);
+    try {
+      ComponentUtil.setData(ui, NotificationHelper.class, notificationHelper);
+      ReflectionTestUtils.invokeMethod(attachmentEditor, "connectUploadManager");
+      attachmentEditor.restore(null);
+      ComponentUtil.fireEvent(
+          attachmentEditor,
+          new FileRejectedEvent(
+              attachmentEditor, true, FileRejectionReason.FILE_TOO_LARGE, filename));
+      verify(notificationHelper)
+          .showTextNotification(
+              argThat(title -> expectedTitle.equals(title.get())),
+              argThat(message -> expectedMessage.equals(message.get())),
+              eq(NotificationType.ERROR));
+
+      UploadEvent uploadEvent = mock(UploadEvent.class);
+      VaadinResponse response = mock(VaadinResponse.class);
+      UI uploadUi = mock(UI.class);
+      when(uploadEvent.getResponse()).thenReturn(response);
+      when(uploadEvent.getUI()).thenReturn(uploadUi);
+      doAnswer(
+              invocation -> {
+                invocation.getArgument(0, Command.class).execute();
+                return null;
+              })
+          .when(uploadUi)
+          .access(any(Command.class));
+      ReflectionTestUtils.invokeMethod(attachmentEditor, "reject", uploadEvent, draft, problem);
+
+      verify(response).setHeader("X-Cosmos-Upload-Limit", "true");
+      verify(uploadEvent).reject();
+      verify(notificationHelper, times(2))
+          .showTextNotification(
+              argThat(title -> expectedTitle.equals(title.get())),
+              argThat(message -> expectedMessage.equals(message.get())),
+              eq(NotificationType.ERROR));
+      assertFalse(((Span) ReflectionTestUtils.getField(attachmentEditor, "feedback")).isVisible());
+    } finally {
+      UI.setCurrent(previousUi);
+    }
+  }
+
+  @Test
+  void aTransferFailureKeepsTheRetryableUploadStatus() {
+    MessageProperties texts = MessageProperties.forLocale(new CustomI18NProvider(), Locale.GERMAN);
+    MessageAttachmentEditor attachmentEditor =
+        new MessageAttachmentEditor(
+            mock(MessageAttachmentService.class),
+            new MockHttpServletRequest(),
+            texts,
+            new CosmosRichTextEditor(2000));
+    UploadEvent uploadEvent = mock(UploadEvent.class);
+    Draft draft = new Draft(UUID.randomUUID(), 1L, UUID.randomUUID());
+
+    ReflectionTestUtils.invokeMethod(
+        attachmentEditor, "reject", uploadEvent, draft, Problem.UNAVAILABLE);
+
+    verify(uploadEvent).reject();
+    verify(uploadEvent, never()).getResponse();
+    verify(uploadEvent, never()).getUI();
   }
 }
