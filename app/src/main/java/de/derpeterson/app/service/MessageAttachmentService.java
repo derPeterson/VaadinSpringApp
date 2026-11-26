@@ -81,7 +81,8 @@ public class MessageAttachmentService {
     UNAVAILABLE,
     DESCRIPTION,
     INVALID_FILE,
-    FILE_TOO_LARGE
+    FILE_TOO_LARGE,
+    IMAGE_TOO_LARGE
   }
 
   public static final class Rejected extends IllegalArgumentException {

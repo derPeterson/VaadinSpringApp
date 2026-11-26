@@ -176,6 +176,7 @@ async function connect(field, dropZone, chooseButton, queue) {
   state.upload = upload;
   state.dropZone = dropZone;
   state.chooseButton = chooseButton;
+  const completedUploads = new WeakSet();
   // Die Upload-Reihenfolge bestimmt auch bei gleichnamigen Dateien die Listenreihenfolge.
   upload.maxConcurrentUploads = 1;
   if (!state.uploadConnected) {
@@ -191,7 +192,8 @@ async function connect(field, dropZone, chooseButton, queue) {
   upload.addEventListener('upload-start', () => dropZone.dispatchEvent(new Event('upload-start')), { signal });
   upload.addEventListener('upload-success', event => {
     const { file } = event.detail;
-    // Vaadin schließt die Übertragung ab, bevor der erfolgreiche Eintrag entfernt wird.
+    // Die Zeile kann bereits verschwinden, bevor der Server das Bild im Editor einsetzt.
+    completedUploads.add(file);
     queueMicrotask(() => {
       if (!signal.aborted) upload.removeFile(file);
     });
@@ -215,9 +217,11 @@ async function connect(field, dropZone, chooseButton, queue) {
       }
     }
   }, { signal });
-  for (const eventName of ['file-reject', 'file-remove', 'upload-abort', 'upload-error']) {
+  for (const eventName of ['file-reject', 'file-remove', 'upload-abort']) {
     upload.addEventListener(eventName, event => {
-      const id = inlineUploads.get(event.detail.file)?.clipboardId;
+      const { file } = event.detail;
+      if (completedUploads.has(file)) return;
+      const id = inlineUploads.get(file)?.clipboardId;
       if (id !== undefined) {
         takeClipboardInsertion(state, id)?.source?.forgetClipboardPosition(id);
       }

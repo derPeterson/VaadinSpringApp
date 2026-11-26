@@ -50,6 +50,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import org.springframework.security.access.AccessDeniedException;
@@ -206,9 +208,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       }
       showFeedback(
           switch (event.getReason()) {
-            case FILE_TOO_LARGE ->
-                texts.getMessageFileUploadSizeError(
-                    messageAttachmentService.uploadLimit() / UploadLimits.BYTES_PER_MB);
+            case FILE_TOO_LARGE -> uploadSizeFeedback(isImageFilename(event.getFileName()));
             default -> texts.getMessageImageUploadFailed();
           });
     });
@@ -218,6 +218,19 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     });
     refreshUploadLimits();
     updateUploadLimit();
+  }
+
+  private static boolean isImageFilename(String filename) {
+    String lower = Objects.requireNonNullElse(filename, "").toLowerCase(Locale.ROOT);
+    return lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg");
+  }
+
+  private String uploadSizeFeedback(boolean image) {
+    return image
+        ? texts.getImageUploadSizeError(
+            messageAttachmentService.imageUploadLimit() / UploadLimits.BYTES_PER_MB)
+        : texts.getMessageFileUploadSizeError(
+            messageAttachmentService.fileUploadLimit() / UploadLimits.BYTES_PER_MB);
   }
 
   private void configureAttachmentList() {
@@ -410,9 +423,14 @@ public final class MessageAttachmentEditor extends VerticalLayout {
           });
     } catch (MessageAttachmentService.Rejected failure) {
       reject(event, uploadDraft, failure.problem());
-    } catch (AvatarImageProcessor.InvalidImage
-        | IOException
-        | org.springframework.security.access.AccessDeniedException _) {
+    } catch (AvatarImageProcessor.InvalidImage failure) {
+      reject(
+          event,
+          uploadDraft,
+          failure.problem() == AvatarImageProcessor.Problem.SIZE
+              ? Problem.IMAGE_TOO_LARGE
+              : Problem.UNAVAILABLE);
+    } catch (IOException | AccessDeniedException _) {
       reject(event, uploadDraft, Problem.UNAVAILABLE);
     } finally {
       activeUploads.decrementAndGet();
@@ -436,9 +454,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             }
             showFeedback(
                 switch (problem) {
-                  case FILE_TOO_LARGE ->
-                      texts.getMessageFileUploadSizeError(
-                          messageAttachmentService.fileUploadLimit() / UploadLimits.BYTES_PER_MB);
+                  case FILE_TOO_LARGE -> uploadSizeFeedback(false);
+                  case IMAGE_TOO_LARGE -> uploadSizeFeedback(true);
                   default -> texts.getMessageImageUploadFailed();
                 });
           }

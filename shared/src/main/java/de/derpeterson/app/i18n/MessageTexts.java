@@ -3768,7 +3768,7 @@ public class MessageTexts {
     return getTranslation("account.avatar.error.type");
   }
 
-  public String getAccountAvatarSizeError(int limitMegabytes) {
+  public String getImageUploadSizeError(int limitMegabytes) {
     return getFormattedTranslation("account.avatar.error.size", limitMegabytes);
   }
 

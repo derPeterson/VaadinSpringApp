@@ -234,7 +234,7 @@ public class AccountAvatarEditor extends Component implements HasComponents, Has
   }
 
   String uploadSizeError() {
-    return messageProperties.getAccountAvatarSizeError(uploadLimit / UploadLimits.BYTES_PER_MB);
+    return messageProperties.getImageUploadSizeError(uploadLimit / UploadLimits.BYTES_PER_MB);
   }
 
   public void setUploadEnabled(boolean enabled) {
