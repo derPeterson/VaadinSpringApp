@@ -93,6 +93,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final PortalConfirmationDialog storageRequestDialog;
   private transient SupportTicketService supportTickets;
   private transient Registration cleanupListener;
+  private transient Registration uploadLimitsListener;
   private final Span feedback = new Span();
   private final AtomicInteger activeUploads = new AtomicInteger();
   private UploadManager upload;
@@ -121,12 +122,19 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     refreshTexts();
 
     addAttachListener(event -> {
+      UI ui = event.getUI();
+      uploadLimitsListener =
+          messageAttachmentService.onUploadLimitsChanged(() ->
+              ui.access(() -> {
+                if (isAttached()) {
+                  refreshUploadLimits();
+                }
+              }));
       connectUploadManager();
       if (draft == null) {
         restore(null);
       }
       if (draft != null) {
-        UI ui = event.getUI();
         HttpSession session = request.getSession(false);
         cleanupListener =
             messageAttachmentService.onCleanup(
@@ -145,6 +153,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       if (cleanupListener != null) {
         cleanupListener.remove();
         cleanupListener = null;
+      }
+      if (uploadLimitsListener != null) {
+        uploadLimitsListener.remove();
+        uploadLimitsListener = null;
       }
       storageRequestDialog.close();
     });
@@ -375,6 +387,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             : texts.getMessageFileUploadHintWithImageLimit(imageLimitMb, fileLimitMb);
     uploadHintSpan.setText(uploadHintText);
     chooseFileButton.getElement().setAttribute("aria-description", uploadHintText);
+    refreshAttachmentCount();
+    if (!uploading()) {
+      updateUploadLimit();
+    }
   }
 
   public boolean hasAttachments() {
@@ -591,6 +607,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             "--cosmos-message-attachment-visible-rows",
             Integer.toString(Math.min(3, attachmentListItems.size())));
 
+    refreshAttachmentCount();
+  }
+
+  private void refreshAttachmentCount() {
     NumberFormat numbers = NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale());
     String attachedCountText = numbers.format(attachments.size());
     savedAttachmentsCountSpan.setText("(" + attachedCountText + ")");

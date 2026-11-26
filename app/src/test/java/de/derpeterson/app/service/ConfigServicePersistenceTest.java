@@ -12,6 +12,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.derpeterson.app.events.MessageUploadLimitsChanged;
 import de.derpeterson.app.events.SmtpSettingsChanged;
 import de.derpeterson.app.model.ConfigEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
@@ -174,6 +175,31 @@ class ConfigServicePersistenceTest {
 
     verify(publisher).publishEvent(new SmtpSettingsChanged(1L));
     assertEquals(1L, mailSettings.smtpRevision());
+  }
+
+  @Test
+  void publishesUploadChangesOnlyWhenTheNewValueIsStored() {
+    ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
+    ConfigService uploadSettings =
+        new ConfigService(
+            configRepository,
+            transactionManager,
+            new MockEnvironment(),
+            mock(AdminRolePolicy.class),
+            publisher);
+    doAnswer(
+            invocation -> {
+              assertEquals(22, uploadSettings.getInteger(ConfigEntry.MESSAGE_FILE_UPLOAD_MB));
+              return null;
+            })
+        .when(publisher)
+        .publishEvent(new MessageUploadLimitsChanged());
+
+    uploadSettings.set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "22");
+    uploadSettings.set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "22");
+    uploadSettings.set(ConfigEntry.SERVICE_NAME, "Cosmos");
+
+    verify(publisher).publishEvent(new MessageUploadLimitsChanged());
   }
 
   @Test

@@ -3,6 +3,7 @@ package de.derpeterson.app.service;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.ConfigurationCatalog;
 import de.derpeterson.app.config.UploadLimits;
+import de.derpeterson.app.events.MessageUploadLimitsChanged;
 import de.derpeterson.app.events.SmtpSettingsChanged;
 import de.derpeterson.app.model.ConfigEntity;
 import de.derpeterson.app.model.enums.ConfigEntry;
@@ -249,6 +250,14 @@ public class ConfigService {
     if (configValueChanged[0]) {
       if (ConfigurationCatalog.group(configEntry) == AdminConfigGroup.SMTP) {
         publishSmtpSettingsChanged();
+      }
+      switch (configEntry) {
+        case MESSAGE_IMAGE_UPLOAD_MIB,
+            MESSAGE_FILE_UPLOAD_MB,
+            MESSAGE_IMAGE_MAX_COUNT,
+            MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
+            eventPublisher.publishEvent(new MessageUploadLimitsChanged());
+        default -> {}
       }
       if (configEntry == ConfigEntry.MAINTENANCE_MODE
           && ("true".equalsIgnoreCase(configValue) || "false".equalsIgnoreCase(configValue))) {

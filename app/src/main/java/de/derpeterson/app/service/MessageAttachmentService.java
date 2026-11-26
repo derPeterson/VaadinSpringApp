@@ -158,6 +158,10 @@ public class MessageAttachmentService {
     });
   }
 
+  public Registration onUploadLimitsChanged(Runnable refreshLimits) {
+    return draftAttachmentsBroadcaster.registerLimitChanges(refreshLimits);
+  }
+
   @Transactional
   public Attachment upload(
       HttpServletRequest request, Draft draft, InputStream stream, String originalFilename)

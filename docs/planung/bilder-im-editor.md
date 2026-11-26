@@ -63,7 +63,7 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   Uhrzeit als normaler Text, etwa „1 Anhang“ oder „3 Anhänge“.
   Beispiel „Administration · 26.11.26 · 16:27 · 3 Anhänge · Ungelesen“.
   Ohne Anhänge folgt auf die Uhrzeit direkt der Status.
-- [ ] **Punkt 6 · Upload-Limits im laufenden Betrieb.** Nach dem Speichern
+- [x] **Punkt 6 · Upload-Limits im laufenden Betrieb.** Nach dem Speichern
   gelten die neuen Größen- und Mengenlimits bei der nächsten Dateiauswahl,
   beim Ablegen und beim Einfügen aus der Zwischenablage im bereits offenen
   Editor. Anzeige und Prüfung im Browser müssen dieselben Werte verwenden wie
@@ -74,6 +74,8 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   ein Limit von 22 MB. Nach erneutem Aufklappen der Anhänge wird die Datei
   angenommen. Bei einer Erhöhung von einem auf drei Anhänge bleibt ein voller
   Entwurf auch nach dem Aufklappen bei „1 von 1“ und sperrt weitere Uploads.
+  Offene Editoren übernehmen die neuen Werte jetzt per Server-Push. Gezielte
+  JUnit-Prüfungen sind erfolgreich. Der Browser-Nachtest ist noch offen.
 - [ ] **Punkt 7 · Textbutton „Freigabe beantragen“.** In der Fehlermeldung bei
   belegten Entwurfsplätzen oder ausgeschöpftem Speicherbudget den Stil von
   „Anhänge öffnen“ verwenden. Der Button ist rahmenlos, mit blauem Icon und
