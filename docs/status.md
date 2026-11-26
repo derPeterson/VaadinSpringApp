@@ -1,62 +1,53 @@
 # Prüfstand
 
-## Große Testrunde für Release 0.4.0 vom 24.11.2026
+## Große Testrunde zu Editor und Anhängen vom 26.11.2026
 
-Geprüft wurde der saubere Kandidat `3415e039` auf `main`. Die vollständigen
-Browserläufe prüften die Portalnotizen mit der sichtbaren Version `0.4.0` und
-dem Markdown-Download in beiden Sprachen.
+Die Volltests liefen mit je vier isolierten Testumgebungen am Anwendungsstand
+`65f8c97c` und demselben Image
+`sha256:1a4264705658521730ba188f2b1d02f198cc8fab5ddefb72ac34dbb5a3f240eb`.
+Die Nachläufe verwendeten dieselbe Anwendung und die überarbeiteten Browserfälle.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| Produktionsbuild und gemeinsame Java-Coverage | Bestanden, Anwendung 86,85 % Zeilenabdeckung, Shared 100 % |
-| Anwendungs-JUnit | 3.369 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
+| Produktionsbuild und gemeinsame Java-Coverage | Bestanden, Anwendung 84,19 % Zeilenabdeckung, Shared 100 % |
+| Anwendungs-JUnit | 3.481 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
 | Browser-Helfertests | 145 bestanden |
-| JavaScript-Offlinetests | 35 bestanden |
+| JavaScript-Offlinetests | 50 bestanden |
 | Offline-Tests der Coverage-, Sonar- und Release-Helfer | 19, 50 und 15 bestanden |
 | Stilprüfungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
-| Browser Deutsch und Englisch | Je 291 von 291 bestanden, keine Fehler oder Skips |
-| Browser-Aufbau, -Abbau und HTML-Bericht | In beiden Sprachen bestanden |
+| Gezielte Editor-Browsertests | 15 von 15 auf Deutsch und 15 von 15 auf Englisch am Stand `63853a0f` |
+| Volltest Deutsch | 299 von 304 im ersten Lauf, fünf betroffene Fälle im Nachlauf bestanden |
+| Volltest Englisch | 302 von 304 im ersten Lauf, beide betroffenen Fälle im Nachlauf bestanden |
+| Browser-Aufbau, -Abbau und Bericht | In beiden Volltests bestanden |
 
-Die drei dauerhaften Editorfälle decken den Versand nach der Vorschau,
-die mobile Ticketantwort sowie Höhe, Vollbild, Feldhilfe und Löschen beim
-Wechsel zwischen Markdown und formatierter Ansicht ab. Die Anwendungstests
-prüfen Formatkonvertierung, Ticketrechte und Versionskonflikte. Die gezielten
-Nachtests für Profilüberlauf, letzte Aktivität, Benachrichtigungen und SMTP
-waren in beiden Sprachen ebenfalls erfolgreich.
+### Browser-Nachläufe
 
-### Browserlaufzeit und Speicher
+Die Browser-Helfer warten nach Anmeldung oder Neustart auf die gerenderte
+Oberfläche. Der Ticketfall prüft die Übernahme des eingegebenen Entwurfs
+beim Wechsel zum internen Vermerk vor dem Speichern. Der Offline-Speichertest
+lädt die Konfiguration frisch, nachdem die Offline-Ansicht verlassen wurde.
+So lässt sich von einem späteren Wiederholungsversuch des Browsers unabhängig
+prüfen, welcher Wert gespeichert war.
 
-Beide Läufe verwendeten je vier isolierte Worker, 48 Klassen und dasselbe Image
-`sha256:880236c6cf24c376223de1504abd8ff5dfe18a4dd51b6a25fb0260c82d489c92`.
-Das Image wurde im deutschen Lauf gebaut und im englischen wiederverwendet.
+- Deutsch: `MFA-13`, `MFA-16`, `MFA-20`, `OPS-01` und `STATUS-02` bestanden.
+  Der Ticketpunkt `MFA-24` bestand außerdem in einem eigenen Lauf ohne die
+  zuvor erzeugten Tickets der Pagination-Tests.
+- Englisch: `MFA-20` und `CONFIG-06` bestanden. Die Konfigurationssuite
+  am Stand `cd54752d` bestand in beiden Sprachen mit je 14 von 14 Fällen.
 
-| Sprache | Fälle | Runner gesamt | Bei 0.3.0 | Fertiger Laufordner | Bei 0.3.0 | C: Stichprobenspitze | D: Stichprobenspitze |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| DE | 291/291 | 56,3 min | 51,5 min | 2.067,1 MiB | 1.971,4 MiB | 2,12 GiB | 1,01 GiB |
-| EN | 291/291 | 53,1 min | 47,5 min | 2.001,7 MiB | 1.893,1 MiB | 2,49 GiB | 0,97 GiB |
+Die anfänglichen Volltests und die Nachläufe zusammen enthalten für jede
+Sprache einen erfolgreichen Nachweis für alle 304 ausgewählten Fälle auf
+demselben Anwendungsimage.
 
-Der Docker-Buildschritt für den Maven-Produktionsbuild dauerte 166,4 Sekunden.
-Die Suite enthält drei zusätzliche Editorfälle. Die Vollrunden dauerten
-gegenüber 0.3.0 rund fünf Minuten länger pro Sprache. Der Mehrbedarf lässt
-sich aus den verfügbaren Gesamtwerten keinem einzelnen Test zuordnen.
-Die Laufordner liegen am konfigurierten Ablageort auf D:. Die Laufwerkswerte
-sind Stichproben im Abstand von ungefähr 20 Sekunden. Sie erfassen auch
-gleichzeitige Systemaktivitäten. Kürzere Spitzen können fehlen.
+### Browserlaufzeit
 
-## Sonar zum Release-Kandidaten
+Der deutsche Volltest dauerte 77 Minuten, der englische 60 Minuten.
+Die Nachweise liegen in der lokal konfigurierten Browser-Ablage.
 
-Die Analyse `79487774-1325-4742-88e4-919bae05d3dc` für `3415e039` meldet
-ein grünes Quality Gate, null offene Findings und null Sicherheits-Hotspots.
-Sie erfasst Java, eigenes JavaScript und Cosmos-CSS. Java-Abdeckung stammt aus
-JaCoCo und die JavaScript-Abdeckung aus LCOV. Sonar weist 84,2 % Gesamtabdeckung,
-87,3 % Zeilenabdeckung und 74,9 % Zweigabdeckung aus.
+### Sonar und offene Nachweise
 
-Der vorangehende Scan des integrierten Stands `deb0da40` erreichte 84,1 %
-Abdeckung für neuen Code. Die offenen Findings des ersten Scans wurden im
-Code behoben. Die 42 bestehenden Ausnahmen blieben unberührt.
-
-## Offene Nachweise
-
+Die vorhandene Sonar-Analyse von `main` meldet ein grünes Quality Gate.
+Auf dem Feature-Stand wurde kein Sonar-Scan ausgeführt.
 Offene automatisierte Prüfungen stehen im [Testbedarf](testbedarf.md).
 Reale Anbieter, echter SMTP-Versand und menschliche Sonderprüfungen stehen
 im [manuellen Katalog](manual-tests/README.md).

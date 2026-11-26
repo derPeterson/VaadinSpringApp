@@ -122,10 +122,11 @@ bleibt offen. Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
   die neue Anhangsdarstellung angepasst. `EDITOR-15` prüft die Übernahme der
   Upload-Limits im offenen Entwurf. Jeweils 15 von 15 Fällen bestanden auf Deutsch
   und Englisch am selben Image für `63853a0f`. Der zugehörige Testbedarf ist erledigt.
-- [ ] **Punkt 14 · Große Testrunde.** Danach die projektweite Testrunde mit
-  JUnit und den vollständigen Browser-Suiten auf Deutsch und Englisch
-  durchführen. Befunde beheben, gezielt nachprüfen und den aktuellen Prüfstand
-  dokumentieren.
+- [x] **Punkt 14 · Große Testrunde.** Produktionsbuild und Java-Coverage
+  bestanden. Die vollständigen Browser-Suiten liefen auf Deutsch und Englisch
+  an demselben Anwendungsimage. Die in den Erstläufen fehlgeschlagenen Fälle
+  bestanden in gezielten Nachläufen. Zahlen, geprüfter Stand und Korrekturen
+  stehen im [Prüfstand](../status.md).
 - [ ] **Punkt 15 · Eigenständige Browser-Erkundung.** Anschließend etwa eine
   Stunde die in dieser Liste besprochenen Abläufe in einer isolierten Instanz
   selbst im Browser durchspielen. Dabei Eingabewege, Formularzustände,
