@@ -29,6 +29,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasText;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.PollEvent;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.avatar.AvatarGroup;
 import com.vaadin.flow.component.badge.Badge;
@@ -65,6 +66,7 @@ import com.vaadin.flow.server.Command;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.shared.Registration;
 import de.derpeterson.app.ComponentTestTree;
+import de.derpeterson.app.helper.text.MessageAttachmentLink;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -80,6 +82,7 @@ import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.SupportTicketService.Ticket;
 import de.derpeterson.app.service.UserAvatarService;
 import de.derpeterson.app.service.UserNotificationService;
+import de.derpeterson.app.service.UserNotificationService.AttachmentPreview;
 import de.derpeterson.app.service.UserNotificationService.Item;
 import de.derpeterson.app.service.UserNotificationService.Preview;
 import de.derpeterson.app.service.UserNotificationService.Problem;
@@ -3905,6 +3908,79 @@ class UserNotificationsUiTest {
     sendToEveryoneSwitch.setValue(true);
 
     return new AdminDraftFixture(adminNotificationsSection, recipientTargets);
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void notificationListShowsAttachmentDescriptionsInlineWithoutLinksOrThumbnails(boolean compact) {
+    UUID image = UUID.randomUUID();
+    UUID noDescription = UUID.randomUUID();
+    UUID file = UUID.randomUUID();
+    UUID inaccessible = UUID.randomUUID();
+    String html =
+        "<p>Before <img src=\""
+            + MessageAttachmentLink.url(image)
+            + "\" alt=\"Inline note\"> "
+            + "next <img src=\""
+            + MessageAttachmentLink.url(noDescription)
+            + "\" alt=\"\"> "
+            + "<a href=\""
+            + MessageAttachmentLink.reference(file)
+            + "\">Read the guide</a> "
+            + "<img src=\""
+            + MessageAttachmentLink.url(inaccessible)
+            + "\" alt=\"Hidden\"> end</p>";
+    Item message =
+        new Item(
+            771L,
+            UserNotificationType.ADMIN_ANNOUNCEMENT,
+            "Example",
+            "Before next Read the guide end",
+            Instant.EPOCH,
+            false,
+            null,
+            UserNotificationRelevance.ACTIVE,
+            html);
+    PageImpl<Item> page = new PageImpl<>(List.of(message));
+    when(userNotificationService.inbox(
+            eq(mockHttpSession), any(ReadFilter.class), anyInt(), anyInt()))
+        .thenReturn(page);
+    when(userNotificationService.inboxAttachmentPreviews(mockHttpSession, List.of(message.id())))
+        .thenReturn(
+            Map.of(
+                message.id(),
+                List.of(
+                    new AttachmentPreview(image, "Stored note", true),
+                    new AttachmentPreview(noDescription, "", true),
+                    new AttachmentPreview(file, "File description", false))));
+
+    UserNotificationsPanel panel = createAndRefreshNotificationsPanel(compact);
+
+    Component body =
+        streamComponentTree(panel)
+            .filter(component -> component.hasClassName("cosmos-notification-rich-preview"))
+            .findFirst()
+            .orElseThrow();
+    String preview = body.getElement().getTextRecursively();
+    assertTrue(preview.contains("Before"));
+    assertTrue(preview.contains("(Inline note)"));
+    assertTrue(preview.contains("Read the guide (File description)"));
+    assertFalse(preview.contains("Stored note"));
+    assertFalse(preview.contains("Hidden"));
+    assertFalse(preview.contains("()"));
+    assertTrue(
+        streamComponentTree(body)
+            .filter(component -> !(component instanceof Text))
+            .noneMatch(component -> Set.of("a", "img").contains(component.getElement().getTag())));
+    assertEquals(
+        List.of(
+            messageProperties.getMessageImageAttachment(),
+            messageProperties.getMessageImageAttachment(),
+            messageProperties.getMessageFileAttachment()),
+        streamComponentTree(body)
+            .filter(component -> component.hasClassName("cosmos-notification-inline-attachment"))
+            .map(component -> component.getElement().getAttribute("aria-label"))
+            .toList());
   }
 
   // Aufbau gemeinsamer Testkomponenten

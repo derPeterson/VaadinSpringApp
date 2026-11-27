@@ -15,6 +15,46 @@ const registerMarkdownToolbar = vm.runInNewContext(
   `${toolbarSource}\nregisterMarkdownToolbar;`, {}, { filename: toolbarFilename }
 );
 
+test('Markdown menus expose table actions only in a table and respect clipboard availability', () => {
+  const menus = new Map();
+  const actions = [];
+  let inTable = false;
+  let canPaste = false;
+  const markdown = Object.assign(new EventTarget(), {
+    canUseTool: () => true,
+    isInTable: () => inTable,
+    canUseTableAction: action => action !== 'pasteRowBefore' || canPaste,
+    applyTool: (...parameters) => actions.push(parameters)
+  });
+  const editor = { ui: { registry: {
+    addButton() {},
+    addMenuButton: (name, menu) => menus.set(name, menu)
+  } } };
+  registerMarkdownToolbar(editor, { querySelector: () => markdown, dataset: {} });
+  const table = menus.get('cosmosmarkdowntable');
+  table.fetch(items => {
+    assert.equal(items.length, 1);
+    items[0].onAction();
+  });
+
+  inTable = true;
+  table.fetch(items => {
+    const row = items.find(item => item.text === 'Row');
+    const column = items.find(item => item.text === 'Column');
+    const paste = row.getSubmenuItems().find(item => item.text === 'Paste row before');
+    paste.onSetup({ setEnabled: enabled => assert.equal(enabled, false) });
+    canPaste = true;
+    paste.onSetup({ setEnabled: enabled => assert.equal(enabled, true) });
+    paste.onAction();
+    column.getSubmenuItems().find(item => item.text === 'Delete column').onAction();
+  });
+  const blocks = menus.get('cosmosmarkdownblocks');
+  blocks.fetch(items => items.find(item => item.text === 'Heading 3').onAction());
+  assert.deepEqual(actions, [
+    ['table', 'insert'], ['table', 'pasteRowBefore'], ['table', 'deleteColumn'], ['blocks', 3]
+  ]);
+});
+
 test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', () => {
   const calls = [];
   const buttons = new Map();

@@ -37,6 +37,7 @@ import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.helper.ui.NotificationHelper.NotificationType;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
+import de.derpeterson.app.service.AvatarImageProcessor;
 import de.derpeterson.app.service.MessageAttachmentService;
 import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import de.derpeterson.app.service.MessageAttachmentService.Draft;
@@ -134,7 +135,8 @@ class MessageAttachmentEditorTest {
             new CosmosRichTextEditor(2000));
     attachments.restore(null);
     UploadEvent upload = mock(UploadEvent.class);
-    when(upload.getRequest()).thenReturn(mock(VaadinServletRequest.class));
+    VaadinServletRequest servletRequest = mock(VaadinServletRequest.class);
+    when(upload.getRequest()).thenReturn(servletRequest);
 
     uploadHandler(attachments).handleUploadRequest(upload);
 
@@ -142,6 +144,57 @@ class MessageAttachmentEditorTest {
     verify(upload, never()).getInputStream();
     verify(service, never()).upload(any(), any(), any(), any());
     assertFalse(attachments.uploading());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "file limit, true",
+    "image limit, true",
+    "invalid image, false",
+    "read failure, false"
+  })
+  void onlyLimitRejectionsReplaceTheRetryableTransferError(String scenario, boolean hasLimitHeader)
+      throws IOException {
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    MessageAttachmentService service = mock(MessageAttachmentService.class);
+    Draft draft = new Draft(UUID.randomUUID(), 1L, UUID.randomUUID());
+    when(service.startDraft(request)).thenReturn(draft);
+    MessageProperties texts = MessageProperties.forLocale(new CustomI18NProvider(), Locale.ENGLISH);
+    MessageAttachmentEditor attachments =
+        new MessageAttachmentEditor(service, request, texts, new CosmosRichTextEditor(2000));
+    attachments.restore(null);
+
+    UploadEvent event = mock(UploadEvent.class);
+    VaadinServletRequest servletRequest = mock(VaadinServletRequest.class);
+    VaadinResponse response = mock(VaadinResponse.class);
+    UI uploadUi = mock(UI.class);
+    when(event.getRequest()).thenReturn(servletRequest);
+    when(event.getResponse()).thenReturn(response);
+    when(event.getUI()).thenReturn(uploadUi);
+    when(servletRequest.getHeader("X-Message-Image-Draft")).thenReturn(draft.id().toString());
+    when(servletRequest.getHeader("X-Message-Image-Inline")).thenReturn("clipboard");
+    when(servletRequest.getHeader("X-Message-Image-Clipboard-Position")).thenReturn("1");
+    ByteArrayInputStream data = new ByteArrayInputStream(new byte[] {1, 2});
+    when(event.getInputStream()).thenReturn(data);
+    Exception failure =
+        switch (scenario) {
+          case "file limit" -> new MessageAttachmentService.Rejected(Problem.FILE_TOO_LARGE);
+          case "image limit" ->
+              new AvatarImageProcessor.InvalidImage(AvatarImageProcessor.Problem.SIZE);
+          case "invalid image" ->
+              new AvatarImageProcessor.InvalidImage(AvatarImageProcessor.Problem.TYPE);
+          case "read failure" -> new IOException("Test stream interrupted");
+          default -> throw new IllegalArgumentException(scenario);
+        };
+    when(service.upload(servletRequest, draft, data, null)).thenThrow(failure);
+
+    uploadHandler(attachments).handleUploadRequest(event);
+
+    verify(event).reject();
+    verify(response, times(hasLimitHeader ? 1 : 0)).setHeader("X-Cosmos-Upload-Limit", "true");
+    verify(uploadUi, times(hasLimitHeader ? 1 : 0)).access(any(Command.class));
+    assertFalse(attachments.uploading());
+    assertFalse(attachments.hasAttachments());
   }
 
   @Test
