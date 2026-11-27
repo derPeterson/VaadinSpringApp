@@ -942,6 +942,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   }
 
   private Div buildSentNotificationRowDiv(Sent sentNotification, List<Target> recipients) {
+    List<Attachment> attachments =
+        userNotificationService.sentAttachments(
+            httpServletRequest.getSession(false), sentNotification.id());
     Div notificationIconDiv = new Div(createDecorativeSvgIcon(AppIcon.BELL));
     notificationIconDiv.addClassNames(PANEL_ICON, "cosmos-notification-sent-icon");
 
@@ -960,6 +963,8 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationMetadataLayout.setAlignItems(FlexComponent.Alignment.CENTER);
     notificationMetadataLayout.addClassName("cosmos-notification-sent-meta");
     addSentRecipients(notificationMetadataLayout, sentNotification, recipients);
+    UserNotificationsPanel.addAttachmentMetadata(
+        notificationMetadataLayout, attachments.size(), messageProperties);
     Div sentHeadingDiv = new Div(notificationTitleH3, notificationMetadataLayout);
     sentHeadingDiv.addClassName("cosmos-notification-sent-heading");
 
@@ -974,9 +979,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
             sentNotification.body(),
             sentNotification.bodyHtml(),
             true,
-            userNotificationService.sentAttachments(
-                httpServletRequest.getSession(false), sentNotification.id()),
-            messageProperties);
+            attachments,
+            messageProperties,
+            CosmosFormattedText.AttachmentPresentation.NOTIFICATION);
     sentBodyDiv.addClassNames("cosmos-notification-body", "cosmos-notification-sent-body");
     Div sentContentHeadingDiv =
         new Div(
@@ -1028,7 +1033,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       recipientCountButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
       trigger = recipientCountButton;
     } else {
-      recipientMetadata.add(new Span(messageProperties.getNotificationsRecipients()));
       AvatarGroup recipientAvatarGroup = createRecipientAvatarGroup(recipients, 3);
       recipientAvatarGroup.addClassName("cosmos-notification-sent-avatar-group");
       trigger = recipientAvatarGroup;

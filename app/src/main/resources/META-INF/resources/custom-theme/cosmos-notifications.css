@@ -1261,6 +1261,7 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 .cosmos-notification-sent-meta {
+    --cosmos-notification-meta-gap: 6px;
     flex-wrap: wrap;
     gap: var(--cosmos-space-xs);
     overflow-wrap: anywhere;
@@ -1518,6 +1519,17 @@ vaadin-app-layout.cosmos-reference-admin
     align-items: center;
     gap: var(--cosmos-notification-meta-gap);
     white-space: nowrap;
+}
+
+.cosmos-notification-attachment-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cosmos-space-xs);
+}
+
+.cosmos-notification-attachment-count > vaadin-icon {
+    --vaadin-icon-size: 1.1em;
+    color: var(--cosmos-primary-text-color);
 }
 
 .cosmos-notification-meta-separator {

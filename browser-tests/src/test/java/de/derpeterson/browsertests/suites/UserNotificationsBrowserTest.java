@@ -926,8 +926,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator previewAttachments = preview.locator(".cosmos-message-read-attachments");
     Locator previewSummary = previewAttachments.locator(".cosmos-message-attachments-summary");
     assertThat(previewSummary).containsText(uiTexts.getMessageImageAttachments());
-    assertThat(preview.locator(".cosmos-notification-message-meta"))
-        .containsText(uiTexts.getNotificationsAttachmentCount(3, "3"));
+    assertThat(preview.locator(".cosmos-notification-attachment-count"))
+        .hasAttribute("aria-label", uiTexts.getNotificationsAttachmentCount(3, "3"));
     assertThat(previewSummary.locator(".cosmos-message-attachments-summary-meta")).hasCount(0);
     assertThat(previewAttachments).hasJSProperty("opened", false);
     if (previewAttachments.getAttribute("opened") == null) {
@@ -1469,21 +1469,21 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       String attachmentCount = uiTexts.getNotificationsAttachmentCount(1, "1");
       assertThat(inboxRow.locator(".cosmos-notification-inline-attachment")).isVisible();
       assertThat(inboxRow.locator(".cosmos-notification-inbox-message img")).hasCount(0);
-      assertThat(inboxRow.locator(".cosmos-notification-message-meta"))
-          .containsText(attachmentCount);
+      assertThat(inboxRow.locator(".cosmos-notification-attachment-count"))
+          .hasAttribute("aria-label", attachmentCount);
       page.setViewportSize(320, 850);
       inbox.openPreview();
       Locator previewRow = inbox.row(inbox.preview(), subject);
       assertThat(previewRow.locator(".cosmos-notification-inline-attachment")).isVisible();
-      assertThat(previewRow.locator(".cosmos-notification-message-meta"))
-          .containsText(attachmentCount);
+      assertThat(previewRow.locator(".cosmos-notification-attachment-count"))
+          .hasAttribute("aria-label", attachmentCount);
       assertMetadataSeparatorsStayWithValues(previewRow);
       page.keyboard().press("Escape");
       page.setViewportSize(1280, 900);
       Locator entry = inboxRow.locator(".cosmos-notification-row-open");
       entry.click();
-      assertThat(inbox.dialog().locator(".cosmos-notification-message-meta"))
-          .containsText(attachmentCount);
+      assertThat(inbox.dialog().locator(".cosmos-notification-attachment-count"))
+          .hasAttribute("aria-label", attachmentCount);
       Locator image = displayedImage(inbox.dialog());
       assertThat(image).hasAttribute("role", "button");
       assertThat(image).hasAttribute("src", imagePath);
@@ -1575,8 +1575,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(compose.previewHeading()).hasText(uiTexts.getNotificationsPreviewTitle());
       assertThat(compose.status()).hasText(uiTexts.getNotificationsPreviewUpdated());
       Locator preview = draftTab.locator(".cosmos-notification-compose-preview-content");
-      assertThat(preview.locator(".cosmos-notification-message-meta"))
-          .containsText(uiTexts.getNotificationsAttachmentCount(1, "1"));
+      assertThat(preview.locator(".cosmos-notification-attachment-count"))
+          .hasAttribute("aria-label", uiTexts.getNotificationsAttachmentCount(1, "1"));
       assertThat(preview.locator(".cosmos-message-attachments-summary"))
           .hasText(uiTexts.getMessageImageAttachments());
     } finally {

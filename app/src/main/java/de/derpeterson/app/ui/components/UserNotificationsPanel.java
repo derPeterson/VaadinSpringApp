@@ -10,6 +10,7 @@ import static de.derpeterson.app.ui.components.CosmosCssClasses.PANEL_TITLE;
 import static de.derpeterson.app.ui.components.CosmosCssClasses.REFERENCE_OVERLAY;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasComponents;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
@@ -906,15 +907,29 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     timeSpan.addClassName("cosmos-notification-message-time");
     Div notificationMetadataDiv = new Div(sourceBadge, separatedMetadata(timeSpan));
     notificationMetadataDiv.addClassName("cosmos-notification-message-meta");
-    if (attachmentCount > 0) {
-      String count =
-          NumberFormat.getIntegerInstance(UI.getCurrent().getLocale()).format(attachmentCount);
-      Span attachments =
-          new Span(messageProperties.getNotificationsAttachmentCount(attachmentCount, count));
-      attachments.addClassName("cosmos-notification-message-time");
-      notificationMetadataDiv.add(separatedMetadata(attachments));
-    }
+    addAttachmentMetadata(notificationMetadataDiv, attachmentCount, messageProperties);
     return notificationMetadataDiv;
+  }
+
+  public static void addAttachmentMetadata(
+      HasComponents metadata, int attachmentCount, MessageProperties messageProperties) {
+    if (attachmentCount == 0) {
+      return;
+    }
+    String count =
+        NumberFormat.getIntegerInstance(UI.getCurrent().getLocale()).format(attachmentCount);
+    SvgIcon paperclip = AppIcon.PAPERCLIP.create();
+    paperclip.getElement().setAttribute(ARIA_HIDDEN, "true");
+    Span attachments = new Span(paperclip, new Text(count));
+    attachments.addClassNames(
+        "cosmos-notification-message-time", "cosmos-notification-attachment-count");
+    attachments.getElement().setAttribute("role", "img");
+    attachments
+        .getElement()
+        .setAttribute(
+            "aria-label",
+            messageProperties.getNotificationsAttachmentCount(attachmentCount, count));
+    metadata.add(separatedMetadata(attachments));
   }
 
   private static Span separatedMetadata(Component value) {

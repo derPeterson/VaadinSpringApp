@@ -28,6 +28,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   dargestellt werden, genügt die anklickbare Avatargruppe. Die Anhangsliste
   trägt „Anhänge“ als Titel und startet auch in der Versandhistorie eingeklappt.
   Die Anhangsanzahl mit Limit bleibt beim Erstellen im Uploadbereich.
+  **Stand:** Metadaten und eingeklappte Versandhistorie umgesetzt. 263
+  gezielte JUnit-Tests und CSS-Prüfungen bestanden. Browsersichtung offen.
 - [ ] **Punkt 2 · Gemeinsames Entwurfsbudget pro Konto.** Die Einstellung für
   die Höchstzahl offener Entwürfe wird ein konfigurierbarer Budgetfaktor.
   Die Obergrenze ergibt sich aus dem größeren Einzeldateilimit, der Höchstzahl

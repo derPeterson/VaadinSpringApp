@@ -2626,9 +2626,7 @@ class UserNotificationsUiTest {
             .filter(Span.class::isInstance)
             .map(Span.class::cast)
             .toList();
-    assertEquals(
-        List.of("·", messageProperties.getNotificationsRecipients()),
-        recipientMetadataTexts.stream().map(Span::getText).toList());
+    assertEquals(List.of("·"), recipientMetadataTexts.stream().map(Span::getText).toList());
     assertEquals(
         "true", recipientMetadataTexts.getFirst().getElement().getAttribute("aria-hidden"));
     assertTrue(
