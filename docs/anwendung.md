@@ -264,10 +264,11 @@ und bieten die Auswahl Alle/Ungelesen/Gelesen mit tatsächlichen Zählern.
 Der Posteingang ergänzt eine Suche mit derselben Sortierung, Seitenwahl,
 Gesamt-/Ungelesen-Zähler, Aktualisieren und eine Sammel-Leseaktion.
 
-Öffnen ändert den Lesestatus nicht. Jede Karte bietet Öffnen und Als gelesen markieren
-als Iconbuttons sowie einen Papierkorb zum persönlichen Löschen. Metadaten und Aktionen
-stehen in der Inbox gemeinsam über dem Nachrichteninhalt, in der kompakten Vorschau
-unter dem Text. Lesen und Löschen verlangen eine ausdrückliche Bestätigung mit dem
+Öffnen ändert den Lesestatus nicht. Karte, Titel und Augen-Symbol öffnen die
+Mitteilung. In der Glockenvorschau hebt sich die Karte beim Überfahren oder
+bei Tastaturfokus am Titel ab. Der Haken markiert die Mitteilung als gelesen,
+der Papierkorb löscht sie persönlich. Die Metadaten stehen in den Karten
+unter dem Vorschautext. Lesen und Löschen verlangen eine ausdrückliche Bestätigung mit dem
 betroffenen Kontext. Die vollständige Inbox kann **gelesene** Hinweise
 gesammelt entfernen; die Header-Vorschau bietet diese Sammellöschung nicht.
 Die Sammel-Lesebestätigung verwendet die beim Öffnen erfassten ungelesenen IDs;
@@ -302,7 +303,13 @@ Offene Entwürfe eines Kontos teilen sich ein Speicherbudget. Unter „Uploads�
 legt der Faktor für das Entwurfsbudget fest, mit welchem Vielfachen des
 maximalen Speicherbedarfs eines Beitrags gerechnet wird. Für einen Beitrag
 zählen das höhere Dateigrößenlimit und die maximale Zahl seiner Anhänge.
-Dateien in mehreren Tabs belegen das gemeinsame Budget.
+Dateien in mehreren Tabs belegen das gemeinsame Budget. Ist es ausgeschöpft,
+kann das Konto eine Freigabe beantragen. Die Administration bearbeitet den
+Antrag im Ticketsystem. Die Freigabe entfernt sämtliche ungesendeten Anhänge
+des Kontos, auch aus geöffneten Entwürfen. Gesendete Anhänge bleiben verfügbar.
+Nach Abschluss des Tickets erhält der Antragsteller eine Benachrichtigung.
+Superadmins können unter „Uploads → Assistenten“ zusätzlich automatische
+und manuelle Bereinigungen verwalten und die Ergebnisse im Verlauf prüfen.
 
 Interne Mitteilungen werden innerhalb der Anwendung versendet, nicht automatisch per E-Mail.
 Bei aktivem Wartungsmodus erklärt die Infobox unter „Mitteilung erstellen“
@@ -331,13 +338,17 @@ Persönliches Entfernen löscht keine Nachweise oder Hinweise anderer Empfänger
 Mitteilungen, Wiederherstellungsanfragen und Ticketantworten unterstützen direkte
 Textformatierung. Die Werkzeugleiste bietet Überschriften, Fett, Kursiv,
 Unterstreichen, Durchstreichen, Monospace, Listen, Ausrichtung, Links, Tabellen,
-Zitate, Rückgängig, Wiederholen und das Entfernen der Formatierung.
+Zitate, Rückgängig, Wiederholen und das Entfernen der Formatierung. Seltenere
+Aktionen stehen in beiden Schreibansichten unter „Weitere Formatierungen“.
 Das Info-Symbol öffnet die seitliche Formatierungs- und Tastaturhilfe. Der
 Codeblock lässt sich direkt im Editor schreiben. Drei Backticks am Absatzanfang
 mit anschließender Eingabetaste starten einen Codeblock, optional mit Sprache
 wie bei <code>```java</code>. Drei Backticks auf einer eigenen Zeile und die
 Eingabetaste beenden ihn. Codeblöcke behalten Zeilenumbrüche und Einrückungen.
-Das Verkleinern-Symbol führt vom Vollbild zum Formular mit demselben Entwurf zurück.
+Unterstützte Sprachen werden in Vorschau und Nachrichtenanzeige farbig
+hervorgehoben. In „Formatiert“ bleiben Codeblöcke direkt bearbeitbar.
+Im Vollbild bleibt die Schreibfläche beim Öffnen der Anhänge gleich hoch.
+Das Verkleinern-Symbol führt zum Formular mit demselben Entwurf zurück.
 In der gemeinsamen Editor-Fußleiste führt „Markdown“ zur bearbeitbaren
 Quellansicht und „Formatiert“ zur visuellen Darstellung. Unterstützte Formatierungen
 ohne eindeutige Markdown-Schreibweise stehen in der Quellansicht als HTML.
@@ -352,8 +363,14 @@ als `[Ticketdetails](#10001)` eingeben. Berechtigte Administratoren öffnen ihn
 im vorhandenen Ticketsystem. In anderen Ansichten bleibt der Verweis als Text lesbar. Die
 Längenbegrenzung zählt den sichtbaren Text. Vorschau, Verlauf und Postfachdetails
 verwenden die erlaubten Formatierungen.
-Eingebettete Bilder und Anhänge gehören bislang
-nicht zum Umfang des Editors.
+
+Dateien lassen sich auswählen oder ablegen. Bilder können auch aus der
+Zwischenablage eingefügt werden. Bildanhänge lassen sich direkt im Text
+platzieren. Die Bildgröße lässt sich mit „Klein“, „Mittel“, „Groß“ oder
+einem Prozentwert zwischen 1 und 100 einstellen. Dateien erscheinen
+in der Anhangsliste und lassen sich zusätzlich im Text verlinken.
+Beim Lesen öffnet ein Klick auf die Miniatur die Dateiansicht mit Info und
+Download. Im Ticketverlauf stehen Anhänge kompakt unter der jeweiligen Nachricht.
 
 ## Administration
 

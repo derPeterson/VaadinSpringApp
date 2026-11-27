@@ -1,11 +1,5 @@
 # Offene Aufgaben
 
-## Nächste Umsetzung
-
-- [ ] [Editor und Cosmos-Folgearbeiten](docs/planung/editor-und-cosmos-folgearbeiten.md)
-  nach den drei offenen [Browser-Nachtests](docs/testbedarf.md#browser-tests)
-  abschließen. Die gemeinsame Sichtung ist abgenommen.
-
 ## Zurückgestellte Planungen
 
 - [ ] [Passkey-Planung](docs/planung/passkeys.md) bei einer späteren Freigabe
@@ -20,6 +14,9 @@
 - [ ] Vorschautext im Glocken-Overlay und unter „Alle Benachrichtigungen“
   gemeinsam bewerten. Titel und Metadaten mit einer kurzen lesbaren Textzeile
   vergleichen. Reine Bildnachrichten und formatierte Nachrichten berücksichtigen.
+
+- [ ] Syntaxfarben direkt in bearbeitbaren Codeblöcken unter „Formatiert“
+  später bewerten. Cursor, Einrückung und Rückgängig sollen dabei erhalten bleiben.
 
 - [ ] Nutzen und Aufwand der Rolle GUEST bei späteren Funktionserweiterungen
   erneut bewerten. Ursprünglich für „Als Gast anmelden“ gedacht, aktuell ohne

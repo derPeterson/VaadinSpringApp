@@ -55,10 +55,10 @@ Wiederholungen zur Eingrenzung. Die vorherigen Vorprüfungen liefen separat.
 Für PDF wurde aus einer erzeugten Datei extrahierter Text verwendet.
 Für OnlyOffice und Notepad++ wurden Zwischenablageinhalte simuliert.
 
-Zwei Bedienbefunde bleiben zur gemeinsamen Sichtung. Beim Scrollen zur
-Anhangsliste wandert „Minimieren“ aus dem sichtbaren Vollbildausschnitt.
-In schmalen Dateiansichten überdeckt die Info einen Teil des Dateisymbols.
-Die [Umsetzungsplanung](planung/bilder-im-editor.md) hält die Fälle fest.
+Die spätere Sichtung hat zwei Details geklärt. Im Vollbild darf die
+Werkzeugleiste mit „Minimieren“ mitscrollen. Die Schreibfläche behält ihre Höhe.
+In schmalen Dateiansichten wird die Info so platziert, dass das Dateisymbol
+sichtbar bleibt. Die [Theme-Dokumentation](theme.md) beschreibt die Darstellung.
 
 ### Sonar und offene Nachweise
 

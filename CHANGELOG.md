@@ -4,68 +4,66 @@
 
 ### DE
 
-Die aufklappbare Upload-Liste zeigt pro Datei die Größe, den Fortschritt
-oder den Wartestatus. Übertragungsfehler sind direkt an der Datei markiert.
-Bleibt das Anhangspanel geschlossen, führt die Fehlermeldung über „Anhänge öffnen“
-direkt zur fehlgeschlagenen Datei. Uploads behalten den gewählten Aufklappzustand
-des Panels und der gespeicherten Anhänge bei.
-Beim Überschreiten eines Größen- oder Mengenlimits nennt eine Fehlermeldung
-die konfigurierte Grenze.
+#### Mit Bildern und Dateien schreiben
 
-Anhänge lassen sich über „Als Link einfügen“ im Drei-Punkte-Menü verlinken.
-Bilder lassen sich zusätzlich direkt in den Text einfügen.
+Mitteilungen und Ticketantworten unterstützen jetzt Bild- und Dateianhänge.
 
-Eingabefelder zeigen den Fokus direkt auf ihrer Feldkante. Beim Tabben
-werden vollständig sichtbare Angaben im Profil, im Benutzermenü und in
-Löschdialogen übersprungen. Abgeschnittene Angaben lassen sich per Tooltip
-lesen. In der Glockenvorschau und im Postfach öffnet der Nachrichtentitel
-die Mitteilung per Tastatur.
+##### Highlights
+
+- **Anhänge hochladen und im Text verwenden** <!-- nav-icon: PAPERCLIP -->
+  Bilder lassen sich auch aus der Zwischenablage einfügen und im Text auf
+  1 bis 100 Prozent skalieren. Dateien lassen sich im Text verlinken.
+  Die Upload-Liste zeigt pro Datei Fortschritt, Wartestatus und Übertragungsfehler.
+- **Zwischen zwei Schreibansichten wechseln** <!-- nav-icon: EDIT -->
+  „Formatiert“ und „Markdown“ verwenden dieselbe kompakte Werkzeugleiste. Seltenere
+  Aktionen stehen unter „Weitere Formatierungen“. Im Vollbild behält die
+  Schreibfläche ihre Höhe. Codeblöcke in Vorschau und Nachrichtenanzeige
+  zeigen farbige Syntax.
 
 ##### Weitere Verbesserungen
 
-- Die Werkzeugleiste bündelt seltener benötigte Aktionen unter „Weitere
-  Formatierungen“. Beim Wechsel zwischen „Formatiert“ und „Markdown“ bleibt
-  die Leiste gleich groß. Im Vollbild behält die Schreibfläche ihre Höhe.
-- Die Größe von Bildern im Text lässt sich auf 1 bis 100 Prozent einstellen,
-  mit einer Nachkommastelle. Codeblöcke in der Vorschau und in gesendeten
-  Nachrichten zeigen farbige Syntax.
-- Anhänge im Ticketverlauf erscheinen in einer kompakten Liste. Bilder und
-  Dateien lassen sich öffnen und von dort herunterladen. „Info“ zeigt den
-  vollständigen Dateinamen, die Größe, den Uploadzeitpunkt und eine vorhandene Beschreibung.
+- Anhänge im Ticketverlauf stehen kompakt unter dem zugehörigen Beitrag.
+  Bilder und Dateien lassen sich öffnen und herunterladen. „Info“ zeigt den
+  vollständigen Dateinamen, die Größe, den Uploadzeitpunkt und die Beschreibung.
 - Offene Entwürfe teilen sich das Upload-Budget eines Kontos über alle Tabs.
   Nach dem Neuladen im selben Tab lässt sich der Entwurf in derselben Anmeldung
   fortsetzen. Bei ausgeschöpftem Budget lässt sich eine Freigabe beantragen.
+- In der Glockenvorschau hebt sich die anklickbare Karte beim Überfahren und
+  bei Tastaturfokus auf dem Titel ab. Eingabefelder zeigen den Fokus direkt
+  auf der Feldkante. Abgeschnittene Profilangaben bleiben per Tooltip lesbar.
+- Die Empfänger einer gesendeten Mitteilung lassen sich über die Avatargruppe im Versandarchiv anzeigen und durchsuchen. <!-- audience: admin -->
 - Die Administration kann Entwurfsspeicher per Ticket freigeben und Bereinigungsläufe für ausgewählte Konten im Upload-Assistenten starten und nachvollziehen. <!-- audience: admin -->
 
 ### EN
 
-The collapsible upload list shows each file's size and its progress or queued
-status. Transfer failures are marked on the affected file. If the attachment panel
-is closed, the error message offers “Open attachments” to jump to the failed upload.
-Uploads preserve the expanded or collapsed state of the panel and the saved attachments.
-If an attachment exceeds a size or count limit, an error message shows the configured limit.
+#### Write with images and files
 
-Use “Insert as link” in the three-dot menu to link to an attachment. Images can
-also be inserted directly into the message.
+Notifications and ticket replies now support image and file attachments.
 
-Input fields show focus directly on their border. Tab navigation skips fully
-visible details in the profile, the user menu, and delete dialogs. Tooltips
-provide the full text when details are truncated. In the bell preview and
-inbox, the message title opens the notification by keyboard.
+##### Highlights
+
+- **Upload and use attachments in your message** <!-- nav-icon: PAPERCLIP -->
+  Paste images from the clipboard and resize them to between 1 and 100 percent
+  in the message. Link to files from the text. The upload list shows progress,
+  queue status, and transfer errors for each file.
+- **Switch between two writing modes** <!-- nav-icon: EDIT -->
+  Formatted and Markdown modes share the same compact toolbar. Less frequently
+  used actions are under “More formatting”. The writing area keeps its height
+  in full-screen mode. Code blocks use syntax highlighting in previews and
+  message views.
 
 ##### Further improvements
 
-- The toolbar groups less frequently used actions under “More formatting”.
-  It keeps the same size when switching between formatted and Markdown modes.
-  The writing area keeps its height in full-screen mode.
-- Inline images can be resized from 1 to 100 percent in steps of 0.1 percentage
-  points. Code blocks use syntax highlighting in previews and sent messages.
-- Attachments appear in a compact list in the ticket conversation. Images and
-  files can be opened and downloaded from the viewer. “Info” shows the full
-  filename, size, upload time, and any description.
+- Ticket attachments appear in a compact list under each message. You can open
+  and download images and files. “Info” shows the full filename, size, upload
+  time, and description.
 - Open drafts share the account's upload budget across tabs. Reloading the same
   tab lets you resume your draft while signed in. You can request a cleanup when
   the budget is full.
+- In the bell preview, the clickable card highlights on hover and when its
+  title receives keyboard focus. Input fields show focus on their border.
+  Tooltips show the full text of truncated profile details.
+- Open the avatar group in the sent archive to view and search the recipients of a sent notification. <!-- audience: admin -->
 - Administrators can free draft storage from a ticket and use the upload assistant to run and review cleanups for selected accounts. <!-- audience: admin -->
 
 ## [0.4.0] - 2026-11-24
