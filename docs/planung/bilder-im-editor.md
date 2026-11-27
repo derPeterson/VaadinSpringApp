@@ -116,6 +116,10 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   aus einer selbst erzeugten PDF auf Vollständigkeit und lesbare Umbrüche
   achten. Aus Notepad++ einen mehrzeiligen Text mit Einrückungen kopieren und
   seine Zeilenstruktur prüfen. Konkrete Abweichungen nachstellen und beheben.
+  **Stand:** Im isolierten Chromium sind eine formatierte Liste mit Link,
+  PDF-typische Zeilenumbrüche und Klartext mit Einrückungen über das
+  Zwischenablageereignis geprüft. Die native Zwischenablage der Programme
+  und der weitere Nachtest mit Text aus der erzeugten PDF stehen aus.
 - [ ] **Punkt 11 · Schreibfläche im Vollbild stabil halten.** Zur Umsetzung
   freigegeben. Die Änderung erhält einen eigenen Zwischencommit.
   Die eingeklappte Anhangszeile darf Platz unter dem Editor belegen. Beim

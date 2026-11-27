@@ -428,6 +428,12 @@ function configureImageToolbar(editor, texts) {
       range.addEventListener('input', () => { number.value = range.valueAsNumber.toFixed(1); });
       range.addEventListener('change', () => apply(range.valueAsNumber));
       number.addEventListener('change', () => apply(number.valueAsNumber));
+      number.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        event.stopPropagation();
+        apply(number.valueAsNumber);
+      });
       // Die Kontextleiste wird erst nach onSetup in den Editor-Overlaybereich eingehängt.
       const frame = requestAnimationFrame(() => {
         const trigger = document.querySelector('[data-mce-name="' + customButton + '"]');

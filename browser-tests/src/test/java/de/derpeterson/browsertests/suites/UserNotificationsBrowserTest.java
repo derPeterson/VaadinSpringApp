@@ -352,6 +352,22 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
               new Locator.GetByRoleOptions().setName(uiTexts.getAdminQueueCleanupAssistantsTab()))
           .click();
       cleanup.locator("#admin-attachment-cleanup-manual").click();
+      Locator cleanupUsers = cleanup.locator("#admin-attachment-cleanup-users");
+      Locator cleanupUserSearch = cleanupUsers.locator("input");
+      for (String email :
+          List.of(BrowserTestAccounts.SUPERADMIN_EMAIL, BrowserTestAccounts.ADMIN_EMAIL)) {
+        cleanupUserSearch.fill(email);
+        cleanup
+            .getByRole(AriaRole.OPTION)
+            .filter(new Locator.FilterOptions().setHasText(email))
+            .click();
+      }
+      assertThat(cleanupUserSearch).hasAttribute("aria-expanded", "true");
+      cleanup.getByText(uiTexts.getAdminAttachmentCleanupManualInfo()).click();
+      assertThat(cleanupUserSearch).hasAttribute("aria-expanded", "false");
+      assertThat(cleanup.locator("#admin-attachment-cleanup-confirm-submit")).isVisible();
+      cleanup.waitForCondition(() ->
+          ((Number) cleanupUsers.evaluate("field => field.selectedItems.length")).intValue() == 2);
       cleanup.locator("#admin-attachment-cleanup-force").click();
       cleanup.locator("#admin-attachment-cleanup-confirm-submit").click();
 
@@ -361,6 +377,19 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(compose.body().locator("img")).hasCount(0);
       compose.review().click();
       assertThat(compose.send()).isEnabled();
+
+      cleanup
+          .locator(
+              "#admin-attachment-cleanup .admin-queue-cleanup-history-details > vaadin-details-summary")
+          .click();
+      cleanup
+          .locator(".admin-attachment-cleanup-scope-trigger")
+          .filter(
+              new Locator.FilterOptions().setHasText(uiTexts.getAdminAttachmentCleanupUserScope(2)))
+          .click();
+      Locator cleanupScope = cleanup.locator("vaadin-popover.cosmos-recipient-popover[opened]");
+      assertThat(cleanupScope).containsText(BrowserTestAccounts.SUPERADMIN_EMAIL);
+      assertThat(cleanupScope).containsText(BrowserTestAccounts.ADMIN_EMAIL);
     }
   }
 
@@ -897,8 +926,9 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     sizeField.fill("25");
     sizeField.press("Tab");
     assertThat(sizedImage).hasAttribute("data-size", "small");
+    sizedImage.click();
     sizeField.fill("37.4");
-    sizeField.press("Tab");
+    sizeField.press("Enter");
     assertThat(sizedImage).hasAttribute("data-size", "37.4");
 
     byte[] fileBytes = "First line\nSecond line".getBytes(StandardCharsets.UTF_8);

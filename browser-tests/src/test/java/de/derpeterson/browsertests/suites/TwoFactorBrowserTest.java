@@ -16,6 +16,7 @@ import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.ForcedColors;
 import com.microsoft.playwright.options.KeyboardModifier;
 import com.microsoft.playwright.options.ViewportSize;
+import com.microsoft.playwright.options.WaitUntilState;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.browsertests.BrowserActor;
 import de.derpeterson.browsertests.BrowserFixture;
@@ -48,6 +49,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -80,7 +82,10 @@ public class TwoFactorBrowserTest extends BrowserFixture {
             uiTexts.getAdminConfigMessageImageLimit(),
             uiTexts.getAdminConfigMessageFileLimit());
     List<String> previousLimits = limitLabels.stream().map(configuration::value).toList();
-    limitLabels.forEach(label -> configuration.enter(label, "1"));
+    configuration.enter(uiTexts.getAdminConfigMessageDraftBudgetFactor(), "1");
+    configuration.enter(uiTexts.getAdminConfigMessageImageCount(), "2");
+    configuration.enter(uiTexts.getAdminConfigMessageImageLimit(), "5");
+    configuration.enter(uiTexts.getAdminConfigMessageFileLimit(), "25");
     configuration.save();
 
     try (BrowserActor requester = new BrowserActor(testBrowser, true);
@@ -96,16 +101,33 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       administrator.loginAdmin(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
       Page openDraft = requester.browserPage;
       openDraft.navigate("/recovery-help");
-      byte[] draftBytes = new byte[1_048_576];
+      byte[] draftBytes = new byte[20 * 1_048_576];
       Arrays.fill(draftBytes, (byte) 'A');
       FilePayload retainedFile = new FilePayload("draft.txt", "text/plain", draftBytes);
       attachToTicket(openDraft, openDraft.locator("#support-reply"), retainedFile);
-      openDraft.reload();
+      reloadWithPendingDraftRestore(openDraft);
       Locator openAttachments = RichEditorInput.openSavedAttachments(openDraft.locator("body"));
       assertThat(openAttachments.getByText("draft.txt")).isVisible();
+      Locator attachmentRow =
+          openAttachments
+              .locator(".cosmos-message-attachment-row")
+              .filter(new Locator.FilterOptions().setHasText("draft.txt"));
+      attachmentRow
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsMoreActions() + " · "))
+          .click();
+      Download restored =
+          openDraft.waitForDownload(() ->
+              openDraft
+                  .locator(".cosmos-message-attachment-menu:visible")
+                  .getByText(uiTexts.getMessageImageDownload())
+                  .click());
+      assertEquals("draft.txt", restored.suggestedFilename());
 
       try (Page nextDraft = requester.browserContext.newPage()) {
         nextDraft.navigate("/recovery-help");
+        attachToTicket(nextDraft, nextDraft.locator("#support-reply"), retainedFile);
         requestDraftStorageRelease(nextDraft, retainedFile);
         assertThat(nextDraft.getByText(uiTexts.getDraftStorageRequestCreated())).isVisible();
         requestDraftStorageRelease(nextDraft, retainedFile);
@@ -186,6 +208,27 @@ public class TwoFactorBrowserTest extends BrowserFixture {
         configuration.enter(limitLabels.get(index), previousLimits.get(index));
       }
       configuration.save();
+    }
+  }
+
+  private static void reloadWithPendingDraftRestore(Page page) {
+    AtomicReference<Route> pendingRestore = new AtomicReference<>();
+    Consumer<Route> interceptFirstRestore =
+        route -> {
+          String body = route.request().postData();
+          if (body == null
+              || !body.contains("\"resumeDraft\"")
+              || !pendingRestore.compareAndSet(null, route)) {
+            route.resume();
+          }
+        };
+    page.route("**/*", interceptFirstRestore);
+    try {
+      page.reload(new Page.ReloadOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+      page.waitForCondition(() -> pendingRestore.get() != null);
+      page.reload();
+    } finally {
+      page.unroute("**/*", interceptFirstRestore);
     }
   }
 
@@ -333,6 +376,12 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           browserPage, adminEditor, new FilePayload("internal.txt", "text/plain", internalFile));
       adminFullscreen.click();
       assertThat(adminEditor.locator("[data-editor-fullscreen]")).hasCount(0);
+      browserPage.reload();
+      assertThat(RichEditorInput.body(adminEditor)).hasText("Internal file for the support team");
+      assertThat(
+              RichEditorInput.openSavedAttachments(browserPage.locator("body"))
+                  .getByText("internal.txt"))
+          .isVisible();
       UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());
       Locator internalNote =
           browserPage
