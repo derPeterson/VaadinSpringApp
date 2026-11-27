@@ -88,6 +88,14 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   die Anordnung der Werkzeuge verbessern. Eine Variante zeigt häufige Aktionen
   direkt und bündelt seltenere unter „Weitere Formatierungen“. Desktop, Tablet
   und Smartphone in den Entwürfen abbilden. Die gemeinsame Sichtung erfolgt am PC.
+  **Stand:** Drei Desktop-Varianten und Vergleichsentwürfe für Tablet und
+  Smartphone liegen in Stitch. Die Skizzen zeigen die Anordnung der
+  Werkzeuge. Die Übernahme in die Anwendung wartet auf die Auswahl.
+  [Desktop A](https://stitch.google.com/projects/8558999063336259907?node-id=8217343231090434844)
+  · [Desktop B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
+  · [Desktop C](https://stitch.google.com/projects/8558999063336259907?node-id=5222664265521205840)
+  · [Tablet](https://stitch.google.com/projects/8558999063336259907?node-id=35801a53767840f08004ef7b470a3043)
+  · [Smartphone](https://stitch.google.com/projects/8558999063336259907?node-id=3e2f3b2009ff44b2a8bd53fec636a534)
 - [ ] **Punkt 9 · Entwurf nach Neuladen fortsetzen.** In derselben Anmeldung und im
   selben Tab eine Benachrichtigung mit Titel, formatiertem Text, Empfängern
   und Anhängen verfassen. Nach F5 soll der vollständige Entwurf wieder
