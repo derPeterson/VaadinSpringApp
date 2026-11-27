@@ -83,7 +83,8 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Ansicht mit Info und Download. Beide Rollen bei 1440 und 360 px in DE und EN
    geprüft. Beim anschließenden Feinschliff richtet sich die Breite der
    Sprechblase schon vor dem Öffnen nach dem Platzbedarf ihrer Dateizeilen, begrenzt
-   durch den verfügbaren Raum im Verlauf. Die Größenbegrenzung für
+   durch den verfügbaren Raum im Verlauf. Die Breite setzt Space M zwischen
+   dem Dateinamen und dem Download-Button an. Die Größenbegrenzung für
    Containerabfragen gilt nur im Editor. Passt der Name nicht in eine Zeile,
    stehen zwei Zeilen bereit, bei Überlänge mit Auslassungspunkten. Der volle
    Dateiname ist über die Bild- oder Dateiansicht unter „Info“ abrufbar.

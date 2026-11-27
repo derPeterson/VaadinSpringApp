@@ -875,8 +875,10 @@ zeigt „Anhänge“ mit Mittelpunkt und weißer Zahl. Die dezente Fußzeilenfl�
 leitet sich von der Farbe der jeweiligen Sprechblase ab. Kompakte Dateizeilen
 öffnen die vorhandene Bild- oder Dateiansicht mit Info und Download.
 Die geöffnete Anhangsliste nutzt einen Vaadin `Scroller`. Ihre Dateizeilen
-bestimmen schon vor dem Öffnen die nötige Breite der Sprechblase mit. Die Containerabfragen für
-Anhangszeilen gelten im Editor. Im Verlauf bleiben Dateinamen bei genügend
+bestimmen schon vor dem Öffnen die nötige Breite der Sprechblase mit.
+Zwischen Dateiname und Download-Button liegt mindestens Space M.
+Die Containerabfragen für Anhangszeilen gelten im Editor.
+Im Verlauf bleiben Dateinamen bei genügend
 Platz einzeilig. Bei Überlänge endet die zweite Zeile mit Auslassungspunkten.
 Der vollständige Dateiname steht in der Bild- oder Dateiansicht unter „Info“.
 Ticketverweise erscheinen kompakt im Beitragstext. Die Stile liegen in

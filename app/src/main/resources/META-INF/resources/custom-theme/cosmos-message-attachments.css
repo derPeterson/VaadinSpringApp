@@ -333,6 +333,7 @@
 }
 
 .support-message-copy:has(> .cosmos-message-ticket-attachments) {
+    --cosmos-ticket-attachment-download-margin: calc(var(--cosmos-space-m) - var(--cosmos-space-xs));
     inline-size: fit-content;
 }
 
@@ -344,7 +345,11 @@
     display: grid;
     block-size: 0;
     margin-inline: calc(-1 * var(--support-bubble-padding-inline));
-    padding-inline: var(--cosmos-ticket-filename-side-padding);
+    padding-inline: var(--cosmos-ticket-filename-side-padding)
+        calc(
+            var(--cosmos-ticket-filename-side-padding) + var(--cosmos-ticket-attachment-download-margin) +
+                var(--cosmos-ticket-filename-scrollbar-size, 0px)
+        );
     overflow: clip;
     visibility: hidden;
     font-size: var(--cosmos-font-size-s);
@@ -354,7 +359,7 @@
 
 .cosmos-message-ticket-filename-widths:has(> :nth-child(4)) {
     /* Im geöffneten Zustand scrollen mehr als drei Zeilen. */
-    padding-inline-end: calc(var(--cosmos-ticket-filename-side-padding) + var(--cosmos-scrollbar-size));
+    --cosmos-ticket-filename-scrollbar-size: var(--cosmos-scrollbar-size);
 }
 
 .support-message-copy > .cosmos-message-ticket-attachments {
@@ -447,6 +452,7 @@
 .cosmos-message-ticket-attachments .cosmos-message-attachment-row > vaadin-button.cosmos-icon-button {
     --vaadin-button-tertiary-background: transparent;
     block-size: var(--cosmos-control-height);
+    margin-inline-start: var(--cosmos-ticket-attachment-download-margin);
 }
 
 .cosmos-message-ticket-attachments .cosmos-message-attachment-row vaadin-button > vaadin-icon {
