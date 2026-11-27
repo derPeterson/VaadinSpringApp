@@ -15,6 +15,11 @@
   Uploads dieselbe Schreibflächenhöhe erwarten. Die Anhangsliste muss dann
   durch Scrollen erreichbar bleiben. **Offen** · Nachtest von `EDITOR-14` in
   DE und EN sowie Ticket- und Anfrageabläufe bei der Erkundung.
+- **Mehrfachauswahl der Upload-Bereinigung** · Einzel- und Mehrfachauswahl
+  verifizieren. Ein Klick in den Dialog schließt die Auswahlliste und
+  erhält Dialog und Auswahl. Der Verlauf zeigt einen Namen mit Kontodetails
+  oder eine Liste für mehrere beziehungsweise alle Benutzer. **Offen** ·
+  Nachweis im Browser in DE und EN.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).

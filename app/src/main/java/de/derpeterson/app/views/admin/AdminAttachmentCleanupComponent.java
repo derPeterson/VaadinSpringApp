@@ -39,16 +39,19 @@ import de.derpeterson.app.model.AttachmentCleanupRun.Trigger;
 import de.derpeterson.app.repository.UserRepository.NotificationTargetRow;
 import de.derpeterson.app.service.AttachmentCleanupService;
 import de.derpeterson.app.service.SupportTicketService;
+import de.derpeterson.app.service.UserNotificationService.Target;
 import de.derpeterson.app.ui.components.AppIcon;
 import de.derpeterson.app.ui.components.CosmosCardComponent;
 import de.derpeterson.app.ui.components.CosmosComboBoxStyling;
 import de.derpeterson.app.ui.components.CosmosCssClasses;
 import de.derpeterson.app.ui.components.CosmosPagination;
+import de.derpeterson.app.ui.components.NotificationRecipientPopover;
 import de.derpeterson.app.ui.components.PortalConfirmationDialog;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -88,6 +91,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   private int previousPollInterval;
   private int pageIndex;
   private Map<Long, Account> historyAccounts = Map.of();
+  private List<Target> allHistoryAccounts = List.of();
 
   public AdminAttachmentCleanupComponent(
       MessageProperties texts, AttachmentCleanupService cleanup) {
@@ -152,6 +156,8 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     content.add(info(manualHint), historyContainer);
 
     confirmation = new PortalConfirmationDialog(texts, "admin-attachment-cleanup-confirm");
+    // Die offene Mehrfachauswahl kann einen Klick im Dialog an das Backdrop weiterreichen.
+    confirmation.setCloseOnBackdropClick(false);
     confirmation.addClassName("admin-queue-cleanup-confirmation");
     add(header, content, confirmation);
     addAttachListener(_ -> refreshStatus());
@@ -263,13 +269,19 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
       pageIndex = results.getNumber();
       Set<Long> requestedAccountIds =
           results.stream()
-              .filter(item -> item.getTicketId() != null && item.getTargetAccountId() != null)
-              .map(AttachmentCleanupRun::getTargetAccountId)
+              .flatMap(item -> item.selectedAccountIds().stream())
               .collect(Collectors.toSet());
       historyAccounts =
           cleanup.listHistoryAccounts(requestedAccountIds).stream()
               .map(AdminAttachmentCleanupComponent::account)
               .collect(Collectors.toMap(Account::id, item -> item));
+      allHistoryAccounts =
+          results.stream().anyMatch(item -> item.getSelectedAccounts() == null)
+              ? cleanup.listAccounts().stream()
+                  .map(AdminAttachmentCleanupComponent::account)
+                  .map(AdminAttachmentCleanupComponent::target)
+                  .toList()
+              : List.of();
       historyEmpty.setText(texts.getAdminQueueHistoryEmpty());
       grid.setItems(results.getContent());
       paginationFooter.setVisible(results.hasContent());
@@ -369,6 +381,10 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   private static Account account(NotificationTargetRow row) {
     String name = (row.getFirstName() + " " + row.getLastName()).strip();
     return new Account(row.getId(), name.isEmpty() ? row.getEmail() : name, row.getEmail());
+  }
+
+  private static Target target(Account account) {
+    return new Target(account.id(), account.name(), account.email());
   }
 
   private void updateForceWarning(
@@ -480,39 +496,54 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
 
   private Component scopeCell(AttachmentCleanupRun item) {
     Long targetAccountId = item.getTargetAccountId();
-    if (targetAccountId == null) {
-      return new Span(
-          item.getSelectedAccounts() == null
-              ? texts.getAdminAttachmentCleanupAllUsers()
-              : texts.getAdminAttachmentCleanupUserScope(item.getSelectedAccounts()));
+    if (targetAccountId != null) {
+      return accountDetails(
+          historyAccounts.get(targetAccountId),
+          texts.getAdminAttachmentCleanupAccountScope(targetAccountId),
+          item.getTicketId());
     }
-    String accountLabel = texts.getAdminAttachmentCleanupAccountScope(targetAccountId);
-    if (item.getTicketId() == null) {
-      return new Span(accountLabel);
-    }
-    return requestedAccountCell(
-        historyAccounts.get(targetAccountId), accountLabel, item.getTicketId());
+    boolean allAccounts = item.getSelectedAccounts() == null;
+    String label =
+        allAccounts
+            ? texts.getAdminAttachmentCleanupAllUsers()
+            : texts.getAdminAttachmentCleanupUserScope(item.getSelectedAccounts());
+    List<Target> accounts =
+        allAccounts
+            ? allHistoryAccounts
+            : item.selectedAccountIds().stream()
+                .map(historyAccounts::get)
+                .filter(Objects::nonNull)
+                .map(AdminAttachmentCleanupComponent::target)
+                .toList();
+    Button detailsButton = scopeButton(label);
+    NotificationRecipientPopover popover =
+        new NotificationRecipientPopover(
+            detailsButton,
+            accounts,
+            texts,
+            "admin-attachment-cleanup-accounts-" + item.getId(),
+            label,
+            "");
+    return new Div(detailsButton, popover);
   }
 
-  private Component requestedAccountCell(Account account, String accountLabel, Long ticketId) {
+  private static Button scopeButton(String label) {
+    Button trigger = new Button(label);
+    trigger.addThemeVariants(ButtonVariant.TERTIARY);
+    trigger.addClassNames(
+        CosmosCssClasses.INLINE_BUTTON,
+        "admin-user-activity-trigger",
+        "admin-attachment-cleanup-scope-trigger");
+    return trigger;
+  }
+
+  private Component accountDetails(Account account, String accountLabel, Long ticketId) {
     String name = account == null ? accountLabel : account.name();
-    Button requestDetails = new Button(name);
-    requestDetails.addThemeVariants(ButtonVariant.TERTIARY);
-    requestDetails.addClassNames(CosmosCssClasses.INLINE_BUTTON, "admin-user-activity-trigger");
+    Button requestDetails = scopeButton(name);
     Tooltip nameTooltip = Tooltip.forComponent(requestDetails).withText(name);
 
     Span heading = new Span(name);
     heading.addClassName("admin-user-activity-timestamp");
-    String number = SupportTicketService.ticketNumber(ticketId);
-    requestDetails.getElement().setAttribute("data-cleanup-ticket", number);
-    Anchor ticketLink =
-        new Anchor(
-            "/"
-                + AppRouteConstants.ADMIN_ROUTE
-                + "?section=support&tab=draft_storage&ticket="
-                + number.substring(1),
-            texts.getSupportTicketNumber(number));
-    ticketLink.addClassName("admin-attachment-cleanup-ticket-link");
     VerticalLayout details = vertical(heading);
     details.addClassName("admin-user-activity-content");
     if (account != null) {
@@ -520,7 +551,19 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
       email.addClassName("admin-user-activity-label");
       details.add(email);
     }
-    details.add(ticketLink);
+    if (ticketId != null) {
+      String number = SupportTicketService.ticketNumber(ticketId);
+      requestDetails.getElement().setAttribute("data-cleanup-ticket", number);
+      Anchor ticketLink =
+          new Anchor(
+              "/"
+                  + AppRouteConstants.ADMIN_ROUTE
+                  + "?section=support&tab=draft_storage&ticket="
+                  + number.substring(1),
+              texts.getSupportTicketNumber(number));
+      ticketLink.addClassName("admin-attachment-cleanup-ticket-link");
+      details.add(ticketLink);
+    }
 
     Popover popover = new Popover();
     popover.addClassName("admin-user-activity-popover");

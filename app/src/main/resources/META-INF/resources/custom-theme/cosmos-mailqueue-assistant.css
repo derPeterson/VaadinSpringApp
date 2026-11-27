@@ -130,6 +130,10 @@
     padding-block: var(--cosmos-space-xs);
 }
 
+.admin-attachment-cleanup-scope-trigger {
+    padding-inline: 0;
+}
+
 .admin-attachment-cleanup-ticket-link {
     color: var(--cosmos-primary-text-color);
     font-size: var(--cosmos-font-size-s);

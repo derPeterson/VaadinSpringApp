@@ -7,8 +7,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,6 +41,7 @@ public class AttachmentCleanupRun {
   private Trigger triggerType;
 
   private Integer selectedAccounts;
+  @Lob private String selectedAccountIds;
   private Long targetAccountId;
   private Long ticketId;
   private boolean forced;
@@ -46,8 +52,7 @@ public class AttachmentCleanupRun {
   public AttachmentCleanupRun(
       Instant startedAt,
       Trigger triggerType,
-      Integer selectedAccounts,
-      Long targetAccountId,
+      Set<Long> scope,
       Long ticketId,
       boolean forced,
       boolean successful,
@@ -55,12 +60,23 @@ public class AttachmentCleanupRun {
       long releasedBytes) {
     this.startedAt = startedAt;
     this.triggerType = triggerType;
-    this.selectedAccounts = selectedAccounts;
-    this.targetAccountId = targetAccountId;
+    if (scope != null) {
+      selectedAccounts = scope.size();
+      selectedAccountIds =
+          scope.stream().sorted().map(String::valueOf).collect(Collectors.joining(","));
+      targetAccountId = scope.size() == 1 ? scope.iterator().next() : null;
+    }
     this.ticketId = ticketId;
     this.forced = forced;
     this.successful = successful;
     this.removedCount = removedCount;
     this.releasedBytes = releasedBytes;
+  }
+
+  public List<Long> selectedAccountIds() {
+    // Die gespeicherte Auswahl besteht aus kommaseparierten Konto-IDs.
+    return selectedAccountIds == null || selectedAccountIds.isEmpty()
+        ? List.of()
+        : Arrays.stream(selectedAccountIds.split(",")).map(Long::valueOf).toList();
   }
 }

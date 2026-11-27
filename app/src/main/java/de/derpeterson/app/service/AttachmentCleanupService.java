@@ -190,15 +190,11 @@ public class AttachmentCleanupService {
   }
 
   private void record(Job job, boolean successful, long count, long bytes) {
-    Set<Long> scope = job.scope();
-    Integer selected = scope == null ? null : scope.size();
-    Long target = scope != null && scope.size() == 1 ? scope.iterator().next() : null;
     runs.save(
         new AttachmentCleanupRun(
             job.started(),
             job.trigger(),
-            selected,
-            target,
+            job.scope(),
             job.ticketId(),
             job.force(),
             successful,

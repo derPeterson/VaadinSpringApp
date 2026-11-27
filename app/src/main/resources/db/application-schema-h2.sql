@@ -381,6 +381,7 @@ create table if not exists attachment_cleanup_runs (
  started_at timestamp(6) with time zone not null,
  trigger_type varchar(16) not null,
  selected_accounts integer,
+ selected_account_ids clob,
  target_account_id bigint,
  ticket_id bigint,
  forced boolean not null,

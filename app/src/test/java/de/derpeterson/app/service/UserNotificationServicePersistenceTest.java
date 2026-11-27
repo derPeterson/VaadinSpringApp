@@ -685,10 +685,19 @@ class UserNotificationServicePersistenceTest {
 
     AttachmentCleanupRun latest = cleanupService.history(0, 10).getContent().getFirst();
     assertEquals(ordinary.getId(), latest.getTargetAccountId());
+    assertEquals(List.of(ordinary.getId()), latest.selectedAccountIds());
     assertEquals(1, latest.getRemovedCount());
     assertEquals(ownImage.byteCount(), latest.getReleasedBytes());
     assertTrue(latest.isSuccessful());
     assertTrue(latest.isForced());
+
+    Set<Long> selection = Set.of(ordinary.getId(), guest.getId());
+    assertTrue(cleanupService.requestManual(selection, false));
+    scheduled.get().run();
+    AttachmentCleanupRun selected = cleanupService.history(0, 10).getContent().getFirst();
+    assertNull(selected.getTargetAccountId());
+    assertEquals(2, selected.getSelectedAccounts());
+    assertEquals(selection, Set.copyOf(selected.selectedAccountIds()));
   }
 
   private AttachmentCleanupService attachmentCleanupService(TaskScheduler scheduler) {

@@ -83,6 +83,7 @@ public class PortalConfirmationDialog extends ConfirmDialog {
   private transient Prompt confirmationPrompt;
   private SerializableRunnable pendingConfirmationAction;
   private SerializableRunnable pendingKeepEditingAction;
+  private boolean closeOnBackdropClick = true;
 
   public PortalConfirmationDialog(MessageProperties messageProperties, String dialogId) {
     this(messageProperties, dialogId, Variant.ACTION);
@@ -116,12 +117,22 @@ public class PortalConfirmationDialog extends ConfirmDialog {
     });
     if (dialogVariant == Variant.ACTION) {
       getElement()
-          .addEventListener("click", event -> close())
+          .addEventListener(
+              "click",
+              event -> {
+                if (closeOnBackdropClick) {
+                  close();
+                }
+              })
           .setFilter(
               "event.composedPath().some(node => node instanceof HTMLElement && node.part.contains('backdrop'))");
     }
     ConfirmDialogInitialFocus.configure(
         this, dialogVariant == Variant.UNSAVED_CHANGES ? confirmButton : closeDialogButton);
+  }
+
+  public void setCloseOnBackdropClick(boolean closeOnBackdropClick) {
+    this.closeOnBackdropClick = closeOnBackdropClick;
   }
 
   private void configureDialogHeader() {

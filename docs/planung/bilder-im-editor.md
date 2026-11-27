@@ -53,6 +53,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   unterstrichene Name bündig ohne reservierten Iconplatz. Der Klick öffnet
   die Kontoinfos und bei einem Antrag den zugehörigen Ticketlink. „Alle Benutzer“
   und „Mehrere Benutzer“ öffnen die passende Liste im Stil der Empfängervorschau.
+  **Stand:** Dialog und Verlaufslisten umgesetzt. Die gezielte Persistenzsuite
+  mit 94 Fällen und die CSS-Prüfungen bestanden. Die explizite Kontoauswahl wird
+  im aktuellen H2-Schema gespeichert. Browser-Nachtest offen.
 - [ ] **Punkt 5 · MB-Feldhilfen vereinheitlichen.** Die Größenumrechnung als
   eigenen kurzen Absatz im Erklärungstext formulieren. „1 MB entspricht hier
   1.048.576 Byte.“ Eingaberegeln und Wertebereich separat aufführen.

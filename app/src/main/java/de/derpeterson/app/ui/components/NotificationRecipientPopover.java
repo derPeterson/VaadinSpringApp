@@ -65,7 +65,7 @@ public class NotificationRecipientPopover extends Popover {
             : "");
   }
 
-  private NotificationRecipientPopover(
+  public NotificationRecipientPopover(
       Component trigger,
       List<Target> recipientTargets,
       MessageProperties messageProperties,
