@@ -488,8 +488,12 @@ public class MessageTexts {
     return getTranslation("support.queued");
   }
 
-  public String getSupportSaved() {
-    return getTranslation("support.saved");
+  public String getSupportClaimed() {
+    return getTranslation("support.claimed");
+  }
+
+  public String getSupportClosedSuccess() {
+    return getTranslation("support.closedSuccess");
   }
 
   public String getSupportFailed() {
@@ -546,6 +550,10 @@ public class MessageTexts {
 
   public String getSupportRefreshFailed() {
     return getTranslation("support.refreshFailed");
+  }
+
+  public String getSupportRefreshAction() {
+    return getTranslation("support.refreshAction");
   }
 
   public String getSupportConflict() {
@@ -1702,6 +1710,14 @@ public class MessageTexts {
 
   public String getBaseFailedTitle() {
     return getTranslation("base.failed.title");
+  }
+
+  public String getBaseInfoTitle() {
+    return getTranslation("base.info.title");
+  }
+
+  public String getBaseWarningTitle() {
+    return getTranslation("base.warning.title");
   }
 
   public String getBaseUserUpdateConflict() {
@@ -4342,6 +4358,10 @@ public class MessageTexts {
     return getTranslation("richEditor.monospace");
   }
 
+  public String getRichEditorMoreFormatting() {
+    return getTranslation("richEditor.moreFormatting");
+  }
+
   public String getMessageImageAttach() {
     return getTranslation("messageImage.attach");
   }
@@ -4518,6 +4538,10 @@ public class MessageTexts {
 
   public String getMessageImageSizeCustom() {
     return getTranslation("messageAttachment.imageSizeCustom");
+  }
+
+  public String getMessageImageSizeLabel() {
+    return getTranslation("messageAttachment.imageSizeLabel");
   }
 
   public String getMessageImageSizeValue() {

@@ -392,8 +392,9 @@ class UserNotificationsUiTest {
     refreshInboxButton.click();
     Span successTitleSpan = readComponentField(notificationHelper, "titleText");
 
-    assertEquals(messageProperties.getNotificationsRefreshed(), successTitleSpan.getText());
-    assertNull(readComponentField(notificationHelper, "messageText"));
+    assertEquals(messageProperties.getBaseSuccessTitle(), successTitleSpan.getText());
+    Paragraph successMessageParagraph = readComponentField(notificationHelper, "messageText");
+    assertEquals(messageProperties.getNotificationsRefreshed(), successMessageParagraph.getText());
 
     notificationHelper.closeAndClearAllNotifications();
     when(userNotificationService.inbox(

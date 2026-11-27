@@ -207,15 +207,12 @@ public class NotificationHelper implements Serializable {
     closeAndClearAllNotifications();
 
     this.highlightedTextSupplier = highlightedTextSupplier;
-    this.titleSupplier = titleSupplier;
+    this.titleSupplier = () -> resolveTitle(titleSupplier, notificationType);
     this.messageSupplier = messageSupplier;
     this.detailsSupplier = detailsSupplier;
     currentNotificationType = notificationType;
 
-    String notificationTitle = null;
-    if (titleSupplier != null) {
-      notificationTitle = titleSupplier.get();
-    }
+    String notificationTitle = this.titleSupplier.get();
 
     String notificationMessage = null;
     if (messageSupplier != null) {
@@ -239,6 +236,22 @@ public class NotificationHelper implements Serializable {
     buildNotificationContent(
         notificationTitle, notificationMessage, notificationType, usesReferenceTheme);
     currentNotification.open();
+  }
+
+  private static String resolveTitle(
+      Supplier<String> titleSupplier, NotificationType notificationType) {
+    String title = titleSupplier == null ? null : titleSupplier.get();
+    if (StringUtils.isNotBlank(title)) {
+      return title;
+    }
+
+    MessageProperties texts = new MessageProperties(new CustomI18NProvider());
+    return switch (notificationType) {
+      case ERROR -> texts.getBaseFailedTitle();
+      case SUCCESS -> texts.getBaseSuccessTitle();
+      case WARNING -> texts.getBaseWarningTitle();
+      case NORMAL -> texts.getBaseInfoTitle();
+    };
   }
 
   private void configureResponsivePosition(Notification notification) {
@@ -265,12 +278,8 @@ public class NotificationHelper implements Serializable {
       String notificationMessage,
       NotificationType notificationType,
       boolean usesReferenceTheme) {
-    this.titleText = null;
-    if (StringUtils.isNotEmpty(notificationTitle)) {
-      titleText = new Span(notificationTitle);
-      titleText.addClassName("cosmos-toast-title");
-      currentNotification.add(titleText);
-    }
+    titleText = new Span(notificationTitle);
+    titleText.addClassName("cosmos-toast-title");
 
     HorizontalLayout notificationContentLayout = new HorizontalLayout();
     notificationContentLayout.setAlignItems(FlexComponent.Alignment.CENTER);

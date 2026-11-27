@@ -418,7 +418,9 @@ class NotificationHelperIsolationTest {
     assertEquals("<strong>Formatierte Meldung</strong>", message(textHelper).getText());
     assertEquals(0, message(textHelper).getChildren().count());
     assertEquals(3000, notification(textHelper).getDuration());
-    assertNull(ReflectionTestUtils.getField(textHelper, "titleText"));
+    Span heading =
+        assertInstanceOf(Span.class, ReflectionTestUtils.getField(textHelper, "titleText"));
+    assertFalse(heading.getText().isBlank());
   }
 
   @Test

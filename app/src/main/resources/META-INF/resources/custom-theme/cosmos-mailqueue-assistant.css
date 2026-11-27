@@ -130,8 +130,9 @@
     padding-block: var(--cosmos-space-xs);
 }
 
-.admin-attachment-cleanup-scope-trigger {
-    padding-inline: 0;
+.admin-queue-cleanup-history vaadin-button.admin-attachment-cleanup-scope-trigger {
+    padding-inline-start: 0;
+    justify-content: flex-start;
 }
 
 .admin-attachment-cleanup-ticket-link {

@@ -154,6 +154,9 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         .setAttribute("data-image-size-custom", messageProperties.getMessageImageSizeCustom());
     editorSurface
         .getElement()
+        .setAttribute("data-image-size-label", messageProperties.getMessageImageSizeLabel());
+    editorSurface
+        .getElement()
         .setAttribute("data-image-size-value", messageProperties.getMessageImageSizeValue());
     editorSurface
         .getElement()
@@ -168,6 +171,10 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     editorSurface
         .getElement()
         .setAttribute("data-monospace-label", messageProperties.getRichEditorMonospace());
+    editorSurface
+        .getElement()
+        .setAttribute(
+            "data-more-formatting-label", messageProperties.getRichEditorMoreFormatting());
     editorSurface
         .getElement()
         .setAttribute(
@@ -421,11 +428,9 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         "undo cosmosmarkdownundo redo cosmosmarkdownredo | blocks cosmosmarkdownblocks"
             + " | bold cosmosmarkdownbold italic cosmosmarkdownitalic underline"
             + " strikethrough cosmosmarkdownstrikethrough cosmosmonospace cosmosmarkdownmonospace"
-            + " | removeformat cosmosmarkdownclear | cosmosattachimage cosmosfullscreen cosmosformathelp",
-        "bullist cosmosmarkdownbullet numlist cosmosmarkdownnumbered | alignleft aligncenter alignright"
-            + " | link cosmosmarkdownlink table cosmosmarkdowntable"
-            + " | blockquote cosmosmarkdownquote cosmoscodeblock cosmosmarkdowncodeblock");
-    editor.configure("toolbar_mode", "wrap");
+            + " | removeformat cosmosmarkdownclear",
+        "cosmosattachimage cosmosfullscreen cosmosformathelp | cosmosmoreformatting cosmosmarkdownmoreformatting");
+    editor.configure("toolbar_mode", "floating");
     editor.configure("skin", "oxide-dark");
     editor.configure(
         "block_formats",

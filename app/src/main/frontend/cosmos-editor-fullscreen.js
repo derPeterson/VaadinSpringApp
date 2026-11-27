@@ -51,6 +51,7 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
   const viewportObserver = new ResizeObserver(updateFullscreenBounds);
   const stopWritingArea = trackWritingArea(surface, editingArea);
   let clippingAncestors = [];
+  let workspaceEditorHeight = null;
 
   function isFullscreen() {
     return surface.hasAttribute('data-editor-fullscreen');
@@ -81,10 +82,21 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
     fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-top', `${top - panelBounds.top}px`);
     fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-width', `${Math.max(0, right - left)}px`);
     fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-height', `${height}px`);
+    if (workspace && workspaceEditorHeight === null) {
+      workspaceEditorHeight = height;
+      fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-content-height', `${workspaceEditorHeight}px`);
+    }
     if (attachmentSummary) {
       const summaryHeight = attachmentSummary.getBoundingClientRect().height;
       fullscreenFrame.style.setProperty('--cosmos-editor-workspace-attachment-summary-height', `${summaryHeight}px`);
     }
+  }
+
+  function resizeFullscreen() {
+    // Die sichtbare Höhe des Panels ändert sich beim Scrollen. Nur eine neue
+    // Fenstergröße darf die Höhe der maximierten Schreibfläche neu bestimmen.
+    workspaceEditorHeight = null;
+    updateFullscreenBounds();
   }
 
   function stopFullscreen() {
@@ -92,15 +104,17 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
     panel.removeAttribute('data-editor-fullscreen-panel');
     workspace?.removeAttribute('data-editor-fullscreen-workspace');
     workspace?.parentElement?.style.removeProperty('--cosmos-editor-workspace-normal-height');
+    workspace?.style.removeProperty('--cosmos-editor-fullscreen-content-height');
+    workspaceEditorHeight = null;
     field.style.removeProperty('--cosmos-editor-normal-height');
     viewportObserver.disconnect();
     for (const { element } of clippingAncestors) {
       element.removeEventListener('scroll', updateFullscreenBounds);
     }
     clippingAncestors = [];
-    viewport?.removeEventListener('resize', updateFullscreenBounds);
+    viewport?.removeEventListener('resize', resizeFullscreen);
     viewport?.removeEventListener('scroll', updateFullscreenBounds);
-    window.removeEventListener('resize', updateFullscreenBounds);
+    window.removeEventListener('resize', resizeFullscreen);
     window.removeEventListener('scroll', updateFullscreenBounds);
   }
 
@@ -128,9 +142,9 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
         element.addEventListener('scroll', updateFullscreenBounds, { passive: true });
       }
       updateFullscreenBounds();
-      viewport?.addEventListener('resize', updateFullscreenBounds);
+      viewport?.addEventListener('resize', resizeFullscreen);
       viewport?.addEventListener('scroll', updateFullscreenBounds);
-      window.addEventListener('resize', updateFullscreenBounds);
+      window.addEventListener('resize', resizeFullscreen);
       window.addEventListener('scroll', updateFullscreenBounds, { passive: true });
     } else {
       stopFullscreen();

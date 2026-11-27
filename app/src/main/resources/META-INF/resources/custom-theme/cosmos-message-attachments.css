@@ -544,6 +544,11 @@
     max-inline-size: min(22rem, calc(100dvw - 4 * var(--cosmos-space-l)));
 }
 
+.cosmos-message-file-info::part(content) {
+    max-block-size: min(12rem, 25dvh);
+    overflow-y: auto;
+}
+
 .cosmos-message-image-dialog .cosmos-message-image-lightbox-close {
     box-shadow: 0 0 var(--cosmos-space-l) var(--cosmos-primary-color-10pct);
 }

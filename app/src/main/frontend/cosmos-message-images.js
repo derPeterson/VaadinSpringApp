@@ -405,17 +405,38 @@ function configureImageToolbar(editor, texts) {
         input.step = '0.1';
         input.setAttribute('aria-label', texts.imageSizeValue);
       }
+      const valueRow = document.createElement('div');
+      valueRow.className = 'cosmos-message-image-size-value';
+      const label = document.createElement('span');
+      label.textContent = texts.imageSizeLabel;
+      const percentageField = document.createElement('div');
+      percentageField.className = 'cosmos-message-image-size-percentage';
       const unit = document.createElement('span');
       unit.textContent = '%';
       unit.setAttribute('aria-hidden', 'true');
-      controls.append(range, number, unit);
+      percentageField.append(number, unit);
+      valueRow.append(label, percentageField);
+      const bounds = document.createElement('div');
+      bounds.className = 'cosmos-message-image-size-bounds';
+      bounds.setAttribute('aria-hidden', 'true');
+      for (const value of [range.min, range.max]) {
+        const limit = document.createElement('span');
+        limit.textContent = value + ' %';
+        bounds.append(limit);
+      }
+      controls.append(valueRow, range, bounds);
 
+      const updateRangeFill = () => {
+        const percentage = 100 * (range.valueAsNumber - Number(range.min)) / (Number(range.max) - Number(range.min));
+        range.style.setProperty('--cosmos-message-image-size-fill', percentage + '%');
+      };
       const update = () => {
         const image = editor.selection.getNode();
         if (!isMessageImage(image)) return;
         api.setActive(!presets.has(imageSize(image)));
         range.value = String(percent(image));
         number.value = percent(image).toFixed(1);
+        updateRangeFill();
       };
       const apply = value => {
         if (Number.isFinite(value) && value >= 1 && value <= 100) {
@@ -425,7 +446,10 @@ function configureImageToolbar(editor, texts) {
         }
         update();
       };
-      range.addEventListener('input', () => { number.value = range.valueAsNumber.toFixed(1); });
+      range.addEventListener('input', () => {
+        number.value = range.valueAsNumber.toFixed(1);
+        updateRangeFill();
+      });
       range.addEventListener('change', () => apply(range.valueAsNumber));
       number.addEventListener('change', () => apply(number.valueAsNumber));
       number.addEventListener('keydown', event => {

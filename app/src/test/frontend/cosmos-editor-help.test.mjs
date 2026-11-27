@@ -33,7 +33,8 @@ test('Info und Alt+0 öffnen das Vaadin-Seitenpanel mit passendem Schwerpunkt', 
   const editor = {
     getElement: () => ({ closest: () => editorSurface }),
     ui: { registry: {
-      addButton, addToggleButton: addButton, addMenuButton: addButton, getAll: () => ({ buttons: {} })
+      addButton, addToggleButton: addButton, addMenuButton: addButton, addGroupToolbarButton: addButton,
+      getAll: () => ({ buttons: {} })
     } },
     translate: value => value,
     on() {},
@@ -81,6 +82,7 @@ test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
     addNestedMenuItem: (name, spec) => { menuItems[name] = spec; },
     addToggleMenuItem: (name, spec) => { menuItems[name] = spec; },
     addButton() {},
+    addGroupToolbarButton() {},
     addToggleButton() {}
   };
   const field = { hasAttribute: () => false };
@@ -127,16 +129,30 @@ test('Tabellenmenüs bieten Strukturaktionen und Kopfzellen an', () => {
   assert.equal(contextMenus.table.update(), '');
 });
 
-function configureFullscreen({ panelTop = 100, scrollPort, visualViewport } = {}) {
+function configureFullscreen({ panelTop = 100, scrollPort, visualViewport, withWorkspace = false } = {}) {
   const attributes = new Set();
   const styles = new Map();
   const commands = new Map();
   const events = new Map();
   const surfaceEvents = new Map();
   const markdownEvents = new Map();
+  const viewportEvents = new Map();
   const normalStyles = new Map();
+  const workspace = withWorkspace ? {
+    parentElement: { style: { setProperty() {}, removeProperty() {} } },
+    style: {
+      setProperty: (key, value) => styles.set(key, value),
+      removeProperty: key => styles.delete(key)
+    },
+    setAttribute() {},
+    removeAttribute() {},
+    getBoundingClientRect: () => ({ height: 300 }),
+    querySelector: () => null,
+    addEventListener() {},
+    removeEventListener() {}
+  } : null;
   const field = {
-    closest: () => null,
+    closest: () => workspace,
     style: {
       setProperty: (key, value) => normalStyles.set(key, value),
       removeProperty: key => normalStyles.delete(key)
@@ -188,7 +204,11 @@ function configureFullscreen({ panelTop = 100, scrollPort, visualViewport } = {}
     dispatch() {}
   };
   const context = {
-    window: { innerHeight: 850, visualViewport, addEventListener() {}, removeEventListener() {} },
+    window: {
+      innerHeight: 850, visualViewport,
+      addEventListener: (name, listener) => viewportEvents.set(name, listener),
+      removeEventListener: name => viewportEvents.delete(name)
+    },
     document: { documentElement: viewport },
     getComputedStyle: element => element,
     ResizeObserver: class { observe() {} disconnect() {} },
@@ -196,8 +216,25 @@ function configureFullscreen({ panelTop = 100, scrollPort, visualViewport } = {}
   };
   vm.runInNewContext(fullscreenSource, context, { filename: fullscreenFilename });
   context.window.cosmosConfigureEditorFullscreen(editor);
-  return { editor, events, styles, attributes, normalStyles, panelAttributes };
+  return {
+    editor, events, styles, attributes, normalStyles, panelAttributes, viewportEvents,
+    setPanelTop: top => { panelTop = top; }
+  };
 }
+
+test('Scrollen verkleinert im Vollbild nur den Ausschnitt und nicht den Editor', () => {
+  const { editor, styles, setPanelTop, viewportEvents } = configureFullscreen({ withWorkspace: true });
+  editor.execCommand('mceFullScreen');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-content-height'), '500px');
+
+  setPanelTop(-100);
+  viewportEvents.get('scroll')();
+  assert.equal(styles.get('--cosmos-editor-fullscreen-height'), '337px');
+  assert.equal(styles.get('--cosmos-editor-fullscreen-content-height'), '500px');
+
+  editor.execCommand('mceFullScreen');
+  assert.equal(styles.has('--cosmos-editor-fullscreen-content-height'), false);
+});
 
 test('Escape beendet den gemeinsamen Vollbildmodus ohne den normalen Leeren-Shortcut', () => {
   const { editor, events, attributes } = configureFullscreen();

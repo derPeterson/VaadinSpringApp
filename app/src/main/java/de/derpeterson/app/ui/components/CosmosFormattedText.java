@@ -266,7 +266,7 @@ public final class CosmosFormattedText extends Div {
     info.setOpenOnClick(true);
     info.setOpenOnFocus(false);
     info.setOpenOnHover(false);
-    info.setPosition(PopoverPosition.BOTTOM_END);
+    info.setPosition(attachment.isImage() ? PopoverPosition.BOTTOM_END : PopoverPosition.TOP_END);
     info.setAriaLabel(texts.getMessageAttachmentInfo());
     info.addClassNames("cosmos-message-attachment-popover", "cosmos-message-attachment-info");
     info.add(new MessageAttachmentListItem(attachment, filename).metadata());
@@ -284,6 +284,7 @@ public final class CosmosFormattedText extends Div {
     if (attachment.isImage()) {
       dialog.add(controlsLayout, info, image(attachment, texts));
     } else {
+      info.addClassName("cosmos-message-file-info");
       Div fileDisplay = new Div(fileIcon(attachment).create(), new Span(filename));
       fileDisplay.addClassName("cosmos-message-file-lightbox");
       dialog.add(controlsLayout, info, fileDisplay);

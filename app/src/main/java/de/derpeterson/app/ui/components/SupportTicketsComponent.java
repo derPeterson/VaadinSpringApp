@@ -617,7 +617,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
             () ->
                 supportTicketService.claimTicket(
                     httpRequest, selectedTicket.id(), selectedTicket.version()),
-            messageProperties::getSupportSaved,
+            messageProperties::getSupportClaimed,
             false));
     sendReplyButton.setId("support-add-reply");
     sendReplyButton.setPrefixComponent(AppIcon.PAPERPLANE.create());
@@ -642,7 +642,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
                         httpRequest, selectedTicket.id(), selectedTicket.version())
                     : supportTicketService.closeOwnTicket(
                         httpRequest, selectedTicket.id(), selectedTicket.version()),
-            messageProperties::getSupportSaved,
+            messageProperties::getSupportClosedSuccess,
             true));
     sendInstructionsButton.setId("support-instructions");
     sendInstructionsButton.setPrefixComponent(AppIcon.ENVELOPE.create());
@@ -1347,7 +1347,13 @@ public final class SupportTicketsComponent extends VerticalLayout {
         succeeded(messageProperties::getSupportRefreshed);
       }
     } catch (RuntimeException _) {
-      failed(messageProperties::getSupportRefreshFailed);
+      NotificationHelper.getInstance()
+          .showErrorWithAction(
+              messageProperties::getBaseFailedTitle,
+              messageProperties::getSupportRefreshFailed,
+              messageProperties::getSupportRefreshAction,
+              AppIcon.REFRESH,
+              () -> refreshTicketWorkspace(true));
     }
   }
 

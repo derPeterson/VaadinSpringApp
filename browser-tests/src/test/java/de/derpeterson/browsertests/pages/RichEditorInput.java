@@ -33,6 +33,23 @@ public final class RichEditorInput {
     return field.locator(".tox-toolbar [data-mce-name='" + command + "']");
   }
 
+  public static Locator moreFormatting(Locator field, String command) {
+    Locator tool =
+        field
+            .page()
+            .locator(
+                ".tox-hugerte-aux .tox-toolbar__overflow:visible [data-mce-name='"
+                    + command
+                    + "']");
+    if (!tool.isVisible()) {
+      toolbar(field, "cosmosmoreformatting")
+          .or(toolbar(field, "cosmosmarkdownmoreformatting"))
+          .filter(new Locator.FilterOptions().setVisible(true))
+          .click();
+    }
+    return tool;
+  }
+
   public static Locator markdown(Locator field) {
     return field.locator("cosmos-markdown-source").getByRole(AriaRole.TEXTBOX);
   }

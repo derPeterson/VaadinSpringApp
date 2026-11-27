@@ -61,10 +61,10 @@ public class NotificationVariantsBrowserTest extends BrowserFixture {
             AriaRole.BUTTON,
             new Page.GetByRoleOptions().setName(uiTexts.getNotificationsRefresh()).setExact(true))
         .click();
-    assertThat(browserPage.locator("vaadin-notification-card"))
-        .containsText(uiTexts.getNotificationsRefreshed());
-    assertThat(browserPage.locator("vaadin-notification-card .cosmos-notification-message"))
-        .hasCount(0);
+    Locator refreshNotice = browserPage.locator("vaadin-notification-card:not([closing])");
+    assertCommonTitle(refreshNotice, uiTexts.getBaseSuccessTitle());
+    assertThat(refreshNotice.locator(".cosmos-notification-message"))
+        .hasText(uiTexts.getNotificationsRefreshed());
     closeNotificationWithKeyboard();
   }
 

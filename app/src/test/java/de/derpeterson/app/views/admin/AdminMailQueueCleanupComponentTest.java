@@ -222,8 +222,11 @@ class AdminMailQueueCleanupComponentTest {
     assertTrue(
         currentNotification().getElement().getThemeList().contains("cosmos-reference-success"));
     assertEquals(
-        messageProperties.getAdminQueueHistoryRefreshSuccess(),
+        messageProperties.getBaseSuccessTitle(),
         ((Span) ReflectionTestUtils.getField(notificationHelper, "titleText")).getText());
+    assertEquals(
+        messageProperties.getAdminQueueHistoryRefreshSuccess(),
+        ((Paragraph) ReflectionTestUtils.getField(notificationHelper, "messageText")).getText());
     assertEquals(List.of(completed), historyGrid.getListDataView().getItems().toList());
 
     refreshButton.click();

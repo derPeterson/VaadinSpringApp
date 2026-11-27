@@ -89,7 +89,6 @@ public class AccountSessionsComponent extends AccountPanelComponent {
         NotificationHelper.getInstance()
             .showTextNotification(
                 messageProperties::getSessionRefreshSuccess,
-                null,
                 NotificationHelper.NotificationType.SUCCESS);
       }
     });

@@ -96,15 +96,16 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
     border: var(--cosmos-border-width) solid var(--cosmos-input-border);
     border-radius: var(--cosmos-control-radius);
     background: var(--cosmos-base-color);
+    color: var(--cosmos-heading-color);
     white-space: pre;
     overflow-wrap: normal;
 }
 
 .cosmos-formatted-text pre .token:is(.comment, .prolog, .doctype) {
-    color: var(--cosmos-text-secondary-color);
+    color: var(--cosmos-text-color);
 }
 
-.cosmos-formatted-text pre .token:is(.keyword, .tag, .atrule, .important) {
+.cosmos-formatted-text pre .token:is(.keyword, .tag, .atrule, .important, .selector) {
     color: var(--cosmos-primary-text-color);
 }
 

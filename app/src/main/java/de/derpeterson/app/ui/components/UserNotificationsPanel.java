@@ -460,7 +460,6 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         NotificationHelper.getInstance()
             .showTextNotification(
                 messageProperties::getNotificationsRefreshed,
-                null,
                 NotificationHelper.NotificationType.SUCCESS);
       }
     } catch (RuntimeException _) {

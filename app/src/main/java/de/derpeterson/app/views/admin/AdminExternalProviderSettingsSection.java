@@ -274,7 +274,6 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
                               Boolean.TRUE.equals(wasRedirectUriCopied)
                                   ? messageProperties::getProviderSettingsCopied
                                   : messageProperties::getProviderSettingsCopyFailed,
-                              null,
                               Boolean.TRUE.equals(wasRedirectUriCopied)
                                   ? NotificationType.SUCCESS
                                   : NotificationType.ERROR)));
@@ -534,7 +533,7 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
         refreshTexts();
         NotificationHelper.getInstance()
             .showTextNotification(
-                messageProperties::getProviderSettingsSaved, null, NotificationType.SUCCESS);
+                messageProperties::getProviderSettingsSaved, NotificationType.SUCCESS);
       } catch (IllegalArgumentException _) {
         NotificationHelper.getInstance()
             .showTextNotification(
@@ -544,12 +543,12 @@ public class AdminExternalProviderSettingsSection extends VerticalLayout {
       } catch (OptimisticLockingFailureException _) {
         NotificationHelper.getInstance()
             .showTextNotification(
-                messageProperties::getProviderSettingsConflict, null, NotificationType.ERROR);
+                messageProperties::getProviderSettingsConflict, NotificationType.ERROR);
       } catch (RuntimeException failure) {
         log.warn("Sign-in provider settings could not be saved", LogSafety.safeFailure(failure));
         NotificationHelper.getInstance()
             .showTextNotification(
-                messageProperties::getProviderSettingsFailed, null, NotificationType.ERROR);
+                messageProperties::getProviderSettingsFailed, NotificationType.ERROR);
       }
     }
 

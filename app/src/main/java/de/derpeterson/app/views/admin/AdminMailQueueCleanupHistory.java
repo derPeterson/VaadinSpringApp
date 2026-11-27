@@ -335,7 +335,7 @@ final class AdminMailQueueCleanupHistory extends VerticalLayout {
     if (announceRefresh) {
       NotificationHelper.getInstance()
           .showTextNotification(
-              messages::getAdminQueueHistoryRefreshSuccess, null, NotificationType.SUCCESS);
+              messages::getAdminQueueHistoryRefreshSuccess, NotificationType.SUCCESS);
     }
   }
 

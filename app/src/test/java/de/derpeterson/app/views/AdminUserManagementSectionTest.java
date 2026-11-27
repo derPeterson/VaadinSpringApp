@@ -578,13 +578,19 @@ class AdminUserManagementSectionTest {
     verify(userService).findAllUsers();
     Span notificationTitle = (Span) ReflectionTestUtils.getField(helper, "titleText");
 
-    assertEquals(messageProperties.getAdminUsersRefreshSuccess(), notificationTitle.getText());
+    assertEquals(messageProperties.getBaseSuccessTitle(), notificationTitle.getText());
+    assertEquals(
+        messageProperties.getAdminUsersRefreshSuccess(),
+        ((Paragraph) ReflectionTestUtils.getField(helper, "messageText")).getText());
     assertTrue(notificationTitle.hasClassName("cosmos-text-success"));
     Object notification = ReflectionTestUtils.getField(helper, "currentNotification");
     LanguageChangeEvent.fire(testUi, german ? Locale.ENGLISH : Locale.GERMAN);
 
     assertSame(notification, ReflectionTestUtils.getField(helper, "currentNotification"));
-    assertEquals(messageProperties.getAdminUsersRefreshSuccess(), notificationTitle.getText());
+    assertEquals(messageProperties.getBaseSuccessTitle(), notificationTitle.getText());
+    assertEquals(
+        messageProperties.getAdminUsersRefreshSuccess(),
+        ((Paragraph) ReflectionTestUtils.getField(helper, "messageText")).getText());
   }
 
   @ParameterizedTest
@@ -618,7 +624,11 @@ class AdminUserManagementSectionTest {
     Span notificationTitle =
         (Span) ReflectionTestUtils.getField(NotificationHelper.getInstance(), "titleText");
 
-    assertEquals(messageProperties.getAdminUsersRefreshSuccess(), notificationTitle.getText());
+    assertEquals(messageProperties.getBaseSuccessTitle(), notificationTitle.getText());
+    assertEquals(
+        messageProperties.getAdminUsersRefreshSuccess(),
+        ((Paragraph) ReflectionTestUtils.getField(NotificationHelper.getInstance(), "messageText"))
+            .getText());
   }
 
   static Stream<Arguments> guards() {

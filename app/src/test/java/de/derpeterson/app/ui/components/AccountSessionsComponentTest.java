@@ -4,7 +4,6 @@ import static de.derpeterson.app.ComponentTestTree.streamComponentTree;
 import static de.derpeterson.app.ConfirmDialogTestActions.click;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -310,15 +309,18 @@ class AccountSessionsComponentTest {
     Supplier<String> successTitleSupplier =
         (Supplier<String>) ReflectionTestUtils.getField(notificationHelper, "titleSupplier");
 
-    assertEquals(messageProperties.getSessionRefreshSuccess(), successTitleSupplier.get());
-    assertNull(ReflectionTestUtils.getField(notificationHelper, "messageSupplier"));
+    assertEquals(messageProperties.getBaseSuccessTitle(), successTitleSupplier.get());
+    Supplier<String> successMessageSupplier =
+        (Supplier<String>) ReflectionTestUtils.getField(notificationHelper, "messageSupplier");
+    assertEquals(messageProperties.getSessionRefreshSuccess(), successMessageSupplier.get());
 
     activeLocaleReference.set(Locale.ENGLISH);
     notificationHelper.updateText();
 
     assertEquals(
-        messageProperties.getSessionRefreshSuccess(),
+        messageProperties.getBaseSuccessTitle(),
         ((Span) ReflectionTestUtils.getField(notificationHelper, "titleText")).getText());
+    assertEquals(messageProperties.getSessionRefreshSuccess(), successMessageSupplier.get());
   }
 
   // Gerätebestätigung und Wiederherstellungsansicht

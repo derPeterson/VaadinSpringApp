@@ -132,6 +132,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     this.editor = editor;
     deleteImageDialog = new PortalConfirmationDialog(texts, "message-image-delete-dialog");
     storageRequestDialog = new PortalConfirmationDialog(texts, "draft-storage-request");
+    storageRequestDialog.addClassName("cosmos-draft-storage-request");
     editor.getElement().setAttribute("data-image-attachments", "");
     setPadding(false);
     setWidthFull();

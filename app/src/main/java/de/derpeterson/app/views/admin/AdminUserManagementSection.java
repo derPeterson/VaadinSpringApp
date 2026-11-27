@@ -551,7 +551,6 @@ public class AdminUserManagementSection extends VerticalLayout {
     NotificationHelper.getInstance()
         .showTextNotification(
             messageProperties::getAdminUsersRefreshSuccess,
-            null,
             NotificationHelper.NotificationType.SUCCESS);
   }
 

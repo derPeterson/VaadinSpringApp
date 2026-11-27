@@ -511,7 +511,7 @@ Aktionssperren bleiben davon getrennt (`cosmos-notifications.css`).
 ### Globale Notifications
 
 Alle globalen UI-Meldungen verwenden `NotificationHelper`. Der angehängte Seitenrahmen
-bestimmt die Palette; Supplier halten Texte beim Sprachwechsel aktuell.
+bestimmt die Palette. Supplier halten Texte beim Sprachwechsel aktuell.
 
 | Methode | Inhalt |
 | --- | --- |
@@ -525,10 +525,12 @@ URL-Rückmeldungen erst nach der Navigation öffnen, damit der Zielrahmen festst
 Manuelles Laden meldet Erfolg oder Fehler; automatisches Laden bleibt ohne Erfolgstoast.
 
 Notification-Überschriften verzichten auf abschließende Ausrufe- und Fragezeichen.
-Die gemeinsamen Titel lauten „Erfolgreich“/„Fehlgeschlagen“ beziehungsweise
-„Successful“/„Failed“. Statusseiten mit Erfolgs-/Fehlersymbol verwenden ebenfalls
-diese Titel. Nachrichtensätze, Links wie „Passwort vergessen?“ und echte Fragen
-in Bestätigungsdialogen behalten ihre bisherigen Satzzeichen.
+Ohne eigene Überschrift verwendet der Helper je nach Typ „Erfolgreich“,
+„Fehlgeschlagen“, „Warnung“ oder „Hinweis“. Nachrichtentexte benennen den konkreten
+Vorgang oder den nächsten Schritt. Statusseiten mit Erfolgs- oder Fehlersymbol
+verwenden ebenfalls „Erfolgreich“ oder „Fehlgeschlagen“. Nachrichtensätze, Links
+wie „Passwort vergessen?“ und echte Fragen in Bestätigungsdialogen behalten
+ihre bisherigen Satzzeichen.
 
 Nachrichtentexte können gezielte Zeilenumbrüche aus dem Textkatalog enthalten;
 `cosmos-notification-message` erhält sie mit `white-space: pre-line`. Zum Beispiel
@@ -997,13 +999,15 @@ Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger 
 ### Formatierte Textfelder
 
 Der `CosmosRichTextEditor` nutzt ein beschriftetes Vaadin-Feld und das freie
-HugeRTE for Flow. Werkzeugleiste und Eingabe teilen dieselbe Fläche und einen
-äußeren Fokusrahmen. Werkzeug-Icons sind grau und beim Überfahren, bei
-Tastaturfokus oder aktiver Formatierung blau. Die Buttons der festen
+HugeRTE for Flow. Die Werkzeugleiste hebt sich mit der Panel-Farbe von der
+Schreibfläche ab. Beide teilen einen äußeren Fokusrahmen. Werkzeug-Icons sind
+grau und beim Überfahren, bei Tastaturfokus oder aktiver Formatierung blau. Die Buttons der festen
 Werkzeugleisten verwenden beim Überfahren, Drücken und bei aktiver Formatierung
 die dezente Cosmos-Hoverfläche. Der Tastaturfokus hat einen eigenen Rahmen.
-Die Werkzeuggruppen sind in zwei sichtbaren Reihen angeordnet und umbrechen
-bei wenig Platz. Das Info-Symbol in der oberen Zeile öffnet die lokalisierte
+Häufige Formatierungen und Editoraktionen sind direkt erreichbar. Die Schaltfläche
+„Weitere Formatierungen“ mit drei Punkten öffnet Aufzählung, Nummerierung, Link,
+Tabelle, Zitat, Codeblock und in der formatierten Ansicht die Textausrichtung.
+Bei wenig Platz umbrechen die Werkzeuggruppen. Das Info-Symbol öffnet die lokalisierte
 Formatierungshilfe im `AdminSidePanelDialog` der Konfiguration. Die Code- und
 Tastenbeispiele verwenden die Cosmos-Monospace-Schrift. Das mehrzeilige
 Codeblock-Beispiel und die einfache Tabelle mit Kopfzeile stehen unter
@@ -1025,19 +1029,20 @@ Die Linkbeispiele stehen in der Feldhilfe.
 Die gemeinsame Fußleiste zeigt links „Formatiert“ und „Markdown“ als Text-Tabs
 mit einer Trennlinie. Der aktive Tab ist blau. Eine horizontale Linie grenzt die
 Fußleiste von der Schreibfläche ab. Die Markdown-Ansicht verwendet CodeMirror
-mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die Werkzeuge
-für Markdown-Syntax nehmen dieselben Plätze ein und ändern den Quelltext.
-Unterstreichen und Ausrichtung sind in Markdown gedämpft und deaktiviert.
+mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die
+Markdown-Werkzeuge bearbeiten den Quelltext. Unterstreichen ist in Markdown
+gedämpft und deaktiviert.
 Rückgängig und Wiederholen zeigen den Verlauf der jeweiligen Ansicht an.
 Feldhilfe und Vollbild bleiben rechts in der Werkzeugleiste erreichbar.
 Das Vollbild vergrößert den gemeinsamen Rahmen mit Kopf- und Fußleiste.
-Der maximierte Editor füllt die sichtbare Innenfläche seines Panels. Beim
-Scrollen folgt er den Panelgrenzen unterhalb der Serviceleiste.
+Beim Maximieren füllt der Editor die sichtbare Innenfläche seines Panels.
+Beim Scrollen folgen die sichtbaren Grenzen dem Panel unterhalb der Serviceleiste.
 Bei Benachrichtigungen und Tickets gehören Editor und aufklappbare Anhänge zur
 gemeinsamen maximierten Arbeitsfläche. Der Bereich um beide verwendet die
 Inhaltsfarbe des Panels. Die Editorhöhe berücksichtigt den geschlossenen
-Anhangskopf. Der aufgeklappte Inhalt ist durch Scrollen derselben Arbeitsfläche
-erreichbar. Ein reservierter Scrollbarbereich hält die Schreibbreite stabil.
+Anhangskopf und bleibt beim Scrollen konstant. Der aufgeklappte Inhalt ist durch
+Scrollen derselben Arbeitsfläche erreichbar. Ein reservierter Scrollbarbereich
+hält die Schreibbreite stabil.
 Der gemeinsame Rahmen verwendet im Vollbild die Innenrundung des Panels.
 Der Ziehgriff steht in Normalgröße zur Verfügung. Das Verkleinern-Symbol aus
 dem Ticketsystem und Escape stellen die normale Größe wieder her.
@@ -1124,7 +1129,9 @@ Code- und Tabellenstile in `cosmos-rich-text-content.css`. Die Überschriften
 der Ebenen 1 bis 6 verwenden die bestehende Cosmos-Schriftgrößenskala. Monospace im
 Fließtext ist allein an der Festbreitenschrift erkennbar.
 Markdown-Backticks am Absatzanfang starten einen Codeblock mit optionaler
-Sprachangabe. Ein Zitat beginnt über das
+Sprachangabe. Codeblöcke in der Vorschau verwenden Weiß für den Grundtext,
+hellen Cosmos-Text für Kommentare und den blauen Akzent für Schlüsselwörter,
+Tags und CSS-Selektoren. Ein Zitat beginnt über das
 Zitatwerkzeug oder mit `>` und Leerzeichen am Absatzanfang. Die Eingabefläche lädt
 Cosmos-Typografie, Tokens und Scrollleisten auch in ihrem eigenen Dokument.
 Den Entwurf erhält das Vaadin-Feld beim Sprach- und Vorgangswechsel.

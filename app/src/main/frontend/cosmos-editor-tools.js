@@ -85,6 +85,16 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
   // Der Vaadin-Adapter übernimmt Eingaben und change, aber keine eigenständigen Undo-/Redo-Ereignisse.
   editor.on('Undo Redo', () => editor.dispatch('change'));
   registerMarkdownToolbar(editor, surface);
+  registry.addGroupToolbarButton('cosmosmoreformatting', {
+    icon: 'more-drawer',
+    tooltip: texts.moreFormattingLabel,
+    items: 'bullist numlist | alignleft aligncenter alignright | link table | blockquote cosmoscodeblock'
+  });
+  registry.addGroupToolbarButton('cosmosmarkdownmoreformatting', {
+    icon: 'more-drawer',
+    tooltip: texts.moreFormattingLabel,
+    items: 'cosmosmarkdownbullet cosmosmarkdownnumbered | cosmosmarkdownlink cosmosmarkdowntable | cosmosmarkdownquote cosmosmarkdowncodeblock'
+  });
   // Das Tabellen-Plugin wird in der Editorkonfiguration zuerst geladen.
   configureTableMenus(editor);
   if (field.hasAttribute('data-image-attachments')) {

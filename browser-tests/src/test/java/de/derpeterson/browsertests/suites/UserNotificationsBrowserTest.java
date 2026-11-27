@@ -584,7 +584,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     body.press("Control+v");
     assertThat(body.locator("pre")).hasCount(0);
     body.press("Control+a");
-    RichEditorInput.toolbar(field, "cosmoscodeblock").click();
+    RichEditorInput.moreFormatting(field, "cosmoscodeblock").click();
     assertThat(body.locator("pre.language-java")).isVisible();
 
     RichEditorInput.selectMode(field, true);
@@ -602,13 +602,13 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     markdown.press("Control+End");
     markdown.press("Enter");
     markdown.press("Enter");
-    RichEditorInput.toolbar(field, "cosmosmarkdowntable").click();
+    RichEditorInput.moreFormatting(field, "cosmosmarkdowntable").click();
     RichEditorInput.menuItem(browserPage, "Insert table", "Tabelle einfügen").click();
     assertTrue(RichEditorInput.markdownValue(field).contains("---"));
-    RichEditorInput.toolbar(field, "cosmosmarkdowntable").click();
+    RichEditorInput.moreFormatting(field, "cosmosmarkdowntable").click();
     RichEditorInput.menuItem(browserPage, "Row", "Zeile").hover();
     RichEditorInput.menuItem(browserPage, "Insert row after", "Neue Zeile danach einfügen").click();
-    RichEditorInput.toolbar(field, "cosmosmarkdowntable").click();
+    RichEditorInput.moreFormatting(field, "cosmosmarkdowntable").click();
     RichEditorInput.menuItem(browserPage, "Column", "Spalte").hover();
     RichEditorInput.menuItem(browserPage, "Insert column after", "Neue Spalte danach einfügen")
         .click();
@@ -618,7 +618,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(body.locator("table tbody tr")).hasCount(2);
 
     field.locator(".cosmos-rich-editor-clear").click();
-    RichEditorInput.toolbar(field, "cosmoscodeblock").click();
+    RichEditorInput.moreFormatting(field, "cosmoscodeblock").click();
     Locator emptyBlock = body.locator("pre");
     assertThat(emptyBlock).isVisible();
     assertThat(emptyBlock).not().hasClass(Pattern.compile("language-java"));
@@ -633,7 +633,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     field.locator(".cosmos-rich-editor-clear").click();
     body.fill("count = 1");
     body.press("Control+a");
-    RichEditorInput.toolbar(field, "cosmoscodeblock").click();
+    RichEditorInput.moreFormatting(field, "cosmoscodeblock").click();
     assertThat(body.locator("pre")).hasText("count = 1");
     RichEditorInput.toolbar(field, "undo").click();
     assertThat(body.locator("pre")).hasCount(0);
@@ -778,7 +778,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     RichEditorInput.toolbar(field, "blocks").click();
     RichEditorInput.menuItem(browserPage, "Heading 2", "Überschrift 2").click();
     RichEditorInput.toolbar(field, "bold").click();
-    RichEditorInput.toolbar(field, "aligncenter").click();
+    RichEditorInput.moreFormatting(field, "aligncenter").click();
     assertThat(body.locator("h2[style*='center'] strong, h2.cosmos-rich-align-center strong"))
         .hasText("Editor heading");
 
@@ -787,7 +787,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     body.pressSequentially("Reference");
     body.press("Home");
     body.press("Shift+End");
-    RichEditorInput.toolbar(field, "link").click();
+    RichEditorInput.moreFormatting(field, "link").click();
     Locator linkDialog = browserPage.locator(".tox-hugerte-aux .tox-dialog");
     linkDialog.locator("input[type='url']").fill("https://example.test/docs");
     linkDialog.getByPlaceholder(uiTexts.getRichEditorLinkTitlePlaceholder()).fill("Editor docs");
@@ -829,7 +829,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     String codeText = body.locator("pre.language-java").textContent();
     assertTrue(codeText.contains("\n```\n  use(count);"), codeText);
 
-    RichEditorInput.toolbar(field, "table").click();
+    RichEditorInput.moreFormatting(field, "table").click();
     RichEditorInput.menuItem(browserPage, "Table", "Tabelle").hover();
     RichEditorInput.tableGridCell(field, 2, 2).click();
     Locator cells = body.locator("table td");
@@ -841,7 +841,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(cell).hasText(cellValues.get(index));
     }
     cells.first().click();
-    RichEditorInput.toolbar(field, "table").click();
+    RichEditorInput.moreFormatting(field, "table").click();
     RichEditorInput.menuItem(browserPage, "Row", "Zeile").hover();
     RichEditorInput.menuItem(browserPage, "Row header", "Zeilenkopf").click();
     assertThat(body.locator("thead th")).hasText(new String[] {"Key", "Result"});

@@ -15,6 +15,117 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
 
+### Sammelticket aus der Sichtung am 27.11.2026
+
+**Stand** · Umsetzung freigegeben. Die gemeinsame Sichtung der Ergebnisse steht aus.
+
+1. **Bildgrößen-Overlay.** Der bisherige Stand vor der Prozenteingabe zeigte
+   „Klein“, „Mittel“ und „Groß“ in einer Zeile. In der Skizze umrahmen ein
+   sichtbarer Rand mit Rundung und eine Trennlinie die zweigeteilte Anordnung.
+   Die Skizze zeigt das Prozentfeld rechts neben der Beschriftung und den
+   Regler darunter. Im aktuellen Screenshot stehen Regler und Feld in
+   derselben Zeile, die Ecken wirken kantig und die mittlere Trennlinie ist
+   kaum erkennbar. Die Grundfläche hat in beiden Bildern die Cosmos-Farbe
+   `#080E1B`.
+   **Ausgewählt:** Die [überarbeitete Stitch-Variante A](https://stitch.google.com/projects/8558999063336259907?node-id=2f4e6542f3f84a4eaac19f65e94c066c)
+   mit dezent gerundetem Außenrahmen und sichtbarer eingerückter Trennlinie
+   umsetzen. Die obere Buttonreihe und der Bereich „Bildgröße“ sind gleich
+   breit, mittig ausgerichtet und schließen links und rechts bündig ab.
+   „Benutzerdefiniert“ passt vollständig in seinen Button. Unter der
+   Trennlinie stehen „Bildgröße“ links und das Prozentfeld rechts. Der
+   Regler läuft darunter über die volle innere Breite.
+   Zum Vergleich stehen [Variante B](https://stitch.google.com/projects/8558999063336259907?node-id=215be831dc5143969c41fd348ac5858c)
+   und [Variante C](https://stitch.google.com/projects/8558999063336259907?node-id=f7fa2e13661f432bb59139b52ef99e2a)
+   weiterhin zur Sichtung bereit.
+   **Stand** · Im Editor nach der überarbeiteten Variante A umgesetzt.
+2. **Editorhöhe beim Scrollen im Vollbild.** Unter Admin → Benachrichtigungen
+   den Editor maximieren und auf der Seite in Richtung „Eigene gesendete
+   Benachrichtigungen“ scrollen. Dabei schrumpft laut Sichtung die Schreibfläche.
+   Die Schreibfläche soll ihre Höhe beim Scrollen behalten, auch wenn die
+   obere Werkzeugleiste mit „Minimieren“ aus dem sichtbaren Bereich scrollt.
+   Das bereits geprüfte Verhalten beim Aufklappen der Anhänge als Vergleich
+   mitführen.
+   **Stand** · Die Höhe der Schreibfläche wird getrennt vom sichtbaren
+   Ausschnitt gehalten. Ein Frontendtest prüft das Scrollen.
+3. **Hinweis im Dialog „Freigabe beantragen“.** Den Hinweis zur Bearbeitung
+   durch die Administration und zur späteren Benachrichtigung in die übliche
+   gerahmte Cosmos-Infobox mit eigener Hintergrundfläche setzen. Als Referenz
+   dient die Infobox der manuellen Bereinigung.
+   **Stand** · Der Hinweis verwendet die gerahmte Cosmos-Infobox.
+4. **Kürzere Benutzerzahl im Bereinigungsverlauf.** Bei zwei ausgewählten
+   Konten „2 Benutzer“ anzeigen. Für andere Mehrfachauswahlen dieselbe kurze
+   Form mit der jeweiligen Zahl verwenden. Die Darstellung des Badges
+   „Sofortbereinigung“ auf dem Desktop bei üblichen Tabellenbreiten mitprüfen.
+   **Stand** · Kurze Benutzerzahl umgesetzt. Sichtung des Badges offen.
+5. **Benutzerauslöser bündig in der Tabelle.** In der Spalte „Benutzer“ den
+   zusätzlichen linken Einzug des anklickbaren Textes für ein Konto, mehrere
+   und alle Konten entfernen. Der Text beginnt bündig am üblichen Zellrand.
+   Der Geltungsbereich ist die Tabelle des Upload-Bereinigungsverlaufs.
+   **Stand** · Die drei Auslöser verwenden die bündige Tabellenregel.
+6. **Nachrichtenverlauf im Ticketsystem harmonisieren.** Stitch anhand des
+   Screenshots um eine Designkritik und drei unterscheidbare Vorschläge mit
+   den bestehenden Cosmos-Farben bitten. Prüfen lassen, wie Sprechblasen,
+   Sicherheitshinweis, Ticketverweis und Anhangsleiste bei weniger optischer
+   Verschachtelung zusammenpassen. Öffentliche Antworten, interne Vermerke
+   und Systemereignisse sollen auf Anhieb unterscheidbar bleiben. Die
+   Vorschläge gemeinsam sichten.
+   **Stand** · [Stitch-Vergleich](https://stitch.google.com/projects/8558999063336259907?node-id=5da2941054b44658a30d1697f407e71f)
+   mit A (Anhangszeile in der Sprechblase), B (separate Zeile darunter) und
+   C (dezente Flächen und kompakter Ticketverweis). Auswahl offen.
+7. **Editor-Werkzeugleiste nach Variante A „Drei Punkte“.** Die ausgewählte
+   Cosmos-Skizze für Desktop, Tablet und Smartphone umsetzen. Häufige
+   Formatierungen und die Editoraktionen bleiben direkt erreichbar. Aufzählung,
+   Nummerierung, Link, Tabelle, Code und Zitat stehen im Drei-Punkte-Menü
+   „Weitere Formatierungen“. Werkzeugleiste und Schreibfläche nach der
+   Skizze farblich voneinander absetzen.
+   **Stand** · Das native Drei-Punkte-Menü enthält die zusätzlichen Werkzeuge
+   für die formatierte und die Markdown-Ansicht. Die Werkzeugleiste hat eine
+   eigene dunkle Cosmos-Fläche. Upload, Maximieren und Drei-Punkte-Menü waren
+   bei 320, 390, 820 und 1280 px in DE und EN sichtbar.
+8. **Überschriften, Texte und Aktionen der Notifications abstimmen.** Die
+   [appweite Übersicht](sichtung-meldungen-und-metadaten.md) der global
+   eingeblendeten Meldungen als Grundlage verwenden. „Erfolgreich“
+   und „Fehlgeschlagen“ dort verwenden, wo sie zur Meldung passen. In allen
+   anderen Fällen bei der Umsetzung eigenständig eine kurze, aussagekräftige
+   Überschrift wählen. Wo der Text fehlt oder unklar ist, eigenständig eine
+   Erklärung formulieren, die die Überschrift ergänzt und den konkreten
+   Vorgang oder einen hilfreichen nächsten Schritt nennt. Eine Aktion ergänzen,
+   wenn sie diesen Schritt direkt ermöglicht. Auch bisher titellose Meldungen
+   wie bei der Ticketübernahme berücksichtigen.
+   Nach der Umsetzung alle globalen Meldungen erneut eigenständig analysieren
+   und die Übersicht für die Sichtung aktualisieren. Je Meldung Auslöser, Typ,
+   Überschrift, Text und vorhandene Aktion erfassen.
+   **Stand** · Zentrale Standardüberschriften, konkrete Texte bei Ticketaktionen
+   und eine Wiederholaktion für die Ticketliste umgesetzt. Die Übersicht
+   enthält 128 Einträge.
+9. **Werkzeugleisten im Vollbild · Entscheidung getroffen.** Die oberen
+   Werkzeugleisten einschließlich „Minimieren“ dürfen beim Scrollen aus dem
+   sichtbaren Bereich wandern und sind durch Hochscrollen wieder erreichbar.
+   Die Schreibfläche behält dabei ihre Höhe gemäß Punkt 2.
+10. **Dateisymbol bei geöffneter Info vollständig anzeigen.** In der
+    Versandvorschau eine Datei öffnen und in einem schmalen Fenster „Info“
+    aufklappen. Bei der Browser-Erkundung verdeckte die Info einen Teil des
+    großen Dateisymbols. Das Symbol soll bei geöffneter Info vollständig
+    sichtbar bleiben.
+    **Stand** · Bei Dateien öffnet die begrenzte Info oberhalb der
+    Werkzeugleiste. Die Darstellung auf schmalen Fenstern ist zur Sichtung offen.
+
+    Beide Beobachtungen stammen aus dem [Prüfstand](../status.md).
+11. **Codeblöcke in der echten Vorschau sichten.** Für jede unterstützte
+    Code-Art einen realistischen, syntaktisch gültigen Ausschnitt vorbereiten
+    und einen Screenshot aus der Versandvorschau der Anwendung zeigen.
+    Berücksichtigen: HTML/XML, JavaScript, CSS, PHP, Ruby, Python, Java, C,
+    C# und C++. Einen Codeblock ohne Sprachangabe als Vergleich aufnehmen.
+    Pro Beispiel typische Syntax, Einrückungen und mehrere Zeilen verwenden.
+    Anhand der Screenshots pro Sprache Lesbarkeit, Syntaxfarben und Darstellung
+    vergleichen und festhalten, wo eine Anpassung sinnvoll wäre.
+    **Stand** · Zwölf Screenshots aus der echten Versandvorschau liegen vor.
+    Beide Sprachläufe bestanden auf demselben Anwendungsimage. Die Beispiele
+    behalten ihre Einrückungen. Nach der ersten Sichtung wurden die neutralen
+    Zeichen auf Weiß und Kommentare auf hellen Cosmos-Text umgestellt.
+    CSS-Selektoren erhalten den blauen Akzent. Die Belegbilder zeigen alle
+    zwölf Beispiele vor und nach der Farbänderung. Die Syntaxfarben sind abgenommen.
+
 ### Offene Punkte für die nächste Abarbeitung
 
 Zusammengehörige Änderungen erhalten jeweils einen eigenen Zwischencommit mit
@@ -51,7 +162,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Überschrift markieren, etwa bei der Ticketübernahme, und je Fall einen
   begründeten Vorschlag machen. Änderungen an Texten danach gemeinsam festlegen.
   **Stand:** Appweite Übersicht mit Quellstellen und Empfehlungen erstellt.
-  Die gemeinsame Textentscheidung ist offen.
+  Die Entscheidung zu Überschriften, Texten und Aktionen steht in der
+  [Sammelliste zur Sichtung](#sammelliste-zur-sichtung).
 - [ ] **Punkt 4 · Mehrfachauswahl und Benutzeranzeige im Bereinigungsverlauf.**
   Ein Klick außerhalb der Mehrfachauswahl innerhalb des Dialogs schließt nur
   die Liste und erhält die Auswahl. Im Verlauf erscheint bei einem Konto der
@@ -106,7 +218,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Smartphone liegen in Stitch. Die Skizzen zeigen die Anordnung der
   Werkzeuge. Zusätzlich lassen sich die drei Varianten auf einer lokalen
   HTML-Seite mit der originalen Cosmos-Palette und Inter vergleichen.
-  Die Übernahme in die Anwendung wartet auf die Auswahl.
+  Für die spätere Übernahme ist Variante A „Drei Punkte“ ausgewählt, siehe
+  [Sammelliste zur Sichtung](#sammelliste-zur-sichtung).
   [Desktop A](https://stitch.google.com/projects/8558999063336259907?node-id=8217343231090434844)
   · [Desktop B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
   · [Desktop C](https://stitch.google.com/projects/8558999063336259907?node-id=5222664265521205840)
@@ -158,8 +271,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Anhänge. Gemeinsame Sichtung offen.
   **Bedienbarkeit:** Beim Scrollen bis zur Anhangsliste verschwindet
   „Minimieren“ in allen vier geprüften Breiten oberhalb des Ausschnitts.
-  Escape beendet das Vollbild und erhält den Text. Für die Sichtung steht
-  eine jederzeit sichtbare Rückkehr zum Editor als Vorschlag im Raum.
+  Escape beendet das Vollbild und erhält den Text. In der Sichtung wurde
+  entschieden, dass die Werkzeugleisten mitscrollen dürfen. Die konstante
+  Höhe der Schreibfläche wird in der Sammelliste weiterverfolgt.
 - [x] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
   1. Nach der Umsetzung die Änderungen im gesamten Branch mit den bestehenden
      Tests und dem [offenen Testbedarf](../testbedarf.md) abgleichen. Jede

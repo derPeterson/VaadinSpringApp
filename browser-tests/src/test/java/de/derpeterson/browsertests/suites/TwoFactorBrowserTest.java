@@ -438,13 +438,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
   private void writeMobileRecoveryReply(
       Page phone, Locator field, Locator body, String ticketNumber) {
     body.fill("First point");
-    RichEditorInput.toolbar(field, "bullist").tap();
+    RichEditorInput.moreFormatting(field, "bullist").tap();
     body.press("End");
     body.press("Shift+Enter");
     body.pressSequentially("Second line");
     body.press("Enter");
     body.press("Enter");
-    RichEditorInput.toolbar(field, "link").tap();
+    RichEditorInput.moreFormatting(field, "link").tap();
     Locator dialog = phone.locator(".tox-hugerte-aux .tox-dialog");
     dialog.getByPlaceholder(uiTexts.getRichEditorLinkUrlPlaceholder()).fill(ticketNumber);
     dialog.getByPlaceholder(uiTexts.getRichEditorLinkTextPlaceholder()).fill("Reference");
@@ -452,7 +452,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     assertThat(body.locator("a")).hasText("Reference");
     body.press("Control+End");
     body.press("Enter");
-    RichEditorInput.toolbar(field, "table").tap();
+    RichEditorInput.moreFormatting(field, "table").tap();
     RichEditorInput.menuItem(phone, "Table", "Tabelle").tap();
     RichEditorInput.tableGridCell(field, 1, 1).tap();
     Locator touchCell = body.locator("td");
