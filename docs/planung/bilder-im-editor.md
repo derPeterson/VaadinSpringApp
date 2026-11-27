@@ -29,7 +29,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   trägt „Anhänge“ als Titel und startet auch in der Versandhistorie eingeklappt.
   Die Anhangsanzahl mit Limit bleibt beim Erstellen im Uploadbereich.
   **Stand:** Metadaten und eingeklappte Versandhistorie umgesetzt. 263
-  gezielte JUnit-Tests und CSS-Prüfungen bestanden. Browsersichtung offen.
+  gezielte JUnit-Tests und CSS-Prüfungen bestanden. Browsertests in beiden
+  Sprachen bestanden. Gemeinsame Sichtung offen.
 - [ ] **Punkt 2 · Gemeinsames Entwurfsbudget pro Konto.** Die Einstellung für
   die Höchstzahl offener Entwürfe wird ein konfigurierbarer Budgetfaktor.
   Die Obergrenze ergibt sich aus dem größeren Einzeldateilimit, der Höchstzahl
@@ -41,7 +42,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   kleine Entwürfe, die tatsächliche Budgetgrenze und den nächsten Upload nach
   Löschung oder Freigabe tab- und browserübergreifend prüfen.
   **Stand:** Faktor und gemeinsames Bytebudget umgesetzt. 274 gezielte
-  JUnit-Prüfungen bestanden. Browser-Nachtest und Sichtung sind offen.
+  JUnit-Prüfungen und `EDITOR-10` in beiden Sprachen bestanden. Zwei Tabs
+  mit je 20 MB bei 50 MB Budget sowie die genaue Bytegrenze in Chromium
+  und Edge sind geprüft. Gemeinsame Sichtung offen.
 - [ ] **Punkt 3 · Globale Meldungen vollständig erfassen.** Die vorhandene
   [Übersicht](sichtung-meldungen-und-metadaten.md) auf alle Meldungen erweitern.
   Je Stelle Auslöser, Typ, Überschrift und Text aufführen. Meldungen ohne
@@ -57,7 +60,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   und „Mehrere Benutzer“ öffnen die passende Liste im Stil der Empfängervorschau.
   **Stand:** Dialog und Verlaufslisten umgesetzt. Die gezielte Persistenzsuite
   mit 94 Fällen und die CSS-Prüfungen bestanden. Die explizite Kontoauswahl wird
-  im aktuellen H2-Schema gespeichert. Browser-Nachtest offen.
+  im aktuellen H2-Schema gespeichert. Die Mehrfachauswahl ist in beiden
+  Sprachen geprüft. Der Browser-Gegencheck für ein Konto und alle Konten
+  zeigt jeweils die passenden Details. Gemeinsame Sichtung offen.
 - [ ] **Punkt 5 · MB-Feldhilfen vereinheitlichen.** Die Größenumrechnung als
   eigenen kurzen Absatz im Erklärungstext formulieren. „1 MB entspricht hier
   1.048.576 Byte.“ Eingaberegeln und Wertebereich separat aufführen.
@@ -78,7 +83,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   In der Versandvorschau ließ sich die Dateiansicht bei 320, 390 und 820 px
   per Tastatur öffnen. Escape schließt zuerst den Infobereich. Dieser
   überdeckt bei schmalem Fenster einen Teil des großen Dateisymbols.
-  Sichtung und vollständiger Browser-Nachtest stehen aus.
+  Der Download lässt die Dateiansicht geöffnet. Browser-Nachtests in
+  beiden Sprachen bestanden. Gemeinsame Sichtung offen.
 - [ ] **Punkt 7 · Bildgröße im Editor frei einstellen.** Im bestehenden
   Größen-Popover die Auswahl „Klein“, „Mittel“, „Groß“ und „Benutzerdefiniert“
   ausrichten. Darunter folgen eine eingerückte Trennlinie und der Regler mit
@@ -87,7 +93,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Bildgröße in beiden Schreibansichten sowie in Vorschau und gesendetem Text prüfen.
   **Stand:** Regler und Eingabefeld im bestehenden Overlay ergänzt. Klein,
   Mittel und Groß entsprechen 25, 50 und 100 %. 43 Text- und Markdown-Tests
-  bestanden. Die Bedienung und Darstellung stehen zur Browserprüfung an.
+  sowie die Browser-Nachtests in beiden Sprachen bestanden. Bei 320, 390
+  und 1280 px waren Eingabefeld und Tastaturregler bedienbar. Die Probe
+  umfasste 1, 25, 99,9 und 100 % sowie einen abgewiesenen Wert von 0 %.
 - [ ] **Punkt 8 · Drei Stitch-Entwürfe für die Editor-Werkzeugleiste.**
   Von der aktuellen Ansicht und den vorhandenen Cosmos-Farben ausgehen.
   In drei Varianten Werkzeugleiste und Schreibfläche farblich absetzen und
@@ -96,7 +104,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   und Smartphone in den Entwürfen abbilden. Die gemeinsame Sichtung erfolgt am PC.
   **Stand:** Drei Desktop-Varianten und Vergleichsentwürfe für Tablet und
   Smartphone liegen in Stitch. Die Skizzen zeigen die Anordnung der
-  Werkzeuge. Die Übernahme in die Anwendung wartet auf die Auswahl.
+  Werkzeuge. Zusätzlich lassen sich die drei Varianten auf einer lokalen
+  HTML-Seite mit der originalen Cosmos-Palette und Inter vergleichen.
+  Die Übernahme in die Anwendung wartet auf die Auswahl.
   [Desktop A](https://stitch.google.com/projects/8558999063336259907?node-id=8217343231090434844)
   · [Desktop B](https://stitch.google.com/projects/8558999063336259907?node-id=5858982876981900430)
   · [Desktop C](https://stitch.google.com/projects/8558999063336259907?node-id=5222664265521205840)
@@ -111,7 +121,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   keine Entwürfe überschreiben. Fehlende Wiederherstellung gezielt ergänzen.
   **Stand:** Formulardaten bleiben in der Sitzung und sind über die Kennung
   des jeweiligen Tab-Entwurfs wieder erreichbar. Die 188 UI-Tests bestanden.
-  Der erweiterte Browserfall und die Ticketabläufe sind noch zu prüfen.
+  Die Browserfälle für Benachrichtigung, Ticketantwort mit internem Vermerk
+  und doppelten Reload sind in beiden Sprachen bestanden.
 - [ ] **Punkt 10 · Zwischenablage aus OnlyOffice, PDF und Notepad++ prüfen.** Aus einem
   OnlyOffice-Beispieldokument eine nummerierte Liste mit Link und
   Hervorhebungen kopieren. Reihenfolge, Linkziel und unterstützte Formatierung
@@ -139,16 +150,17 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   nach dem Aufklappen sowie nach einem weiteren Upload vergleichen. In beiden
   Schreibansichten und bei einer Liste ab vier Anhängen prüfen.
   **Stand:** Berechnung und Scrollbereich angepasst. Die Höhenprüfung ist in
-  `EDITOR-14` ergänzt. CSS-, Stil- und Frontendtests bestanden. Im deutschen
-  Nachtest blieb die Höhe in der Versandansicht auch nach vier Uploads
-  stabil. Direkte Messungen bei 320, 390, 820 und 1280 px blieben in beiden
-  Modi beim Aufklappen stabil. Der englische Nachtest und die vertiefte
-  Sichtung der Ticketabläufe stehen aus.
+  `EDITOR-14` ergänzt. CSS-, Stil- und Frontendtests und beide Sprachen im
+  Browser bestanden. Direkte Messungen zeigten dieselbe Schreibflächenhöhe
+  vor und nach dem Aufklappen. In Benachrichtigungen wurde das bei 320,
+  390, 820 und 1280 px geprüft, in Anfrage und Administration bei 390,
+  820 und 1280 px. Die Tests umfassten beide Schreibansichten und vier
+  Anhänge. Gemeinsame Sichtung offen.
   **Bedienbarkeit:** Beim Scrollen bis zur Anhangsliste verschwindet
   „Minimieren“ in allen vier geprüften Breiten oberhalb des Ausschnitts.
   Escape beendet das Vollbild und erhält den Text. Für die Sichtung steht
   eine jederzeit sichtbare Rückkehr zum Editor als Vorschlag im Raum.
-- [ ] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
+- [x] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
   1. Nach der Umsetzung die Änderungen im gesamten Branch mit den bestehenden
      Tests und dem [offenen Testbedarf](../testbedarf.md) abgleichen. Jede
      sinnvolle neue oder offene Lücke im passenden Test ergänzen und ausführen.
@@ -188,6 +200,12 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   markierter Text und der Wechsel in eine neue Zeile. Der Download im
   Dateibetrachter lässt die Ansicht geöffnet. Ein Klick außerhalb der
   Benutzerauswahl schließt im Bereinigungsdialog nur die Liste.
+  **Abschlussprüfung:** Für alle 305 ausgewählten Browserfälle liegt je
+  Sprache ein erfolgreicher Nachweis am selben Anwendungsimage vor. Die
+  direkte Erkundung umfasste zusätzlich 90 Formatierungskombinationen und
+  zwölf Höhenvergleiche in Anfrage und Admin-Ticket. Prüfzeiten, Befunde
+  und Nachtests stehen im [Prüfstand](../status.md). Der
+  [Testbedarf](../testbedarf.md) ist leer. Die gemeinsame Sichtung bleibt offen.
 
 ### Nacharbeit aus der gemeinsamen Sichtung
 

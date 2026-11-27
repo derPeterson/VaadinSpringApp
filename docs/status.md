@@ -1,75 +1,69 @@
 # Prüfstand
 
-## Große Testrunde zu Editor und Anhängen vom 26.11.2026
+## Große Testrunde zu Editor und Anhängen vom 27.11.2026
 
-Die Volltests liefen mit je vier isolierten Testumgebungen am Anwendungsstand
-`65f8c97c` und demselben Image
-`sha256:1a4264705658521730ba188f2b1d02f198cc8fab5ddefb72ac34dbb5a3f240eb`.
-Die Nachläufe verwendeten dieselbe Anwendung und die überarbeiteten Browserfälle.
+Die beiden Volltests und die gezielten Nachtests verwendeten vier beziehungsweise
+eine isolierte Umgebung am selben Anwendungsimage.
+`sha256:c577450fe5a2b332bb031ad3eaa0c0b811243f3ddf299991391b99ad469303df`
+gehört zum geprüften Anwendungsstand `fa40a2a0`.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| Produktionsbuild und gemeinsame Java-Coverage | Bestanden, Anwendung 84,19 % Zeilenabdeckung, Shared 100 % |
-| Anwendungs-JUnit | 3.481 bestanden, zwei optionale IDE-/Caddy-HTTPS-Prüfungen übersprungen |
+| Produktionsbuild und gemeinsame Java-Coverage | Bestanden. Zeilenabdeckung Anwendung 83,60 %, Shared 100 % |
+| Anwendungs-JUnit | 3.485 bestanden, zwei optionale HTTPS-Prüfungen übersprungen |
 | Browser-Helfertests | 145 bestanden |
-| JavaScript-Offlinetests | 50 bestanden |
-| Offline-Tests der Coverage-, Sonar- und Release-Helfer | 19, 50 und 15 bestanden |
+| JavaScript-Offlinetests | 51 bestanden |
+| Offline-Tests für Coverage, Sonar und Release | 19, 50 und 15 bestanden |
 | Stilprüfungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
-| Gezielte Editor-Browsertests | 15 von 15 auf Deutsch und 15 von 15 auf Englisch am Stand `63853a0f` |
-| Volltest Deutsch | 299 von 304 im ersten Lauf, fünf betroffene Fälle im Nachlauf bestanden |
-| Volltest Englisch | 302 von 304 im ersten Lauf, beide betroffenen Fälle im Nachlauf bestanden |
-| Browser-Aufbau, -Abbau und Bericht | In beiden Volltests bestanden |
+| Editor und Anhänge | 16 von 16 Fällen je Sprache am selben Image bestanden |
+| Volltest Deutsch | 303 von 305 im ersten Lauf. Beide offenen Fälle im Nachtest bestanden |
+| Volltest Englisch | 305 von 305 bestanden |
+| Browser-Aufbau, -Abbau und Bericht | In beiden Volltests und beiden Nachläufen bestanden |
 
-### Browser-Nachläufe
-
-Die Browser-Helfer warten nach Anmeldung oder Neustart auf die gerenderte
-Oberfläche. Der Ticketfall prüft die Übernahme des eingegebenen Entwurfs
-beim Wechsel zum internen Vermerk vor dem Speichern. Der Offline-Speichertest
-lädt die Konfiguration frisch, nachdem die Offline-Ansicht verlassen wurde.
-So lässt sich von einem späteren Wiederholungsversuch des Browsers unabhängig
-prüfen, welcher Wert gespeichert war.
-
-- Deutsch: `MFA-13`, `MFA-16`, `MFA-20`, `OPS-01` und `STATUS-02` bestanden.
-  Der Ticketpunkt `MFA-24` bestand außerdem in einem eigenen Lauf ohne die
-  zuvor erzeugten Tickets der Pagination-Tests.
-- Englisch: `MFA-20` und `CONFIG-06` bestanden. Die Konfigurationssuite
-  am Stand `cd54752d` bestand in beiden Sprachen mit je 14 von 14 Fällen.
-
-Die anfänglichen Volltests und die Nachläufe zusammen enthalten für jede
-Sprache einen erfolgreichen Nachweis für alle 304 ausgewählten Fälle auf
-demselben Anwendungsimage.
-
-### Browserlaufzeit
-
-Der deutsche Volltest dauerte 77 Minuten, der englische 60 Minuten.
+Der deutsche Volltest dauerte rund 60 Minuten, der englische 61 Minuten.
 Die Nachweise liegen in der lokal konfigurierten Browser-Ablage.
 
-### Browser-Erkundung und Nachtests
+### Deutsche Browser-Nachtests
 
-Die eigenständige Erkundung lief am 26.11.2026 von 22:01:57 bis 23:01:32
-MEZ mit 101 verschiedenen Fällen. Die Browsersteuerung variierte unter
-anderem Upload-Wege, Ansichten, Bildschirmbreiten, Konfigurationswechsel,
-gleichzeitige Entwürfe und Berechtigungen. Im Testordner
-`editor-folgeerkundung-20261126` liegen das Erkundungsprotokoll und
-Bildbelege zu den Cosmos-Vergleichen.
+- `MFA-20` schreibt den nächsten Vermerk, sobald die öffentliche
+  Antwort im Verlauf und das leere Eingabefeld sichtbar sind.
+  Der Nachlauf der Ticketansichten bestand mit zwei Fällen.
+- `MFA-16` verwendet für den erwarteten Seitentitel dieselbe
+  Wartezeit wie für die erste Aktion im Browserkontext.
+  Der Nachlauf der Zwei-Faktor-Lebenszyklen bestand mit drei Fällen.
 
-Eine abgewiesene Dateiendung nannte pauschal 5 MB, obwohl 22 MB
-konfiguriert waren. Die Meldung verweist jetzt auf die gültigen Angaben
-unter „Anhänge“. In der schmalen Glockenvorschau brachen Trennpunkt und
-Anhangszahl getrennt um. Trennpunkte bleiben jetzt bei ihrem jeweiligen
-Metadatenwert.
+### Eigenständige Browser-Erkundung
 
-Die genaue Reproduktion mit Rückmeldung im Panel und als Benachrichtigung
-sowie die Umbruchprobe bei 320, 390, 480 und 820 px bestanden auf dem
-korrigierten Anwendungsstand `71926666`. Ebenfalls bestanden 207 gezielte
-JUnit-Prüfungen und die Editor-Suite mit je 15 von 15 Fällen auf Deutsch
-und Englisch. Beide Sprachen liefen auf demselben korrigierten Image
-`sha256:813131dc1bd77bbe7d99376db3a5edca8d0a8f5f690883cb1663dd8db70de039`.
+Gezielte Vorprüfungen deckten zwei 20-MB-Dateien in getrennten Tabs bei 50 MB
+Budget, die Bytegrenze in Chromium und Edge, das Wiederverwenden nach Löschen
+ohne F5 und zehn Einfügepositionen für Dateilinks in beiden Editormodi ab.
+Beim Download schloss sich der Dateibetrachter. In der Bereinigung blieb
+die Benutzerauswahl bei einem Klick in den Dialog offen. Beide Abläufe
+wurden korrigiert und sind in den Editorfällen beider Sprachen abgedeckt.
+
+Nach den Volltests wurden 90 Kombinationen aus verfügbaren Formatierungsaktionen,
+beiden Editormodi, Textvarianten und drei Fensterbreiten geprüft. In zwölf
+Kombinationen aus beiden Rollen, drei Breiten und beiden Schreibansichten
+blieb die Vollbildhöhe beim Öffnen der Anhänge stabil. Dazu kamen vier
+Uploads im mobilen Ticketvollbild, Einzel- und Gesamtauswahl im
+Bereinigungsverlauf sowie 1, 25, 99,9 und 100 % Bildgröße bei drei Breiten.
+Der Wert 0 % ließ den bisherigen Wert erhalten.
+
+Die gemessene Browserphase dafür lag zwischen 06:40:06 und 06:51:40 MEZ.
+Darauf entfielen rund zehn Minuten Browserläufe einschließlich der
+Wiederholungen zur Eingrenzung. Die vorherigen Vorprüfungen liefen separat.
+Für PDF wurde aus einer erzeugten Datei extrahierter Text verwendet.
+Für OnlyOffice und Notepad++ wurden Zwischenablageinhalte simuliert.
+
+Zwei Bedienbefunde bleiben zur gemeinsamen Sichtung. Beim Scrollen zur
+Anhangsliste wandert „Minimieren“ aus dem sichtbaren Vollbildausschnitt.
+In schmalen Dateiansichten überdeckt die Info einen Teil des Dateisymbols.
+Die [Umsetzungsplanung](planung/bilder-im-editor.md) hält die Fälle fest.
 
 ### Sonar und offene Nachweise
 
-Die vorhandene Sonar-Analyse von `main` meldet ein grünes Quality Gate.
-Auf dem Feature-Stand wurde kein Sonar-Scan ausgeführt.
-Offene automatisierte Prüfungen stehen im [Testbedarf](testbedarf.md).
-Reale Anbieter, echter SMTP-Versand und menschliche Sonderprüfungen stehen
-im [manuellen Katalog](manual-tests/README.md).
+Das Quality Gate der verfügbaren Sonar-Analyse von `main` ist grün.
+Für diesen Feature-Stand liegt keine eigene Sonar-Analyse vor.
+Automatisierte Nachprüfungen stehen im [Testbedarf](testbedarf.md).
+Gemeinsame Abnahmen und manuelle Sonderprüfungen stehen im
+[manuellen Katalog](manual-tests/README.md).
