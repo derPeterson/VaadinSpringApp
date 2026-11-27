@@ -163,6 +163,7 @@ class BrowserExecutionPlanTest {
           case "editor-regression" ->
               Set.of(
                   "formattedNotificationSurvivesMarkdownReviewAndDelivery",
+                  "attachmentCleanupReopensAnAlreadyReviewedNotificationDraft",
                   "mobileRecoveryReplyRetainsItsFormattingAndTicketLink",
                   "multipleAttachmentsRemainDistinctInTheEditorAndPreview",
                   "attachmentBatchKeepsFileVersionsAtTheConfiguredLimit",
@@ -325,7 +326,7 @@ class BrowserExecutionPlanTest {
       testCaseCount +=
           valueSource == null ? 1 : valueSource.ints().length + valueSource.booleans().length;
     }
-    assertEquals(18, testCaseCount);
+    assertEquals(19, testCaseCount);
     assertTrue(BrowserSuites.select("all").contains(NotificationInboxBrowserTest.class));
     assertEquals(2, BrowserSuites.select("notifications").size());
     assertFalse(BrowserExecutionPlan.classes("fast").contains(NotificationInboxBrowserTest.class));

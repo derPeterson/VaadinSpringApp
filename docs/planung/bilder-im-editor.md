@@ -75,7 +75,10 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Anhangszeilen im Entwurf bleiben für die Bearbeitung erhalten.
   **Stand:** Kompakte Zeilen und gemeinsame Ansicht mit Info und Download
   umgesetzt. 196 gezielte JUnit-Tests und die CSS-Prüfungen bestanden.
-  Visuelle Abnahme und Browser-Nachtest stehen aus.
+  In der Versandvorschau ließ sich die Dateiansicht bei 320, 390 und 820 px
+  per Tastatur öffnen. Escape schließt zuerst den Infobereich. Dieser
+  überdeckt bei schmalem Fenster einen Teil des großen Dateisymbols.
+  Sichtung und vollständiger Browser-Nachtest stehen aus.
 - [ ] **Punkt 7 · Bildgröße im Editor frei einstellen.** Im bestehenden
   Größen-Popover die Auswahl „Klein“, „Mittel“, „Groß“ und „Benutzerdefiniert“
   ausrichten. Darunter folgen eine eingerückte Trennlinie und der Regler mit
@@ -117,9 +120,11 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   achten. Aus Notepad++ einen mehrzeiligen Text mit Einrückungen kopieren und
   seine Zeilenstruktur prüfen. Konkrete Abweichungen nachstellen und beheben.
   **Stand:** Im isolierten Chromium sind eine formatierte Liste mit Link,
-  PDF-typische Zeilenumbrüche und Klartext mit Einrückungen über das
-  Zwischenablageereignis geprüft. Die native Zwischenablage der Programme
-  und der weitere Nachtest mit Text aus der erzeugten PDF stehen aus.
+  Text mit Umbrüchen aus einer erzeugten PDF und die Klartextvariante mit
+  Einrückungen über das Zwischenablageereignis geprüft. Der Wechsel nach
+  Markdown und die Vorschau funktionierten. Der Editor stellt Tabs im
+  formatierten Text als Abstände dar. OnlyOffice und Notepad++ waren durch
+  simulierte Zwischenablageinhalte vertreten.
 - [ ] **Punkt 11 · Schreibfläche im Vollbild stabil halten.** Zur Umsetzung
   freigegeben. Die Änderung erhält einen eigenen Zwischencommit.
   Die eingeklappte Anhangszeile darf Platz unter dem Editor belegen. Beim
@@ -134,8 +139,11 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   nach dem Aufklappen sowie nach einem weiteren Upload vergleichen. In beiden
   Schreibansichten und bei einer Liste ab vier Anhängen prüfen.
   **Stand:** Berechnung und Scrollbereich angepasst. Die Höhenprüfung ist in
-  `EDITOR-14` ergänzt. CSS-, Stil- und Frontendtests bestanden. Der
-  [Browser-Nachtest](../testbedarf.md#browser-tests) steht aus.
+  `EDITOR-14` ergänzt. CSS-, Stil- und Frontendtests bestanden. Im deutschen
+  Nachtest blieb die Höhe in der Versandansicht auch nach vier Uploads
+  stabil. Direkte Messungen bei 320, 390, 820 und 1280 px blieben in beiden
+  Modi beim Aufklappen stabil. Der englische Nachtest und die vertiefte
+  Sichtung der Ticketabläufe stehen aus.
 - [ ] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
   1. Nach der Umsetzung die Änderungen im gesamten Branch mit den bestehenden
      Tests und dem [offenen Testbedarf](../testbedarf.md) abgleichen. Jede
