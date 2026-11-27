@@ -256,6 +256,121 @@ test('clipboard upload waits for the current mode transfer and uses the remapped
   assert.deepEqual(source.insertText.mock.calls[0].arguments, ['![Receipt \\[front\\]](' + path + ')', '0']);
 });
 
+test('inserting a file link puts the formatted-editor cursor outside the link', ({ mock }) => {
+  const reference = '#attachment-22222222-2222-4222-8222-222222222222';
+  const field = { querySelector: () => null };
+  const handlers = new Map();
+  const link = { nodeName: 'A', after: mock.fn() };
+  const nextText = { nodeType: 3, textContent: 'Next words' };
+  const endContainer = { childNodes: [link] };
+  const newTextNode = mock.fn(value => ({ textContent: value, length: value.length }));
+  const editor = {
+    getElement: () => ({ closest: () => field }),
+    getDoc: () => ({ createTextNode: newTextNode }),
+    on: (name, handler) => handlers.set(name, handler),
+    dom: {
+      create: (tag, attrs) => ({
+        get outerHTML() { return '<' + tag + ' href="' + attrs.href + '">' + this.textContent + '</' + tag + '>'; }
+      }),
+      getParent: () => null
+    },
+    selection: {
+      getRng: () => ({ endContainer, endOffset: 1 }),
+      getBookmark: () => 'at-end',
+      moveToBookmark: mock.fn(),
+      setCursorLocation: mock.fn()
+    },
+    focus: mock.fn(),
+    nodeChanged: mock.fn(),
+    insertContent: mock.fn(),
+    dispatch: mock.fn()
+  };
+  globalThis.Node = { TEXT_NODE: 3 };
+  try {
+    const { configureEditor, insertLink } = window.CosmosMessageImages;
+    configureEditor(editor);
+    handlers.get('blur')();
+    insertLink(field, '#wrong', 'Ignore');
+    assert.equal(editor.insertContent.mock.callCount(), 0);
+    insertLink(field, reference, 'Read this');
+    assert.deepEqual(editor.selection.moveToBookmark.mock.calls[0].arguments, ['at-end']);
+    assert.deepEqual(editor.insertContent.mock.calls[0].arguments, ['<a href="' + reference + '">Read this</a>']);
+    const [addedSpace] = link.after.mock.calls[0].arguments;
+    assert.equal(addedSpace.textContent, '\u00a0');
+    assert.deepEqual(editor.selection.setCursorLocation.mock.calls[0].arguments, [addedSpace, 1]);
+
+    link.nextSibling = nextText;
+    insertLink(field, reference, 'Read again');
+    assert.deepEqual(editor.selection.setCursorLocation.mock.calls[1].arguments, [nextText, 0]);
+    assert.equal(newTextNode.mock.callCount(), 1);
+    assert.equal(editor.nodeChanged.mock.callCount(), 2);
+  } finally {
+    delete globalThis.Node;
+  }
+});
+
+test('dropping files in the formatted editor places only raster images at the drop position', async ({ mock }) => {
+  const handlers = new Map();
+  const field = Object.assign(new EventTarget(), {
+    hasAttribute: () => false,
+    querySelector: () => null
+  });
+  const dropNode = {};
+  const range = { startContainer: dropNode, setStart: mock.fn(), collapse: mock.fn() };
+  const editor = {
+    getElement: () => ({ closest: () => field }),
+    getDoc: () => ({
+      caretPositionFromPoint: (x, y) => ({ offsetNode: dropNode, offset: x + y }),
+      createRange: () => range
+    }),
+    getBody: () => ({ contains: node => node === dropNode }),
+    selection: { setRng: mock.fn(), getBookmark: () => 'dropped' },
+    on: (name, handler) => handlers.set(name, handler)
+  };
+  const manager = Object.assign(new EventTarget(), { files: [], addFiles: mock.fn() });
+  const dropZone = Object.assign(new EventTarget(), {
+    localName: 'vaadin-upload-drop-zone',
+    dataset: { uploadDraft: 'drop-draft' },
+    manager
+  });
+  const queue = { isConnected: false, querySelector: () => null };
+  const { configureEditor, connect } = window.CosmosMessageImages;
+  configureEditor(editor);
+  await connect(field, dropZone, new EventTarget(), queue);
+  const drop = handlers.get('drop');
+  const image = new File(['image data'], 'ready.png', { type: 'image/png' });
+  const text = new File(['test'], 'test.txt', { type: 'text/plain' });
+  const transfer = {
+    dataTransfer: { files: [image, text], types: ['Files'] },
+    clientX: 5,
+    clientY: 10,
+    preventDefault: mock.fn(),
+    stopImmediatePropagation: mock.fn()
+  };
+  drop({ dataTransfer: { types: ['text/plain'] } });
+  assert.equal(manager.addFiles.mock.callCount(), 0);
+
+  drop(transfer);
+  assert.equal(transfer.preventDefault.mock.callCount(), 1);
+  assert.deepEqual(range.setStart.mock.calls[0].arguments, [dropNode, 15]);
+  assert.deepEqual(editor.selection.setRng.mock.calls[0].arguments, [range]);
+  assert.deepEqual(manager.addFiles.mock.calls[0].arguments, [[image]]);
+
+  const header = mock.fn();
+  manager.dispatchEvent(new CustomEvent('upload-request', {
+    detail: { file: image, xhr: { setRequestHeader: header } }
+  }));
+  assert.deepEqual(header.mock.calls.map(call => call.arguments), [
+    ['X-Message-Image-Draft', 'drop-draft'],
+    ['X-Message-Image-Inline', 'drop']
+  ]);
+
+  manager.disabled = true;
+  drop(transfer);
+  assert.equal(transfer.preventDefault.mock.callCount(), 2);
+  assert.equal(manager.addFiles.mock.callCount(), 1);
+});
+
 test('keeps the original draft available across two reloads before restoration finishes', async ({ mock }) => {
   const storageKey = 'cosmos-attachment-draft:/admin:notification';
   const draftsInTab = new Map([[storageKey, 'retained-draft']]);

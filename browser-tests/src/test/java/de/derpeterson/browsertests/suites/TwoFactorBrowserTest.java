@@ -351,43 +351,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       browserPage.setViewportSize(1280, 900);
       verifyAdminReplyFormattingAndCopiedCode(adminTicketPath);
 
-      UiActions.complete(browserPage, () -> browserPage.locator("#support-claim").click());
-      browserPage.locator("#support-internal-note").click();
-      Locator adminEditor = browserPage.locator("#support-reply");
-      RichEditorInput.body(adminEditor).fill("Internal file for the support team");
-      Locator adminFullscreen = RichEditorInput.toolbar(adminEditor, "cosmosfullscreen");
-      adminFullscreen.click();
-      browserPage
-          .locator(".cosmos-message-attachments .cosmos-message-attachments-summary:visible")
-          .click();
-      byte[] internalFile = "Private test note".getBytes(StandardCharsets.UTF_8);
-      attachToTicket(
-          browserPage, adminEditor, new FilePayload("internal.txt", "text/plain", internalFile));
-      adminFullscreen.click();
-      assertThat(adminEditor.locator("[data-editor-fullscreen]")).hasCount(0);
-      browserPage.reload();
-      assertThat(RichEditorInput.body(adminEditor)).hasText("Internal file for the support team");
-      assertThat(
-              RichEditorInput.openSavedAttachments(
-                      browserPage.locator(".cosmos-message-attachments:visible"))
-                  .getByText("internal.txt"))
-          .isVisible();
-      UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());
-      Locator internalNote =
-          browserPage
-              .locator(".support-internal-message")
-              .filter(new Locator.FilterOptions().setHasText("Internal file for the support team"));
-      String downloadPath = awaitTicketDownloadPath(browserPage, internalNote, "internal.txt");
-      assertEquals(404, RichEditorInput.attachmentStatus(phone, downloadPath));
-      UiActions.complete(phone, () -> phone.locator("#support-reload").tap());
-      assertThat(
-              phone
-                  .locator(".support-message-thread .support-message")
-                  .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request")))
-          .isVisible();
-      assertThat(phone.locator(".support-message-thread"))
-          .not()
-          .containsText("Internal file for the support team");
+      verifyInternalAttachmentStaysPrivate(phone);
     }
   }
 
@@ -582,6 +546,46 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     fullscreen.tap();
     assertThat(field.locator("[data-editor-fullscreen]")).hasCount(0);
     assertThat(body.locator("table td")).hasText("Touch cell");
+  }
+
+  private void verifyInternalAttachmentStaysPrivate(Page phone) {
+    UiActions.complete(browserPage, () -> browserPage.locator("#support-claim").click());
+    browserPage.locator("#support-internal-note").click();
+    Locator adminEditor = browserPage.locator("#support-reply");
+    RichEditorInput.body(adminEditor).fill("Internal file for the support team");
+    Locator adminFullscreen = RichEditorInput.toolbar(adminEditor, "cosmosfullscreen");
+    adminFullscreen.click();
+    browserPage
+        .locator(".cosmos-message-attachments .cosmos-message-attachments-summary:visible")
+        .click();
+    byte[] internalFile = "Private test note".getBytes(StandardCharsets.UTF_8);
+    attachToTicket(
+        browserPage, adminEditor, new FilePayload("internal.txt", "text/plain", internalFile));
+    adminFullscreen.click();
+    assertThat(adminEditor.locator("[data-editor-fullscreen]")).hasCount(0);
+    browserPage.reload();
+    assertThat(RichEditorInput.body(adminEditor)).hasText("Internal file for the support team");
+    assertThat(
+            RichEditorInput.openSavedAttachments(
+                    browserPage.locator(".cosmos-message-attachments:visible"))
+                .getByText("internal.txt"))
+        .isVisible();
+    UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());
+    Locator internalNote =
+        browserPage
+            .locator(".support-internal-message")
+            .filter(new Locator.FilterOptions().setHasText("Internal file for the support team"));
+    String downloadPath = awaitTicketDownloadPath(browserPage, internalNote, "internal.txt");
+    assertEquals(404, RichEditorInput.attachmentStatus(phone, downloadPath));
+    UiActions.complete(phone, () -> phone.locator("#support-reload").tap());
+    assertThat(
+            phone
+                .locator(".support-message-thread .support-message")
+                .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request")))
+        .isVisible();
+    assertThat(phone.locator(".support-message-thread"))
+        .not()
+        .containsText("Internal file for the support team");
   }
 
   private void verifyAdminReplyFormattingAndCopiedCode(String adminTicketPath) {

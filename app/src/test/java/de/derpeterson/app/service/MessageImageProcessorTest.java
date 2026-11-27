@@ -1,6 +1,7 @@
 package de.derpeterson.app.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,6 +19,19 @@ import org.junit.jupiter.api.Test;
 class MessageImageProcessorTest {
   private final MessageImageProcessor messageImageProcessor =
       new MessageImageProcessor(new AvatarImageProcessor());
+
+  @Test
+  void imageValuesCompareRasterContentsAndDimensions() {
+    Image image = new Image("image/png", 3, 2, new byte[] {1, 2});
+    Image copy = new Image("image/png", 3, 2, new byte[] {1, 2});
+    assertEquals(image, copy);
+    assertEquals(image.hashCode(), copy.hashCode());
+    assertNotEquals(image, new Image("image/png", 3, 2, new byte[] {4, 2}));
+    assertNotEquals(image, new Image("image/png", 3, 4, new byte[] {1, 2}));
+    assertNotEquals(image, new Image("image/png", 2, 2, new byte[] {1, 2}));
+    assertNotEquals(image, new Image("image/jpeg", 3, 2, new byte[] {1, 2}));
+    assertTrue(image.toString().contains("width=3"));
+  }
 
   @Test
   void resizesPngProportionallyAndKeepsTransparency() throws IOException {

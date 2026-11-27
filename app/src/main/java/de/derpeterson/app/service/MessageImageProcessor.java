@@ -8,6 +8,8 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -20,33 +22,24 @@ public class MessageImageProcessor {
   private static final double SMALLER_IMAGE_SCALE = 0.75;
   private final AvatarImageProcessor rasterProcessor;
 
-  public static final class Image {
-    private final String mediaType;
-    private final int width;
-    private final int height;
-    private final byte[] bytes;
-
-    public Image(String mediaType, int width, int height, byte[] bytes) {
-      this.mediaType = mediaType;
-      this.width = width;
-      this.height = height;
-      this.bytes = bytes;
+  public record Image(String mediaType, int width, int height, byte[] bytes) {
+    @Override
+    public boolean equals(Object candidate) {
+      return candidate instanceof Image(String type, int imageWidth, int imageHeight, byte[] data)
+          && width == imageWidth
+          && height == imageHeight
+          && Objects.equals(mediaType, type)
+          && Arrays.equals(bytes, data);
     }
 
-    public String mediaType() {
-      return mediaType;
+    @Override
+    public int hashCode() {
+      return 31 * Objects.hash(mediaType, width, height) + Arrays.hashCode(bytes);
     }
 
-    public int width() {
-      return width;
-    }
-
-    public int height() {
-      return height;
-    }
-
-    public byte[] bytes() {
-      return bytes;
+    @Override
+    public String toString() {
+      return "Image[mediaType=" + mediaType + ", width=" + width + ", height=" + height + "]";
     }
   }
 

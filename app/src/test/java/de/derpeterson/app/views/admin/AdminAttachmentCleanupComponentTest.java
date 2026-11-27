@@ -4,8 +4,11 @@ import static de.derpeterson.app.ConfirmDialogTestActions.click;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +20,7 @@ import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.server.VaadinSession;
 import de.derpeterson.app.helper.ui.NotificationHelper;
@@ -122,9 +126,7 @@ class AdminAttachmentCleanupComponentTest {
 
     assertFalse(confirmation.isOpened());
     verify(cleanup).listAccounts();
-    org.mockito.Mockito.verify(cleanup, org.mockito.Mockito.never())
-        .requestManual(
-            org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyBoolean());
+    verify(cleanup, never()).requestManual(any(), anyBoolean());
   }
 
   @Test
@@ -171,6 +173,64 @@ class AdminAttachmentCleanupComponentTest {
     assertEquals(List.of(requested, allAccounts), grid.getListDataView().getItems().toList());
     verify(cleanup).listHistoryAccounts(Set.of(20L));
     verify(cleanup).listAccounts();
+    Component renderedRequest = historyCell("scopeCell", requested);
+    assertEquals(
+        "Ada Meyer",
+        children(renderedRequest)
+            .filter(Button.class::isInstance)
+            .map(Button.class::cast)
+            .findFirst()
+            .orElseThrow()
+            .getText());
+    Anchor ticket =
+        children(renderedRequest)
+            .filter(Anchor.class::isInstance)
+            .map(Anchor.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertTrue(ticket.getHref().contains("section=support&tab=draft_storage&ticket="));
+    assertTrue(renderedRequest.getElement().getTextRecursively().contains("ada@example.test"));
+    Component renderedAll = historyCell("scopeCell", allAccounts);
+    assertTrue(
+        renderedAll
+            .getElement()
+            .getTextRecursively()
+            .contains(texts.getAdminAttachmentCleanupAllUsers()));
+  }
+
+  @Test
+  void anImmediateManualRunShowsTwoBadgesAndTheNumberOfSelectedAccounts() {
+    AttachmentCleanupRun selected =
+        new AttachmentCleanupRun(
+            Instant.EPOCH,
+            Trigger.MANUAL,
+            Set.of(20L, 21L),
+            null,
+            true,
+            new Outcome(true, 2, 1024));
+    when(cleanup.history(anyInt(), anyInt())).thenReturn(new PageImpl<>(List.of(selected)));
+    when(cleanup.listHistoryAccounts(Set.of(20L, 21L))).thenReturn(List.of(ada, ben));
+    Details history = (Details) ReflectionTestUtils.getField(view, "history");
+    history.setOpened(true);
+
+    Component triggers = historyCell("triggerBadge", selected);
+    assertEquals(
+        List.of(texts.getAdminQueueHistoryManual(), texts.getAdminAttachmentCleanupForced()),
+        children(triggers)
+            .filter(Badge.class::isInstance)
+            .map(Badge.class::cast)
+            .map(Badge::getText)
+            .toList());
+    Component scope = historyCell("scopeCell", selected);
+    assertTrue(
+        scope
+            .getElement()
+            .getTextRecursively()
+            .contains(texts.getAdminAttachmentCleanupUserScope(2)));
+  }
+
+  private Component historyCell(String factory, AttachmentCleanupRun run) {
+    return ReflectionTestUtils.invokeMethod(view, factory, run);
   }
 
   private void clickManual() {

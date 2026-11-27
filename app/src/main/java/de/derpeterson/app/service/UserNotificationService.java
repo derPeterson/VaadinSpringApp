@@ -498,12 +498,7 @@ public class UserNotificationService {
     requireDeliveryOpen();
     notificationTitle = normalizeDraftText(notificationTitle, TITLE_LIMIT);
     RichTextContent content = formatted ? parseFormattedDraft(draftBody) : null;
-    String draftText = content == null ? draftBody : content.text();
-    boolean hasAttachments = draftAttachments != null && !draftAttachments.attachments().isEmpty();
-    String notificationBody =
-        hasAttachments && draftText != null && draftText.isBlank()
-            ? ""
-            : normalizeDraftText(draftText, BODY_LIMIT);
+    String notificationBody = notificationBody(draftBody, content, draftAttachments);
     String bodyHtml = content == null ? null : content.html();
     Set<UUID> attachmentIds = content == null ? Set.of() : content.attachmentIds();
     if (draftAttachments == null && !attachmentIds.isEmpty()) {
@@ -562,6 +557,15 @@ public class UserNotificationService {
       messageAttachmentService.attachToNotification(draftAttachments, notificationEntity.getId());
     }
     return sent(notificationEntity);
+  }
+
+  private String notificationBody(
+      String draftBody, RichTextContent content, DraftAttachments draftAttachments) {
+    String draftText = content == null ? draftBody : content.text();
+    boolean hasAttachments = draftAttachments != null && !draftAttachments.attachments().isEmpty();
+    return hasAttachments && draftText != null && draftText.isBlank()
+        ? ""
+        : normalizeDraftText(draftText, BODY_LIMIT);
   }
 
   private boolean conflictsWithPreviousSend(

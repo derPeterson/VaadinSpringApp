@@ -65,6 +65,70 @@ test('Ein eingefügter Markdown-Codeblock behält Sprache, Zeilen und literalen 
   assert.equal(created.textContent, 'if (a < b) {\n  run();\n}');
 });
 
+test('Enter opens a four-backtick fence and only a matching closing fence ends it', () => {
+  const listeners = new Map();
+  const flags = new Map();
+  const paragraph = { textContent: '````java', childNodes: [] };
+  const code = {
+    textContent: '',
+    childNodes: [],
+    setAttribute: (attribute, value) => flags.set(attribute, value),
+    getAttribute: attribute => flags.get(attribute),
+    after(next) { this.following = next; }
+  };
+  let current = paragraph;
+  let selected;
+  const caret = {
+    collapsed: true,
+    startContainer: {},
+    cloneRange: () => ({
+      setEnd() {},
+      setStart() {},
+      toString: () => '',
+      cloneContents: () => ({
+        querySelectorAll: () => [],
+        textContent: current.textContent
+      })
+    })
+  };
+  const editor = {
+    on: (name, listener) => listeners.set(name, listener),
+    addCommand() {},
+    serializer: { addAttributeFilter() {} },
+    getBody: () => ({ querySelectorAll: () => [] }),
+    dom: {
+      getParent: (_, tag) => tag === (current === code ? 'pre' : 'p') ? current : null,
+      create: (tag, attributes) => tag === 'pre' ? Object.assign(code, { attributes }) : { tag },
+      replace: newBlock => { current = newBlock; }
+    },
+    selection: { getRng: () => caret, setCursorLocation: node => { selected = node; } },
+    undoManager: { transact: run => run() },
+    nodeChanged() {}
+  };
+  window.cosmosConfigureEditorCode(editor);
+  function pressEnter() {
+    let prevented = false;
+    listeners.get('keydown')({
+      key: 'Enter',
+      preventDefault: () => { prevented = true; },
+      stopImmediatePropagation() {}
+    });
+    return prevented;
+  }
+
+  assert.equal(pressEnter(), true);
+  assert.equal(selected, code);
+  assert.equal(code.attributes.class, 'language-java');
+  assert.equal(flags.get('data-cosmos-code-fence-length'), 4);
+  code.textContent = 'int number = 42;\n```';
+  assert.equal(pressEnter(), false);
+  code.textContent = 'int number = 42;\n````';
+  assert.equal(pressEnter(), true);
+  assert.equal(code.textContent, 'int number = 42;');
+  assert.equal(selected, code.following);
+  assert.equal(selected.tag, 'p');
+});
+
 function configureToolbarEditor(selectedText = '', detectLanguages = async () => []) {
   const listeners = new Map();
   const commands = new Map();

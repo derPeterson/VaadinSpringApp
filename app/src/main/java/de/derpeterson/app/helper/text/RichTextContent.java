@@ -282,18 +282,7 @@ public final class RichTextContent {
       String target = link.attr("href");
       UUID linkedAttachmentId = MessageAttachmentLink.referenceId(target);
       if (linkedAttachmentId != null) {
-        String destination = attachmentTarget.apply(linkedAttachmentId);
-        if (destination == null) {
-          link.unwrap();
-        } else {
-          link.attr("href", destination);
-          if (MessageAttachmentLink.id(destination) != null) {
-            link.attr("data-message-image-link", "");
-          } else if (MessageAttachmentLink.downloadId(destination) != null) {
-            link.attr("download", "");
-            link.attr("router-ignore", "");
-          }
-        }
+        resolveAttachmentLink(link, attachmentTarget.apply(linkedAttachmentId));
       } else if (target.startsWith(TICKET_LINK_PREFIX)) {
         String destination = ticketTarget.apply(target.substring(TICKET_LINK_PREFIX.length()));
         if (destination == null) {
@@ -308,6 +297,20 @@ public final class RichTextContent {
       }
     }
     return document.body().html();
+  }
+
+  private static void resolveAttachmentLink(Element link, String destination) {
+    if (destination == null) {
+      link.unwrap();
+      return;
+    }
+    link.attr("href", destination);
+    if (MessageAttachmentLink.id(destination) != null) {
+      link.attr("data-message-image-link", "");
+    } else if (MessageAttachmentLink.downloadId(destination) != null) {
+      link.attr("download", "");
+      link.attr("router-ignore", "");
+    }
   }
 
   private static void retainFormatting(Element element) {

@@ -115,6 +115,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private Notification storageLimitNotification;
   private final Span feedback = new Span();
   private final AtomicInteger activeUploads = new AtomicInteger();
+  private final UploadHandler uploadHandler = new AttachmentUploadHandler();
   private UploadManager upload;
   private boolean uploadBatchActive;
   // Der Upload-Thread liest den Entwurf außerhalb der Vaadin-Sitzungssperre.
@@ -342,7 +343,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       return;
     }
     upload = new UploadManager(this);
-    upload.setUploadHandler(new AttachmentUploadHandler(), MessageAttachmentLink.UPLOAD_TARGET);
+    upload.setUploadHandler(uploadHandler, MessageAttachmentLink.UPLOAD_TARGET);
     upload.setUploadFormat(UploadFormat.RAW);
     upload.setAcceptedFileExtensions(".png", ".jpg", ".jpeg", ".pdf", ".zip", ".txt");
     upload.setAcceptedMimeTypes(
@@ -570,46 +571,6 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     private AttachmentsChangedEvent(MessageAttachmentEditor source) {
       super(source, false);
     }
-  }
-
-  private void uploadCompleted(
-      Draft uploadDraft,
-      HttpSession session,
-      Attachment attachment,
-      boolean insertInline,
-      String clipboardPosition) {
-    if (!uploadDraft.equals(activeDraft.get())) {
-      return;
-    }
-    reload(session);
-    rememberDraftInTab();
-    if (insertInline && attachment.isImage()) {
-      insert(attachment, clipboardPosition);
-    }
-    NotificationHelper.getInstance()
-        .showSuccessWhenNoErrorIsOpen(
-            texts::getBaseSuccessTitle, texts::getMessageFileUploadSuccess);
-  }
-
-  private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
-    boolean limitReached =
-        switch (problem) {
-          case FULL, QUOTA, FILE_TOO_LARGE, IMAGE_TOO_LARGE -> true;
-          default -> false;
-        };
-    if (!limitReached) {
-      event.reject();
-      return;
-    }
-    event.getResponse().setHeader(LIMIT_REJECTION_HEADER, "true");
-    event.reject();
-    event
-        .getUI()
-        .access(() -> {
-          if (uploadDraft.equals(activeDraft.get())) {
-            showUploadLimit(problem);
-          }
-        });
   }
 
   private void showUploadLimit(Problem problem) {
@@ -1104,6 +1065,46 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       } finally {
         activeUploads.decrementAndGet();
       }
+    }
+
+    private void uploadCompleted(
+        Draft uploadDraft,
+        HttpSession session,
+        Attachment attachment,
+        boolean insertInline,
+        String clipboardPosition) {
+      if (!uploadDraft.equals(activeDraft.get())) {
+        return;
+      }
+      reload(session);
+      rememberDraftInTab();
+      if (insertInline && attachment.isImage()) {
+        insert(attachment, clipboardPosition);
+      }
+      NotificationHelper.getInstance()
+          .showSuccessWhenNoErrorIsOpen(
+              texts::getBaseSuccessTitle, texts::getMessageFileUploadSuccess);
+    }
+
+    private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
+      boolean limitReached =
+          switch (problem) {
+            case FULL, QUOTA, FILE_TOO_LARGE, IMAGE_TOO_LARGE -> true;
+            default -> false;
+          };
+      if (!limitReached) {
+        event.reject();
+        return;
+      }
+      event.getResponse().setHeader(LIMIT_REJECTION_HEADER, "true");
+      event.reject();
+      event
+          .getUI()
+          .access(() -> {
+            if (uploadDraft.equals(activeDraft.get())) {
+              showUploadLimit(problem);
+            }
+          });
     }
   }
 }

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { syntaxTree } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import { highlightTree } from '@lezer/highlight';
-import { codeTokens } from '../../main/frontend/cosmos-code-highlight.js';
+import { codeTokens, highlightCodeBlocks } from '../../main/frontend/cosmos-code-highlight.js';
 import { markdownSourceLanguage, markdownSourceStyle } from '../../main/frontend/cosmos-markdown-language.js';
 
 function originalText(tokens) {
@@ -11,6 +11,47 @@ function originalText(tokens) {
   if (Array.isArray(tokens)) return tokens.map(originalText).join('');
   return originalText(tokens.content);
 }
+
+test('rendered syntax tokens preserve code text and are not highlighted twice', () => {
+  function fragment() {
+    return {
+      ownerDocument,
+      children: [],
+      append(child) { this.children.push(child); },
+      get textContent() {
+        return this.children.map(child => typeof child === 'string' ? child : child.textContent).join('');
+      }
+    };
+  }
+  const ownerDocument = {
+    createDocumentFragment: fragment,
+    createElement: fragment
+  };
+  function codeBlock(language, source) {
+    return {
+      ownerDocument,
+      textContent: source,
+      parentElement: { classList: ['example', 'language-' + language] },
+      dataset: {},
+      hasAttribute: () => false,
+      replaceChildren(tokens) { this.tokens = tokens; }
+    };
+  }
+  const source = 'String escaped = "<strong> & content";';
+  const code = codeBlock('java', source);
+  code.hasAttribute = () => Object.hasOwn(code.dataset, 'cosmosHighlighted');
+  const unsupported = codeBlock('unknown', 'Leave unchanged');
+  const container = { querySelectorAll: () => [code, unsupported] };
+
+  highlightCodeBlocks(container);
+
+  assert.equal(code.tokens.textContent, source);
+  assert.ok(code.tokens.children.some(child => child.className === 'token string'));
+  assert.equal(unsupported.tokens, undefined);
+  const previous = code.tokens;
+  highlightCodeBlocks(container);
+  assert.equal(code.tokens, previous);
+});
 
 test('code highlighting preserves whitespace, Unicode and HTML-looking source', () => {
   const java = '// Kommentar\n\n  String name = "Ärger\u00a0& <code>";\n';
