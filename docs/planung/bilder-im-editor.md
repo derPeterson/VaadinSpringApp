@@ -47,6 +47,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Je Stelle Auslöser, Typ, Überschrift und Text aufführen. Meldungen ohne
   Überschrift markieren, etwa bei der Ticketübernahme, und je Fall einen
   begründeten Vorschlag machen. Änderungen an Texten danach gemeinsam festlegen.
+  **Stand:** Appweite Übersicht mit Quellstellen und Empfehlungen erstellt.
+  Die gemeinsame Textentscheidung ist offen.
 - [ ] **Punkt 4 · Mehrfachauswahl und Benutzeranzeige im Bereinigungsverlauf.**
   Ein Klick außerhalb der Mehrfachauswahl innerhalb des Dialogs schließt nur
   die Liste und erhält die Auswahl. Im Verlauf erscheint bei einem Konto der
