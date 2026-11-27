@@ -1111,43 +1111,16 @@ vaadin-app-layout.cosmos-reference-admin
     display: none;
 }
 
-.cosmos-recipient-list vaadin-button.cosmos-recipient-button {
-    height: var(--cosmos-recipient-row-height);
-    min-height: var(--cosmos-recipient-row-height);
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    text-align: start;
-    --vaadin-button-gap: 0;
-}
-
-/* Die ganze Empfängerzeile liegt im Vorspann, ohne zusätzlichen Iconabstand. */
-.cosmos-recipient-list vaadin-button.cosmos-recipient-button::part(prefix) {
-    width: 100%;
-    height: 100%;
-    flex: 1;
-    margin: 0;
-    padding: 0;
-}
-
 .cosmos-recipient-row {
     box-sizing: border-box;
     width: 100%;
     height: var(--cosmos-recipient-row-height);
     padding: var(--cosmos-space-m) var(--cosmos-space-l);
     gap: var(--cosmos-space-s);
-    border-inline-start: 2px solid transparent;
     /* Trenner oben statt unten, damit die letzte Zeile den Außenrahmen nicht verdoppelt. */
     box-shadow: inset 0 var(--cosmos-border-width) var(--cosmos-border-color);
     font-size: var(--cosmos-font-size-s);
     color: var(--cosmos-text-color);
-    cursor: var(--vaadin-clickable-cursor);
-}
-
-.cosmos-recipient-button[aria-pressed="true"] .cosmos-recipient-row {
-    background: var(--cosmos-table-highlight-background);
-    border-inline-start-color: var(--cosmos-primary-text-color);
 }
 
 /* Die native Positionsangabe bleibt auch bei wiederverwendeten Listenknoten korrekt. */
@@ -1520,14 +1493,19 @@ vaadin-app-layout.cosmos-reference-admin
     background: var(--cosmos-base-color);
 }
 
-:is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-meta {
-    --cosmos-notification-meta-gap: 9px;
+:is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-meta,
+.admin-notification-preview-meta {
+    --cosmos-notification-meta-gap: 6px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px var(--cosmos-notification-meta-gap);
     min-width: 0;
     color: var(--cosmos-text-secondary-color);
+}
+
+#notifications-preview .cosmos-notification-message-meta {
+    --cosmos-notification-meta-gap: 4px;
 }
 
 :is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-time {
@@ -1908,7 +1886,7 @@ vaadin-dialog.cosmos-notification-dialog[theme~="cosmos-reference"]::part(overla
 }
 
 .cosmos-notification-dialog.cosmos-reference-overlay .cosmos-notification-detail-meta {
-    margin: var(--cosmos-space-m) 0 0;
+    margin: 0 0 var(--cosmos-space-m);
 }
 
 .cosmos-notification-dialog.cosmos-reference-overlay .cosmos-notification-detail-title {

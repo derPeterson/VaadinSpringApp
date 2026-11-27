@@ -47,6 +47,7 @@ import com.vaadin.flow.server.startup.ApplicationRouteRegistry;
 import de.derpeterson.app.config.AdminConfigGroup;
 import de.derpeterson.app.config.AppRouteConstants;
 import de.derpeterson.app.config.MailConfig;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -338,8 +339,8 @@ class AdminViewNavigationTest {
     when(notifications.sent(any(), eq(0), eq(5)))
         .thenReturn(org.springframework.data.domain.Page.empty());
     MessageAttachmentService images = mock(MessageAttachmentService.class);
-    when(images.imageUploadLimit()).thenReturn(5_000_000);
-    when(images.fileUploadLimit()).thenReturn(5_000_000);
+    when(images.imageUploadLimit()).thenReturn(5 * UploadLimits.BYTES_PER_MB);
+    when(images.fileUploadLimit()).thenReturn(5 * UploadLimits.BYTES_PER_MB);
     when(images.startDraft(any()))
         .thenReturn(
             new MessageAttachmentService.Draft(

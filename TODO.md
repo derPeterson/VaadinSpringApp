@@ -16,8 +16,9 @@
 
 ## Künftige Anwendungsfunktionen
 
-- [ ] Gemeinsam entscheiden, ob die reine Auswahlmarkierung in der
-  Empfängervorschau entfallen soll.
+- [ ] Vorschautext im Glocken-Overlay und unter „Alle Benachrichtigungen“
+  gemeinsam bewerten. Titel und Metadaten mit einer kurzen lesbaren Textzeile
+  vergleichen. Reine Bildnachrichten und formatierte Nachrichten berücksichtigen.
 
 - [ ] Nutzen und Aufwand der Rolle GUEST bei späteren Funktionserweiterungen
   erneut bewerten. Ursprünglich für „Als Gast anmelden“ gedacht, aktuell ohne

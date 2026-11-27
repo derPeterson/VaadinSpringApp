@@ -44,6 +44,7 @@ import de.derpeterson.app.i18n.UserNotificationTexts;
 import de.derpeterson.app.security.MaintenanceService;
 import de.derpeterson.app.security.MaintenanceService.State;
 import de.derpeterson.app.service.MessageAttachmentService;
+import de.derpeterson.app.service.MessageAttachmentService.Attachment;
 import de.derpeterson.app.service.MessageAttachmentService.DraftAttachments;
 import de.derpeterson.app.service.SupportTicketService;
 import de.derpeterson.app.service.UserNotificationService;
@@ -65,6 +66,7 @@ import de.derpeterson.app.ui.components.DetailsToggleButton;
 import de.derpeterson.app.ui.components.MessageAttachmentEditor;
 import de.derpeterson.app.ui.components.NotificationEmptyState;
 import de.derpeterson.app.ui.components.NotificationRecipientPopover;
+import de.derpeterson.app.ui.components.UserNotificationsPanel;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.time.Instant;
@@ -170,10 +172,15 @@ public class AdminUserNotificationsSection extends VerticalLayout {
                 messageProperties,
                 notificationBodyField);
     if (attachmentEditor != null) {
+      attachmentEditor.setDraftStorageScope("notification");
       attachmentEditor.addMutationListener(_ -> {
         notificationBodyField.setInvalid(false);
         notificationBodyField.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
-        invalidatePreview();
+        if (previewCard.isVisible()) {
+          clearPreview();
+        } else {
+          invalidatePreview();
+        }
       });
     }
 
@@ -736,11 +743,14 @@ public class AdminUserNotificationsSection extends VerticalLayout {
         "cosmos-notification-preview-source", "portal-notification-source-admin");
     Span previewTimestampSpan =
         new Span(
-            UserNotificationTexts.formatNotificationTimestamp(
+            UserNotificationTexts.formatNotificationMetadataTimestamp(
                 Instant.now(), UI.getCurrent().getLocale()));
-    Div previewMetadataDiv = new Div(previewSourceBadge, previewTimestampSpan);
-    previewMetadataDiv.addClassNames(
-        "cosmos-notification-message-meta", "admin-notification-preview-meta");
+    List<Attachment> previewAttachments =
+        reviewedAttachments == null ? List.of() : reviewedAttachments.attachments();
+    Div previewMetadataDiv =
+        UserNotificationsPanel.notificationMetadata(
+            previewSourceBadge, previewTimestampSpan, previewAttachments.size(), messageProperties);
+    previewMetadataDiv.addClassName("admin-notification-preview-meta");
 
     Span previewSubjectSpan = new Span(notificationTitleField.getValue());
     previewSubjectSpan.addClassName("cosmos-notification-compose-preview-subject");
@@ -749,8 +759,9 @@ public class AdminUserNotificationsSection extends VerticalLayout {
             "",
             notificationBodyField.getValue(),
             true,
-            reviewedAttachments == null ? List.of() : reviewedAttachments.attachments(),
-            messageProperties);
+            previewAttachments,
+            messageProperties,
+            CosmosFormattedText.AttachmentPresentation.NOTIFICATION);
     previewBodyDiv.addClassName("cosmos-notification-body");
     Div messagePreviewDiv = new Div(previewMetadataDiv, previewSubjectSpan, previewBodyDiv);
     messagePreviewDiv.addClassName("cosmos-notification-compose-preview-content");
@@ -891,7 +902,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
 
   private void showActionErrorNotification(Supplier<String> errorTextSupplier) {
     NotificationHelper.getInstance()
-        .showTextNotification(errorTextSupplier, NotificationHelper.NotificationType.ERROR);
+        .showTextNotification(
+            messageProperties::getBaseFailedTitle,
+            errorTextSupplier,
+            NotificationHelper.NotificationType.ERROR);
   }
 
   private void loadSentNotificationHistory() {

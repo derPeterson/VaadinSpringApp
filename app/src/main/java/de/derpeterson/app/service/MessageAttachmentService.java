@@ -280,6 +280,24 @@ public class MessageAttachmentService {
   }
 
   @Transactional(readOnly = true)
+  public DraftAttachments resumeDraft(HttpSession session, Draft currentDraft, UUID retainedId) {
+    requireDraftSession(session, currentDraft);
+    Draft retainedDraft = new Draft(retainedId, currentDraft.ownerId(), currentDraft.sessionKey());
+    return new DraftAttachments(retainedDraft, draftAttachments(retainedDraft, Instant.now()));
+  }
+
+  @Transactional(readOnly = true)
+  public boolean hasDraftCapacity(HttpSession session, Draft draft) {
+    requireDraftSession(session, draft);
+    try {
+      requireDraftCapacity(draft, Instant.now(), 1, fileUploadLimit());
+      return true;
+    } catch (Rejected _) {
+      return false;
+    }
+  }
+
+  @Transactional(readOnly = true)
   public void validateSelection(
       HttpSession session,
       DraftAttachments selection,
@@ -340,6 +358,7 @@ public class MessageAttachmentService {
     lockAccount(draft.ownerId());
     MessageAttachmentEntity attachment = lockAttachments(draft, Set.of(id)).getFirst();
     messageAttachmentRepository.delete(attachment);
+    draftAttachmentsBroadcaster.afterChange(Set.of(draft.ownerId()));
   }
 
   @Transactional
@@ -347,6 +366,7 @@ public class MessageAttachmentService {
     requireDraftSession(session, draft);
     lockAccount(draft.ownerId());
     messageAttachmentRepository.deleteDraft(draft.id(), draft.ownerId(), draft.sessionKey());
+    draftAttachmentsBroadcaster.afterChange(Set.of(draft.ownerId()));
   }
 
   @Transactional
@@ -371,6 +391,7 @@ public class MessageAttachmentService {
     // Vor der Sammellöschung müssen übernommene Anhänge am Elternobjekt hängen.
     messageAttachmentRepository.flush();
     messageAttachmentRepository.deleteDraft(draft.id(), draft.ownerId(), draft.sessionKey());
+    draftAttachmentsBroadcaster.afterChange(Set.of(draft.ownerId()));
   }
 
   private List<MessageAttachmentEntity> lockAttachments(Draft draft, Set<UUID> ids) {

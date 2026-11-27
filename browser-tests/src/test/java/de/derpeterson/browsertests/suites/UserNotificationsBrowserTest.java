@@ -153,7 +153,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
   private void verifyConfiguredSizeLimitWithKeyboard(
       Path directory, Locator attachments, Locator picker) throws IOException {
-    byte[] content = new byte[25_000_001];
+    byte[] content = new byte[25 * 1024 * 1024 + 1];
     Arrays.fill(content, (byte) 'a');
     Path oversized = Files.write(directory.resolve("oversized.txt"), content);
     browserPage.waitForFileChooser(() -> picker.press("Enter")).setFiles(oversized);
@@ -309,6 +309,54 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       settings.enter(fileSizeLabel, previousSize);
       settings.enter(countLabel, previousCount);
       settings.save();
+    }
+  }
+
+  @Test
+  @Tag("editor-regression")
+  @DisplayName("EDITOR-16: Bereinigung setzt die offene Versandvorschau zurück und erhält den Text")
+  void attachmentCleanupReopensAnAlreadyReviewedNotificationDraft() throws IOException {
+    admin();
+    try (Page cleanup = browserContext.newPage()) {
+      NotificationComposePage compose = new NotificationComposePage(browserPage);
+      compose.open();
+      compose.select(BrowserTestAccounts.SUPERADMIN_EMAIL);
+      compose.title().fill("Draft before cleanup");
+      compose.body().fill("Text to keep");
+      compose.body().press("End");
+      Locator field = compose.root().locator("#admin-notifications-body");
+      browserPage
+          .waitForFileChooser(RichEditorInput.toolbar(field, "cosmosattachimage")::click)
+          .setFiles(attachmentImage(0x0066ff));
+      Locator saved = RichEditorInput.openSavedAttachments(compose.root());
+      attachmentRow(saved, "capture.png")
+          .getByRole(
+              AriaRole.BUTTON,
+              new Locator.GetByRoleOptions()
+                  .setName(uiTexts.getMessageImageInsert())
+                  .setExact(true))
+          .click();
+      assertThat(compose.body().locator("img")).hasCount(1);
+      compose.review().click();
+      assertThat(compose.send()).isEnabled();
+
+      cleanup.navigate(path(ADMIN_ROUTE) + "?section=configuration&group=image_uploads");
+      cleanup
+          .locator("#admin-uploads-tabs")
+          .getByRole(
+              AriaRole.TAB,
+              new Locator.GetByRoleOptions().setName(uiTexts.getAdminQueueCleanupAssistantsTab()))
+          .click();
+      cleanup.locator("#admin-attachment-cleanup-manual").click();
+      cleanup.locator("#admin-attachment-cleanup-force").click();
+      cleanup.locator("#admin-attachment-cleanup-confirm-submit").click();
+
+      assertThat(compose.send()).isHidden();
+      assertThat(compose.title()).hasValue("Draft before cleanup");
+      assertThat(compose.body()).hasText("Text to keep");
+      assertThat(compose.body().locator("img")).hasCount(0);
+      compose.review().click();
+      assertThat(compose.send()).isEnabled();
     }
   }
 
@@ -846,6 +894,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         .containsText(uiTexts.getMessageImageAttachmentCount("3", "3"));
 
     assertThat(fileRow.locator(".cosmos-message-attachment-insert")).hasCount(0);
+    editorBody.press("Control+End");
     attachmentMenuAction(fileRow, uiTexts.getMessageImageInsertLink()).click();
     Locator linkDialog = browserPage.locator(".cosmos-message-attachment-link-dialog[opened]");
     linkDialog
@@ -860,7 +909,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 .setName(uiTexts.getMessageImageInsertLink())
                 .setExact(true))
         .click();
-    assertThat(editorBody.getByRole(AriaRole.LINK)).hasText("Read the notes");
+    Locator insertedLink = editorBody.getByRole(AriaRole.LINK);
+    assertThat(insertedLink).hasText("Read the notes");
+    browserPage.keyboard().type(" More details");
+    assertThat(editorBody).containsText("More details");
+    assertThat(insertedLink).hasText("Read the notes");
 
     compose.review().click();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
@@ -869,8 +922,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator previewAttachments = preview.locator(".cosmos-message-read-attachments");
     Locator previewSummary = previewAttachments.locator(".cosmos-message-attachments-summary");
     assertThat(previewSummary).containsText(uiTexts.getMessageImageAttachments());
-    assertThat(previewSummary.locator(".cosmos-message-attachments-summary-meta").last())
-        .hasText("3");
+    assertThat(preview.locator(".cosmos-notification-message-meta"))
+        .containsText(uiTexts.getNotificationsAttachmentCount(3, "3"));
+    assertThat(previewSummary.locator(".cosmos-message-attachments-summary-meta")).hasCount(0);
+    assertThat(previewAttachments).hasJSProperty("opened", false);
     if (previewAttachments.getAttribute("opened") == null) {
       previewSummary.click();
     }
@@ -1004,7 +1059,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       Locator feedback = attachments.locator("[role=status]");
       verifyInterruptedFileTransfer(attach, attachments, list);
 
-      int limit = 5_000_000;
+      int limit = 5 * 1024 * 1024;
       byte[] content = new byte[limit];
       Arrays.fill(content, (byte) 'A');
       FilePayload oversizedFile =
@@ -1516,7 +1571,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       assertThat(compose.previewHeading()).hasText(uiTexts.getNotificationsPreviewTitle());
       assertThat(compose.status()).hasText(uiTexts.getNotificationsPreviewUpdated());
       Locator preview = draftTab.locator(".cosmos-notification-compose-preview-content");
-      assertThat(preview).containsText(uiTexts.getMessageImageAttachments() + " · 1");
+      assertThat(preview.locator(".cosmos-notification-message-meta"))
+          .containsText(uiTexts.getNotificationsAttachmentCount(1, "1"));
+      assertThat(preview.locator(".cosmos-message-attachments-summary"))
+          .hasText(uiTexts.getMessageImageAttachments());
     } finally {
       new UserMenu(browserPage).selectTestLanguage();
     }
@@ -1878,7 +1936,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
 
   private Locator searchPreviewRecipients(Locator recipientPopover, String email) {
     recipientPopover.locator("#admin-notifications-recipient-search input").fill(email);
-    return recipientPopover.locator(".cosmos-recipient-button:visible");
+    return recipientPopover.locator(".cosmos-recipient-row:visible");
   }
 
   private Locator recipientPopoverCloseButton(Locator recipientPopover) {

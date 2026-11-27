@@ -1,5 +1,6 @@
 package de.derpeterson.app.ui.components;
 
+import com.vaadin.flow.component.ClientCallable;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
@@ -13,6 +14,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -54,8 +56,11 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.springframework.security.access.AccessDeniedException;
 
 /** Native Upload-Aktion und bearbeitbare Anhänge zu einem konkreten Nachrichtenentwurf. */
@@ -94,11 +99,13 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private transient SupportTicketService supportTickets;
   private transient Registration cleanupListener;
   private transient Registration uploadLimitsListener;
+  private Notification storageLimitNotification;
   private final Span feedback = new Span();
   private final AtomicInteger activeUploads = new AtomicInteger();
   private UploadManager upload;
   private boolean uploadBatchActive;
   private volatile Draft draft;
+  private String draftStorageScope;
   private List<Attachment> attachments = List.of();
 
   public MessageAttachmentEditor(
@@ -133,6 +140,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       connectUploadManager();
       if (draft == null) {
         restore(null);
+      } else {
+        rememberDraftInTab();
       }
       if (draft != null) {
         HttpSession session = request.getSession(false);
@@ -167,12 +176,67 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     this.supportTickets = supportTickets;
   }
 
+  public void setDraftStorageScope(String draftStorageScope) {
+    this.draftStorageScope = draftStorageScope;
+  }
+
+  @ClientCallable
+  public void resumeDraft(String currentDraftId, String retainedDraftId) {
+    if (draft == null
+        || !draft.id().toString().equals(currentDraftId)
+        || hasAttachments()
+        || uploading()
+        || !editor.isEmpty()) {
+      return;
+    }
+    try {
+      DraftAttachments retained =
+          messageAttachmentService.resumeDraft(
+              request.getSession(false), draft, UUID.fromString(retainedDraftId));
+      if (!retained.attachments().isEmpty()) {
+        restore(retained);
+        fireEvent(new AttachmentsChangedEvent(this));
+        return;
+      }
+    } catch (IllegalArgumentException | AccessDeniedException _) {
+      // Der Tab kann nach einer erneuten Anmeldung noch einen früheren Entwurf kennen.
+    }
+    rememberDraftInTab();
+  }
+
+  private void rememberDraftInTab() {
+    if (draftStorageScope != null && isAttached()) {
+      getElement()
+          .executeJs(
+              "window.CosmosMessageImages.rememberDraft(this, $0, $1)",
+              draftStorageScope,
+              draft.id().toString());
+    }
+  }
+
   private void refreshAfterCleanup(HttpSession session) {
     if (draft != null && isAttached()) {
       try {
         List<Attachment> refreshed = messageAttachmentService.draftAttachments(session, draft);
         if (!attachments.equals(refreshed)) {
-          reload(session);
+          Set<UUID> retainedIds =
+              refreshed.stream().map(Attachment::id).collect(Collectors.toSet());
+          String original = editor.getValue();
+          String restored = original;
+          for (Attachment attachment : attachments) {
+            if (!retainedIds.contains(attachment.id())) {
+              restored = RichTextContent.changeImage(restored, attachment.id(), null);
+            }
+          }
+          if (!Objects.equals(original, restored)) {
+            editor.setValue(restored);
+          }
+          updateAttachments(refreshed);
+        }
+        if (storageLimitNotification != null
+            && messageAttachmentService.hasDraftCapacity(session, draft)) {
+          storageLimitNotification.close();
+          storageLimitNotification = null;
         }
       } catch (MessageAttachmentService.Rejected | AccessDeniedException _) {
         // Die Sitzung kann zwischen Bereinigung und Aktualisierung abgelaufen sein.
@@ -431,6 +495,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     clearFeedback();
     renderRows();
     updateUploadLimit();
+    rememberDraftInTab();
   }
 
   public Registration addMutationListener(
@@ -469,6 +534,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
           .accessSynchronously(() -> {
             if (uploadDraft.equals(draft)) {
               reload(session);
+              rememberDraftInTab();
               if (insertInline && attachment.isImage()) {
                 insert(attachment, clipboardPosition);
               }
@@ -538,13 +604,17 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private void showDraftStorageLimit(Supplier<String> message) {
     NotificationHelper notifications = NotificationHelper.getInstance();
     if (supportTickets == null) {
-      notifications.showTextNotification(null, message, 0, NotificationType.ERROR);
+      storageLimitNotification =
+          notifications.showTextNotification(
+              texts::getBaseFailedTitle, message, 0, NotificationType.ERROR);
     } else {
-      notifications.showErrorWithAction(
-          message,
-          texts::getDraftStorageRequestAction,
-          AppIcon.MESSAGE_SQUARE_PLUS,
-          this::confirmDraftStorageRequest);
+      storageLimitNotification =
+          notifications.showErrorWithAction(
+              texts::getBaseFailedTitle,
+              message,
+              texts::getDraftStorageRequestAction,
+              AppIcon.MESSAGE_SQUARE_PLUS,
+              this::confirmDraftStorageRequest);
     }
   }
 
@@ -566,9 +636,10 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private void requestDraftStorageRelease() {
     NotificationHelper notifications = NotificationHelper.getInstance();
     try {
-      SupportTicketService.Ticket ticket = supportTickets.requestDraftStorageRelease(request);
+      supportTickets.requestDraftStorageRelease(request);
       notifications.showTextNotification(
-          () -> texts.getDraftStorageRequestCreated(SupportTicketService.ticketNumber(ticket.id())),
+          texts::getBaseSuccessTitle,
+          texts::getDraftStorageRequestCreated,
           NotificationType.SUCCESS);
     } catch (DraftStorageRequestAlreadyOpen _) {
       notifications.showTextNotification(
@@ -580,7 +651,11 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void reload(HttpSession session) {
-    attachments = messageAttachmentService.draftAttachments(session, draft);
+    updateAttachments(messageAttachmentService.draftAttachments(session, draft));
+  }
+
+  private void updateAttachments(List<Attachment> refreshedAttachments) {
+    attachments = refreshedAttachments;
     renderRows();
     if (!uploading()) {
       updateUploadLimit();
@@ -641,7 +716,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     moreActionsButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
     Popover actionsPopover = createActionsPopover(item, moreActionsButton);
     actionsLayout.add(moreActionsButton, actionsPopover);
-    HorizontalLayout row = new HorizontalLayout(thumbnail, item.draftMetadata(), actionsLayout);
+    HorizontalLayout row = new HorizontalLayout(thumbnail, item.metadata(), actionsLayout);
     row.setAlignItems(Alignment.CENTER);
     row.addClassName("cosmos-message-attachment-row");
     row.getElement()

@@ -21,7 +21,6 @@ import de.derpeterson.app.model.enums.IconSize;
 import de.derpeterson.app.service.UserNotificationService.Target;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /** Durchsuchbare Empfängerliste für die Vorschau und die eigene Versandhistorie. */
 @JsModule("./notification-recipient-popover.js")
@@ -29,15 +28,9 @@ public class NotificationRecipientPopover extends Popover {
   private static final int MAX_VISIBLE_RECIPIENTS = 5;
   private final TextField searchTextField = new TextField();
   private final VirtualList<Target> recipientVirtualList = new VirtualList<>();
-  private final ComponentRenderer<Button, Target> recipientRenderer =
-      new ComponentRenderer<>(
-          this::createRecipientButton,
-          (component, recipientTarget) -> {
-            updateRecipientButton((Button) component, recipientTarget);
-            return component;
-          });
+  private final ComponentRenderer<HorizontalLayout, Target> recipientRenderer =
+      new ComponentRenderer<>(this::createRecipientRow);
   private final VerticalLayout emptyResultLayout = new VerticalLayout();
-  private Long selectedRecipientId;
 
   public NotificationRecipientPopover(
       AvatarGroup recipientAvatarGroup,
@@ -214,32 +207,6 @@ public class NotificationRecipientPopover extends Popover {
         recipientAvatarGroup
             .getElement()
             .executeJs("window.CosmosRecipientPopover.disconnect(this)"));
-  }
-
-  private Button createRecipientButton(Target recipientTarget) {
-    Button recipientButton = new Button();
-    recipientButton.addThemeVariants(ButtonVariant.TERTIARY);
-    recipientButton.addClassNames(CosmosCssClasses.INLINE_BUTTON, "cosmos-recipient-button");
-    recipientButton.setWidthFull();
-    recipientButton.addClickListener(event -> {
-      selectedRecipientId =
-          event.isCtrlKey() && Objects.equals(selectedRecipientId, recipientTarget.id())
-              ? null
-              : recipientTarget.id();
-      recipientVirtualList.getDataProvider().refreshAll();
-    });
-    updateRecipientButton(recipientButton, recipientTarget);
-    return recipientButton;
-  }
-
-  private void updateRecipientButton(Button recipientButton, Target recipientTarget) {
-    recipientButton.setPrefixComponent(createRecipientRow(recipientTarget));
-    recipientButton.setAriaLabel(recipientTarget.name() + ", " + recipientTarget.email());
-    recipientButton
-        .getElement()
-        .setAttribute(
-            "aria-pressed",
-            Boolean.toString(Objects.equals(selectedRecipientId, recipientTarget.id())));
   }
 
   private HorizontalLayout createRecipientRow(Target recipientTarget) {

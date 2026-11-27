@@ -10,11 +10,11 @@ public final class FileSizeText {
   public static String format(long bytes, Locale locale) {
     NumberFormat numbers = NumberFormat.getNumberInstance(locale);
     numbers.setMaximumFractionDigits(1);
-    if (bytes < 1_000) {
+    if (bytes < UploadLimits.BYTES_PER_KB) {
       return numbers.format(bytes) + " B";
     }
     if (bytes < UploadLimits.BYTES_PER_MB) {
-      return numbers.format(bytes / 1_000.0) + " kB";
+      return numbers.format(bytes / (double) UploadLimits.BYTES_PER_KB) + " kB";
     }
     return numbers.format(bytes / (double) UploadLimits.BYTES_PER_MB) + " MB";
   }

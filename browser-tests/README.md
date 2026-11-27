@@ -111,7 +111,7 @@ eingeblendet, damit Screenshots die tatsächliche Scrollgestaltung zeigen.
 | Suite | Inhalt | Fälle |
 | --- | --- | ---: |
 | `inbox-pagination` | Versandhistorie und Postfach am Smartphone mit zweiter Seite, Größenwechsel, Suche und begrenzter Glockenvorschau | 1 |
-| `editor-regression` | Mitteilung, Ticketantwort am Smartphone, Syntaxfarben, Anhänge, Zwischenablage, Tab-Sprache, Editorlayout, Markdown-Werkzeuge, live aktualisierte Uploadgrenzen und Freigabe des Entwurfsspeichers | 15 |
+| `editor-regression` | Mitteilung, Ticketantwort am Smartphone, Syntaxfarben, Anhänge, Zwischenablage, Tab-Sprache, Editorlayout, Markdown-Werkzeuge, live aktualisierte Uploadgrenzen und Rückkehr aus der Vorschau nach Bereinigung | 16 |
 | `optimization-pilot` | Anmeldung, Konfigurations- und Kontoformulare, Reiter, Benachrichtigungen, Kontoaktionen, lange Kontodaten und segmentierte Auswahl | 35 |
 | `tab-overflow` | Kontosicherheit, 2FA-Rollen, Anmeldeanbieter und Mailqueue bei 1280/1024/390/320 px: lesbare Beschriftungen, bedienbare Überlaufpfeile und Auswahl | 4 |
 | `identity-overflow` | Lange Benutzerangaben in Profilkarte und Benutzermenü sowie in der administrativen Löschbestätigung bei 1280/390 px | 2 |

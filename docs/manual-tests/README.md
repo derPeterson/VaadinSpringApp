@@ -174,7 +174,7 @@ Offene automatisierte Browserprüfungen stehen im [Testbedarf](../testbedarf.md#
 | Zentrales Switch-Grundstyling | Gemeinsame Bahn-/Griffgestaltung, Farben und Fokus im Rahmen der Nachbearbeitung vom Benutzer abgenommen; Anordnung und Beschriftung bleiben lokal. |
 | Einheitliche Schließen-Icons | Gemeinsame Größe von 18 px für Dialoge, Popovers und Notifications einschließlich Kreis-X in der Empfängerliste abgenommen. |
 | Wiederherstellungsanleitung: erneute Anforderung | Abgenommen. Die automatische Freigabe nach der Wartezeit wurde in der laufenden Anwendung bestätigt. |
-| Empfängervorschau und Auswahl | Native AvatarGroup und vollständige durchsuchbare VirtualList im 380-px-Popover mit höchstens fünf sichtbaren Zeilen abgenommen. Dazu gehören Suchfeld, Scrollleiste, Farben, Untertitel, unterer Rahmen, Auswahlmarkierung und kompakter Suchleerzustand. Strg+Klick hebt die Anzeigeauswahl auf. Die Versandempfänger bleiben erhalten. |
+| Empfängervorschau | Native AvatarGroup und durchsuchbare VirtualList mit höchstens fünf sichtbaren Zeilen. Bei der Sichtung prüfen, dass Vorschau und Versandhistorie reine Anzeigezeilen haben und der Fokus nach dem Schließen zurückkehrt. |
 | Eigene Tickets in der Wiederherstellungsanfrage | VirtualList mit höchstens fünf sichtbaren Einträgen und korrigierten Zeilenflächen abgenommen. Auswahl und Strg+Klick-Abwahl wurden unter Erhalt der Antwortentwürfe bestätigt. |
 | Gemeinsame Inbox-Pagination und zentrierte Seitenzahlen | Vom Benutzer nach den Vorher-/Nachher-Vergleichen von Benutzerverwaltung, Versandhistorie und Inbox in DE/EN auf Desktop/Smartphone abgenommen |
 | Löschsymbol in der Glockenvorschau | Sichtbarkeit in der laufenden Anwendung bestätigt und abgenommen. |

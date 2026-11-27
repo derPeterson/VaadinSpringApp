@@ -32,6 +32,7 @@ import com.vaadin.flow.server.VaadinServletService;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.streams.UploadEvent;
 import com.vaadin.flow.server.streams.UploadHandler;
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.helper.ui.NotificationHelper;
 import de.derpeterson.app.i18n.CustomI18NProvider;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -86,7 +87,7 @@ class AccountAvatarDialogTest {
 
     accountAvatarDialog = new AccountAvatarDialog(messageProperties, testUserEntity);
     userAvatarService = mock(UserAvatarService.class);
-    when(userAvatarService.uploadLimit()).thenReturn(5_000_000);
+    when(userAvatarService.uploadLimit()).thenReturn(5 * UploadLimits.BYTES_PER_MB);
     when(userAvatarService.open(any()))
         .thenAnswer(mockInvocation ->
             new UserAvatarService.Open(UserAvatarService.State.initial(), UUID.randomUUID()));

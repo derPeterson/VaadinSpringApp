@@ -836,7 +836,7 @@ class UserNotificationServicePersistenceTest {
     when(configService.getString(ConfigEntry.MESSAGE_FILE_UPLOAD_MB)).thenReturn("25");
     MockHttpServletRequest request = imageRequest();
     Draft draft = messageAttachmentService.startDraft(request);
-    int allowedBytes = 25_000_000;
+    int allowedBytes = 26_214_400;
     byte[] oversizedPdf = new byte[allowedBytes + 1];
     byte[] pdfSignature = "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII);
     System.arraycopy(pdfSignature, 0, oversizedPdf, 0, pdfSignature.length);
@@ -880,6 +880,40 @@ class UserNotificationServicePersistenceTest {
         messageAttachmentService.draftAttachments(adminSession, draft).stream()
             .mapToLong(Attachment::byteCount)
             .sum());
+  }
+
+  @Test
+  void reloadCanResumeOnlyTheDraftFromTheSameAuthenticatedSession() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS)).thenReturn("1");
+    MockHttpServletRequest request = imageRequest();
+    Draft original = messageAttachmentService.startDraft(request);
+    Attachment originalFile =
+        messageAttachmentService.upload(request, original, pngUpload(), "retained.png");
+    Draft refreshed = messageAttachmentService.startDraft(request);
+    assertFalse(messageAttachmentService.hasDraftCapacity(adminSession, refreshed));
+    assertEquals(
+        new DraftAttachments(original, List.of(originalFile)),
+        messageAttachmentService.resumeDraft(adminSession, refreshed, original.id()));
+    assertTrue(messageAttachmentService.hasDraftCapacity(adminSession, original));
+
+    MockHttpSession secondSession = new MockHttpSession();
+    MockHttpServletRequest secondRequest = new MockHttpServletRequest();
+    secondRequest.setSession(secondSession);
+    TwoFactorAuthorization.Owner owner = twoFactor.owner(adminSession);
+    when(twoFactor.owner(secondRequest)).thenReturn(owner);
+    when(twoFactor.owner(secondSession)).thenReturn(owner);
+    Draft separate = messageAttachmentService.startDraft(secondRequest);
+    assertTrue(
+        messageAttachmentService
+            .resumeDraft(secondSession, separate, original.id())
+            .attachments()
+            .isEmpty());
+    assertFalse(messageAttachmentService.hasDraftCapacity(secondSession, separate));
+
+    messageAttachmentService.remove(adminSession, original, originalFile.id());
+    assertTrue(messageAttachmentService.hasDraftCapacity(secondSession, separate));
+    assertNotNull(
+        messageAttachmentService.upload(secondRequest, separate, pngUpload(), "next.png"));
   }
 
   @Test

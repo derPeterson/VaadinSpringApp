@@ -895,7 +895,16 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     }
 
     Div notificationMetadataDiv =
-        new Div(notificationSourceBadge, separatedMetadata(notificationTimeSpan));
+        notificationMetadata(
+            notificationSourceBadge, notificationTimeSpan, attachmentCount, messageProperties);
+    notificationMetadataDiv.add(separatedMetadata(notificationStatusBadge));
+    return notificationMetadataDiv;
+  }
+
+  public static Div notificationMetadata(
+      Badge sourceBadge, Span timeSpan, int attachmentCount, MessageProperties messageProperties) {
+    timeSpan.addClassName("cosmos-notification-message-time");
+    Div notificationMetadataDiv = new Div(sourceBadge, separatedMetadata(timeSpan));
     notificationMetadataDiv.addClassName("cosmos-notification-message-meta");
     if (attachmentCount > 0) {
       String count =
@@ -905,7 +914,6 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
       attachments.addClassName("cosmos-notification-message-time");
       notificationMetadataDiv.add(separatedMetadata(attachments));
     }
-    notificationMetadataDiv.add(separatedMetadata(notificationStatusBadge));
     return notificationMetadataDiv;
   }
 
@@ -988,13 +996,14 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
               openedNotification.bodyHtml(),
               userNotificationService.canOpenTickets(httpSession),
               attachments,
-              messageProperties));
+              messageProperties,
+              CosmosFormattedText.AttachmentPresentation.NOTIFICATION));
     }
     notificationBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-detail-body");
 
     Div notificationMessageDiv =
-        new Div(notificationTitleRowDiv, notificationBodyDiv, notificationMetadataDiv);
+        new Div(notificationMetadataDiv, notificationTitleRowDiv, notificationBodyDiv);
     notificationMessageDiv.addClassName("cosmos-notification-detail-message");
     if (openedNotification.unread()) {
       notificationMessageDiv.addClassName("cosmos-notification-detail-message--unread");

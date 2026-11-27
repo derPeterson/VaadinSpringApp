@@ -8,11 +8,38 @@ entsprechend der Leserechte. Gezielte JUnit- und H2-Tests prüfen die
 Bildgrenzen sowie Entwurfszuordnung, Veröffentlichung, Rollback, Zugriff
 und Löschung. Unter „Uploads“ sind beide Bildgrößenlimits getrennt
 von 1 bis 100 MB konfigurierbar. Der Standardwert beträgt jeweils 5 MB.
-Dateigrößen erscheinen in B, kB oder MB. Ein MB entspricht 1.000.000 Bytes.
+Dateigrößen erscheinen in B, kB oder MB. Die App rechnet wie der Windows-Explorer
+in 1.024er-Schritten. Ein MB entspricht 1.048.576 Bytes.
 Weitere Prüfungen stehen im [Prüfablauf](#prüfablauf-nach-der-umsetzung).
 Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
+
+### Nacharbeit aus der gemeinsamen Sichtung
+
+Das Drei-Punkte-Menü und die Löschdialoge sind abgenommen. Die Freigabe
+des Entwurfsspeichers wurde beim Antrag, im Ticketvermerk und in der
+Abschlussbenachrichtigung bestätigt. Die Nacharbeit prüft zusätzlich die
+Belegung und den nächsten Upload über mehrere Ansichten hinweg.
+
+| Punkt | Umfang | Stand |
+| --- | --- | --- |
+| 1 | Bildbeschreibung im Entwurf hinter dem Dateinamen anzeigen | Gemeinsame Metadaten der Anhangskarten übernommen |
+| 2 | Auswahlmarkierung in Empfängervorschau und Versandhistorie entfernen | Beide Listen verwenden dieselben nicht auswählbaren Zeilen |
+| 3, 19 | Versandvorschau und Lesedialog mit Metadaten über dem Titel, eingeklappten Anhängen und zwei getrennten Abschnitten für Anhänge und Leseaktion | Gemeinsamer Anhangskopf, Zähler in der Metadatenzeile und bestehende Beschreibungen übernommen |
+| 4 | HTML für die Bildgröße „Klein“ und Markdown in Standardgröße gegenprüfen | Der Rundweg ist bereits mit JUnit abgedeckt |
+| 5 | Nach Einfügen eines Dateilinks direkt außerhalb des Links weiterschreiben | Direktes Weitertippen im formatierten Editor geprüft |
+| 7 | Entwurfsplatz bei F5, Löschen und Freigabe mit mehreren Tabs und Sitzungen prüfen. MB in 1.024er-Schritten berechnen | F5 in Versand und Anfrage geprüft. Edge akzeptierte die 20-MB-ZIP nach dem Löschen des letzten Anhangs im anderen Browser ohne F5. Das Größenlimit greift ab 1.048.577 Byte bei eingestelltem 1 MB |
+| 8–11, 15–16 | Antragshinweis rahmen, Meldungen und Freigabeuntertitel präzisieren, Bereinigungsverlauf beim manuellen Aktualisieren bestätigen | Cosmos-Hinweis, Titel, Antragsteller mit Ticketnummer und Rückmeldungen umgesetzt |
+| 12–13 | Meldungen mit einer Textzeile erfassen und Trennpunkte nach Platzbedarf ordnen | [Übersicht zur Sichtung](sichtung-meldungen-und-metadaten.md), 4 px in kompakten und 6 px in breiten Benachrichtigungsansichten umgesetzt |
+| 14 | Offene Vorschau nach Freigabe beenden und ungültige Verweise bereinigen | Rückkehr aus der Vorschau, erhaltener Text und erneute Vorschau im Browser geprüft |
+| 17–18 | Namen als Popover-Auslöser, Ticketlink und gestapelte Badges im Verlauf gestalten | Namenslink und separate Badges für manuellen Lauf und Sofortbereinigung umgesetzt |
+| 20 | Drei kompakte Stitch-Varianten für Admin und Antragsteller mit Bildansicht, Download, Info und Schließen | Entwürfe für Desktop und Smartphone liegen zur Auswahl vor. [A · Anhangsleiste](https://stitch.google.com/projects/8558999063336259907?node-id=f2ceb2b00d7e497a995a2fae9467ac54) · [B · Karte unter der Sprechblase](https://stitch.google.com/projects/8558999063336259907?node-id=2366027168324d67a58d2cdbd8b7a01f) · [C · Dateizeilen und Miniatur](https://stitch.google.com/projects/8558999063336259907?node-id=986eea36f1b642b69c132112f9b454b2) |
+| 21 | Funktionale Regressionen und kurze eigene Sichtung im Browser | 357 gezielte JUnit-Fälle und je sieben Browserfälle in DE und EN erfolgreich. Direkte Sichtung in isolierten Chromium- und Edge-Sitzungen umfasst Editor, Vorschau, Empfängerlisten und Antrag bis zur Benachrichtigung. [Testbedarf](../testbedarf.md) |
+
+Die Entscheidung zur Länge der Kurzvorschau steht separat im [TODO](../../TODO.md).
+Bei 390 px Breite kürzt die mobile Anhangsliste lange Namen und Beschreibungen
+in der gemeinsamen Zeile. Die Darstellung bleibt Teil der gemeinsamen Sichtung.
 
 ### Abarbeitungsliste für die nächste Sichtung
 
@@ -716,8 +743,8 @@ JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 ### 6. Weitere Dateitypen als Anhänge
 
-**Browserabläufe geprüft, Nachtest der dezimalen Dateigrenze und gemeinsame
-Sichtung offen.** Die Anhangsliste unterstützt PDF, ZIP und UTF-8-Textdateien.
+**Browserabläufe geprüft, gemeinsame Sichtung offen.** Die Anhangsliste
+unterstützt PDF, ZIP und UTF-8-Textdateien.
 Unter „Uploads“ gilt für diese Dateien ein eigenes Größenlimit von
 1 bis 100 MB pro Datei mit 5 MB als Standard. Die einstellbare Anzahl
 gilt gemeinsam für Bilder und weitere Dateien pro Beitrag.

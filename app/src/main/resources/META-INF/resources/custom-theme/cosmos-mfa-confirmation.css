@@ -317,8 +317,14 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
     align-items: end;
 }
 .support-message-metadata {
-    gap: 6px;
+    gap: var(--cosmos-space-xs);
     flex-wrap: wrap;
+}
+.support-message-separated-time {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cosmos-space-xs);
+    white-space: nowrap;
 }
 .support-message-metadata > vaadin-icon {
     width: 14px;

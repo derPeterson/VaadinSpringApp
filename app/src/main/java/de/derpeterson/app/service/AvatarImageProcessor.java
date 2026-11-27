@@ -1,5 +1,6 @@
 package de.derpeterson.app.service;
 
+import de.derpeterson.app.config.UploadLimits;
 import de.derpeterson.app.model.enums.AvatarImageFormat;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Component;
 /** Begrenztes Raster-Decoding; EXIF-Daten und Originalname werden nie übernommen. */
 @Component
 public class AvatarImageProcessor {
-  public static final int MAX_UPLOAD = 5_000_000;
+  public static final int MAX_UPLOAD = 5 * UploadLimits.BYTES_PER_MB;
   public static final int MAX_RESULT = 1024 * 1024;
   private final Semaphore imageDecoderPermits = new Semaphore(2);
 

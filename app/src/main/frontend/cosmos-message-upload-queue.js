@@ -1,6 +1,9 @@
+const bytesPerKilobyte = 1024;
+const bytesPerMegabyte = bytesPerKilobyte * bytesPerKilobyte;
+
 function formatSize(bytes, numberFormat) {
-  if (bytes >= 1_000_000) return `${numberFormat.format(bytes / 1_000_000)} MB`;
-  if (bytes >= 1_000) return `${numberFormat.format(bytes / 1_000)} kB`;
+  if (bytes >= bytesPerMegabyte) return `${numberFormat.format(bytes / bytesPerMegabyte)} MB`;
+  if (bytes >= bytesPerKilobyte) return `${numberFormat.format(bytes / bytesPerKilobyte)} kB`;
   return `${numberFormat.format(bytes)} B`;
 }
 

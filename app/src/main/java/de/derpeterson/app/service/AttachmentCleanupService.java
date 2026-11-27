@@ -186,7 +186,7 @@ public class AttachmentCleanupService {
     record(job, true, removedCount, releasedBytes);
     int historyDays = config.getInteger(ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS);
     runs.deleteByStartedAtBefore(job.started().minus(Duration.ofDays(historyDays)));
-    broadcaster.afterCleanup(affectedAccounts);
+    broadcaster.afterChange(affectedAccounts);
   }
 
   private void record(Job job, boolean successful, long count, long bytes) {

@@ -50,6 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -174,7 +175,15 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     run.addClassName(CosmosCssClasses.DELETE_BUTTON);
     run.addClickListener(_ -> openConfirmation());
     refresh.setId("admin-attachment-cleanup-refresh");
-    refresh.addClickListener(_ -> refreshStatus());
+    refresh.addClickListener(_ -> {
+      if (refreshStatus()) {
+        NotificationHelper.getInstance()
+            .showTextNotification(
+                texts::getBaseSuccessTitle,
+                texts::getAdminQueueCleanupRefreshSuccess,
+                NotificationType.SUCCESS);
+      }
+    });
     HorizontalLayout actions = new HorizontalLayout(refresh, run);
     actions.addClassName("admin-queue-cleanup-actions");
     HorizontalLayout statusRow =
@@ -210,7 +219,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     }
   }
 
-  private void refreshStatus() {
+  private boolean refreshStatus() {
     try {
       boolean running = cleanup.isRunning();
       AttachmentCleanupRun latest = cleanup.history(0, 1).stream().findFirst().orElse(null);
@@ -235,14 +244,16 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
       run.setEnabled(!running);
       updatePolling(running);
       if (!running && history.isOpened()) {
-        loadHistory(pageIndex);
+        return loadHistory(pageIndex);
       }
+      return true;
     } catch (RuntimeException failure) {
-      showFailure(failure);
+      showFailure(failure, texts::getAdminQueueHistoryRefreshFailed);
+      return false;
     }
   }
 
-  private void loadHistory(int requestedPage) {
+  private boolean loadHistory(int requestedPage) {
     try {
       int pageSize = pagination.getPageSize();
       Page<AttachmentCleanupRun> results = cleanup.history(requestedPage, pageSize);
@@ -264,11 +275,13 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
       paginationFooter.setVisible(results.hasContent());
       pagination.showPage(
           pageIndex, results.getTotalElements(), pageSize, results.getNumberOfElements());
+      return true;
     } catch (RuntimeException failure) {
       historyEmpty.setText(texts.getAdminQueueHistoryUnavailable());
       grid.setItems(List.of());
       paginationFooter.setVisible(false);
-      showFailure(failure);
+      showFailure(failure, texts::getAdminQueueHistoryRefreshFailed);
+      return false;
     }
   }
 
@@ -386,7 +399,9 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
       if (cleanup.requestManual(scope, force)) {
         NotificationHelper.getInstance()
             .showTextNotification(
-                texts::getAdminAttachmentCleanupStarted, null, NotificationType.SUCCESS);
+                texts::getBaseSuccessTitle,
+                texts::getAdminAttachmentCleanupStarted,
+                NotificationType.SUCCESS);
       }
       refreshStatus();
     } catch (RuntimeException failure) {
@@ -419,7 +434,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     }
   }
 
-  private Badge triggerBadge(AttachmentCleanupRun item) {
+  private Component triggerBadge(AttachmentCleanupRun item) {
     Badge badge = new Badge();
     badge.addClassName(CosmosCssClasses.TABLE_STATUS_BADGE);
     if (item.getTriggerType() == Trigger.AUTOMATIC) {
@@ -428,11 +443,16 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     } else if (item.getTriggerType() == Trigger.REQUEST) {
       badge.setText(texts.getDraftStorageRunOnRequest());
     } else {
-      badge.setText(
-          item.isForced()
-              ? texts.getAdminQueueHistoryManual() + " · " + texts.getAdminAttachmentCleanupForced()
-              : texts.getAdminQueueHistoryManual());
+      badge.setText(texts.getAdminQueueHistoryManual());
       badge.addThemeVariants(BadgeVariant.WARNING);
+      if (item.isForced()) {
+        Badge immediate = new Badge(texts.getAdminAttachmentCleanupForced());
+        immediate.addClassName(CosmosCssClasses.TABLE_STATUS_BADGE);
+        immediate.addThemeVariants(BadgeVariant.ERROR);
+        VerticalLayout badges = vertical(badge, immediate);
+        badges.addClassName("admin-attachment-cleanup-trigger-badges");
+        return badges;
+      }
     }
     return badge;
   }
@@ -476,7 +496,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
 
   private Component requestedAccountCell(Account account, String accountLabel, Long ticketId) {
     String name = account == null ? accountLabel : account.name();
-    Button requestDetails = new Button(name, AppIcon.USER.create());
+    Button requestDetails = new Button(name);
     requestDetails.addThemeVariants(ButtonVariant.TERTIARY);
     requestDetails.addClassNames(CosmosCssClasses.INLINE_BUTTON, "admin-user-activity-trigger");
     Tooltip nameTooltip = Tooltip.forComponent(requestDetails).withText(name);
@@ -492,6 +512,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
                 + "?section=support&tab=draft_storage&ticket="
                 + number.substring(1),
             texts.getSupportTicketNumber(number));
+    ticketLink.addClassName("admin-attachment-cleanup-ticket-link");
     VerticalLayout details = vertical(heading);
     details.addClassName("admin-user-activity-content");
     if (account != null) {
@@ -526,12 +547,13 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   }
 
   private void showFailure(RuntimeException failure) {
+    showFailure(failure, texts::getAdminAttachmentCleanupFailed);
+  }
+
+  private void showFailure(RuntimeException failure, Supplier<String> message) {
     log.warn("Draft attachment cleanup view unavailable", safeFailure(failure));
     NotificationHelper.getInstance()
-        .showTextNotification(
-            texts::getBaseFailedTitle,
-            texts::getAdminAttachmentCleanupFailed,
-            NotificationType.ERROR);
+        .showTextNotification(texts::getBaseFailedTitle, message, NotificationType.ERROR);
   }
 
   private static VerticalLayout vertical(Component... children) {

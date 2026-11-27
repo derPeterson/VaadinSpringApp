@@ -9,14 +9,12 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.KeyboardModifier;
 import de.derpeterson.browsertests.BrowserFixture;
 import de.derpeterson.browsertests.BrowserTestAccounts;
 import de.derpeterson.browsertests.pages.AdminUserDialog;
 import de.derpeterson.browsertests.pages.AdminUsersPage;
 import de.derpeterson.browsertests.pages.LoginPage;
 import de.derpeterson.browsertests.pages.NotificationComposePage;
-import de.derpeterson.browsertests.pages.UiActions;
 import de.derpeterson.browsertests.pages.UserMenu;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +22,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Empfängerauswahl in der Vorschau und je gesendeter Mitteilung prüfen. */
+/** Empfängerliste in der Vorschau und je gesendeter Mitteilung prüfen. */
 @Tag("browser")
 @Tag(BrowserFixture.COMPACT_BROWSER_EVIDENCE)
 public class AvatarGroupBrowserTest extends BrowserFixture {
@@ -72,7 +70,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
     assertThat(recipients).containsText(uiTexts.getNotificationsHistoryRecipientsUnavailable(1));
     assertThat(
             recipients
-                .getByRole(AriaRole.BUTTON)
+                .locator(".cosmos-recipient-row")
                 .filter(new Locator.FilterOptions().setHasText(retainedEmail)))
         .isVisible();
     assertThat(recipients).not().containsText(deletedEmail);
@@ -98,7 +96,7 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
       Locator phoneRecipients = phone.locator("vaadin-popover.cosmos-recipient-popover[opened]");
       assertThat(phoneRecipients).containsText(uiTexts.getNotificationsHistoryRecipients(1));
       phoneRecipients.getByRole(AriaRole.TEXTBOX).fill(otherEmail);
-      assertThat(phoneRecipients.locator(".cosmos-recipient-button")).containsText(otherEmail);
+      assertThat(phoneRecipients.locator(".cosmos-recipient-row")).containsText(otherEmail);
       assertThat(phoneRecipients).not().containsText(retainedEmail);
     }
   }
@@ -161,14 +159,14 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
 
       if (recipientCount == 2) {
         individualAvatarLocators.first().click();
-        verifySelectionPersistsAcrossSearches(recipientEmails.get(0), recipientEmails.get(1));
+        verifyReadOnlySearch(recipientEmails.getFirst());
         browserPage.mouse().click(1, 1);
         assertRecipientPopoverClosed(composePage, recipientAvatarGroupLocator);
       }
       if (recipientCount == 7) {
         overflowAvatarLocator.click();
         verifyRecipientPopover(recipientEmails.getFirst());
-        verifyScrollableRecipientSelection(recipientEmails.getFirst(), recipientEmails.getLast());
+        verifyRecipientListScrolls(recipientEmails.getFirst(), recipientEmails.getLast());
         Locator closeButton =
             browserPage.locator("#admin-notifications-preview-recipients .cosmos-overlay-close");
         assertThat(closeButton).hasAccessibleName(uiTexts.getNotificationsClose());
@@ -186,63 +184,47 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
 
   private void assertRecipientListFitsVisibleRows(int recipientCount) {
     Locator recipientList = browserPage.locator("#admin-notifications-recipient-list");
-    Locator firstRecipient = recipientList.locator(".cosmos-recipient-button:visible").first();
+    Locator firstRecipient = recipientList.locator(".cosmos-recipient-row:visible").first();
     assertThat(firstRecipient).isVisible();
     boolean scrollable =
         (Boolean) recipientList.evaluate("list => list.scrollHeight > list.clientHeight + 1");
     assertEquals(recipientCount > 5, scrollable, "Die Liste scrollt ab dem sechsten Empfänger.");
   }
 
-  private void verifySelectionPersistsAcrossSearches(String firstEmail, String secondEmail) {
+  private void verifyReadOnlySearch(String firstEmail) {
     Locator recipientPopover = browserPage.locator("#admin-notifications-preview-recipients");
     Locator searchInput = recipientPopover.locator("#admin-notifications-recipient-search input");
-    Locator recipientRows = recipientPopover.locator(".cosmos-recipient-button:visible");
-    Locator firstRow = recipientRows.filter(new Locator.FilterOptions().setHasText(firstEmail));
-    Locator secondRow = recipientRows.filter(new Locator.FilterOptions().setHasText(secondEmail));
+    Locator recipientRows = recipientPopover.locator(".cosmos-recipient-row:visible");
 
     searchInput.fill(firstEmail);
     assertThat(recipientRows).hasCount(1);
-    assertThat(firstRow).isVisible();
     searchInput.fill("Ada Berg");
     assertThat(recipientRows).hasCount(2);
-    firstRow.focus();
-    assertThat(firstRow).isFocused();
-    UiActions.complete(browserPage, () -> firstRow.press("Enter"));
-    assertThat(firstRow).hasAttribute("aria-pressed", "true");
-    assertThat(secondRow).hasAttribute("aria-pressed", "false");
+    recipientRows.first().click();
+    assertThat(recipientPopover.locator(".cosmos-recipient-list [aria-pressed]")).hasCount(0);
+    assertThat(recipientPopover.locator(".cosmos-recipient-list").getByRole(AriaRole.BUTTON))
+        .hasCount(0);
 
     searchInput.fill("no-matching-recipient");
     assertThat(recipientPopover.locator(".cosmos-recipient-empty"))
         .containsText(uiTexts.getNotificationsRecipientSearchEmpty());
     assertThat(recipientRows).hasCount(0);
     searchInput.clear();
-    assertThat(firstRow).hasAttribute("aria-pressed", "true");
-    secondRow.press("Space");
-    assertThat(firstRow).hasAttribute("aria-pressed", "false");
-    assertThat(secondRow).hasAttribute("aria-pressed", "true");
-    secondRow.click(new Locator.ClickOptions().setModifiers(List.of(KeyboardModifier.CONTROL)));
-    assertThat(secondRow).hasAttribute("aria-pressed", "false");
+    assertThat(recipientRows).hasCount(2);
   }
 
-  private void verifyScrollableRecipientSelection(String firstEmail, String lastEmail) {
+  private void verifyRecipientListScrolls(String firstEmail, String lastEmail) {
     Locator recipientList = browserPage.locator("#admin-notifications-recipient-list");
-    Locator recipientButtons = recipientList.locator(".cosmos-recipient-button");
+    Locator recipientRows = recipientList.locator(".cosmos-recipient-row");
     Locator firstRecipient =
-        recipientButtons.filter(new Locator.FilterOptions().setHasText(firstEmail));
-    Locator lastRecipient =
-        recipientButtons.filter(new Locator.FilterOptions().setHasText(lastEmail));
-    firstRecipient.click();
-    assertThat(firstRecipient).hasAttribute("aria-pressed", "true");
-
-    lastRecipient.scrollIntoViewIfNeeded();
-
+        recipientRows.filter(new Locator.FilterOptions().setHasText(firstEmail));
+    Locator lastRecipient = recipientRows.filter(new Locator.FilterOptions().setHasText(lastEmail));
+    recipientList.hover();
+    browserPage.mouse().wheel(0, 500);
+    assertThat(lastRecipient).isInViewport();
     assertTrue((Boolean) recipientList.evaluate("list => list.scrollTop > 0"));
-    assertThat(firstRecipient).hasAttribute("aria-pressed", "true");
-    lastRecipient.click(new Locator.ClickOptions().setModifiers(List.of(KeyboardModifier.CONTROL)));
-    assertThat(lastRecipient).hasAttribute("aria-pressed", "true");
-    firstRecipient.scrollIntoViewIfNeeded();
-    assertThat(firstRecipient).hasAttribute("aria-pressed", "false");
-    assertThat(lastRecipient).hasAttribute("aria-pressed", "true");
+    browserPage.mouse().wheel(0, -500);
+    assertThat(firstRecipient).isInViewport();
   }
 
   private void verifyRecipientPopover(String emailAddress) {
@@ -260,10 +242,9 @@ public class AvatarGroupBrowserTest extends BrowserFixture {
         popoverFrameLocator.boundingBox().x + popoverFrameLocator.boundingBox().width
             <= browserPage.viewportSize().width + 1);
     searchInputLocator.fill(emailAddress);
-    Locator recipientButtonLocator =
-        recipientPopoverLocator.locator(".cosmos-recipient-button:visible");
-    assertThat(recipientButtonLocator).hasCount(1);
-    assertThat(recipientButtonLocator).containsText(emailAddress);
+    Locator recipientRowLocator = recipientPopoverLocator.locator(".cosmos-recipient-row:visible");
+    assertThat(recipientRowLocator).hasCount(1);
+    assertThat(recipientRowLocator).containsText(emailAddress);
     searchInputLocator.clear();
   }
 

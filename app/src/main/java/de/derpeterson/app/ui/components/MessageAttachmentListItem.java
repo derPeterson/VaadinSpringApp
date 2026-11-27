@@ -55,14 +55,6 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
   }
 
   VerticalLayout metadata() {
-    return metadata(true);
-  }
-
-  VerticalLayout draftMetadata() {
-    return metadata(false);
-  }
-
-  private VerticalLayout metadata(boolean includeImageDescription) {
     Span filenameSpan = new Span(displayName);
     filenameSpan.addClassName("cosmos-message-attachment-filename");
     Locale locale = CustomI18NProvider.getCurrentLocale();
@@ -83,7 +75,7 @@ record MessageAttachmentListItem(Attachment attachment, String displayName)
     metadataLayout.addClassName("cosmos-message-attachment-metadata");
     Span nameLineSpan = filenameSpan;
     String description = attachment.description();
-    if (description != null && (includeImageDescription || !attachment.isImage())) {
+    if (description != null && !description.isBlank()) {
       Span separator = new Span(" · ");
       separator.addClassName("cosmos-message-attachment-description-separator");
       separator.getElement().setAttribute("aria-hidden", "true");

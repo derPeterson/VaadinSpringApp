@@ -4,7 +4,8 @@ import de.derpeterson.app.model.enums.ConfigEntry;
 
 /** Gemeinsame Größenprüfung für die Upload-Konfiguration und die Transfergrenzen. */
 public final class UploadLimits {
-  public static final int BYTES_PER_MB = 1_000_000;
+  public static final int BYTES_PER_KB = 1024;
+  public static final int BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
   public static final int MAX_MB = 100;
   public static final int MAX_ATTACHMENTS_PER_DRAFT = 20;
   public static final int MAX_OPEN_DRAFTS_PER_ACCOUNT = 10;

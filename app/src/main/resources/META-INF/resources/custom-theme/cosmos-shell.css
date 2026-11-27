@@ -1135,7 +1135,9 @@ vaadin-dialog.portal-confirmation-dialog[theme~="cosmos-reference"]::part(overla
     color: var(--cosmos-text-secondary-color);
     font: 400 var(--cosmos-font-size-m)/var(--cosmos-line-height-m) var(--cosmos-font-family);
 }
-.portal-confirmation-dialog.cosmos-reference-overlay .portal-confirm-body > .cosmos-panel-hint {
+.portal-confirmation-dialog.cosmos-reference-overlay:where(:not(#draft-storage-request))
+    .portal-confirm-body
+    > .cosmos-panel-hint {
     display: flex;
     align-items: center;
     padding: 0;

@@ -221,7 +221,8 @@ Bild zu löschen. Bestätigtes Löschen wird beim Speichern übernommen; Abbrech
 Für einen neuen Ausschnitt wählen Sie erneut eine Bilddatei vom Gerät aus.
 
 Die Uploadgröße ist unter „Konfiguration → Uploads“ zwischen 1 und 100 MB
-einstellbar. Der Standardwert beträgt 5 MB. Ein MB entspricht 1.000.000 Bytes.
+einstellbar. Der Standardwert beträgt 5 MB. Wie im Windows-Explorer entspricht
+ein MB hier 1.048.576 Byte.
 Für Originalbilder gelten höchstens 8192 Pixel je Kante und 20 Megapixel.
 Das Ergebnis ist auf 1 MiB begrenzt.
 Offene Profilbildentwürfe teilen sich 320 MiB für temporär gehaltene Originale.
@@ -289,6 +290,13 @@ Entwurf. Änderungen erfordern eine erneute Prüfung. Vorschau, ausdrückliche
 Bestätigung und Vorgangsschlüssel sichern
 den Versand gegen unbeabsichtigte Wiederholung. Das Versandarchiv ist von der
 persönlichen Inbox getrennt.
+
+Beim Neuladen desselben Tabs sind hochgeladene Entwurfsanhänge innerhalb
+derselben Anmeldung wieder erreichbar. Gibt die Administration den
+Entwurfsspeicher frei, aktualisieren sich die geöffneten Entwürfe automatisch.
+Eine bereits geprüfte Versandvorschau kehrt dabei zum Formular zurück und
+der übrige Nachrichtentext bleibt zur Bearbeitung erhalten.
+
 Interne Mitteilungen werden innerhalb der Anwendung versendet, nicht automatisch per E-Mail.
 Bei aktivem Wartungsmodus erklärt die Infobox unter „Mitteilung erstellen“
 die Versandpause.

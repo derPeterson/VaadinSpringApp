@@ -7,6 +7,27 @@ const downloadPath = /^\/editor-anhaenge\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f
 const attachmentReference = /^#attachment-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const fields = new WeakMap();
 const inlineUploads = new WeakMap();
+const restoredDraftScopes = new Set();
+
+function rememberDraft(component, scope, draftId) {
+  const key = 'cosmos-attachment-draft:' + location.pathname + ':' + scope;
+  try {
+    const previousDraftId = sessionStorage.getItem(key);
+    // Beim Öffnen eines neuen Tabs kann der Browser sessionStorage kopieren.
+    // Nur ein Neuladen desselben Dokuments darf den bisherigen Platz wiederverwenden.
+    const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    if (isReload && previousDraftId && previousDraftId !== draftId && !restoredDraftScopes.has(key)) {
+      restoredDraftScopes.add(key);
+      // Die vorige Kennung bleibt bis zur Antwort erhalten, auch wenn erneut F5 gedrückt wird.
+      component.$server.resumeDraft(draftId, previousDraftId);
+      return;
+    }
+    restoredDraftScopes.add(key);
+    sessionStorage.setItem(key, draftId);
+  } catch {
+    // Bei gesperrtem Browserspeicher bleibt der Editor in dieser Ansicht nutzbar.
+  }
+}
 
 function stateFor(field) {
   if (!fields.has(field)) fields.set(field, {});
@@ -363,7 +384,7 @@ function configureImageToolbar(editor, texts) {
   });
 }
 
-function insertAtCursor(field, markdown, htmlForEditor, clipboardId) {
+function insertAtCursor(field, markdown, htmlForEditor, clipboardId, afterInsert) {
   const state = stateFor(field);
   const clipboard = takeClipboardInsertion(state, clipboardId);
   const editorControl = field.querySelector('.cosmos-rich-editor-control');
@@ -386,6 +407,7 @@ function insertAtCursor(field, markdown, htmlForEditor, clipboardId) {
   editor.focus();
   if (bookmark) editor.selection.moveToBookmark(bookmark);
   editor.insertContent(htmlForEditor(editor));
+  afterInsert?.(editor);
   state.bookmark = editor.selection.getBookmark(2, true);
   editor.dispatch('change');
 }
@@ -439,7 +461,26 @@ function insertLink(field, reference, label) {
     const link = editor.dom.create('a', { href: reference });
     link.textContent = label;
     return link.outerHTML;
-  });
+  }, undefined, leaveInsertedLink);
+}
+
+function leaveInsertedLink(editor) {
+  const range = editor.selection.getRng();
+  const previousNode = range.endContainer.childNodes[range.endOffset - 1];
+  const link = editor.dom.getParent(range.endContainer, 'a[href]')
+    ?? (previousNode?.nodeName === 'A' ? previousNode : null);
+  if (!link) return;
+
+  const next = link.nextSibling;
+  if (next?.nodeType === Node.TEXT_NODE && next.textContent) {
+    editor.selection.setCursorLocation(next, 0);
+  } else {
+    // Ein Textknoten hält den Cursor auch am Absatzende außerhalb des Links.
+    const space = editor.getDoc().createTextNode('\u00a0');
+    link.after(space);
+    editor.selection.setCursorLocation(space, space.length);
+  }
+  editor.nodeChanged();
 }
 
 function connectDisplay(container, attachmentLabel, unavailableLabel) {
@@ -486,5 +527,5 @@ function connectDisplay(container, attachmentLabel, unavailableLabel) {
 
 window.CosmosMessageImages = {
   configureEditor, configureImageToolbar, connect, choose, insert, insertLink, connectDisplay, download,
-  recordModeTransfer, finishModeTransfer
+  recordModeTransfer, finishModeTransfer, rememberDraft
 };

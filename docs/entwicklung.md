@@ -82,7 +82,7 @@ Sitzungs-Timeout werden in Sekunden angegeben. Die Aufbewahrung von
 Benachrichtigungen wird in Tagen angegeben.
 Die Startvorgaben `APP_CFG_MESSAGE_IMAGE_UPLOAD_MIB`,
 `APP_CFG_MESSAGE_FILE_UPLOAD_MB` und `APP_CFG_AVATAR_IMAGE_UPLOAD_MIB`
-werden in dezimalen MB ausgewertet. `APP_CFG_MESSAGE_ATTACHMENT_OPEN_DRAFTS`
+verwenden 1.048.576 Byte pro MB. `APP_CFG_MESSAGE_ATTACHMENT_OPEN_DRAFTS`
 erlaubt 1 bis 10 offene Entwürfe mit Anhängen pro Konto. Für Upload-Einstellungen
 zeigt die Feldhilfe die wirksame Startvorgabe an. Sie kann beispielsweise aus
 der `.env` oder einem Startparameter wie

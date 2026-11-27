@@ -147,15 +147,24 @@ public class NotificationHelper implements Serializable {
       Supplier<String> label,
       AppIcon textActionIcon,
       SerializableRunnable action) {
+    showErrorWithAction(null, message, label, textActionIcon, action);
+  }
+
+  public Notification showErrorWithAction(
+      Supplier<String> title,
+      Supplier<String> message,
+      Supplier<String> label,
+      AppIcon textActionIcon,
+      SerializableRunnable action) {
     // Dieselbe Textaktion kann einer anderen Datei oder einem anderen Entwurf gehören.
     if (textActionIcon == null
         && currentNotification.isOpened()
         && actionButton != null
         && messageSupplier != null
         && Objects.equals(messageSupplier.get(), message.get())) {
-      return;
+      return currentNotification;
     }
-    showTextNotification(null, message, 0, NotificationType.ERROR);
+    showTextNotification(title, message, 0, NotificationType.ERROR);
     actionLabel = label;
     actionButton = new Button(label.get(), _ -> action.run());
     actionButton.addClassName("cosmos-toast-action");
@@ -169,6 +178,7 @@ public class NotificationHelper implements Serializable {
       actionButton.setIcon(actionSvgIcon);
     }
     textLayout.add(actionButton);
+    return currentNotification;
   }
 
   /** Hebt das erste genaue Vorkommen des gelieferten Texts hervor; wertet kein HTML aus. */

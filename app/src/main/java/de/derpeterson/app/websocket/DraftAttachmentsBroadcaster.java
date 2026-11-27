@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** Aktualisiert offene Entwürfe nach Bereinigungen oder Änderungen ihrer Upload-Limits. */
+/** Aktualisiert offene Entwürfe nach Änderungen an ihrem belegten Speicher oder an den Limits. */
 @Component
 @Slf4j
 public class DraftAttachmentsBroadcaster {
@@ -41,7 +41,7 @@ public class DraftAttachmentsBroadcaster {
     }
   }
 
-  public void afterCleanup(Set<Long> affectedAccounts) {
+  public void afterChange(Set<Long> affectedAccounts) {
     if (affectedAccounts.isEmpty()) {
       return;
     }

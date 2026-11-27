@@ -38,7 +38,7 @@ public enum ConfigEntry {
 
   USER_NOTIFICATIONS_INBOX_RETENTION_DAYS("user.notifications.inbox.retention.days", 180),
   USER_NOTIFICATIONS_HISTORY_RETENTION_DAYS("user.notifications.history.retention.days", 365),
-  // Die Bezeichner folgen den Startvorgaben. Uploadgrößen werden in dezimalen MB ausgewertet.
+  // Die Bezeichner folgen den Startvorgaben. UploadLimits rechnet mit 1.048.576 Byte je MB.
   MESSAGE_IMAGE_UPLOAD_MIB("image.upload.message.mib", 5),
   MESSAGE_FILE_UPLOAD_MB("file.upload.message.mb", 5),
   MESSAGE_IMAGE_MAX_COUNT("image.upload.message.max.count", 3),

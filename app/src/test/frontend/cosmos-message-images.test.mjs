@@ -10,6 +10,41 @@ globalThis.MutationObserver = class { observe() {} disconnect() {} };
 
 await import('../../main/frontend/cosmos-message-images.js');
 
+test('keeps the original draft available across two reloads before restoration finishes', async ({ mock }) => {
+  const storageKey = 'cosmos-attachment-draft:/admin:notification';
+  const draftsInTab = new Map([[storageKey, 'retained-draft']]);
+  const previousEditor = window.CosmosMessageImages;
+  const component = { $server: { resumeDraft: mock.fn() } };
+  globalThis.location = { pathname: '/admin' };
+  globalThis.sessionStorage = {
+    getItem: key => draftsInTab.get(key),
+    setItem: (key, value) => draftsInTab.set(key, value)
+  };
+  mock.method(performance, 'getEntriesByType', () => [{ type: 'reload' }]);
+
+  try {
+    previousEditor.rememberDraft(component, 'notification', 'first-reload');
+    assert.equal(draftsInTab.get(storageKey), 'retained-draft');
+
+    await import('../../main/frontend/cosmos-message-images.js?new-document');
+    const currentEditor = window.CosmosMessageImages;
+    currentEditor.rememberDraft(component, 'notification', 'second-reload');
+    assert.deepEqual(component.$server.resumeDraft.mock.calls.map(call => call.arguments), [
+      ['first-reload', 'retained-draft'],
+      ['second-reload', 'retained-draft']
+    ]);
+    assert.equal(draftsInTab.get(storageKey), 'retained-draft');
+
+    currentEditor.rememberDraft(component, 'notification', 'second-reload');
+    assert.equal(draftsInTab.get(storageKey), 'second-reload');
+    assert.equal(component.$server.resumeDraft.mock.callCount(), 2);
+  } finally {
+    window.CosmosMessageImages = previousEditor;
+    delete globalThis.location;
+    delete globalThis.sessionStorage;
+  }
+});
+
 test('reports a pasted image at the attachment limit and preserves ordinary paste', async () => {
   let attachmentLimitReached = true;
   const uploadedFiles = [];

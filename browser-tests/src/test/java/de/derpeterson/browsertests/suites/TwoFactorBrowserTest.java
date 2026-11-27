@@ -92,19 +92,19 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       openDraft.navigate("/recovery-help");
       FilePayload retainedFile = new FilePayload("draft.txt", "text/plain", new byte[] {65});
       attachToTicket(openDraft, openDraft.locator("#support-reply"), retainedFile);
+      openDraft.reload();
+      Locator openAttachments = RichEditorInput.openSavedAttachments(openDraft.locator("body"));
+      assertThat(openAttachments.getByText("draft.txt")).isVisible();
 
       try (Page nextDraft = requester.browserContext.newPage()) {
         nextDraft.navigate("/recovery-help");
         requestDraftStorageRelease(nextDraft, retainedFile);
-        String notice = nextDraft.getByText(Pattern.compile("#[0-9]+")).first().innerText();
-        String ticketNumber =
-            Pattern.compile("#[0-9]+").matcher(notice).results().findFirst().orElseThrow().group();
+        assertThat(nextDraft.getByText(uiTexts.getDraftStorageRequestCreated())).isVisible();
         requestDraftStorageRelease(nextDraft, retainedFile);
         assertThat(nextDraft.getByText(uiTexts.getDraftStorageRequestAlreadyOpen())).isVisible();
 
         Page support = administrator.browserPage;
-        support.navigate(
-            "/admin?section=support&tab=draft_storage&ticket=" + ticketNumber.substring(1));
+        support.navigate("/admin?section=support&tab=draft_storage");
         assertThat(
                 support
                     .locator("#support-ticket-categories")
@@ -112,6 +112,17 @@ public class TwoFactorBrowserTest extends BrowserFixture {
                         AriaRole.TAB,
                         new Locator.GetByRoleOptions().setName(uiTexts.getDraftStorageCategory())))
             .hasAttribute("aria-selected", "true");
+        Locator requestRow =
+            support
+                .locator("#support-ticket-grid")
+                .getByText(
+                    uiTexts.getDraftStorageRequestSubject(),
+                    new Locator.GetByTextOptions().setExact(true))
+                .first();
+        requestRow.click();
+        String ticketLabel =
+            support.locator("#support-ticket-panel .support-ticket-number").innerText().strip();
+        String ticketNumber = ticketLabel.substring(ticketLabel.indexOf('#'));
         UiActions.complete(support, () -> support.locator("#support-claim").click());
         assertThat(support.locator("#support-close")).isDisabled();
         support.locator("#support-draft-storage-action").click();

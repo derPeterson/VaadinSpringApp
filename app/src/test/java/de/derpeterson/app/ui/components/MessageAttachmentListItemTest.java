@@ -16,8 +16,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.NullSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class MessageAttachmentListItemTest {
   private final MessageProperties messageProperties =
@@ -51,7 +49,7 @@ class MessageAttachmentListItemTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"de, '21,1 MB · 26.11.26 · 13:27'", "en-US, '21.1 MB · 11/26/26 · 1:27\u202fPM'"})
+  @CsvSource({"de, '20,1 MB · 26.11.26 · 13:27'", "en-US, '20.1 MB · 11/26/26 · 1:27\u202fPM'"})
   void fileInfoSeparatesLocalizedSizeDateAndTime(String languageTag, String expectedFileInfo) {
     Instant uploadTimestamp =
         LocalDateTime.of(2026, 11, 26, 13, 27).atZone(ZoneId.systemDefault()).toInstant();
@@ -79,28 +77,23 @@ class MessageAttachmentListItemTest {
   }
 
   @ParameterizedTest
-  @NullSource
-  @ValueSource(strings = "Example File")
-  void draftMetadataKeepsTheFilenameAndItsOptionalDescriptionOnOneLine(String description) {
+  @CsvSource({
+    "archive.zip, application/zip, ",
+    "archive.zip, application/zip, Example File",
+    "photo.jpg, image/jpeg, ",
+    "photo.jpg, image/jpeg, Example Image"
+  })
+  void metadataKeepsTheFilenameAndOptionalDescriptionOnOneLine(
+      String filename, String mediaType, String description) {
     Attachment attachment =
-        new Attachment(
-            UUID.randomUUID(),
-            description,
-            0,
-            0,
-            "archive.zip",
-            1,
-            Instant.EPOCH,
-            "application/zip");
-    MessageAttachmentListItem item = new MessageAttachmentListItem(attachment, "archive.zip");
-    VerticalLayout draftMetadataLayout = item.draftMetadata();
+        new Attachment(UUID.randomUUID(), description, 0, 0, filename, 1, Instant.EPOCH, mediaType);
+    MessageAttachmentListItem item = new MessageAttachmentListItem(attachment, filename);
+    VerticalLayout metadataLayout = item.metadata();
 
-    assertEquals(2, draftMetadataLayout.getComponentCount());
-    String expectedNameLine = description == null ? "archive.zip" : "archive.zip · Example File";
+    assertEquals(2, metadataLayout.getComponentCount());
+    String expectedNameLine = description == null ? filename : filename + " · " + description;
     assertEquals(
-        expectedNameLine, draftMetadataLayout.getComponentAt(0).getElement().getTextRecursively());
-    assertEquals(
-        expectedNameLine, item.metadata().getComponentAt(0).getElement().getTextRecursively());
+        expectedNameLine, metadataLayout.getComponentAt(0).getElement().getTextRecursively());
   }
 
   private static Attachment attachment(String filename) {

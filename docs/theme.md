@@ -946,13 +946,8 @@ Das Suchfeld übernimmt die Benutzerfilter-Geometrie: 40-px-Feld,
 kleineren Fenstern auf die verfügbare Breite mit seitlichem L-Abstand begrenzt.
 Die innere Hülle füllt diese Breite aus. Die Liste verwendet wie die Ticketlisten
 eine einheitliche Fläche aus `--cosmos-base-color`, ohne wechselnde Zeilenfarben.
-Native Buttons zeigen Handzeiger sowie die gemeinsamen Hover- und Fokuszustände.
-Klick, Enter oder Leertaste wählen genau einen Empfänger visuell aus:
-Tabellen-Hervorhebungsfarbe, linke Akzentlinie und `aria-pressed` kennzeichnen ihn.
-Strg+Klick auf den ausgewählten Eintrag hebt die Auswahl auf. Suche und Scrollen
-erhalten die Auswahl; die Versandempfänger bleiben unverändert. Es gibt noch
-keine weitere Aktion für die ausgewählte Person. Eine Touch-Bedienung zum
-Abwählen ist im TODO offen. Die Liste zeigt höchstens fünf 60-px-Zeilen; bei weniger
+Die Zeilen zeigen Name und E-Mail-Adresse zur Kontrolle. Das Öffnen per Tastatur
+fokussiert die Suche. Die Liste zeigt höchstens fünf 60-px-Zeilen; bei weniger
 Treffern schrumpft sie. Ohne Treffer erscheint ein zentrierter Leerzustand auf
 Content-Hintergrund: blaues Tabler-Icon `user-question`, Ergebnistitel und sekundärer
 Hinweis zum Anpassen der Suche. Schrift- und Icongrößen entsprechen dem kompakten

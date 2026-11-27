@@ -124,6 +124,23 @@
 .admin-queue-cleanup-confirmation-details {
     gap: 16px;
 }
+.admin-attachment-cleanup-trigger-badges {
+    align-items: flex-start;
+    gap: var(--cosmos-space-xs);
+    padding-block: var(--cosmos-space-xs);
+}
+
+.admin-attachment-cleanup-ticket-link {
+    color: var(--cosmos-primary-text-color);
+    font-size: var(--cosmos-font-size-s);
+    font-weight: var(--cosmos-font-weight-regular);
+    text-decoration: none;
+}
+
+.admin-attachment-cleanup-ticket-link:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
 .admin-queue-cleanup-confirmation-details > .admin-attachment-cleanup-force {
     --vaadin-switch-gap: var(--cosmos-space-s);
     --vaadin-switch-label-color: var(--vaadin-input-field-value-color, var(--cosmos-text-color));

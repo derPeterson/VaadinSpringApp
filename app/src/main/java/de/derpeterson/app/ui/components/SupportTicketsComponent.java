@@ -489,6 +489,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
     attachmentEditor =
         new MessageAttachmentEditor(
             messageAttachmentService, httpRequest, messageProperties, ticketMessageInput);
+    updateAttachmentDraftScope();
     attachmentEditor.configureDraftStorageRelease(supportTicketService);
     attachmentEditor.addMutationListener(_ -> {
       ticketMessageInput.setInvalid(false);
@@ -1659,7 +1660,14 @@ public final class SupportTicketsComponent extends VerticalLayout {
     releaseDraftStorageDialog.open(
         new PortalConfirmationDialog.Prompt(
             messageProperties::getDraftStorageReleaseAction,
-            () -> SupportTicketService.ticketNumber(ticket.id()),
+            () -> {
+              String ticketNumber = SupportTicketService.ticketNumber(ticket.id());
+              UserIdentity requester = ticket.requesterIdentity();
+              return requester == null
+                  ? messageProperties.getSupportTicketNumber(ticketNumber)
+                  : messageProperties.getDraftStorageReleaseSubtitle(
+                      identityName(requester), ticketNumber);
+            },
             messageProperties::getDraftStorageReleaseQuestion,
             messageProperties::getDraftStorageReleaseWarning,
             () -> null,
@@ -1672,7 +1680,11 @@ public final class SupportTicketsComponent extends VerticalLayout {
             selectedTicket =
                 supportTicketService.releaseDraftStorage(
                     httpRequest, ticket.id(), ticket.version());
-            succeeded(messageProperties::getDraftStorageReleaseSuccessful);
+            NotificationHelper.getInstance()
+                .showTextNotification(
+                    messageProperties::getBaseSuccessTitle,
+                    messageProperties::getDraftStorageReleaseSuccessful,
+                    NotificationHelper.NotificationType.SUCCESS);
             refreshTicketWorkspace();
           } catch (OptimisticLockingFailureException conflict) {
             handleActionFailure(conflict);
@@ -1888,12 +1900,18 @@ public final class SupportTicketsComponent extends VerticalLayout {
     Draft draft = drafts.remove(target);
     ticketMessageInput.restoreDraft(draft == null ? "" : draft.text());
     if (attachmentEditor != null) {
+      updateAttachmentDraftScope();
       attachmentEditor.restore(draft == null ? null : draft.draftAttachments());
       ticketMessageInput.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
     }
     ticketMessageInput.setInvalid(false);
     replyMode.setSelectedTab(
         draft != null && draft.internal() ? internalNoteMode : publicReplyMode);
+  }
+
+  private void updateAttachmentDraftScope() {
+    attachmentEditor.setDraftStorageScope(
+        draftTarget == null ? null : "support-" + draftTarget.ticketId());
   }
 
   private void refreshUserConversation(List<Reply> messages, UserIdentity requester) {
@@ -1960,15 +1978,19 @@ public final class SupportTicketsComponent extends VerticalLayout {
   }
 
   private HorizontalLayout messageMetadata(Reply message, UserIdentity requester) {
-    Span replyTimestampSpan = new Span("· " + formatTime(message.createdAt()));
+    Span replyTimestampSpan = new Span(formatTime(message.createdAt()));
     replyTimestampSpan.addClassName("support-message-time");
+    Span separator = new Span("·");
+    separator.getElement().setAttribute("aria-hidden", "true");
+    Span separatedTime = new Span(separator, replyTimestampSpan);
+    separatedTime.addClassName("support-message-separated-time");
 
     HorizontalLayout replyMetadataLayout = new HorizontalLayout();
     replyMetadataLayout.setAlignItems(Alignment.CENTER);
     replyMetadataLayout.setSpacing(false);
     replyMetadataLayout.addClassName("support-message-metadata");
     addMessageSender(replyMetadataLayout, message, requester);
-    replyMetadataLayout.add(replyTimestampSpan);
+    replyMetadataLayout.add(separatedTime);
     if (message.internal()) {
       Badge internalNoteBadge = new Badge(messageProperties.getSupportInternal());
       internalNoteBadge.setIcon(AppIcon.LOCK.create());

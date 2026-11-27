@@ -40,6 +40,11 @@ import java.util.UUID;
 @JsModule("./cosmos-code-highlight.js")
 @NpmPackage(value = "prismjs", version = "1.30.0")
 public final class CosmosFormattedText extends Div {
+  public enum AttachmentPresentation {
+    TICKET,
+    NOTIFICATION
+  }
+
   public CosmosFormattedText(String plainText, String html, boolean canOpenAdministration) {
     this(plainText, html, canOpenAdministration, List.of(), null);
   }
@@ -50,6 +55,16 @@ public final class CosmosFormattedText extends Div {
       boolean canOpenAdministration,
       List<Attachment> attachments,
       MessageProperties texts) {
+    this(plainText, html, canOpenAdministration, attachments, texts, AttachmentPresentation.TICKET);
+  }
+
+  public CosmosFormattedText(
+      String plainText,
+      String html,
+      boolean canOpenAdministration,
+      List<Attachment> attachments,
+      MessageProperties texts,
+      AttachmentPresentation attachmentPresentation) {
     if (html == null) {
       setText(plainText);
     } else {
@@ -77,12 +92,14 @@ public final class CosmosFormattedText extends Div {
       }
     }
     if (!attachments.isEmpty()) {
-      addAttachmentActions(attachments, texts, plainText == null || plainText.isBlank());
+      boolean ticket = attachmentPresentation == AttachmentPresentation.TICKET;
+      addAttachmentActions(
+          attachments, texts, ticket, ticket && (plainText == null || plainText.isBlank()));
     }
   }
 
   private void addAttachmentActions(
-      List<Attachment> attachments, MessageProperties texts, boolean open) {
+      List<Attachment> attachments, MessageProperties texts, boolean showCount, boolean open) {
     List<Attachment> visibleAttachments = List.copyOf(attachments);
     getElement()
         .addEventListener(
@@ -111,13 +128,15 @@ public final class CosmosFormattedText extends Div {
     attachmentRows.addClassName("cosmos-message-attachments-content");
     attachmentRows.setPadding(false);
     attachmentRows.setSpacing(false);
-    String countText =
-        NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale())
-            .format(visibleAttachments.size());
+    Span count =
+        showCount
+            ? new Span(
+                NumberFormat.getIntegerInstance(CustomI18NProvider.getCurrentLocale())
+                    .format(visibleAttachments.size()))
+            : null;
     Details attachmentDetails =
         new Details(
-            attachmentSummary(new Span(texts.getMessageImageAttachments()), new Span(countText)),
-            attachmentRows);
+            attachmentSummary(new Span(texts.getMessageImageAttachments()), count), attachmentRows);
     attachmentDetails.addClassNames(
         "cosmos-message-attachments-details", "cosmos-message-read-attachments");
     attachmentDetails.addThemeVariants(DetailsVariant.REVERSE);
@@ -138,11 +157,14 @@ public final class CosmosFormattedText extends Div {
     Span icon = new Span(AppIcon.PAPERCLIP.create());
     icon.addClassName(CosmosCssClasses.PANEL_ICON);
     icon.getElement().setAttribute("aria-hidden", "true");
-    Span separator = new Span("·");
-    separator.addClassName("cosmos-message-attachments-summary-meta");
-    separator.getElement().setAttribute("aria-hidden", "true");
-    count.addClassName("cosmos-message-attachments-summary-meta");
-    Span summary = new Span(icon, title, new Text(" "), separator, new Text(" "), count);
+    Span summary = new Span(icon, title);
+    if (count != null) {
+      Span separator = new Span("·");
+      separator.addClassName("cosmos-message-attachments-summary-meta");
+      separator.getElement().setAttribute("aria-hidden", "true");
+      count.addClassName("cosmos-message-attachments-summary-meta");
+      summary.add(new Text(" "), separator, new Text(" "), count);
+    }
     summary.addClassName("cosmos-message-attachments-summary");
     return summary;
   }

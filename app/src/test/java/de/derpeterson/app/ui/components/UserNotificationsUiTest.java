@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.any;
@@ -25,7 +24,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasText;
@@ -208,7 +206,7 @@ class UserNotificationsUiTest {
 
   @ParameterizedTest
   @CsvSource({"de,true", "en,true", "de,false", "en,false"})
-  void notificationViewsShowTitleThenMessageThenMetadata(String languageTag, boolean compact) {
+  void notificationViewsShowExpectedReadingOrder(String languageTag, boolean compact) {
     activeLocaleReference.set(Locale.forLanguageTag(languageTag));
     UserNotificationsPanel panel = createAndRefreshNotificationsPanel(compact);
     assertNotificationReadingOrder(
@@ -222,14 +220,13 @@ class UserNotificationsUiTest {
     assertTrue(detailDialog.isOpened());
     assertNotificationReadingOrder(
         detailDialog,
+        "cosmos-notification-detail-meta",
         "cosmos-notification-detail-title",
-        "cosmos-notification-detail-body",
-        "cosmos-notification-detail-meta");
+        "cosmos-notification-detail-body");
   }
 
-  private void assertNotificationReadingOrder(
-      Component notification, String titleClass, String messageClass, String metadataClass) {
-    List<String> expectedOrder = List.of(titleClass, messageClass, metadataClass);
+  private void assertNotificationReadingOrder(Component notification, String... componentClasses) {
+    List<String> expectedOrder = List.of(componentClasses);
     List<String> actualOrder =
         streamComponentTree(notification)
             .flatMap(component -> expectedOrder.stream().filter(component::hasClassName))
@@ -3725,49 +3722,27 @@ class UserNotificationsUiTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"de", "en"})
-  void recipientSelectionCanSwitchAndClearWithoutChangingDelivery(String languageTag) {
+  void recipientPreviewRendersNamesAndAddressesWithoutSelectionControls(String languageTag) {
     AdminDraftFixture fixture = createAdminDraftFixture(languageTag);
     NotificationRecipientPopover recipientPopover = showPreviewAndGetRecipientPopover(fixture);
-    ComponentRenderer<Button, Target> recipientRenderer =
+    ComponentRenderer<Component, Target> recipientRenderer =
         readComponentField(recipientPopover, "recipientRenderer");
     Target firstRecipient = fixture.recipientTargets().getFirst();
-    Target secondRecipient = fixture.recipientTargets().get(1);
-    Button firstRecipientButton = recipientRenderer.createComponent(firstRecipient);
-    Button secondRecipientButton = recipientRenderer.createComponent(secondRecipient);
-    assertEquals("false", firstRecipientButton.getElement().getAttribute("aria-pressed"));
+    Component recipientRow = recipientRenderer.createComponent(firstRecipient);
 
-    firstRecipientButton.click();
-    firstRecipientButton.click();
-    assertSame(
-        firstRecipientButton,
-        recipientRenderer.updateComponent(firstRecipientButton, firstRecipient));
-    assertEquals("true", firstRecipientButton.getElement().getAttribute("aria-pressed"));
-
-    ComponentUtil.fireEvent(
-        secondRecipientButton,
-        new ClickEvent<>(secondRecipientButton, true, 0, 0, 0, 0, 1, 0, true, false, false, false));
-    recipientRenderer.updateComponent(firstRecipientButton, firstRecipient);
-    recipientRenderer.updateComponent(secondRecipientButton, secondRecipient);
-    assertEquals("false", firstRecipientButton.getElement().getAttribute("aria-pressed"));
-    assertEquals("true", secondRecipientButton.getElement().getAttribute("aria-pressed"));
-    TextField searchTextField = readComponentField(recipientPopover, "searchTextField");
-    searchTextField.setValue("no-recipient-matches-this-query");
-    searchTextField.clear();
-    recipientRenderer.updateComponent(secondRecipientButton, secondRecipient);
-    assertEquals("true", secondRecipientButton.getElement().getAttribute("aria-pressed"));
-
-    ComponentUtil.fireEvent(
-        secondRecipientButton,
-        new ClickEvent<>(secondRecipientButton, true, 0, 0, 0, 0, 1, 0, true, false, false, false));
-    recipientRenderer.updateComponent(secondRecipientButton, secondRecipient);
-    assertEquals("false", secondRecipientButton.getElement().getAttribute("aria-pressed"));
-    VirtualList<Target> recipientVirtualList =
-        readComponentField(recipientPopover, "recipientVirtualList");
-    assertEquals(
-        fixture.recipientTargets(),
-        recipientVirtualList.getDataProvider().fetch(new Query<>()).toList());
-    assertNotNull(
-        readComponentField(fixture.adminNotificationsSection(), "reviewedRecipientPreview"));
+    assertTrue(recipientRow.hasClassName("cosmos-recipient-row"));
+    assertNull(recipientRow.getElement().getAttribute("aria-pressed"));
+    assertTrue(streamComponentTree(recipientRow).noneMatch(Button.class::isInstance));
+    List<String> displayedIdentity =
+        streamComponentTree(recipientRow)
+            .filter(Span.class::isInstance)
+            .map(Span.class::cast)
+            .filter(span ->
+                span.hasClassName("cosmos-recipient-name")
+                    || span.hasClassName("cosmos-recipient-email"))
+            .map(Span::getText)
+            .toList();
+    assertEquals(List.of(firstRecipient.name(), firstRecipient.email()), displayedIdentity);
     verify(userNotificationService, never()).sendFormatted(any(), any(), any(), any(), any());
   }
 

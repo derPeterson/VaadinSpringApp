@@ -5344,8 +5344,8 @@ public class MessageTexts {
     return getTranslation("draftStorage.requestHint");
   }
 
-  public String getDraftStorageRequestCreated(String number) {
-    return getFormattedTranslation("draftStorage.requestCreated", number);
+  public String getDraftStorageRequestCreated() {
+    return getTranslation("draftStorage.requestCreated");
   }
 
   public String getDraftStorageRequestAlreadyOpen() {
@@ -5358,6 +5358,10 @@ public class MessageTexts {
 
   public String getDraftStorageReleaseAction() {
     return getTranslation("draftStorage.releaseAction");
+  }
+
+  public String getDraftStorageReleaseSubtitle(String requesterName, String ticketNumber) {
+    return getFormattedTranslation("draftStorage.releaseSubtitle", requesterName, ticketNumber);
   }
 
   public String getDraftStorageCategory() {
