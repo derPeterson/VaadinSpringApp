@@ -280,7 +280,7 @@ function choose(field) {
   }
 }
 
-async function download(src, filename) {
+async function download(src, filename, host = document.body) {
   if (!downloadPath.test(src)) return false;
   try {
     const response = await fetch(src, {
@@ -295,7 +295,7 @@ async function download(src, filename) {
     const link = document.createElement('a');
     link.href = url;
     link.download = filename || (contentType === 'image/png' ? 'image.png' : 'image.jpg');
-    document.body.append(link);
+    host.append(link);
     try {
       link.click();
     } finally {

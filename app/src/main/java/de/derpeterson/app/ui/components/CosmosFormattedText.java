@@ -4,7 +4,6 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.Text;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.JsModule;
@@ -177,7 +176,8 @@ public final class CosmosFormattedText extends Div {
   private static Div readAttachmentRow(MessageAttachmentListItem item, MessageProperties texts) {
     Attachment attachment = item.attachment();
     Button downloadButton =
-        new Button(AppIcon.DOWNLOAD.create(), _ -> downloadAttachment(attachment));
+        new Button(
+            AppIcon.DOWNLOAD.create(), event -> downloadAttachment(attachment, event.getSource()));
     downloadButton.setAriaLabel(texts.getMessageImageDownload() + " · " + item.displayName());
     downloadButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
     Span filename = new Span(item.displayName());
@@ -191,11 +191,11 @@ public final class CosmosFormattedText extends Div {
     return listItem;
   }
 
-  private static void downloadAttachment(Attachment attachment) {
-    UI.getCurrent()
-        .getPage()
+  private static void downloadAttachment(Attachment attachment, Button trigger) {
+    trigger
+        .getElement()
         .executeJs(
-            "window.CosmosMessageImages.download($0, $1)",
+            "window.CosmosMessageImages.download($0, $1, this.parentElement)",
             MessageAttachmentLink.downloadUrl(attachment.id()),
             attachment.originalFilename());
   }
@@ -271,7 +271,8 @@ public final class CosmosFormattedText extends Div {
     info.addClassNames("cosmos-message-attachment-popover", "cosmos-message-attachment-info");
     info.add(new MessageAttachmentListItem(attachment, filename).metadata());
     Button downloadButton =
-        new Button(AppIcon.DOWNLOAD.create(), _ -> downloadAttachment(attachment));
+        new Button(
+            AppIcon.DOWNLOAD.create(), event -> downloadAttachment(attachment, event.getSource()));
     downloadButton.setAriaLabel(texts.getMessageImageDownload());
     downloadButton.addClassName("cosmos-overlay-close");
     Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());

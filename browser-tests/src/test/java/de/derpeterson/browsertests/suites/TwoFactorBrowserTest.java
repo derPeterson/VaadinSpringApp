@@ -379,7 +379,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       browserPage.reload();
       assertThat(RichEditorInput.body(adminEditor)).hasText("Internal file for the support team");
       assertThat(
-              RichEditorInput.openSavedAttachments(browserPage.locator("body"))
+              RichEditorInput.openSavedAttachments(
+                      browserPage.locator(".cosmos-message-attachments:visible"))
                   .getByText("internal.txt"))
           .isVisible();
       UiActions.complete(browserPage, () -> browserPage.locator("#support-add-reply").click());

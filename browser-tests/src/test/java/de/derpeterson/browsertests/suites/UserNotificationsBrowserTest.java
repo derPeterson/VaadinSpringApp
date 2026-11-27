@@ -363,7 +363,13 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
             .click();
       }
       assertThat(cleanupUserSearch).hasAttribute("aria-expanded", "true");
-      cleanup.getByText(uiTexts.getAdminAttachmentCleanupManualInfo()).click();
+      Locator cleanupTitle =
+          cleanup
+              .locator("#admin-attachment-cleanup-confirm")
+              .getByText(uiTexts.getAdminQueueCleanupManualTitle());
+      assertThat(cleanupTitle).isVisible();
+      BoundingBox titleBounds = cleanupTitle.boundingBox();
+      cleanup.mouse().click(titleBounds.x + titleBounds.width / 2, titleBounds.y + 6);
       assertThat(cleanupUserSearch).hasAttribute("aria-expanded", "false");
       assertThat(cleanup.locator("#admin-attachment-cleanup-confirm-submit")).isVisible();
       cleanup.waitForCondition(() ->
@@ -1004,6 +1010,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                     new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageDownload()))
                 .click());
     assertEquals("readme.txt", viewerDownload.suggestedFilename());
+    assertThat(attachmentViewer).isVisible();
     attachmentViewer
         .getByRole(
             AriaRole.BUTTON,
