@@ -323,7 +323,19 @@
 }
 
 .cosmos-message-read-attachments {
+    --cosmos-message-attachment-row-height: calc(var(--cosmos-control-height) + 2 * var(--cosmos-space-xs));
+    --vaadin-details-summary-padding: var(--cosmos-space-xs) var(--cosmos-space-s);
     white-space: normal;
+}
+
+.cosmos-message-ticket-attachments {
+    background: var(--cosmos-overlay-background);
+}
+
+.cosmos-message-read-attachments .cosmos-message-attachment-filename {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .cosmos-message-attachment-row {
@@ -508,7 +520,28 @@
 
 .cosmos-message-image-lightbox-controls {
     justify-content: flex-end;
+    gap: var(--cosmos-space-xs);
     margin-block-end: var(--cosmos-space-s);
+}
+
+.cosmos-message-file-lightbox {
+    display: grid;
+    justify-items: center;
+    gap: var(--cosmos-space-m);
+    inline-size: min(22rem, calc(100dvw - 4 * var(--cosmos-space-l)));
+    padding-block: var(--cosmos-space-xl);
+    color: var(--cosmos-heading-color);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.cosmos-message-file-lightbox > vaadin-icon {
+    --vaadin-icon-size: clamp(4rem, 17vw, 8rem);
+    color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-message-attachment-info .cosmos-message-attachment-metadata {
+    max-inline-size: min(22rem, calc(100dvw - 4 * var(--cosmos-space-l)));
 }
 
 .cosmos-message-image-dialog .cosmos-message-image-lightbox-close {

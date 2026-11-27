@@ -696,7 +696,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   private Component buildAttachmentRow(MessageAttachmentListItem item) {
     Attachment attachment = item.attachment();
-    Component thumbnail = CosmosFormattedText.attachmentThumbnail(attachment, texts);
+    Component thumbnail = CosmosFormattedText.attachmentPreviewButton(attachment, texts);
     HorizontalLayout actionsLayout = new HorizontalLayout();
     actionsLayout.addClassName("cosmos-message-attachment-actions");
     if (attachment.isImage()) {

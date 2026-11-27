@@ -4476,6 +4476,14 @@ public class MessageTexts {
     return getTranslation("messageImage.download");
   }
 
+  public String getMessageAttachmentOpen() {
+    return getTranslation("messageAttachment.open");
+  }
+
+  public String getMessageAttachmentInfo() {
+    return getTranslation("messageAttachment.info");
+  }
+
   public String getMessageImageDelete() {
     return getTranslation("messageImage.delete");
   }

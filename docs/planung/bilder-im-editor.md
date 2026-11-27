@@ -71,6 +71,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Download und Schließen. Info zeigt den Dateinamen, die vorhandene Beschreibung
   beziehungsweise den Alternativtext und den Uploadzeitpunkt. Die ausführlichen
   Anhangszeilen im Entwurf bleiben für die Bearbeitung erhalten.
+  **Stand:** Kompakte Zeilen und gemeinsame Ansicht mit Info und Download
+  umgesetzt. 196 gezielte JUnit-Tests und die CSS-Prüfungen bestanden.
+  Visuelle Abnahme und Browser-Nachtest stehen aus.
 - [ ] **Punkt 7 · Bildgröße im Editor frei einstellen.** Im bestehenden
   Größen-Popover die Auswahl „Klein“, „Mittel“, „Groß“ und „Benutzerdefiniert“
   ausrichten. Darunter folgen eine eingerückte Trennlinie und der Regler mit

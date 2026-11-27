@@ -21,6 +21,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import de.derpeterson.app.config.AppRouteConstants;
@@ -139,6 +141,9 @@ public final class CosmosFormattedText extends Div {
             attachmentSummary(new Span(texts.getMessageImageAttachments()), count), attachmentRows);
     attachmentDetails.addClassNames(
         "cosmos-message-attachments-details", "cosmos-message-read-attachments");
+    if (showCount) {
+      attachmentDetails.addClassName("cosmos-message-ticket-attachments");
+    }
     attachmentDetails.addThemeVariants(DetailsVariant.REVERSE);
     attachmentDetails.setWidthFull();
     attachmentDetails.setOpened(open);
@@ -175,9 +180,10 @@ public final class CosmosFormattedText extends Div {
         new Button(AppIcon.DOWNLOAD.create(), _ -> downloadAttachment(attachment));
     downloadButton.setAriaLabel(texts.getMessageImageDownload() + " · " + item.displayName());
     downloadButton.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
+    Span filename = new Span(item.displayName());
+    filename.addClassName("cosmos-message-attachment-filename");
     HorizontalLayout attachmentRow =
-        new HorizontalLayout(
-            attachmentThumbnail(attachment, texts), item.metadata(), downloadButton);
+        new HorizontalLayout(attachmentPreviewButton(attachment, texts), filename, downloadButton);
     attachmentRow.addClassName("cosmos-message-attachment-row");
     attachmentRow.setAlignItems(Alignment.CENTER);
     Div listItem = new Div(attachmentRow);
@@ -196,14 +202,7 @@ public final class CosmosFormattedText extends Div {
 
   static Component attachmentThumbnail(Attachment attachment, MessageProperties texts) {
     if (!attachment.isImage()) {
-      AppIcon fileIcon =
-          switch (attachment.mediaType()) {
-            case "application/pdf" -> AppIcon.FILE_TYPE_PDF;
-            case "application/zip" -> AppIcon.FILE_TYPE_ZIP;
-            case "text/plain" -> AppIcon.FILE_TYPE_TXT;
-            default -> AppIcon.FILE_TEXT;
-          };
-      Div icon = new Div(fileIcon.create());
+      Div icon = new Div(fileIcon(attachment).create());
       icon.addClassName("cosmos-message-file-thumbnail");
       icon.getElement().setAttribute("aria-hidden", "true");
       return icon;
@@ -215,6 +214,30 @@ public final class CosmosFormattedText extends Div {
     return open;
   }
 
+  static Component attachmentPreviewButton(Attachment attachment, MessageProperties texts) {
+    Component thumbnail = attachmentThumbnail(attachment, texts);
+    if (attachment.isImage()) {
+      return thumbnail;
+    }
+    Button open = new Button(thumbnail, _ -> openAttachment(attachment, texts));
+    open.addClassNames("cosmos-message-image-thumbnail-button", CosmosCssClasses.INLINE_BUTTON);
+    open.setAriaLabel(
+        texts.getMessageAttachmentOpen()
+            + " · "
+            + MessageAttachmentListItem.filename(attachment, texts));
+    open.addThemeVariants(ButtonVariant.TERTIARY);
+    return open;
+  }
+
+  private static AppIcon fileIcon(Attachment attachment) {
+    return switch (attachment.mediaType()) {
+      case "application/pdf" -> AppIcon.FILE_TYPE_PDF;
+      case "application/zip" -> AppIcon.FILE_TYPE_ZIP;
+      case "text/plain" -> AppIcon.FILE_TYPE_TXT;
+      default -> AppIcon.FILE_TEXT;
+    };
+  }
+
   static Image imageThumbnail(Attachment attachment, MessageProperties texts) {
     Image thumbnail = image(attachment, texts);
     thumbnail.getElement().setAttribute("loading", "lazy");
@@ -223,26 +246,56 @@ public final class CosmosFormattedText extends Div {
   }
 
   static void openImage(Attachment attachment, MessageProperties texts) {
+    openAttachment(attachment, texts);
+  }
+
+  private static void openAttachment(Attachment attachment, MessageProperties texts) {
+    String filename = MessageAttachmentListItem.filename(attachment, texts);
     Dialog dialog = new Dialog();
     dialog.addClassNames("cosmos-theme", "cosmos-message-image-dialog");
     dialog.setModality(ModalityMode.STRICT);
     dialog.setCloseOnEsc(true);
     dialog.setCloseOnOutsideClick(true);
-    dialog.getElement().setProperty("ariaLabel", texts.getMessageImageAttachment());
+    dialog.getElement().setProperty("ariaLabel", filename);
 
+    Button infoButton = new Button(AppIcon.INFO_CIRCLE.create());
+    infoButton.setAriaLabel(texts.getMessageAttachmentInfo());
+    infoButton.addClassName("cosmos-overlay-close");
+    Popover info = new Popover();
+    info.setTarget(infoButton);
+    info.setOpenOnClick(true);
+    info.setOpenOnFocus(false);
+    info.setOpenOnHover(false);
+    info.setPosition(PopoverPosition.BOTTOM_END);
+    info.setAriaLabel(texts.getMessageAttachmentInfo());
+    info.addClassNames("cosmos-message-attachment-popover", "cosmos-message-attachment-info");
+    info.add(new MessageAttachmentListItem(attachment, filename).metadata());
+    Button downloadButton =
+        new Button(AppIcon.DOWNLOAD.create(), _ -> downloadAttachment(attachment));
+    downloadButton.setAriaLabel(texts.getMessageImageDownload());
+    downloadButton.addClassName("cosmos-overlay-close");
     Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
     closeDialogButton.setAriaLabel(texts.getNotificationsClose());
     closeDialogButton.addClassNames("cosmos-overlay-close", "cosmos-message-image-lightbox-close");
-    HorizontalLayout controlsLayout = new HorizontalLayout(closeDialogButton);
+    HorizontalLayout controlsLayout =
+        new HorizontalLayout(infoButton, downloadButton, closeDialogButton);
     controlsLayout.addClassName("cosmos-message-image-lightbox-controls");
-    dialog.add(controlsLayout, image(attachment, texts));
+    if (attachment.isImage()) {
+      dialog.add(controlsLayout, info, image(attachment, texts));
+    } else {
+      Div fileDisplay = new Div(fileIcon(attachment).create(), new Span(filename));
+      fileDisplay.addClassName("cosmos-message-file-lightbox");
+      dialog.add(controlsLayout, info, fileDisplay);
+    }
     dialog.open();
-    dialog
-        .getElement()
-        .executeJs(
-            "window.CosmosMessageImages.connectDisplay(this, $0, $1)",
-            texts.getMessageImageAttachment(),
-            texts.getMessageImageUnavailable());
+    if (attachment.isImage()) {
+      dialog
+          .getElement()
+          .executeJs(
+              "window.CosmosMessageImages.connectDisplay(this, $0, $1)",
+              texts.getMessageImageAttachment(),
+              texts.getMessageImageUnavailable());
+    }
   }
 
   static Dialog imageDialog(String title, AppIcon icon, MessageProperties texts) {

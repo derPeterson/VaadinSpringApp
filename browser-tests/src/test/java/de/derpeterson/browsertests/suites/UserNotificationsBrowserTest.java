@@ -933,7 +933,39 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     if (previewAttachments.getAttribute("opened") == null) {
       previewSummary.click();
     }
-    assertThat(attachmentRow(previewAttachments, "readme.txt")).isVisible();
+    Locator previewFileRow = attachmentRow(previewAttachments, "readme.txt");
+    assertThat(previewFileRow).isVisible();
+    previewFileRow
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(uiTexts.getMessageAttachmentOpen() + " · readme.txt"))
+        .click();
+    Locator attachmentViewer =
+        browserPage.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
+    assertThat(attachmentViewer.locator(".cosmos-message-file-lightbox"))
+        .containsText("readme.txt");
+    Locator infoButton =
+        attachmentViewer.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageAttachmentInfo()));
+    infoButton.click();
+    assertThat(browserPage.locator("vaadin-popover.cosmos-message-attachment-info[opened]"))
+        .containsText("readme.txt");
+    infoButton.click();
+    Download viewerDownload =
+        browserPage.waitForDownload(() ->
+            attachmentViewer
+                .getByRole(
+                    AriaRole.BUTTON,
+                    new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageDownload()))
+                .click());
+    assertEquals("readme.txt", viewerDownload.suggestedFilename());
+    attachmentViewer
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsClose()))
+        .click();
     Download fileDownload =
         browserPage.waitForDownload(() ->
             preview

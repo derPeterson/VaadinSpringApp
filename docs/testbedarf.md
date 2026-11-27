@@ -20,6 +20,10 @@
   erhält Dialog und Auswahl. Der Verlauf zeigt einen Namen mit Kontodetails
   oder eine Liste für mehrere beziehungsweise alle Benutzer. **Offen** ·
   Nachweis im Browser in DE und EN.
+- **Dateiansicht mit Info und Download** · Beim Öffnen von Bild oder Datei
+  den Anhang und seine Metadaten erreichen. Der Download erfolgt über die
+  eigene Aktion. **Offen** · Nachtest mit der Versandvorschau in DE und EN
+  und Gegencheck der Ticketansichten.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).
