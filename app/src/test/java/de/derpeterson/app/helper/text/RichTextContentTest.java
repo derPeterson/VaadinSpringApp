@@ -204,7 +204,8 @@ class RichTextContentTest {
     assertTrue(message.html().contains("href=\"#ticket-10001\""));
     assertEquals("<p>Ticket</p>", message.htmlForDisplay(_ -> null));
     assertEquals(
-        "<p><a href=\"/admin?section=support&amp;ticket=10001\">Ticket</a></p>",
+        "<p><a href=\"/admin?section=support&amp;ticket=10001\""
+            + " class=\"cosmos-support-ticket-reference\">Ticket</a></p>",
         message.htmlForDisplay(number -> "/admin?section=support&ticket=" + number));
   }
 }

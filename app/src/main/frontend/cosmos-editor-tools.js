@@ -1,6 +1,7 @@
 import 'hugerte';
 import './cosmos-editor-code.js';
 import './cosmos-message-images.js';
+import { keepMoreFormattingInside } from './cosmos-editor-more-formatting.js';
 import { registerMarkdownToolbar } from './cosmos-markdown-toolbar.js';
 
 // Diese Formate bleiben auch in der gespeicherten Nachricht erhalten.
@@ -95,6 +96,7 @@ window.hugerte.PluginManager.add('cosmoseditortools', editor => {
     tooltip: texts.moreFormattingLabel,
     items: 'cosmosmarkdownbullet cosmosmarkdownnumbered | cosmosmarkdownlink cosmosmarkdowntable | cosmosmarkdownquote cosmosmarkdowncodeblock'
   });
+  editor.on('init', () => keepMoreFormattingInside(editor));
   // Das Tabellen-Plugin wird in der Editorkonfiguration zuerst geladen.
   configureTableMenus(editor);
   if (field.hasAttribute('data-image-attachments')) {

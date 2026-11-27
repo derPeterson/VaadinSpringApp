@@ -391,7 +391,8 @@ function configureImageToolbar(editor, texts) {
     text: texts.imageSizeCustom,
     onAction: () => numericSize?.focus(),
     onSetup: api => {
-      const document = editor.getContainer().ownerDocument;
+      const editorContainer = editor.getContainer();
+      const document = editorContainer.ownerDocument;
       const controls = document.createElement('div');
       controls.className = 'cosmos-message-image-size-controls';
       const range = document.createElement('input');
@@ -399,6 +400,8 @@ function configureImageToolbar(editor, texts) {
       numericSize = number;
       range.type = 'range';
       number.type = 'number';
+      number.inputMode = 'decimal';
+      number.id = editor.id + '-image-size';
       for (const input of [range, number]) {
         input.min = '1';
         input.max = '100';
@@ -407,7 +410,8 @@ function configureImageToolbar(editor, texts) {
       }
       const valueRow = document.createElement('div');
       valueRow.className = 'cosmos-message-image-size-value';
-      const label = document.createElement('span');
+      const label = document.createElement('label');
+      label.htmlFor = number.id;
       label.textContent = texts.imageSizeLabel;
       const percentageField = document.createElement('div');
       percentageField.className = 'cosmos-message-image-size-percentage';
@@ -459,14 +463,29 @@ function configureImageToolbar(editor, texts) {
         apply(number.valueAsNumber);
       });
       // Die Kontextleiste wird erst nach onSetup in den Editor-Overlaybereich eingehängt.
+      let resizeObserver;
       const frame = requestAnimationFrame(() => {
         const trigger = document.querySelector('[data-mce-name="' + customButton + '"]');
-        trigger?.closest('.tox-pop__dialog')?.append(controls);
+        const dialog = trigger?.closest('.tox-pop__dialog');
+        if (!dialog) return;
+        dialog.append(controls);
         update();
+        const fitToEditor = () => {
+          const width = editorContainer.clientWidth + 'px';
+          const widthProperty = '--cosmos-message-image-size-width';
+          if (dialog.style.getPropertyValue(widthProperty) === width) return;
+          dialog.style.setProperty(widthProperty, width);
+          // HugeRTE richtet die Leiste mit der vollständigen Eingabe neu aus.
+          editor.dispatch('ResizeEditor');
+        };
+        fitToEditor();
+        resizeObserver = new ResizeObserver(fitToEditor);
+        resizeObserver.observe(editorContainer);
       });
       editor.on('NodeChange', update);
       return () => {
         cancelAnimationFrame(frame);
+        resizeObserver?.disconnect();
         editor.off('NodeChange', update);
         controls.remove();
         if (numericSize === number) numericSize = null;

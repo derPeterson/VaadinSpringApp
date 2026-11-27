@@ -760,6 +760,7 @@ vaadin-notification-card[theme~="cosmos"] .cosmos-notification-message {
             .account-navigation-toggle,
             .admin-user-activity-trigger,
             .cosmos-message-image-thumbnail-button,
+            .cosmos-message-ticket-attachments .cosmos-icon-button,
             #account-sidebar > vaadin-button
         )
     ) {

@@ -52,9 +52,13 @@
 
 .cosmos-message-attachments-content {
     box-sizing: border-box;
-    container: message-attachments / inline-size;
     padding: var(--cosmos-space-m);
     gap: var(--cosmos-space-m);
+}
+
+/* Nur der Entwurf nutzt Containerabfragen. Im Ticket bestimmen die Dateizeilen die Sprechblasenbreite mit. */
+.cosmos-message-attachments .cosmos-message-attachments-content {
+    container: message-attachments / inline-size;
 }
 
 .cosmos-message-image-drop[dragover]::after {
@@ -328,14 +332,146 @@
     white-space: normal;
 }
 
-.cosmos-message-ticket-attachments {
-    background: var(--cosmos-overlay-background);
+.support-message-copy:has(> .cosmos-message-ticket-attachments) {
+    inline-size: fit-content;
+}
+
+.cosmos-message-ticket-filename-widths {
+    /* Vaadin blendet geschlossene Details aus. Die Namen liefern trotzdem die benötigte Breite. */
+    --cosmos-ticket-filename-side-padding: calc(
+        var(--cosmos-control-height) + var(--cosmos-space-s) + 2 * var(--cosmos-space-xs)
+    );
+    display: grid;
+    block-size: 0;
+    margin-inline: calc(-1 * var(--support-bubble-padding-inline));
+    padding-inline: var(--cosmos-ticket-filename-side-padding);
+    overflow: clip;
+    visibility: hidden;
+    font-size: var(--cosmos-font-size-s);
+    font-weight: var(--cosmos-font-weight-semibold);
+    white-space: nowrap;
+}
+
+.cosmos-message-ticket-filename-widths:has(> :nth-child(4)) {
+    /* Im geöffneten Zustand scrollen mehr als drei Zeilen. */
+    padding-inline-end: calc(var(--cosmos-ticket-filename-side-padding) + var(--cosmos-scrollbar-size));
+}
+
+.support-message-copy > .cosmos-message-ticket-attachments {
+    --vaadin-details-summary-height: var(--cosmos-control-height);
+    --vaadin-details-summary-padding: var(--cosmos-space-xs) var(--support-bubble-padding-inline);
+    --vaadin-details-summary-text-color: var(--cosmos-heading-color);
+    display: block;
+    margin-block: var(--support-bubble-padding-block) calc(-1 * var(--support-bubble-padding-block));
+    margin-inline: calc(-1 * var(--support-bubble-padding-inline));
+    border: 0;
+    border-block-start: var(--cosmos-border-width) solid var(--support-bubble-border);
+    border-radius: 0 0 calc(var(--cosmos-control-radius) - var(--cosmos-border-width))
+        calc(var(--cosmos-control-radius) - var(--cosmos-border-width));
+    background: color-mix(
+        in srgb,
+        var(--cosmos-page-background) var(--support-bubble-footer-shade),
+        var(--support-bubble-background)
+    );
+}
+
+.cosmos-message-ticket-attachments > vaadin-details-summary {
+    border-radius: inherit;
+}
+
+.cosmos-message-ticket-attachments[opened] > vaadin-details-summary {
+    border-radius: 0;
+}
+
+.cosmos-message-ticket-attachments > vaadin-details-summary[focus-ring] {
+    outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
+}
+
+.cosmos-message-ticket-attachments > vaadin-details-summary:hover {
+    --vaadin-details-summary-background: var(--cosmos-contrast-5pct);
+}
+
+.cosmos-message-ticket-attachments::part(content) {
+    border: 0;
+    background: transparent;
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachments-summary {
+    gap: var(--cosmos-space-xs);
+    font-size: var(--cosmos-font-size-s);
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachments-summary-meta {
+    color: var(--cosmos-heading-color);
+}
+
+.cosmos-message-ticket-attachments.cosmos-message-attachments-details
+    .cosmos-message-attachments-summary
+    > .cosmos-panel-icon {
+    inline-size: var(--cosmos-icon-size-s);
+    block-size: var(--cosmos-icon-size-s);
+    color: var(--support-bubble-action-color);
+    --cosmos-panel-icon-symbol-size: var(--cosmos-icon-size-s);
+}
+
+.cosmos-message-ticket-attachments.cosmos-message-attachments-details > vaadin-details-summary::part(toggle) {
+    color: var(--support-bubble-action-color);
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachments-content {
+    padding: 0 var(--cosmos-space-s) var(--cosmos-space-xs);
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachment-list {
+    --cosmos-message-attachment-card-gap: 0px;
+    --cosmos-message-attachment-row-height: calc(
+        var(--cosmos-control-height) + var(--cosmos-space-xs) + var(--cosmos-border-width)
+    );
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachment-list .cosmos-message-attachment-row {
+    column-gap: var(--cosmos-space-xs);
+    padding: 0 var(--cosmos-space-xs);
+    border: 0;
+    border-block-start: var(--cosmos-border-width) solid var(--support-bubble-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachment-list .cosmos-message-file-thumbnail {
+    border: 0;
+    background: transparent;
+    color: var(--support-bubble-action-color);
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachment-row > vaadin-button.cosmos-icon-button {
+    --vaadin-button-tertiary-background: transparent;
+    block-size: var(--cosmos-control-height);
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachment-row vaadin-button > vaadin-icon {
+    color: var(--support-bubble-action-color);
+}
+
+@media (pointer: coarse) {
+    .support-message-copy > .cosmos-message-ticket-attachments {
+        --vaadin-details-summary-height: var(--cosmos-size-l);
+    }
 }
 
 .cosmos-message-read-attachments .cosmos-message-attachment-filename {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.cosmos-message-ticket-attachments .cosmos-message-attachment-filename {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: var(--cosmos-line-height-xs);
 }
 
 .cosmos-message-attachment-row {

@@ -864,6 +864,19 @@ wie die Trennlinien innerhalb der Ticketkarten.
   Status und wird bei Freigabe beziehungsweise Verlassen wieder entfernt.
 - Listen-/Verlaufsgeometrie bleibt lokal; globale Scrollregeln liefern die Leisten.
 
+Im Verlauf ist die native aufklappbare Anhangsleiste als Fußzeile in die
+Sprechblase integriert. Eine Linie trennt sie vom Nachrichtentext. Der Titel
+zeigt „Anhänge“ mit Mittelpunkt und weißer Zahl. Die dezente Fußzeilenfläche
+leitet sich von der Farbe der jeweiligen Sprechblase ab. Kompakte Dateizeilen
+öffnen die vorhandene Bild- oder Dateiansicht mit Info und Download.
+Die geöffnete Anhangsliste nutzt einen Vaadin `Scroller`. Ihre Dateizeilen
+bestimmen schon vor dem Öffnen die nötige Breite der Sprechblase mit. Die Containerabfragen für
+Anhangszeilen gelten im Editor. Im Verlauf bleiben Dateinamen bei genügend
+Platz einzeilig. Bei Überlänge endet die zweite Zeile mit Auslassungspunkten.
+Der vollständige Dateiname steht in der Bild- oder Dateiansicht unter „Info“.
+Ticketverweise erscheinen kompakt im Beitragstext. Die Stile liegen in
+`cosmos-message-attachments.css` und `cosmos-mfa-confirmation.css`.
+
 Fachliche Zustände, Zähler und Beobachtung:
 [Ticketregeln](zwei-faktor-authentifizierung.md#ticketzustände-zähler-und-glocke).
 
@@ -1007,6 +1020,9 @@ die dezente Cosmos-Hoverfläche. Der Tastaturfokus hat einen eigenen Rahmen.
 Häufige Formatierungen und Editoraktionen sind direkt erreichbar. Die Schaltfläche
 „Weitere Formatierungen“ mit drei Punkten öffnet Aufzählung, Nummerierung, Link,
 Tabelle, Zitat, Codeblock und in der formatierten Ansicht die Textausrichtung.
+Das Menü öffnet sich nach links und nutzt die verfügbare Breite im Editor.
+Bei Maus und Touch bleibt der Fokus beim Öffnen auf dem Auslöser.
+Beim Öffnen per Tastatur wechselt er in das Menü.
 Bei wenig Platz umbrechen die Werkzeuggruppen. Das Info-Symbol öffnet die lokalisierte
 Formatierungshilfe im `AdminSidePanelDialog` der Konfiguration. Die Code- und
 Tastenbeispiele verwenden die Cosmos-Monospace-Schrift. Das mehrzeilige
@@ -1027,7 +1043,8 @@ Pfeiltasten. Ohne Maus steht die native Größenänderung des Browsers per
 für etwa elf Textzeilen auf Desktop und sechs auf schmalen Bildschirmen.
 Die Linkbeispiele stehen in der Feldhilfe.
 Die gemeinsame Fußleiste zeigt links „Formatiert“ und „Markdown“ als Text-Tabs
-mit einer Trennlinie. Der aktive Tab ist blau. Eine horizontale Linie grenzt die
+mit einer Trennlinie auf derselben Panel-Farbe wie die Werkzeugleiste. Der
+aktive Tab ist blau. Eine horizontale Linie grenzt die
 Fußleiste von der Schreibfläche ab. Die Markdown-Ansicht verwendet CodeMirror
 mit der Cosmos-Monospace-Schrift in derselben Schreibfläche. Die
 Markdown-Werkzeuge bearbeiten den Quelltext. Unterstreichen ist in Markdown
@@ -1100,9 +1117,14 @@ abgedunkeltem Hintergrund. Über dem Bild steht der Standard-Schließen-Button
 `cosmos-overlay-close` mit einem dezenten blauen Glow.
 Die lokalen Stile stehen in `cosmos-message-attachments.css`.
 
-Das Absatzmenü, das Tabellenmenü und seine Untermenüs übernehmen Fläche,
-Abstände und Auswahlrahmen der Cosmos-ComboBox. Zwischen einer Trennlinie
-und den benachbarten Menüeinträgen liegt jeweils Space XS.
+Absatzmenü, Drei-Punkte-Menü, Tabellenmenüs und Bildgrößen-Overlay verwenden
+die Panel-Farbe der Werkzeugleiste. Die Listenmenüs übernehmen Abstände
+und Auswahlrahmen der Cosmos-ComboBox. Zwischen einer Trennlinie und den
+benachbarten Menüeinträgen liegt jeweils Space XS.
+Das Bildgrößen-Overlay verwendet segmentierte Schaltflächen. Auf sehr
+schmalen Bildschirmen stehen sie in zwei Reihen. Unter der Trennlinie steht
+„Bildgröße“ neben dem gerahmten Prozentfeld. Darunter läuft der Regler über
+die gesamte Innenbreite. Der Dialogkörper trägt die Rundung und die Fläche.
 Die Überschriftengrößen bleiben in der Vorschau der Menüeinträge erkennbar.
 Deaktivierte Menüpunkte verwenden gedämpfte Beschriftungen und Symbole. In den Menüs und
 der schwebenden Tabellenleiste sind die verfügbaren Symbole grau und werden

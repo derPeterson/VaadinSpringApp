@@ -338,11 +338,15 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
     --support-bubble-background: var(--cosmos-table-highlight-background);
     --support-bubble-border: color-mix(in srgb, var(--support-bubble-background), var(--cosmos-text-color) 18%);
     --support-bubble-tip: polygon(0 0, 100% 0, 100% 100%);
+    --support-bubble-padding-block: var(--cosmos-space-s);
+    --support-bubble-padding-inline: var(--cosmos-space-m);
+    --support-bubble-action-color: var(--cosmos-primary-text-color);
+    --support-bubble-footer-shade: 19%;
     position: relative;
     box-sizing: border-box;
     min-width: 0;
     max-width: 100%;
-    padding: 8px 12px;
+    padding: var(--support-bubble-padding-block) var(--support-bubble-padding-inline);
     border: 1px solid var(--support-bubble-border);
     border-radius: var(--cosmos-control-radius);
     background: var(--support-bubble-background);
@@ -350,6 +354,40 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
     font: 400 var(--cosmos-font-size-s)/var(--cosmos-line-height-m) var(--cosmos-font-family);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+.support-message[data-author="REQUESTER"] .support-message-copy {
+    --support-bubble-action-color: var(--cosmos-heading-color);
+    --support-bubble-footer-shade: 27%;
+}
+.support-message-copy .cosmos-formatted-text .cosmos-support-ticket-reference {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cosmos-space-xs);
+    max-inline-size: 100%;
+    padding: 0 var(--cosmos-space-s);
+    border: var(--cosmos-border-width) solid color-mix(in srgb, var(--support-bubble-action-color) 28%, transparent);
+    border-radius: var(--cosmos-badge-compact-radius);
+    background: color-mix(in srgb, var(--cosmos-page-background) 19%, var(--support-bubble-background));
+    color: inherit;
+    font-size: var(--cosmos-font-size-xs);
+    font-weight: var(--cosmos-font-weight-semibold);
+    text-decoration: none;
+}
+.support-message-copy .cosmos-support-ticket-reference::before {
+    flex: none;
+    inline-size: var(--cosmos-icon-size-s);
+    block-size: var(--cosmos-icon-size-s);
+    background: var(--support-bubble-action-color);
+    mask: url("../icons/lucide/messages-square.svg") center / contain no-repeat;
+    content: "";
+}
+.support-message-copy .cosmos-formatted-text .cosmos-support-ticket-reference:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
+.support-instruction-message .cosmos-security-warning {
+    padding: var(--cosmos-space-xs) var(--cosmos-space-s);
+    background: color-mix(in srgb, var(--cosmos-color-warning) 9%, var(--support-bubble-background));
 }
 .support-message-copy::before,
 .support-message-copy::after {
@@ -878,6 +916,7 @@ vaadin-dialog.account-change-dialog:has(> [slot="header-content"] > .two-factor-
 .support-admin-detail .support-message.support-internal-message .support-message-copy {
     --support-bubble-background: var(--cosmos-system-surface);
     --support-bubble-border: var(--cosmos-system-border);
+    --support-bubble-action-color: var(--cosmos-system-text);
 }
 .support-admin-internal {
     font: 500 var(--cosmos-font-size-xs)/var(--cosmos-line-height-xs) var(--cosmos-font-family);
@@ -990,6 +1029,12 @@ vaadin-badge.support-instruction-number {
 @media (max-width: 480px) {
     .support-admin-columns {
         padding: 16px;
+    }
+    .support-admin-detail-content {
+        padding-inline: var(--cosmos-space-m);
+    }
+    .support-message-thread {
+        padding-inline: var(--cosmos-space-m) var(--cosmos-space-l);
     }
     .support-admin-actions vaadin-button[theme~="primary"] {
         width: 100%;

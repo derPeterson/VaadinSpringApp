@@ -37,7 +37,13 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Zum Vergleich stehen [Variante B](https://stitch.google.com/projects/8558999063336259907?node-id=215be831dc5143969c41fd348ac5858c)
    und [Variante C](https://stitch.google.com/projects/8558999063336259907?node-id=f7fa2e13661f432bb59139b52ef99e2a)
    weiterhin zur Sichtung bereit.
-   **Stand** · Im Editor nach der überarbeiteten Variante A umgesetzt.
+   **Stand** · Das Bildgrößen-Overlay verwendet vier voll lesbare Cosmos-Segmente.
+   Auf sehr schmalen Bildschirmen stehen sie in zwei Reihen. Das Prozentfeld hat
+   einen sichtbaren Eingaberahmen, eine verknüpfte Feldbeschriftung und einen
+   eigenen Fokus. Die Breite des Editors begrenzt das Overlay. Die
+   Browser-Sichtung in DE und EN hat bei 1440 und 360 px den Fokus am Prozentfeld,
+   die vollständigen Beschriftungen und den Wechsel zwischen frei eingegebener
+   Größe und Preset bestätigt. Gemeinsame Sichtung offen.
 2. **Editorhöhe beim Scrollen im Vollbild.** Unter Admin → Benachrichtigungen
    den Editor maximieren und auf der Seite in Richtung „Eigene gesendete
    Benachrichtigungen“ scrollen. Dabei schrumpft laut Sichtung die Schreibfläche.
@@ -69,9 +75,19 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Verschachtelung zusammenpassen. Öffentliche Antworten, interne Vermerke
    und Systemereignisse sollen auf Anhieb unterscheidbar bleiben. Die
    Vorschläge gemeinsam sichten.
-   **Stand** · [Stitch-Vergleich](https://stitch.google.com/projects/8558999063336259907?node-id=5da2941054b44658a30d1697f407e71f)
-   mit A (Anhangszeile in der Sprechblase), B (separate Zeile darunter) und
-   C (dezente Flächen und kompakter Ticketverweis). Auswahl offen.
+   **Stand** · Variante A aus dem
+   [Stitch-Vergleich](https://stitch.google.com/projects/8558999063336259907?node-id=5da2941054b44658a30d1697f407e71f)
+   ist ausgewählt und im Verlauf für Administration und Antragsteller
+   umgesetzt. Die Anhangszeile sitzt in der Sprechblase und zeigt „Anhänge“
+   mit Mittelpunkt und weißer Zahl. Kompakte Dateizeilen öffnen die bestehende
+   Ansicht mit Info und Download. Beide Rollen bei 1440 und 360 px in DE und EN
+   geprüft. Beim anschließenden Feinschliff richtet sich die Breite der
+   Sprechblase schon vor dem Öffnen nach dem Platzbedarf ihrer Dateizeilen, begrenzt
+   durch den verfügbaren Raum im Verlauf. Die Größenbegrenzung für
+   Containerabfragen gilt nur im Editor. Passt der Name nicht in eine Zeile,
+   stehen zwei Zeilen bereit, bei Überlänge mit Auslassungspunkten. Der volle
+   Dateiname ist über die Bild- oder Dateiansicht unter „Info“ abrufbar.
+   Gemeinsame Sichtung offen.
 7. **Editor-Werkzeugleiste nach Variante A „Drei Punkte“.** Die ausgewählte
    Cosmos-Skizze für Desktop, Tablet und Smartphone umsetzen. Häufige
    Formatierungen und die Editoraktionen bleiben direkt erreichbar. Aufzählung,
@@ -80,8 +96,14 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Skizze farblich voneinander absetzen.
    **Stand** · Das native Drei-Punkte-Menü enthält die zusätzlichen Werkzeuge
    für die formatierte und die Markdown-Ansicht. Die Werkzeugleiste hat eine
-   eigene dunkle Cosmos-Fläche. Upload, Maximieren und Drei-Punkte-Menü waren
-   bei 320, 390, 820 und 1280 px in DE und EN sichtbar.
+   eigene dunkle Cosmos-Fläche. Editor-Menüs, Untermenüs und die Fußleiste
+   verwenden dieselbe Fläche. Die Browser-Sichtung in DE und EN hat die
+   Flächenfarbe und vollständige Sichtbarkeit von Absatzmenü, Drei-Punkte-Menü,
+   Tabellenmenü und Einfügeraster bei 1440 und 360 px bestätigt.
+   Das Absatzmenü belegt in beiden Modi dieselbe Breite, damit die restlichen
+   Werkzeuge beim Umschalten an ihrer Position bleiben. Das Drei-Punkte-Menü
+   öffnet sich nach links innerhalb der Editorbreite. Bei Maus und Touch
+   bleibt der Fokus am Auslöser. Gemeinsame Sichtung offen.
 8. **Überschriften, Texte und Aktionen der Notifications abstimmen.** Die
    [appweite Übersicht](sichtung-meldungen-und-metadaten.md) der global
    eingeblendeten Meldungen als Grundlage verwenden. „Erfolgreich“

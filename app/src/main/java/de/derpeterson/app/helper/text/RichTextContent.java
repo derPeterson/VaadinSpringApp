@@ -298,6 +298,7 @@ public final class RichTextContent {
           link.unwrap();
         } else {
           link.attr("href", destination);
+          link.addClass("cosmos-support-ticket-reference");
         }
       } else {
         link.attr("rel", "noopener noreferrer");
