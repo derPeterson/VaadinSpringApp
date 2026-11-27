@@ -962,6 +962,8 @@ class AdminConfigurationGroupTest {
     String helpText = fieldHelpPanel().getElement().getTextRecursively();
     assertTrue(helpText.contains(messages.getAdminConfigDefault() + displayedDefault), helpText);
     assertTrue(helpText.contains(messages.getAdminConfigRuleEmptyUsesDefault()), helpText);
+    boolean sizeField = displayedDefault.endsWith(" MB");
+    assertEquals(sizeField, helpText.contains(messages.getAdminConfigUploadSizeUnit()), helpText);
 
     ((IntegerField) getConfigInputsByEntry().get(configEntry)).clear();
     ReflectionTestUtils.invokeMethod(configurationSection, "saveConfigValues");

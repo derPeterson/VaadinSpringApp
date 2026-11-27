@@ -221,8 +221,7 @@ Bild zu löschen. Bestätigtes Löschen wird beim Speichern übernommen; Abbrech
 Für einen neuen Ausschnitt wählen Sie erneut eine Bilddatei vom Gerät aus.
 
 Die Uploadgröße ist unter „Konfiguration → Uploads“ zwischen 1 und 100 MB
-einstellbar. Der Standardwert beträgt 5 MB. Wie im Windows-Explorer entspricht
-ein MB hier 1.048.576 Byte.
+einstellbar. Der Standardwert beträgt 5 MB. Ein MB entspricht hier 1.048.576 Byte.
 Für Originalbilder gelten höchstens 8192 Pixel je Kante und 20 Megapixel.
 Das Ergebnis ist auf 1 MiB begrenzt.
 Offene Profilbildentwürfe teilen sich 320 MiB für temporär gehaltene Originale.

@@ -1860,6 +1860,10 @@ public class MessageTexts {
     return getFormattedTranslation("adminView.config.imageUploads.size_rule", maximumMegabytes);
   }
 
+  public String getAdminConfigUploadSizeUnit() {
+    return getTranslation("adminView.config.imageUploads.size_unit");
+  }
+
   public String getAdminConfigAttachmentDraftBudget() {
     return getTranslation("adminView.config.imageUploads.draft_budget");
   }

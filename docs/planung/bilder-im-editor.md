@@ -54,6 +54,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
 - [ ] **Punkt 5 · MB-Feldhilfen vereinheitlichen.** Die Größenumrechnung als
   eigenen kurzen Absatz im Erklärungstext formulieren. „1 MB entspricht hier
   1.048.576 Byte.“ Eingaberegeln und Wertebereich separat aufführen.
+  **Stand:** In allen drei MB-Feldern umgesetzt. Die 75 Konfigurationstests
+  bestanden. Sichtung offen.
 - [ ] **Punkt 6 · Kompakte Anhangsansichten und gemeinsame Dateiansicht.**
   Die abgestimmte Variante C in den Ticketverlauf für Administration und
   Antragsteller übernehmen. Die kompakten Anhänge in den Lese- und

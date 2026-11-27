@@ -847,8 +847,11 @@ public class AdminConfigurationSection extends VerticalLayout {
     H3 fieldTitleH3 = new H3(messageProperties.getAdminConfigEntryLabel(configEntry));
     fieldTitleH3.addClassName("admin-help-field-title");
     Span fieldDescriptionSpan = new Span();
-    CompactText.setText(
-        fieldDescriptionSpan, messageProperties.getAdminConfigEntryTooltip(configEntry));
+    String fieldDescription = messageProperties.getAdminConfigEntryTooltip(configEntry);
+    if (UploadLimits.isSizeEntry(configEntry)) {
+      fieldDescription += "\n" + messageProperties.getAdminConfigUploadSizeUnit();
+    }
+    CompactText.setText(fieldDescriptionSpan, fieldDescription);
     fieldDescriptionSpan.addClassName("admin-help-description");
 
     Div defaultValueDiv =
