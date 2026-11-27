@@ -1035,7 +1035,9 @@ Der maximierte Editor füllt die sichtbare Innenfläche seines Panels. Beim
 Scrollen folgt er den Panelgrenzen unterhalb der Serviceleiste.
 Bei Benachrichtigungen und Tickets gehören Editor und aufklappbare Anhänge zur
 gemeinsamen maximierten Arbeitsfläche. Der Bereich um beide verwendet die
-Inhaltsfarbe des Panels. Auf kurzen Ansichten kann diese Fläche scrollen.
+Inhaltsfarbe des Panels. Die Editorhöhe berücksichtigt den geschlossenen
+Anhangskopf. Der aufgeklappte Inhalt ist durch Scrollen derselben Arbeitsfläche
+erreichbar. Ein reservierter Scrollbarbereich hält die Schreibbreite stabil.
 Der gemeinsame Rahmen verwendet im Vollbild die Innenrundung des Panels.
 Der Ziehgriff steht in Normalgröße zur Verfügung. Das Verkleinern-Symbol aus
 dem Ticketsystem und Escape stellen die normale Größe wieder her.

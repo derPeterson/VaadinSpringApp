@@ -43,7 +43,7 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
   const editingArea = container.querySelector('.tox-edit-area');
   const markdownSurface = surface.querySelector('.cosmos-rich-editor-markdown-surface');
   const workspace = field.closest('.cosmos-editor-workspace');
-  const attachments = workspace?.querySelector('.cosmos-message-attachments');
+  const attachmentSummary = workspace?.querySelector('.cosmos-message-attachments-details > vaadin-details-summary');
   const fullscreenFrame = workspace ?? surface;
   const panel = surface.closest('.cosmos-panel-card, vaadin-card.cosmos-native-card') ?? field;
   const pageHeader = panel.closest('.cosmos-page-frame')?.querySelector(':scope > .cosmos-frame-header');
@@ -81,9 +81,9 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
     fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-top', `${top - panelBounds.top}px`);
     fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-width', `${Math.max(0, right - left)}px`);
     fullscreenFrame.style.setProperty('--cosmos-editor-fullscreen-height', `${height}px`);
-    if (attachments) {
-      const editorHeight = Math.max(0, height - attachments.getBoundingClientRect().height);
-      fullscreenFrame.style.setProperty('--cosmos-editor-workspace-writing-height', `${editorHeight}px`);
+    if (attachmentSummary) {
+      const summaryHeight = attachmentSummary.getBoundingClientRect().height;
+      fullscreenFrame.style.setProperty('--cosmos-editor-workspace-attachment-summary-height', `${summaryHeight}px`);
     }
   }
 
@@ -114,7 +114,7 @@ window.cosmosConfigureEditorFullscreen = function (editor) {
           '--cosmos-editor-workspace-minimum-height', `${surface.getBoundingClientRect().height}px`
         );
         workspace.setAttribute('data-editor-fullscreen-workspace', '');
-        viewportObserver.observe(attachments);
+        if (attachmentSummary) viewportObserver.observe(attachmentSummary);
       } else {
         field.style.setProperty('--cosmos-editor-normal-height', `${surface.getBoundingClientRect().height}px`);
       }

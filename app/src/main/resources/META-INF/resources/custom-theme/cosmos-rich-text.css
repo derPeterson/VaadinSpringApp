@@ -363,8 +363,10 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 }
 
 .cosmos-editor-workspace[data-editor-fullscreen-workspace] {
+    --cosmos-editor-workspace-attachment-padding: var(--cosmos-space-s);
     display: block;
     overflow: auto;
+    scrollbar-gutter: stable;
     padding: 0;
     background: var(--cosmos-page-background);
 }
@@ -375,7 +377,7 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
 }
 
 [data-editor-fullscreen-workspace] > .cosmos-message-attachments {
-    padding: var(--cosmos-space-s);
+    padding: var(--cosmos-editor-workspace-attachment-padding);
 }
 
 [data-editor-fullscreen-workspace] .cosmos-rich-editor-control[data-editor-fullscreen] {
@@ -383,7 +385,13 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     inset: auto;
     z-index: auto;
     inline-size: 100%;
-    block-size: max(var(--cosmos-editor-workspace-minimum-height), var(--cosmos-editor-workspace-writing-height));
+    block-size: max(
+        var(--cosmos-editor-workspace-minimum-height),
+        calc(
+            var(--cosmos-editor-fullscreen-height) - var(--cosmos-editor-workspace-attachment-summary-height, 0px) - 2 *
+                (var(--cosmos-editor-workspace-attachment-padding) + var(--cosmos-border-width))
+        )
+    );
 }
 
 /* Der gemeinsame Rahmen liegt über der Werkzeugleiste und beiden Schreibflächen. */

@@ -103,6 +103,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Smartphone die Höhe der Schreibfläche bei gleicher Fenstergröße vor und
   nach dem Aufklappen sowie nach einem weiteren Upload vergleichen. In beiden
   Schreibansichten und bei einer Liste ab vier Anhängen prüfen.
+  **Stand:** Berechnung und Scrollbereich angepasst. Die Höhenprüfung ist in
+  `EDITOR-14` ergänzt. CSS-, Stil- und Frontendtests bestanden. Der
+  [Browser-Nachtest](../testbedarf.md#browser-tests) steht aus.
 - [ ] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
   1. Nach der Umsetzung die Änderungen im gesamten Branch mit den bestehenden
      Tests und dem [offenen Testbedarf](../testbedarf.md) abgleichen. Jede

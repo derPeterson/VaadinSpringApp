@@ -11,6 +11,10 @@
   Uploads bis zur Bytegrenze und nach Löschen oder Freigabe tab- und
   browserübergreifend prüfen. **Offen** · JUnit sichert die Byte- und
   Anhangsgrenzen. Browser-Nachtest des bestehenden Freigabefalls in DE und EN.
+- **Stabile Schreibfläche im Vollbild** · Beim Aufklappen und nach weiteren
+  Uploads dieselbe Schreibflächenhöhe erwarten. Die Anhangsliste muss dann
+  durch Scrollen erreichbar bleiben. **Offen** · Nachtest von `EDITOR-14` in
+  DE und EN sowie Ticket- und Anfrageabläufe bei der Erkundung.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).

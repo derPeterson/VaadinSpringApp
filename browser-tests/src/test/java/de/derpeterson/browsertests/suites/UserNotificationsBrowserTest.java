@@ -111,14 +111,18 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       RichEditorInput.toolbar(field, "cosmosfullscreen").click();
       Locator surface = field.locator("[data-editor-fullscreen]");
       assertThat(surface).isVisible();
+      double writingHeight = markdown.boundingBox().height;
       Locator attachments = compose.root().locator(".cosmos-message-attachments");
       attachments.locator(".cosmos-message-attachments-summary").click();
       Locator picker = attachments.locator("vaadin-upload-drop-zone vaadin-upload-button");
+      assertThat(picker).isVisible();
+      assertEquals(writingHeight, markdown.boundingBox().height, 1.0);
       verifyConfiguredSizeLimitWithKeyboard(directory, attachments, picker);
 
       Locator list = RichEditorInput.openSavedAttachments(attachments);
       list.scrollIntoViewIfNeeded();
       assertThat(attachmentRow(list, "three.txt")).isVisible();
+      assertEquals(writingHeight, markdown.boundingBox().height, 1.0);
       assertTrue(
           (Boolean)
               list.evaluate(
@@ -1721,8 +1725,20 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     Locator panel = browserPage.locator("[data-editor-fullscreen-panel]");
     BoundingBox panelBounds = panel.boundingBox();
     BoundingBox editorBounds = surface.boundingBox();
+    Number scrollbarWidth =
+        (Number)
+            surface.evaluate(
+                """
+                editor => {
+                  const workspace = editor.closest('[data-editor-fullscreen-workspace]');
+                  return workspace ? workspace.offsetWidth - workspace.clientWidth : 0;
+                }
+                """);
     assertEquals(panelBounds.x, editorBounds.x, 2);
-    assertEquals(panelBounds.x + panelBounds.width, editorBounds.x + editorBounds.width, 2);
+    assertEquals(
+        panelBounds.x + panelBounds.width - scrollbarWidth.doubleValue(),
+        editorBounds.x + editorBounds.width,
+        2);
     BoundingBox header = browserPage.locator(".cosmos-frame-header:visible").first().boundingBox();
     assertTrue(editorBounds.y >= header.y + header.height - 2);
     assertThat(surface.locator("[data-mce-name='cosmosfullscreen']")).isInViewport();
