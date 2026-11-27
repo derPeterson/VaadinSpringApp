@@ -8,6 +8,7 @@ import static de.derpeterson.browsertests.BrowserRoutes.path;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.assertions.PageAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.ServiceWorkerPolicy;
 import de.derpeterson.browsertests.i18n.UiTexts;
@@ -19,6 +20,8 @@ import io.qameta.allure.playwright.TraceSession;
 
 /** A genuinely separate user's context; no cookies or application state are injected. */
 public final class BrowserActor implements AutoCloseable {
+  private static final int ACTOR_TIMEOUT_MILLIS = 15_000;
+
   public final BrowserContext browserContext;
   public final Page browserPage;
   private final TraceSession traceSession;
@@ -46,13 +49,16 @@ public final class BrowserActor implements AutoCloseable {
                 .setLocale(uiTexts.browserLocale())
                 .setTimezoneId("Europe/Berlin")
                 .setServiceWorkers(ServiceWorkerPolicy.BLOCK));
-    browserContext.setDefaultTimeout(15_000);
+    browserContext.setDefaultTimeout(ACTOR_TIMEOUT_MILLIS);
     AllurePlaywright.register(browserContext);
     traceSession = AllurePlaywright.startTracing(browserContext);
     browserPage = browserContext.newPage();
     browserPage.navigate(path(HOME_ROUTE));
 
-    assertThat(browserPage).hasTitle(expectedInitialTitle);
+    assertThat(browserPage)
+        .hasTitle(
+            expectedInitialTitle,
+            new PageAssertions.HasTitleOptions().setTimeout(ACTOR_TIMEOUT_MILLIS));
     if (HOME_PAGE_TITLE.equals(expectedInitialTitle)) {
       new UserMenu(browserPage).selectTestLanguage();
     }
