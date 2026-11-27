@@ -15,6 +15,123 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ## Sammelliste zur Sichtung
 
+### Offene Punkte für die nächste Abarbeitung
+
+Zusammengehörige Änderungen erhalten jeweils einen eigenen Zwischencommit mit
+deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehmen.
+
+- [ ] **Punkt 1 · Anhangsmetadaten in Benachrichtigungen vereinheitlichen.**
+  Versandvorschau, Glocken-Overlay, „Alle Benachrichtigungen“, Lesedialog und
+  Versandhistorie verwenden in ihren Metadaten eine blaue Büroklammer in
+  passender Größe mit der Anzahl, abgesetzt durch einen Mittelpunkt. Bei
+  null entfällt die Angabe. Wo Empfänger
+  dargestellt werden, genügt die anklickbare Avatargruppe. Die Anhangsliste
+  trägt „Anhänge“ als Titel und startet auch in der Versandhistorie eingeklappt.
+  Die Anhangsanzahl mit Limit bleibt beim Erstellen im Uploadbereich.
+- [ ] **Punkt 2 · Gemeinsames Entwurfsbudget pro Konto.** Die Einstellung für
+  die Höchstzahl offener Entwürfe wird ein konfigurierbarer Budgetfaktor.
+  Die Obergrenze ergibt sich aus dem größeren Einzeldateilimit, der Höchstzahl
+  Anhänge je Beitrag und dem Faktor. Den Bereich 1 bis 10 und Standardwert 3
+  für den Faktor verwenden. Die Zahl der Tabs begrenzt keine Uploads. Die
+  Einzeldateigröße und die Anhangsanzahl je Beitrag werden weiter geprüft.
+  Bei 25 MB, zwei Anhängen und Faktor 1 müssen zwei Dateien von rund 20 MB
+  in verschiedenen Tabs in das gemeinsame Budget von 50 MB passen. Viele
+  kleine Entwürfe, die tatsächliche Budgetgrenze und den nächsten Upload nach
+  Löschung oder Freigabe tab- und browserübergreifend prüfen.
+- [ ] **Punkt 3 · Globale Meldungen vollständig erfassen.** Die vorhandene
+  [Übersicht](sichtung-meldungen-und-metadaten.md) auf alle Meldungen erweitern.
+  Je Stelle Auslöser, Typ, Überschrift und Text aufführen. Meldungen ohne
+  Überschrift markieren, etwa bei der Ticketübernahme, und je Fall einen
+  begründeten Vorschlag machen. Änderungen an Texten danach gemeinsam festlegen.
+- [ ] **Punkt 4 · Mehrfachauswahl und Benutzeranzeige im Bereinigungsverlauf.**
+  Ein Klick außerhalb der Mehrfachauswahl innerhalb des Dialogs schließt nur
+  die Liste und erhält die Auswahl. Im Verlauf erscheint bei einem Konto der
+  unterstrichene Name bündig ohne reservierten Iconplatz. Der Klick öffnet
+  die Kontoinfos und bei einem Antrag den zugehörigen Ticketlink. „Alle Benutzer“
+  und „Mehrere Benutzer“ öffnen die passende Liste im Stil der Empfängervorschau.
+- [ ] **Punkt 5 · MB-Feldhilfen vereinheitlichen.** Die Größenumrechnung als
+  eigenen kurzen Absatz im Erklärungstext formulieren. „1 MB entspricht hier
+  1.048.576 Byte.“ Eingaberegeln und Wertebereich separat aufführen.
+- [ ] **Punkt 6 · Kompakte Anhangsansichten und gemeinsame Dateiansicht.**
+  Die abgestimmte Variante C in den Ticketverlauf für Administration und
+  Antragsteller übernehmen. Die kompakten Anhänge in den Lese- und
+  Vorschauansichten der Benachrichtigungen darauf abstimmen. Im Ticket hebt sich
+  der Anhangskopf in beiden Rollen von der Sprechblase und dem Chat-Hintergrund ab.
+  Eine Bildminiatur öffnet das Bild groß. PDF, ZIP und TXT öffnen dieselbe
+  rahmenlose Ansicht mit Dateityp-Icon und Dateinamen. Oben stehen Info,
+  Download und Schließen. Info zeigt den Dateinamen, die vorhandene Beschreibung
+  beziehungsweise den Alternativtext und den Uploadzeitpunkt. Die ausführlichen
+  Anhangszeilen im Entwurf bleiben für die Bearbeitung erhalten.
+- [ ] **Punkt 7 · Bildgröße im Editor frei einstellen.** Im bestehenden
+  Größen-Popover die Auswahl „Klein“, „Mittel“, „Groß“ und „Benutzerdefiniert“
+  ausrichten. Darunter folgen eine eingerückte Trennlinie und der Regler mit
+  Eingabefeld für 1,0 bis 100,0 %. Das Seitenverhältnis bleibt erhalten. Wenn
+  der eingegebene Wert genau einer Vorgabe entspricht, wird diese aktiv.
+  Bildgröße in beiden Schreibansichten sowie in Vorschau und gesendetem Text prüfen.
+- [ ] **Punkt 8 · Drei Stitch-Entwürfe für die Editor-Werkzeugleiste.**
+  Von der aktuellen Ansicht und den vorhandenen Cosmos-Farben ausgehen.
+  In drei Varianten Werkzeugleiste und Schreibfläche farblich absetzen und
+  die Anordnung der Werkzeuge verbessern. Eine Variante zeigt häufige Aktionen
+  direkt und bündelt seltenere unter „Weitere Formatierungen“. Desktop, Tablet
+  und Smartphone in den Entwürfen abbilden. Die gemeinsame Sichtung erfolgt am PC.
+- [ ] **Punkt 9 · Entwurf nach Neuladen fortsetzen.** In derselben Anmeldung und im
+  selben Tab eine Benachrichtigung mit Titel, formatiertem Text, Empfängern
+  und Anhängen verfassen. Nach F5 soll der vollständige Entwurf wieder
+  bearbeitbar sein. Eine zuvor geprüfte Vorschau wird vor dem Versand erneut
+  geprüft. Bei Ticketantworten müssen Text, Anhänge und Antwortmodus dem
+  richtigen Vorgang zugeordnet bleiben. Parallele Tabs dürfen sich dabei
+  keine Entwürfe überschreiben. Fehlende Wiederherstellung gezielt ergänzen.
+- [ ] **Punkt 10 · Zwischenablage aus OnlyOffice, PDF und Notepad++ prüfen.** Aus einem
+  OnlyOffice-Beispieldokument eine nummerierte Liste mit Link und
+  Hervorhebungen kopieren. Reihenfolge, Linkziel und unterstützte Formatierung
+  sollen im Editor und in der Vorschau erhalten bleiben. Bei markiertem Text
+  aus einer selbst erzeugten PDF auf Vollständigkeit und lesbare Umbrüche
+  achten. Aus Notepad++ einen mehrzeiligen Text mit Einrückungen kopieren und
+  seine Zeilenstruktur prüfen. Konkrete Abweichungen nachstellen und beheben.
+- [ ] **Punkt 11 · Schreibfläche im Vollbild stabil halten.** Zur Umsetzung
+  freigegeben. Die Änderung erhält einen eigenen Zwischencommit.
+  Die eingeklappte Anhangszeile darf Platz unter dem Editor belegen. Beim
+  Öffnen zieht die aktuelle Berechnung die gesamte Anhangshöhe ab und
+  verkleinert dadurch die Schreibfläche. Als Lösung soll der ausgeklappte
+  Inhalt unterhalb der unverändert großen Schreibfläche im selben
+  Vollbildbereich per Scrollen erreichbar sein. Der Entwurf
+  und die Schreibposition bleiben beim Wechsel zwischen Editor und Anhängen
+  erhalten. In Benachrichtigungen, Admin-Tickets und Anfragen mit vorhandenen
+  und währenddessen hinzugefügten Anhängen prüfen. Auf Desktop, Tablet und
+  Smartphone die Höhe der Schreibfläche bei gleicher Fenstergröße vor und
+  nach dem Aufklappen sowie nach einem weiteren Upload vergleichen. In beiden
+  Schreibansichten und bei einer Liste ab vier Anhängen prüfen.
+- [ ] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
+  1. Nach der Umsetzung die Änderungen im gesamten Branch mit den bestehenden
+     Tests und dem [offenen Testbedarf](../testbedarf.md) abgleichen. Jede
+     sinnvolle neue oder offene Lücke im passenden Test ergänzen und ausführen.
+     Beim doppelten Reload prüfen, dass der ursprüngliche Anhang im Browser
+     nach dem zweiten Reload sichtbar und herunterladbar bleibt, auch wenn
+     die Wiederherstellung beim ersten Reload noch nicht abgeschlossen war.
+     Einen Eintrag nach erfolgreicher Abdeckung schließen. Falls ein eigener
+     Test keinen zusätzlichen Nachweis liefert, den Grund festhalten.
+  2. Die große Testrunde einschließlich vollständiger Browser-Suite auf
+     Deutsch und Englisch am selben Anwendungsstand ausführen. Fehler
+     nachstellen, korrigieren und am korrigierten Stand nachprüfen.
+  3. Danach den gesamten Branch eigenständig im Browser erkunden. Die
+     geänderten Funktionen, erreichbaren Zustände, Rollen und Aktionen
+     erfassen und daraus weitere Bedienfolgen ableiten. Eingabegrenzen,
+     unterschiedliche Reihenfolgen, Abbruch, Wiederholung, parallele Tabs
+     und laufende Vorgänge kombinieren. Bei sichtbaren Aktionen auch die
+     Wirkung im Entwurf und in der Empfänger- oder Gegenansicht prüfen.
+     Beim Einfügen und Weiterbearbeiten von Links beispielsweise am Ende,
+     in der Mitte und über einer Markierung schreiben. Zusätzlich prüfen,
+     dass Text, Linkgrenze, Schreibposition und Formatierung nach dem
+     Moduswechsel und in der Vorschau stimmen. Aus neu sichtbaren Zuständen
+     weitere Fälle ableiten. Funde reduzieren, beheben und nachtesten.
+     Die Bedienbarkeit gezielt mitprüfen, etwa unnötige Klickwege,
+     unerwartete Fokuswechsel und schlecht erkennbare Zustände. Konkrete
+     Befunde mit Ablauf, Auswirkung und Vorschlag festhalten. Die nächsten
+     Fälle selbst auswählen und weiterarbeiten, solange die Beobachtungen
+     oder die offenen Zustände sinnvolle neue Prüfungen ergeben oder bis der
+     Benutzer die Erkundung beendet. Die gemessene aktive Zeit, geprüfte
+     Kombinationen, verbleibende Fehler und ungeprüfte Abläufe am Ende benennen.
+
 ### Nacharbeit aus der gemeinsamen Sichtung
 
 Das Drei-Punkte-Menü und die Löschdialoge sind abgenommen. Die Freigabe
