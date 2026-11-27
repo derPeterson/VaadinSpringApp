@@ -255,7 +255,7 @@ public class ConfigService {
         case MESSAGE_IMAGE_UPLOAD_MIB,
             MESSAGE_FILE_UPLOAD_MB,
             MESSAGE_IMAGE_MAX_COUNT,
-            MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
+            MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
             eventPublisher.publishEvent(new MessageUploadLimitsChanged());
         default -> {}
       }
@@ -280,7 +280,8 @@ public class ConfigService {
       case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB ->
           UploadLimits.valid(configuredValue);
       case MESSAGE_IMAGE_MAX_COUNT -> UploadLimits.validCount(configuredValue);
-      case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> UploadLimits.validOpenDraftCount(configuredValue);
+      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
+          UploadLimits.validDraftBudgetFactor(configuredValue);
       default -> true;
     };
   }

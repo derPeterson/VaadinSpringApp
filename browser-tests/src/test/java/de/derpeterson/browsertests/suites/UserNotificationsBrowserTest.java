@@ -211,8 +211,8 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         uiTexts.getAdminConfigRuleEmptyUsesDefault(),
         uiTexts.getAdminConfigAttachmentDraftBudget());
     settings.explain(
-        uiTexts.getAdminConfigMessageOpenDraftLimit(),
-        uiTexts.getAdminConfigMessageOpenDraftLimitHelp(),
+        uiTexts.getAdminConfigMessageDraftBudgetFactor(),
+        uiTexts.getAdminConfigMessageDraftBudgetFactorHelp(),
         uiTexts.getAdminConfigRuleInteger(1, 10),
         uiTexts.getAdminConfigRuleEmptyUsesDefault(),
         uiTexts.getAdminConfigAttachmentAccountBudget());

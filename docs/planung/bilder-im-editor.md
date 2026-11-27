@@ -38,6 +38,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   in verschiedenen Tabs in das gemeinsame Budget von 50 MB passen. Viele
   kleine Entwürfe, die tatsächliche Budgetgrenze und den nächsten Upload nach
   Löschung oder Freigabe tab- und browserübergreifend prüfen.
+  **Stand:** Faktor und gemeinsames Bytebudget umgesetzt. 274 gezielte
+  JUnit-Prüfungen bestanden. Browser-Nachtest und Sichtung sind offen.
 - [ ] **Punkt 3 · Globale Meldungen vollständig erfassen.** Die vorhandene
   [Übersicht](sichtung-meldungen-und-metadaten.md) auf alle Meldungen erweitern.
   Je Stelle Auslöser, Typ, Überschrift und Text aufführen. Meldungen ohne

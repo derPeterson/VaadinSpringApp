@@ -884,13 +884,14 @@ class UserNotificationServicePersistenceTest {
 
   @Test
   void reloadCanResumeOnlyTheDraftFromTheSameAuthenticatedSession() throws IOException {
-    when(configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS)).thenReturn("1");
+    when(configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR))
+        .thenReturn("1");
     MockHttpServletRequest request = imageRequest();
     Draft original = messageAttachmentService.startDraft(request);
     Attachment originalFile =
         messageAttachmentService.upload(request, original, pngUpload(), "retained.png");
     Draft refreshed = messageAttachmentService.startDraft(request);
-    assertFalse(messageAttachmentService.hasDraftCapacity(adminSession, refreshed));
+    assertTrue(messageAttachmentService.hasDraftCapacity(adminSession, refreshed));
     assertEquals(
         new DraftAttachments(original, List.of(originalFile)),
         messageAttachmentService.resumeDraft(adminSession, refreshed, original.id()));
@@ -908,7 +909,7 @@ class UserNotificationServicePersistenceTest {
             .resumeDraft(secondSession, separate, original.id())
             .attachments()
             .isEmpty());
-    assertFalse(messageAttachmentService.hasDraftCapacity(secondSession, separate));
+    assertTrue(messageAttachmentService.hasDraftCapacity(secondSession, separate));
 
     messageAttachmentService.remove(adminSession, original, originalFile.id());
     assertTrue(messageAttachmentService.hasDraftCapacity(secondSession, separate));
@@ -917,8 +918,9 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
-  void publishingAndDiscardingFreeADraftSlotWithoutDroppingPublishedFiles() throws IOException {
-    when(configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS)).thenReturn("1");
+  void publishingAndDiscardingFreeDraftStorageWithoutDroppingPublishedFiles() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR))
+        .thenReturn("1");
     MockHttpServletRequest request = imageRequest();
     Draft firstDraft = messageAttachmentService.startDraft(request);
     Attachment published =
@@ -943,29 +945,45 @@ class UserNotificationServicePersistenceTest {
   }
 
   @Test
-  void fourthDraftCanUploadAfterAnAttachmentSlotBecomesAvailable() throws IOException {
+  void separateDraftsShareTheByteBudgetRegardlessOfTheirCount() throws IOException {
+    when(configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR))
+        .thenReturn("1");
+    when(configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT)).thenReturn("2");
+    when(configService.getString(ConfigEntry.MESSAGE_IMAGE_UPLOAD_MIB)).thenReturn("1");
+    when(configService.getString(ConfigEntry.MESSAGE_FILE_UPLOAD_MB)).thenReturn("1");
     MockHttpServletRequest request = imageRequest();
+
+    byte[] data = new byte[1_048_576];
+    Arrays.fill(data, (byte) 'A');
     Draft firstDraft = messageAttachmentService.startDraft(request);
-    Attachment firstImage =
-        messageAttachmentService.upload(request, firstDraft, pngUpload(), "image.png");
-    for (int index = 0; index < 2; index++) {
+    Attachment firstFile =
+        messageAttachmentService.upload(
+            request, firstDraft, new ByteArrayInputStream(data), "first.txt");
+    for (int index = 0; index < 20; index++) {
       Draft otherDraft = messageAttachmentService.startDraft(request);
-      messageAttachmentService.upload(request, otherDraft, pngUpload(), "image.png");
+      messageAttachmentService.upload(
+          request, otherDraft, new ByteArrayInputStream(data, 0, 1), "small.txt");
     }
 
-    Draft fourthDraft = messageAttachmentService.startDraft(request);
-    assertTrue(messageAttachmentService.draftAttachments(adminSession, fourthDraft).isEmpty());
-    MessageAttachmentService.Rejected openDraftLimit =
+    Draft remainingDraft = messageAttachmentService.startDraft(request);
+    messageAttachmentService.upload(
+        request, remainingDraft, new ByteArrayInputStream(data, 0, data.length - 20), "last.txt");
+
+    Draft blockedDraft = messageAttachmentService.startDraft(request);
+    assertFalse(messageAttachmentService.hasDraftCapacity(adminSession, blockedDraft));
+    MessageAttachmentService.Rejected quota =
         assertThrows(
             MessageAttachmentService.Rejected.class,
-            () -> messageAttachmentService.upload(request, fourthDraft, pngUpload(), "extra.png"));
-    assertEquals(MessageAttachmentService.Problem.OPEN_DRAFT_LIMIT, openDraftLimit.problem());
+            () ->
+                messageAttachmentService.upload(
+                    request, blockedDraft, new ByteArrayInputStream(data, 0, 1), "extra.txt"));
+    assertEquals(MessageAttachmentService.Problem.QUOTA, quota.problem());
 
-    messageAttachmentService.remove(adminSession, firstDraft, firstImage.id());
-    Attachment added =
-        messageAttachmentService.upload(request, fourthDraft, pngUpload(), "extra.png");
-    assertEquals(
-        List.of(added), messageAttachmentService.draftAttachments(adminSession, fourthDraft));
+    messageAttachmentService.remove(adminSession, firstDraft, firstFile.id());
+    assertTrue(messageAttachmentService.hasDraftCapacity(adminSession, blockedDraft));
+    assertNotNull(
+        messageAttachmentService.upload(
+            request, blockedDraft, new ByteArrayInputStream(data), "extra.txt"));
   }
 
   @Test

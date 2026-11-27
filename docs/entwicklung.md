@@ -82,11 +82,13 @@ Sitzungs-Timeout werden in Sekunden angegeben. Die Aufbewahrung von
 Benachrichtigungen wird in Tagen angegeben.
 Die Startvorgaben `APP_CFG_MESSAGE_IMAGE_UPLOAD_MIB`,
 `APP_CFG_MESSAGE_FILE_UPLOAD_MB` und `APP_CFG_AVATAR_IMAGE_UPLOAD_MIB`
-verwenden 1.048.576 Byte pro MB. `APP_CFG_MESSAGE_ATTACHMENT_OPEN_DRAFTS`
-erlaubt 1 bis 10 offene Entwürfe mit Anhängen pro Konto. Für Upload-Einstellungen
+verwenden 1.048.576 Byte pro MB. `APP_CFG_MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR`
+setzt den Faktor für das gemeinsame Entwurfsbudget eines Kontos auf 1 bis 10.
+Das Budget ergibt sich aus dem höheren Dateigrößenlimit, der maximalen Zahl
+Anhänge je Beitrag und dem Faktor. Für Upload-Einstellungen
 zeigt die Feldhilfe die wirksame Startvorgabe an. Sie kann beispielsweise aus
 der `.env` oder einem Startparameter wie
-`--app.config.defaults.attachment.message.open.drafts=7` kommen.
+`--app.config.defaults.attachment.message.draft.budget.factor=7` kommen.
 Fehlt eine gültige Startvorgabe, gilt der in der Anwendung hinterlegte Wert.
 Beim Leeren und Speichern wird der angezeigte Standard als Adminwert übernommen.
 Gespeicherte Upload-Werte außerhalb des zulässigen Bereichs fallen auf diesen

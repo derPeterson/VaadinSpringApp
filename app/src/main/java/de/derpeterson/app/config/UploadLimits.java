@@ -8,7 +8,7 @@ public final class UploadLimits {
   public static final int BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
   public static final int MAX_MB = 100;
   public static final int MAX_ATTACHMENTS_PER_DRAFT = 20;
-  public static final int MAX_OPEN_DRAFTS_PER_ACCOUNT = 10;
+  public static final int MAX_DRAFT_BUDGET_FACTOR = 10;
 
   private UploadLimits() {}
 
@@ -42,20 +42,20 @@ public final class UploadLimits {
     }
   }
 
-  public static boolean validOpenDraftCount(String value) {
+  public static boolean validDraftBudgetFactor(String value) {
     try {
       int count = Integer.parseInt(value);
-      return count >= 1 && count <= MAX_OPEN_DRAFTS_PER_ACCOUNT;
+      return count >= 1 && count <= MAX_DRAFT_BUDGET_FACTOR;
     } catch (NumberFormatException _) {
       return false;
     }
   }
 
-  public static int openDraftCount(String configured) {
+  public static int draftBudgetFactor(String configured) {
     return Integer.parseInt(
-        validOpenDraftCount(configured)
+        validDraftBudgetFactor(configured)
             ? configured
-            : ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS.getDefaultValueString());
+            : ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR.getDefaultValueString());
   }
 
   public static int attachmentCount(String configured) {

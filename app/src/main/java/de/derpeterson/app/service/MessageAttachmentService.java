@@ -77,7 +77,6 @@ public class MessageAttachmentService {
   public enum Problem {
     FULL,
     QUOTA,
-    OPEN_DRAFT_LIMIT,
     UNAVAILABLE,
     DESCRIPTION,
     INVALID_FILE,
@@ -145,11 +144,6 @@ public class MessageAttachmentService {
         configService.getString(ConfigEntry.MESSAGE_IMAGE_MAX_COUNT));
   }
 
-  public int maximumOpenDraftCount() {
-    return UploadLimits.openDraftCount(
-        configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS));
-  }
-
   public Registration onCleanup(Long ownerId, Runnable refreshDraft) {
     return draftAttachmentsBroadcaster.register(accounts -> {
       if (accounts.contains(ownerId)) {
@@ -192,26 +186,18 @@ public class MessageAttachmentService {
 
   private void requireDraftCapacity(Draft draft, Instant now, int newBytes, int fileLimitBytes) {
     int attachmentLimit = maximumAttachmentCount();
-    int openDraftLimit = maximumOpenDraftCount();
-    List<DraftUsage> accountDrafts =
-        messageAttachmentRepository.activeDraftUsage(draft.ownerId(), now);
-    DraftUsage currentDraft =
-        accountDrafts.stream()
-            .filter(usage -> usage.getDraftId().equals(draft.id()))
-            .findFirst()
-            .orElse(null);
-    if (currentDraft != null && currentDraft.getAttachmentCount() >= attachmentLimit) {
+    DraftUsage usage =
+        messageAttachmentRepository.activeDraftUsage(draft.id(), draft.ownerId(), now);
+    if (usage.getDraftAttachmentCount() >= attachmentLimit) {
       throw new Rejected(Problem.FULL);
-    }
-    if (currentDraft == null && accountDrafts.size() >= openDraftLimit) {
-      throw new Rejected(Problem.OPEN_DRAFT_LIMIT);
     }
 
     long draftBudgetBytes = (long) Math.max(imageUploadLimit(), fileLimitBytes) * attachmentLimit;
-    long currentDraftBytes = currentDraft == null ? 0 : currentDraft.getStoredBytes();
-    long accountBytes = accountDrafts.stream().mapToLong(DraftUsage::getStoredBytes).sum();
-    if (currentDraftBytes + newBytes > draftBudgetBytes
-        || accountBytes + newBytes > draftBudgetBytes * openDraftLimit) {
+    int budgetFactor =
+        UploadLimits.draftBudgetFactor(
+            configService.getString(ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR));
+    if (usage.getDraftBytes() + newBytes > draftBudgetBytes
+        || usage.getAccountBytes() + newBytes > draftBudgetBytes * budgetFactor) {
       throw new Rejected(Problem.QUOTA);
     }
   }

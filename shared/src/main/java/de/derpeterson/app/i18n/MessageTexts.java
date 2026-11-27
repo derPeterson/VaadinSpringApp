@@ -1848,12 +1848,12 @@ public class MessageTexts {
     return getTranslation("adminView.config.imageUploads.message.count.help");
   }
 
-  public String getAdminConfigMessageOpenDraftLimit() {
-    return getTranslation("adminView.config.imageUploads.openDrafts");
+  public String getAdminConfigMessageDraftBudgetFactor() {
+    return getTranslation("adminView.config.imageUploads.draftBudgetFactor");
   }
 
-  public String getAdminConfigMessageOpenDraftLimitHelp() {
-    return getTranslation("adminView.config.imageUploads.openDrafts.help");
+  public String getAdminConfigMessageDraftBudgetFactorHelp() {
+    return getTranslation("adminView.config.imageUploads.draftBudgetFactor.help");
   }
 
   public String getAdminConfigUploadSizeRule(int maximumMegabytes) {
@@ -4558,12 +4558,6 @@ public class MessageTexts {
 
   public String getMessageFileDraftQuota() {
     return getTranslation("messageFile.draftQuota");
-  }
-
-  public String getMessageFileOpenDraftLimit(int maximumDrafts) {
-    return maximumDrafts == 1
-        ? getTranslation("messageFile.singleDraftLimit")
-        : getFormattedTranslation("messageFile.openDraftLimit", maximumDrafts);
   }
 
   public String getMessageFileReferenceUnavailable() {

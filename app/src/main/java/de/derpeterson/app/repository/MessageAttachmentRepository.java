@@ -36,11 +36,11 @@ public interface MessageAttachmentRepository extends JpaRepository<MessageAttach
   }
 
   interface DraftUsage {
-    UUID getDraftId();
+    long getDraftAttachmentCount();
 
-    long getAttachmentCount();
+    long getDraftBytes();
 
-    long getStoredBytes();
+    long getAccountBytes();
   }
 
   @Query(
@@ -65,12 +65,15 @@ public interface MessageAttachmentRepository extends JpaRepository<MessageAttach
 
   @Query(
       """
-      select i.draftId as draftId, count(i) as attachmentCount,
-        sum(i.byteCount) as storedBytes from MessageAttachmentEntity i
+      select coalesce(sum(case when i.draftId = :draft then 1L else 0L end), 0L)
+          as draftAttachmentCount,
+        coalesce(sum(case when i.draftId = :draft then i.byteCount else 0 end), 0L)
+          as draftBytes,
+        coalesce(sum(i.byteCount), 0L) as accountBytes
+      from MessageAttachmentEntity i
       where i.draftOwnerId = :owner and i.draftExpiresAt > :now
-      group by i.draftId
       """)
-  List<DraftUsage> activeDraftUsage(Long owner, Instant now);
+  DraftUsage activeDraftUsage(UUID draft, Long owner, Instant now);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(

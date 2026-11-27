@@ -17,7 +17,7 @@ services:
       APP_CFG_SESSION_TIMEOUT_SECONDS: "1800"
       # Die einzelnen Journeys eines Workers teilen eine Testdatenbank.
       # Der Limitfall setzt seinen eigenen Wert und prüft die Ablehnung gezielt.
-      APP_CFG_MESSAGE_ATTACHMENT_OPEN_DRAFTS: "10"
+      APP_CFG_MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR: "10"
       APP_EXTERNAL_LOGIN_GOOGLE_CLIENT_ID: "${BROWSER_TEST_OIDC_GOOGLE_CLIENT:-}"
       APP_EXTERNAL_LOGIN_GOOGLE_CLIENT_SECRET: "${BROWSER_TEST_OIDC_GOOGLE_SECRET:-}"
       APP_EXTERNAL_LOGIN_GOOGLE_ENABLED: "${BROWSER_TEST_OIDC_GOOGLE_ENABLED:-false}"

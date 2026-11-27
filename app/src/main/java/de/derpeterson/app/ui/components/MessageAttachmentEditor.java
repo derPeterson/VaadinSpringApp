@@ -562,7 +562,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
     boolean limitReached =
         switch (problem) {
-          case FULL, QUOTA, OPEN_DRAFT_LIMIT, FILE_TOO_LARGE, IMAGE_TOO_LARGE -> true;
+          case FULL, QUOTA, FILE_TOO_LARGE, IMAGE_TOO_LARGE -> true;
           default -> false;
         };
     if (!limitReached) {
@@ -594,9 +594,6 @@ public final class MessageAttachmentEditor extends VerticalLayout {
               () -> uploadSizeLimitMessage(problem == Problem.IMAGE_TOO_LARGE),
               NotificationType.ERROR);
       case QUOTA -> showDraftStorageLimit(texts::getMessageFileDraftQuota);
-      case OPEN_DRAFT_LIMIT ->
-          showDraftStorageLimit(() ->
-              texts.getMessageFileOpenDraftLimit(messageAttachmentService.maximumOpenDraftCount()));
       default -> throw new IllegalArgumentException("Not an attachment limit: " + problem);
     }
   }

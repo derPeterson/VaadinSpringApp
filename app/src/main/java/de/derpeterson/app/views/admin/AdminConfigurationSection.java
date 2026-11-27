@@ -784,8 +784,8 @@ public class AdminConfigurationSection extends VerticalLayout {
       configIntegerField.setMax(UploadLimits.MAX_MB);
     } else if (configEntry == ConfigEntry.MESSAGE_IMAGE_MAX_COUNT) {
       configIntegerField.setMax(UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
-    } else if (configEntry == ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS) {
-      configIntegerField.setMax(UploadLimits.MAX_OPEN_DRAFTS_PER_ACCOUNT);
+    } else if (configEntry == ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR) {
+      configIntegerField.setMax(UploadLimits.MAX_DRAFT_BUDGET_FACTOR);
     }
 
     return configIntegerField;
@@ -983,10 +983,9 @@ public class AdminConfigurationSection extends VerticalLayout {
                   1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT),
               messageProperties.getAdminConfigRuleEmptyUsesDefault(),
               messageProperties.getAdminConfigAttachmentDraftBudget());
-      case MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
+      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
           List.of(
-              messageProperties.getAdminConfigRuleInteger(
-                  1, UploadLimits.MAX_OPEN_DRAFTS_PER_ACCOUNT),
+              messageProperties.getAdminConfigRuleInteger(1, UploadLimits.MAX_DRAFT_BUDGET_FACTOR),
               messageProperties.getAdminConfigRuleEmptyUsesDefault(),
               messageProperties.getAdminConfigAttachmentAccountBudget());
       case EMAIL_QUEUE_MAX_RETRY, SELF_DEACTIVATION_REMINDER_DAYS ->
@@ -1197,11 +1196,11 @@ public class AdminConfigurationSection extends VerticalLayout {
               ? null
               : messageProperties.getAdminConfigRuleInteger(
                   1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
-      case MESSAGE_ATTACHMENT_OPEN_DRAFTS ->
-          UploadLimits.validOpenDraftCount(trimmedConfigValue)
+      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
+          UploadLimits.validDraftBudgetFactor(trimmedConfigValue)
               ? null
               : messageProperties.getAdminConfigRuleInteger(
-                  1, UploadLimits.MAX_OPEN_DRAFTS_PER_ACCOUNT);
+                  1, UploadLimits.MAX_DRAFT_BUDGET_FACTOR);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           isValidCleanupDuration(trimmedConfigValue)
               ? null

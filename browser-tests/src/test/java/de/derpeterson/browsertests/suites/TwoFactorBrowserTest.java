@@ -43,6 +43,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -71,10 +72,15 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     String email = "draft-release-" + UUID.randomUUID() + "@example.test";
     new AdminUsersPage(browserPage).createActiveUser(email, BrowserTestAccounts.USER_PASSWORD);
     AdminConfigurationPage configuration = new AdminConfigurationPage(browserPage);
-    String limitLabel = uiTexts.getAdminConfigMessageOpenDraftLimit();
     configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
-    String previousLimit = configuration.value(limitLabel);
-    configuration.enter(limitLabel, "1");
+    List<String> limitLabels =
+        List.of(
+            uiTexts.getAdminConfigMessageDraftBudgetFactor(),
+            uiTexts.getAdminConfigMessageImageCount(),
+            uiTexts.getAdminConfigMessageImageLimit(),
+            uiTexts.getAdminConfigMessageFileLimit());
+    List<String> previousLimits = limitLabels.stream().map(configuration::value).toList();
+    limitLabels.forEach(label -> configuration.enter(label, "1"));
     configuration.save();
 
     try (BrowserActor requester = new BrowserActor(testBrowser, true);
@@ -90,7 +96,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       administrator.loginAdmin(BrowserTestAccounts.ADMIN_EMAIL, BrowserTestAccounts.ADMIN_PASSWORD);
       Page openDraft = requester.browserPage;
       openDraft.navigate("/recovery-help");
-      FilePayload retainedFile = new FilePayload("draft.txt", "text/plain", new byte[] {65});
+      byte[] draftBytes = new byte[1_048_576];
+      Arrays.fill(draftBytes, (byte) 'A');
+      FilePayload retainedFile = new FilePayload("draft.txt", "text/plain", draftBytes);
       attachToTicket(openDraft, openDraft.locator("#support-reply"), retainedFile);
       openDraft.reload();
       Locator openAttachments = RichEditorInput.openSavedAttachments(openDraft.locator("body"));
@@ -174,7 +182,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       }
     } finally {
       configuration.open(AdminConfigGroup.IMAGE_UPLOADS);
-      configuration.enter(limitLabel, previousLimit);
+      for (int index = 0; index < limitLabels.size(); index++) {
+        configuration.enter(limitLabels.get(index), previousLimits.get(index));
+      }
       configuration.save();
     }
   }
@@ -187,8 +197,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     Locator notification =
         draft
             .locator("vaadin-notification-card:not([closing])")
-            .filter(
-                new Locator.FilterOptions().setHasText(uiTexts.getMessageFileOpenDraftLimit(1)));
+            .filter(new Locator.FilterOptions().setHasText(uiTexts.getMessageFileDraftQuota()));
     assertThat(notification).isVisible();
     notification
         .getByRole(

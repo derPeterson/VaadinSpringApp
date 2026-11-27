@@ -105,9 +105,9 @@ class ConfigServiceTest {
 
   @ParameterizedTest
   @CsvSource({
-    "MESSAGE_ATTACHMENT_OPEN_DRAFTS, 7, 10, 7, 10",
-    "MESSAGE_ATTACHMENT_OPEN_DRAFTS, 7, 1000, 7, 7",
-    "MESSAGE_ATTACHMENT_OPEN_DRAFTS, 11, 1000, 3, 3",
+    "MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR, 7, 10, 7, 10",
+    "MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR, 7, 1000, 7, 7",
+    "MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR, 11, 1000, 3, 3",
     "MESSAGE_FILE_UPLOAD_MB, 25, 15, 25, 15",
     "AVATAR_IMAGE_UPLOAD_MIB, 2, '', 2, 2",
     "MESSAGE_IMAGE_UPLOAD_MIB, 101, '', 5, 5"
@@ -130,10 +130,10 @@ class ConfigServiceTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"0", "11", "1000"})
-  void invalidOpenDraftCountsAreRejectedBeforeWriting(String value) {
+  void invalidDraftBudgetFactorsAreRejectedBeforeWriting(String value) {
     assertThrows(
         IllegalArgumentException.class,
-        () -> configService.set(ConfigEntry.MESSAGE_ATTACHMENT_OPEN_DRAFTS, value));
+        () -> configService.set(ConfigEntry.MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR, value));
     verifyNoInteractions(configRepository, transactionManager);
   }
 

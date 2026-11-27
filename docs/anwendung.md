@@ -297,6 +297,12 @@ Entwurfsspeicher frei, aktualisieren sich die geöffneten Entwürfe automatisch.
 Eine bereits geprüfte Versandvorschau kehrt dabei zum Formular zurück und
 der übrige Nachrichtentext bleibt zur Bearbeitung erhalten.
 
+Offene Entwürfe eines Kontos teilen sich ein Speicherbudget. Unter „Uploads“
+legt der Faktor für das Entwurfsbudget fest, mit welchem Vielfachen des
+maximalen Speicherbedarfs eines Beitrags gerechnet wird. Für einen Beitrag
+zählen das höhere Dateigrößenlimit und die maximale Zahl seiner Anhänge.
+Dateien in mehreren Tabs belegen das gemeinsame Budget.
+
 Interne Mitteilungen werden innerhalb der Anwendung versendet, nicht automatisch per E-Mail.
 Bei aktivem Wartungsmodus erklärt die Infobox unter „Mitteilung erstellen“
 die Versandpause.

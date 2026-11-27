@@ -157,7 +157,7 @@ public class MessageProperties extends MessageTexts implements Serializable {
       case MESSAGE_IMAGE_UPLOAD_MIB,
           MESSAGE_FILE_UPLOAD_MB,
           MESSAGE_IMAGE_MAX_COUNT,
-          MESSAGE_ATTACHMENT_OPEN_DRAFTS,
+          MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR,
           AVATAR_IMAGE_UPLOAD_MIB ->
           List.of(getAdminConfigImageUploadEffective());
       case EMAIL_FROM -> List.of(getAdminConfigEffectiveMailFrom());
@@ -184,7 +184,7 @@ public class MessageProperties extends MessageTexts implements Serializable {
       case MESSAGE_IMAGE_UPLOAD_MIB -> getAdminConfigMessageImageLimit();
       case MESSAGE_FILE_UPLOAD_MB -> getAdminConfigMessageFileLimit();
       case MESSAGE_IMAGE_MAX_COUNT -> getAdminConfigMessageImageCount();
-      case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> getAdminConfigMessageOpenDraftLimit();
+      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR -> getAdminConfigMessageDraftBudgetFactor();
       case ATTACHMENT_CLEANUP_ENABLED -> getAdminAttachmentCleanupEnabled();
       case ATTACHMENT_CLEANUP_HISTORY_DAYS -> getAdminAttachmentCleanupHistoryDays();
       case ATTACHMENT_CLEANUP_INTERVAL -> getAdminAttachmentCleanupInterval();
@@ -246,7 +246,7 @@ public class MessageProperties extends MessageTexts implements Serializable {
       case MESSAGE_IMAGE_UPLOAD_MIB -> getAdminConfigMessageImageLimitHelp();
       case MESSAGE_FILE_UPLOAD_MB -> getAdminConfigMessageFileLimitHelp();
       case MESSAGE_IMAGE_MAX_COUNT -> getAdminConfigMessageImageCountHelp();
-      case MESSAGE_ATTACHMENT_OPEN_DRAFTS -> getAdminConfigMessageOpenDraftLimitHelp();
+      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR -> getAdminConfigMessageDraftBudgetFactorHelp();
       case ATTACHMENT_CLEANUP_ENABLED -> getAdminAttachmentCleanupEnabledHelp();
       case ATTACHMENT_CLEANUP_HISTORY_DAYS -> getAdminAttachmentCleanupHistoryDaysHelp();
       case ATTACHMENT_CLEANUP_INTERVAL -> getAdminAttachmentCleanupIntervalHelp();

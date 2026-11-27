@@ -6,6 +6,11 @@
   zweiter Seitenreload vor Abschluss der Wiederherstellung denselben Anhang
   erreicht. **Offen** · Nachweis in DE und EN. Der JavaScript-Test sichert
   bereits die Kennung über zwei unmittelbar aufeinanderfolgende Ladevorgänge.
+- **Gemeinsames Entwurfsbudget** · Mit Faktor 1 zwei Entwürfe mit je einer
+  rund 20 MB großen Datei bei insgesamt 50 MB Budget befüllen. Weitere
+  Uploads bis zur Bytegrenze und nach Löschen oder Freigabe tab- und
+  browserübergreifend prüfen. **Offen** · JUnit sichert die Byte- und
+  Anhangsgrenzen. Browser-Nachtest des bestehenden Freigabefalls in DE und EN.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).
