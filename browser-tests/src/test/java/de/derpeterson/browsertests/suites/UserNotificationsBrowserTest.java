@@ -344,6 +344,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
       compose.review().click();
       assertThat(compose.send()).isEnabled();
 
+      cleanup.bringToFront();
       cleanup.navigate(path(ADMIN_ROUTE) + "?section=configuration&group=image_uploads");
       cleanup
           .locator("#admin-uploads-tabs")
@@ -1010,7 +1011,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                     new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageDownload()))
                 .click());
     assertEquals("readme.txt", viewerDownload.suggestedFilename());
-    assertThat(attachmentViewer).isVisible();
+    assertThat(attachmentViewer.locator(".cosmos-message-file-lightbox")).isVisible();
     attachmentViewer
         .getByRole(
             AriaRole.BUTTON,

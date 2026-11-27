@@ -92,6 +92,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
   private int pageIndex;
   private Map<Long, Account> historyAccounts = Map.of();
   private List<Target> allHistoryAccounts = List.of();
+  private MultiSelectComboBox<Account> cleanupUserSelection;
 
   public AdminAttachmentCleanupComponent(
       MessageProperties texts, AttachmentCleanupService cleanup) {
@@ -158,6 +159,20 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
     confirmation = new PortalConfirmationDialog(texts, "admin-attachment-cleanup-confirm");
     // Die offene Mehrfachauswahl kann einen Klick im Dialog an das Backdrop weiterreichen.
     confirmation.setCloseOnBackdropClick(false);
+    confirmation
+        .getElement()
+        .addEventListener(
+            "pointerdown",
+            _ -> {
+              if (cleanupUserSelection != null) {
+                cleanupUserSelection.setOpened(false);
+              }
+            })
+        .setFilter(
+            """
+            !event.composedPath().some(node => node.localName?.startsWith('vaadin-multi-select-combo-box'))
+            """);
+    confirmation.addClosedListener(_ -> cleanupUserSelection = null);
     confirmation.addClassName("admin-queue-cleanup-confirmation");
     add(header, content, confirmation);
     addAttachListener(_ -> refreshStatus());
@@ -306,6 +321,7 @@ public final class AdminAttachmentCleanupComponent extends CosmosCardComponent {
           .map(AdminAttachmentCleanupComponent::account)
           .forEach(options::add);
       MultiSelectComboBox<Account> users = accountSelection(options, allAccounts);
+      cleanupUserSelection = users;
       Switch force = new Switch(texts.getAdminAttachmentCleanupForce());
       force.setId("admin-attachment-cleanup-force");
       force.addClassName("admin-attachment-cleanup-force");
