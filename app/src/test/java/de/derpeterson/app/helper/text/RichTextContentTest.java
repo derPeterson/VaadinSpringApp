@@ -75,6 +75,24 @@ class RichTextContentTest {
   }
 
   @Test
+  void customImageSizeKeepsOnlyTheValidatedPercentageAcrossMarkdown() {
+    String url = MessageAttachmentLink.url(UUID.randomUUID());
+    RichTextContent content =
+        RichTextContent.parse(
+            ("<p><img src=\"%s\" alt=\"Bild\" data-size=\"37.4\" style=\"position:absolute\">"
+                    + "<img src=\"%s\" data-size=\"100.1\"></p>")
+                .formatted(url, url));
+    assertTrue(content.html().contains("data-size=\"37.4\""));
+    assertTrue(content.html().contains("max-width: 37.4%"));
+    assertFalse(content.html().contains("position:absolute"));
+    assertFalse(content.html().contains("100.1"));
+    assertTrue(
+        RichTextMarkdown.hasSameEditorContent(
+            content.html(),
+            RichTextMarkdown.fromMarkdown(RichTextMarkdown.toMarkdown(content.html()))));
+  }
+
+  @Test
   void attachmentLinkKeepsItsIdentityAndIsOnlyActiveInTheMatchingMessage() {
     UUID imageId = UUID.randomUUID();
     String reference = MessageAttachmentLink.reference(imageId);

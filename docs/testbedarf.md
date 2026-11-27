@@ -24,6 +24,9 @@
   den Anhang und seine Metadaten erreichen. Der Download erfolgt über die
   eigene Aktion. **Offen** · Nachtest mit der Versandvorschau in DE und EN
   und Gegencheck der Ticketansichten.
+- **Bildgröße im Editor** · Eine Vorgabe über die Prozentzahl aktivieren
+  und eine eigene Größe in Markdown und in der Versandvorschau erhalten.
+  **Offen** · Erweiterter Browserfall in DE und EN.
 - **Vollständigen Entwurf nach F5 fortsetzen** · Titel, Text, Empfänger
   und Uploads in Benachrichtigungen sowie Text und Antwortmodus je Ticket
   wiederherstellen. Die Versandvorschau erfordert eine erneute Prüfung.

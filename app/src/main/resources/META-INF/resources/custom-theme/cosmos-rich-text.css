@@ -422,6 +422,39 @@ body .tox.tox-hugerte-aux .tox-tbtn:is([aria-disabled="true"], .tox-tbtn--disabl
     resize: none;
 }
 
+.cosmos-message-image-size-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--cosmos-space-xs);
+    margin: var(--cosmos-space-xs) var(--cosmos-space-s);
+    padding-block-start: var(--cosmos-space-xs);
+    border-block-start: var(--cosmos-border-width) solid var(--cosmos-border-color);
+    color: var(--cosmos-text-secondary-color);
+    font-size: var(--cosmos-font-size-s);
+}
+
+.cosmos-message-image-size-controls > input[type="range"] {
+    flex: 1;
+    min-inline-size: 0;
+    accent-color: var(--cosmos-primary-text-color);
+}
+
+.cosmos-message-image-size-controls > input[type="number"] {
+    inline-size: 6ch;
+    padding: var(--cosmos-space-xs);
+    border: var(--cosmos-border-width) solid var(--cosmos-control-border-color);
+    border-radius: var(--cosmos-control-radius);
+    background: var(--cosmos-base-color);
+    color: var(--cosmos-text-color);
+    font: inherit;
+}
+
+.tox-pop__dialog:has(.cosmos-message-image-size-controls) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
 .cosmos-rich-editor-control[data-editor-fullscreen] .tox-statusbar__resize-handle {
     display: none;
 }

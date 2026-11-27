@@ -34,6 +34,9 @@ public final class RichTextContent {
   private static final String ROW_SPAN = "rowspan";
   private static final String IMAGE_SIZE_ATTRIBUTE = "data-size";
   private static final Set<String> IMAGE_SIZES = Set.of("small", "medium");
+  // Erlaubt 1 bis 100 Prozent mit höchstens einer Nachkommastelle.
+  private static final Pattern IMAGE_PERCENTAGE =
+      Pattern.compile("(?:[1-9]\\d?(?:\\.\\d)?|100(?:\\.0)?)");
   // HugeRTE erwartet genau diese Klassen beim erneuten Öffnen eines Codeblocks.
   private static final String MARKUP_LANGUAGE_CLASS = "language-markup";
   private static final Set<String> CODE_LANGUAGES =
@@ -252,6 +255,9 @@ public final class RichTextContent {
       image.attr("alt", alternative);
       if (IMAGE_SIZES.contains(imageSize)) {
         image.attr(IMAGE_SIZE_ATTRIBUTE, imageSize);
+      } else if (IMAGE_PERCENTAGE.matcher(imageSize).matches()) {
+        image.attr(IMAGE_SIZE_ATTRIBUTE, imageSize);
+        image.attr("style", "max-width: " + imageSize + "%");
       }
       imageIds.add(id);
     }

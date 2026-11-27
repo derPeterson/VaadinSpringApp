@@ -342,6 +342,27 @@ function configureEditor(editor) {
 function configureImageToolbar(editor, texts) {
   const isMessageImage = element =>
     element?.nodeName === 'IMG' && imagePath.test(element.getAttribute('src') ?? '');
+  const presets = new Map([['small', 25], ['medium', 50], ['large', 100]]);
+  const imageSize = image => image.dataset.size || 'large';
+  const percent = image => presets.get(imageSize(image)) ?? Number(imageSize(image));
+  const resize = size => {
+    const image = editor.selection.getNode();
+    if (!isMessageImage(image) || imageSize(image) === size) return;
+    editor.undoManager.transact(() => {
+      if (size === 'large') {
+        image.removeAttribute('data-size');
+      } else {
+        image.dataset.size = size;
+      }
+      if (presets.has(size)) {
+        editor.dom.setStyle(image, 'max-width', '');
+      } else {
+        editor.dom.setStyle(image, 'max-width', size + '%');
+      }
+    });
+    editor.nodeChanged();
+    editor.dispatch('change');
+  };
   const buttonNames = [];
   for (const [size, label] of [
     ['small', texts.imageSizeSmall],
@@ -352,23 +373,11 @@ function configureImageToolbar(editor, texts) {
     buttonNames.push(buttonName);
     editor.ui.registry.addToggleButton(buttonName, {
       text: label,
-      onAction: () => {
-        const image = editor.selection.getNode();
-        if (!isMessageImage(image)) return;
-        editor.undoManager.transact(() => {
-          if (size === 'large') {
-            image.removeAttribute('data-size');
-          } else {
-            image.dataset.size = size;
-          }
-        });
-        editor.nodeChanged();
-        editor.dispatch('change');
-      },
+      onAction: () => resize(size),
       onSetup: api => {
         const update = () => {
           const image = editor.selection.getNode();
-          api.setActive(isMessageImage(image) && (image.dataset.size || 'large') === size);
+          api.setActive(isMessageImage(image) && imageSize(image) === size);
         };
         editor.on('NodeChange', update);
         update();
@@ -376,6 +385,65 @@ function configureImageToolbar(editor, texts) {
       }
     });
   }
+  const customButton = 'cosmosimagesizecustom';
+  let numericSize;
+  editor.ui.registry.addToggleButton(customButton, {
+    text: texts.imageSizeCustom,
+    onAction: () => numericSize?.focus(),
+    onSetup: api => {
+      const document = editor.getContainer().ownerDocument;
+      const controls = document.createElement('div');
+      controls.className = 'cosmos-message-image-size-controls';
+      const range = document.createElement('input');
+      const number = document.createElement('input');
+      numericSize = number;
+      range.type = 'range';
+      number.type = 'number';
+      for (const input of [range, number]) {
+        input.min = '1';
+        input.max = '100';
+        input.step = '0.1';
+        input.setAttribute('aria-label', texts.imageSizeValue);
+      }
+      const unit = document.createElement('span');
+      unit.textContent = '%';
+      unit.setAttribute('aria-hidden', 'true');
+      controls.append(range, number, unit);
+
+      const update = () => {
+        const image = editor.selection.getNode();
+        if (!isMessageImage(image)) return;
+        api.setActive(!presets.has(imageSize(image)));
+        range.value = String(percent(image));
+        number.value = percent(image).toFixed(1);
+      };
+      const apply = value => {
+        if (Number.isFinite(value) && value >= 1 && value <= 100) {
+          const rounded = Math.round(value * 10) / 10;
+          const preset = [...presets].find(([, size]) => size === rounded);
+          resize(preset?.[0] ?? rounded.toFixed(1));
+        }
+        update();
+      };
+      range.addEventListener('input', () => { number.value = range.valueAsNumber.toFixed(1); });
+      range.addEventListener('change', () => apply(range.valueAsNumber));
+      number.addEventListener('change', () => apply(number.valueAsNumber));
+      // Die Kontextleiste wird erst nach onSetup in den Editor-Overlaybereich eingehängt.
+      const frame = requestAnimationFrame(() => {
+        const trigger = document.querySelector('[data-mce-name="' + customButton + '"]');
+        trigger?.closest('.tox-pop__dialog')?.append(controls);
+        update();
+      });
+      editor.on('NodeChange', update);
+      return () => {
+        cancelAnimationFrame(frame);
+        editor.off('NodeChange', update);
+        controls.remove();
+        if (numericSize === number) numericSize = null;
+      };
+    }
+  });
+  buttonNames.push(customButton);
   editor.ui.registry.addContextToolbar('cosmosimagesizes', {
     predicate: isMessageImage,
     position: 'node',

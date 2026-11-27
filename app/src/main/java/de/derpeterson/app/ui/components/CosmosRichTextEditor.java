@@ -151,6 +151,12 @@ public final class CosmosRichTextEditor extends CustomField<String> {
         .setAttribute("data-image-size-large", messageProperties.getMessageImageSizeLarge());
     editorSurface
         .getElement()
+        .setAttribute("data-image-size-custom", messageProperties.getMessageImageSizeCustom());
+    editorSurface
+        .getElement()
+        .setAttribute("data-image-size-value", messageProperties.getMessageImageSizeValue());
+    editorSurface
+        .getElement()
         .setAttribute("data-format-help-title", messageProperties.getRichEditorFormatHelpTitle());
     editorSurface
         .getElement()

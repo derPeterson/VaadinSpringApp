@@ -4516,6 +4516,14 @@ public class MessageTexts {
     return getTranslation("messageImage.sizeLarge");
   }
 
+  public String getMessageImageSizeCustom() {
+    return getTranslation("messageAttachment.imageSizeCustom");
+  }
+
+  public String getMessageImageSizeValue() {
+    return getTranslation("messageAttachment.imageSizeValue");
+  }
+
   public String getMessageImageInsertLink() {
     return getTranslation("messageImage.insertLink");
   }

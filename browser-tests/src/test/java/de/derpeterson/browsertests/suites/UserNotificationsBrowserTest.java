@@ -889,7 +889,17 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     markdown.press("Control+Shift+KeyZ");
     assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
     RichEditorInput.selectMode(editorField, false);
-    assertThat(editorBody.locator("img[alt='New Second screenshot']")).isVisible();
+    Locator sizedImage = editorBody.locator("img[alt='New Second screenshot']");
+    assertThat(sizedImage).isVisible();
+    sizedImage.click();
+    Locator sizeField =
+        browserPage.locator(".cosmos-message-image-size-controls input[type=number]");
+    sizeField.fill("25");
+    sizeField.press("Tab");
+    assertThat(sizedImage).hasAttribute("data-size", "small");
+    sizeField.fill("37.4");
+    sizeField.press("Tab");
+    assertThat(sizedImage).hasAttribute("data-size", "37.4");
 
     byte[] fileBytes = "First line\nSecond line".getBytes(StandardCharsets.UTF_8);
     browserPage
@@ -925,7 +935,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.review().click();
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
     assertThat(preview.locator(".cosmos-formatted-text img[alt='New Second screenshot']"))
-        .isVisible();
+        .hasAttribute("data-size", "37.4");
     Locator previewAttachments = preview.locator(".cosmos-message-read-attachments");
     Locator previewSummary = previewAttachments.locator(".cosmos-message-attachments-summary");
     assertThat(previewSummary).containsText(uiTexts.getMessageImageAttachments());

@@ -82,6 +82,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Eingabefeld für 1,0 bis 100,0 %. Das Seitenverhältnis bleibt erhalten. Wenn
   der eingegebene Wert genau einer Vorgabe entspricht, wird diese aktiv.
   Bildgröße in beiden Schreibansichten sowie in Vorschau und gesendetem Text prüfen.
+  **Stand:** Regler und Eingabefeld im bestehenden Overlay ergänzt. Klein,
+  Mittel und Groß entsprechen 25, 50 und 100 %. 43 Text- und Markdown-Tests
+  bestanden. Die Bedienung und Darstellung stehen zur Browserprüfung an.
 - [ ] **Punkt 8 · Drei Stitch-Entwürfe für die Editor-Werkzeugleiste.**
   Von der aktuellen Ansicht und den vorhandenen Cosmos-Farben ausgehen.
   In drei Varianten Werkzeugleiste und Schreibfläche farblich absetzen und

@@ -136,11 +136,11 @@ body.mce-content-body a[data-mce-selected="inline-boundary"] {
 }
 
 :is(body.mce-content-body, .cosmos-formatted-text) img[data-size="small"] {
-    max-inline-size: min(240px, 100%);
+    max-inline-size: 25%;
 }
 
 :is(body.mce-content-body, .cosmos-formatted-text) img[data-size="medium"] {
-    max-inline-size: min(480px, 100%);
+    max-inline-size: 50%;
 }
 
 .cosmos-message-image-thumbnail {
