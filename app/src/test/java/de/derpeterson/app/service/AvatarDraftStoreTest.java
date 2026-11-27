@@ -130,10 +130,9 @@ class AvatarDraftStoreTest {
     drafts.upload(firstDraft, 1L, new ByteArrayInputStream(original));
     UUID replacement = drafts.upload(firstDraft, 1L, new ByteArrayInputStream(original));
 
+    ByteArrayInputStream secondAccountUpload = new ByteArrayInputStream(original);
     InvalidImage full =
-        assertThrows(
-            InvalidImage.class,
-            () -> drafts.upload(secondDraft, 2L, new ByteArrayInputStream(original)));
+        assertThrows(InvalidImage.class, () -> drafts.upload(secondDraft, 2L, secondAccountUpload));
     assertEquals(Problem.BUSY, full.problem());
     assertNotNull(drafts.image(firstDraft, 1L, replacement));
 

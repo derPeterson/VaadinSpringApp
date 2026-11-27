@@ -349,17 +349,23 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   }
 
   private void restoreNotificationDraft(Serializable content) {
-    if (content instanceof NotificationFormDraft retained
+    if (content
+            instanceof
+            NotificationFormDraft(
+                String title,
+                String text,
+                boolean everyone,
+                Set<Long> recipientIds)
         && notificationTitleField.isEmpty()
         && recipientComboBox.isEmpty()
-        && !sendToEveryoneSwitch.getValue()) {
-      notificationTitleField.setValue(retained.title());
-      notificationBodyField.restoreDraft(retained.text());
+        && !Boolean.TRUE.equals(sendToEveryoneSwitch.getValue())) {
+      notificationTitleField.setValue(title);
+      notificationBodyField.restoreDraft(text);
       recipientComboBox.setValue(
           eligibleTargets.stream()
-              .filter(target -> retained.recipientIds().contains(target.id()))
+              .filter(target -> recipientIds.contains(target.id()))
               .collect(Collectors.toSet()));
-      sendToEveryoneSwitch.setValue(retained.everyone());
+      sendToEveryoneSwitch.setValue(everyone);
       clearPreview();
     }
   }

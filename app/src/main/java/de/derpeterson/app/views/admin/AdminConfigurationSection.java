@@ -1165,6 +1165,32 @@ public class AdminConfigurationSection extends VerticalLayout {
     return false;
   }
 
+  private String validateUploadLimit(ConfigEntry entry, String value) {
+    return switch (entry) {
+      case MESSAGE_IMAGE_MAX_COUNT ->
+          UploadLimits.validCount(value)
+              ? null
+              : messageProperties.getAdminConfigRuleInteger(
+                  1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
+      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
+          UploadLimits.validDraftBudgetFactor(value)
+              ? null
+              : messageProperties.getAdminConfigRuleInteger(
+                  1, UploadLimits.MAX_DRAFT_BUDGET_FACTOR);
+      default ->
+          UploadLimits.valid(value)
+              ? null
+              : messageProperties.getAdminConfigRuleInteger(1, UploadLimits.MAX_MB);
+    };
+  }
+
+  private String validateAttachmentCleanupDuration(String value) {
+    return isValidCleanupDuration(value)
+            && Duration.parse(value).compareTo(Duration.ofDays(365)) <= 0
+        ? null
+        : messageProperties.getAdminAttachmentCleanupDurationRule();
+  }
+
   private String validateValue(ConfigEntry configEntry, String submittedConfigValue) {
     String trimmedConfigValue = submittedConfigValue == null ? "" : submittedConfigValue.trim();
     if (isNotificationRetention(configEntry) && trimmedConfigValue.isEmpty()) {
@@ -1190,29 +1216,18 @@ public class AdminConfigurationSection extends VerticalLayout {
           !isValidSpringDuration(trimmedConfigValue)
               ? messageProperties.getAdminConfigValidationDuration()
               : null;
-      case MESSAGE_IMAGE_UPLOAD_MIB, MESSAGE_FILE_UPLOAD_MB, AVATAR_IMAGE_UPLOAD_MIB ->
-          UploadLimits.valid(trimmedConfigValue)
-              ? null
-              : messageProperties.getAdminConfigRuleInteger(1, UploadLimits.MAX_MB);
-      case MESSAGE_IMAGE_MAX_COUNT ->
-          UploadLimits.validCount(trimmedConfigValue)
-              ? null
-              : messageProperties.getAdminConfigRuleInteger(
-                  1, UploadLimits.MAX_ATTACHMENTS_PER_DRAFT);
-      case MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
-          UploadLimits.validDraftBudgetFactor(trimmedConfigValue)
-              ? null
-              : messageProperties.getAdminConfigRuleInteger(
-                  1, UploadLimits.MAX_DRAFT_BUDGET_FACTOR);
+      case MESSAGE_IMAGE_UPLOAD_MIB,
+          MESSAGE_FILE_UPLOAD_MB,
+          AVATAR_IMAGE_UPLOAD_MIB,
+          MESSAGE_IMAGE_MAX_COUNT,
+          MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
+          validateUploadLimit(configEntry, trimmedConfigValue);
       case EMAIL_QUEUE_CLEANUP_INTERVAL, EMAIL_QUEUE_CLEANUP_MINIMUM_AGE ->
           isValidCleanupDuration(trimmedConfigValue)
               ? null
               : messageProperties.getAdminQueueCleanupMinimumRule();
       case ATTACHMENT_CLEANUP_INTERVAL, ATTACHMENT_CLEANUP_MINIMUM_AGE ->
-          isValidCleanupDuration(trimmedConfigValue)
-                  && Duration.parse(trimmedConfigValue).compareTo(Duration.ofDays(365)) <= 0
-              ? null
-              : messageProperties.getAdminAttachmentCleanupDurationRule();
+          validateAttachmentCleanupDuration(trimmedConfigValue);
       case EMAIL_QUEUE_SENT_LIVE_DURATION -> validateQueueRetention(trimmedConfigValue);
       case VERIFICATION_TOKEN_VALID_DURATION,
           VERIFICATION_TOKEN_LIVE_DURATION,

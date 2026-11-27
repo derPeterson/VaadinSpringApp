@@ -8,6 +8,7 @@ import static de.derpeterson.app.config.AppRouteConstants.NOTIFICATIONS_ROUTE;
 import static de.derpeterson.browsertests.BrowserRoutes.path;
 import static de.derpeterson.browsertests.BrowserRoutes.urlPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Download;
@@ -55,6 +56,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.zip.ZipOutputStream;
 import javax.imageio.IIOImage;
@@ -923,55 +925,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
         .containsText(uiTexts.getMessageImageAttachmentCount("2", "3"));
     String firstImage = firstRow.locator("img").getAttribute("src");
     String secondImage = secondRow.locator("img").getAttribute("src");
-    assertTrue(!firstImage.equals(secondImage));
+    assertNotEquals(firstImage, secondImage);
     assertAttachmentImageDialog(firstRow, firstImage);
     assertAttachmentImageDialog(secondRow, secondImage);
 
-    attachmentMenuAction(secondRow, uiTexts.getMessageFileEdit()).click();
-    Locator descriptionDialog =
-        browserPage.locator(".cosmos-message-image-description-dialog[opened]");
-    Locator descriptionField =
-        descriptionDialog.getByRole(
-            AriaRole.TEXTBOX,
-            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageDescription()));
-    descriptionField.pressSequentially("Second screenshot");
-    assertThat(descriptionField).hasValue("Second screenshot");
-    descriptionDialog
-        .getByRole(
-            AriaRole.BUTTON,
-            new Locator.GetByRoleOptions().setName(uiTexts.getAccountSettingsSave()))
-        .click();
-    assertThat(descriptionDialog).hasCount(0);
-
-    Download downloadedImage =
-        browserPage.waitForDownload(
-            () -> attachmentMenuAction(firstRow, uiTexts.getMessageImageDownload()).click());
-    assertEquals("capture.jpeg", downloadedImage.suggestedFilename());
-
-    secondRow
-        .getByRole(
-            AriaRole.BUTTON,
-            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageInsert()).setExact(true))
-        .click();
-    Locator insertedImage = editorBody.locator("img[alt='Second screenshot']");
-    assertThat(insertedImage).isVisible();
-    RichEditorInput.selectMode(editorField, true);
-    String markdownWithImage = RichEditorInput.markdownValue(editorField);
-    assertTrue(markdownWithImage.contains("![Second screenshot]("), markdownWithImage);
-    Locator markdown = RichEditorInput.markdown(editorField);
-    markdown.press("Control+Home");
-    markdown.press("ArrowRight");
-    markdown.press("ArrowRight");
-    markdown.pressSequentially("New ");
-    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
-    markdown.press("Control+z");
-    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![Second screenshot]("));
-    markdown.press("Control+Shift+KeyZ");
-    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
-    RichEditorInput.selectMode(editorField, false);
-    Locator sizedImage = editorBody.locator("img[alt='New Second screenshot']");
-    assertThat(sizedImage).isVisible();
-    verifyImageSizeOnNarrowEditor(sizedImage);
+    verifyImageDescriptionAndEditing(firstRow, secondRow, editorField, editorBody);
 
     byte[] fileBytes = "First line\nSecond line".getBytes(StandardCharsets.UTF_8);
     browserPage
@@ -1005,6 +963,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(insertedLink).hasText("Read the notes");
 
     compose.review().click();
+    verifyAttachmentPreviewAndDownloads();
+  }
+
+  private void verifyAttachmentPreviewAndDownloads() throws IOException {
     Locator preview = browserPage.locator(".cosmos-notification-compose-preview-content");
     assertThat(preview.locator(".cosmos-formatted-text img[alt='New Second screenshot']"))
         .hasAttribute("data-size", "37.4");
@@ -1059,6 +1021,55 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 .click());
     assertEquals("readme.txt", fileDownload.suggestedFilename());
     assertEquals("First line\nSecond line", Files.readString(fileDownload.path()));
+  }
+
+  private void verifyImageDescriptionAndEditing(
+      Locator firstRow, Locator secondRow, Locator editorField, Locator editorBody) {
+    attachmentMenuAction(secondRow, uiTexts.getMessageFileEdit()).click();
+    Locator descriptionDialog =
+        browserPage.locator(".cosmos-message-image-description-dialog[opened]");
+    Locator descriptionField =
+        descriptionDialog.getByRole(
+            AriaRole.TEXTBOX,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageDescription()));
+    descriptionField.pressSequentially("Second screenshot");
+    assertThat(descriptionField).hasValue("Second screenshot");
+    descriptionDialog
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getAccountSettingsSave()))
+        .click();
+    assertThat(descriptionDialog).hasCount(0);
+
+    Download downloadedImage =
+        browserPage.waitForDownload(
+            () -> attachmentMenuAction(firstRow, uiTexts.getMessageImageDownload()).click());
+    assertEquals("capture.jpeg", downloadedImage.suggestedFilename());
+
+    secondRow
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageInsert()).setExact(true))
+        .click();
+    Locator insertedImage = editorBody.locator("img[alt='Second screenshot']");
+    assertThat(insertedImage).isVisible();
+    RichEditorInput.selectMode(editorField, true);
+    String markdownWithImage = RichEditorInput.markdownValue(editorField);
+    assertTrue(markdownWithImage.contains("![Second screenshot]("), markdownWithImage);
+    Locator markdown = RichEditorInput.markdown(editorField);
+    markdown.press("Control+Home");
+    markdown.press("ArrowRight");
+    markdown.press("ArrowRight");
+    markdown.pressSequentially("New ");
+    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
+    markdown.press("Control+z");
+    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![Second screenshot]("));
+    markdown.press("Control+Shift+KeyZ");
+    assertTrue(RichEditorInput.markdownValue(editorField).startsWith("![New Second screenshot]("));
+    RichEditorInput.selectMode(editorField, false);
+    Locator sizedImage = editorBody.locator("img[alt='New Second screenshot']");
+    assertThat(sizedImage).isVisible();
+    verifyImageSizeOnNarrowEditor(sizedImage);
   }
 
   private void verifyImageSizeOnNarrowEditor(Locator sizedImage) {
@@ -1414,7 +1425,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
           Pattern.compile("/editor-bilder/[a-f0-9-]+")
               .matcher(middleParagraph)
               .results()
-              .map(match -> match.group())
+              .map(MatchResult::group)
               .distinct()
               .count(),
           source);
@@ -1699,18 +1710,18 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
   private static void assertMetadataSeparatorsStayWithValues(Locator previewRow) {
     Locator separators = previewRow.locator(".cosmos-notification-meta-separator");
     assertThat(separators).hasCount(3);
-    assertTrue(
-        Boolean.TRUE.equals(
-            separators.evaluateAll(
-                """
-                separators => separators.every(separator => {
-                  const value = separator.nextElementSibling;
-                  if (!value) return false;
-                  const dot = separator.getBoundingClientRect();
-                  const field = value.getBoundingClientRect();
-                  return Math.abs((dot.top + dot.bottom - field.top - field.bottom) / 2) <= 1;
-                })
-                """)),
+    assertEquals(
+        Boolean.TRUE,
+        separators.evaluateAll(
+            """
+            separators => separators.every(separator => {
+              const value = separator.nextElementSibling;
+              if (!value) return false;
+              const dot = separator.getBoundingClientRect();
+              const field = value.getBoundingClientRect();
+              return Math.abs((dot.top + dot.bottom - field.top - field.bottom) / 2) <= 1;
+            })
+            """),
         "Auf schmalen Bildschirmen muss der Trennpunkt beim zugehörigen Wert bleiben");
   }
 
@@ -1850,6 +1861,11 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertThat(compose.title()).hasValue("Resize fixture");
     compose.assertSelectedRecipients(1);
 
+    verifyResizeAndClearOnPhone(field, surface, clear, resize, markdown);
+  }
+
+  private void verifyResizeAndClearOnPhone(
+      Locator field, Locator surface, Locator clear, Locator resize, Locator markdown) {
     browserPage.setViewportSize(390, 844);
     RichEditorInput.selectMode(field, true);
     assertThat(markdown).isFocused();

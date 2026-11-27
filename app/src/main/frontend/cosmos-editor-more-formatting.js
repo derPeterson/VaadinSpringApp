@@ -37,7 +37,7 @@ export function keepMoreFormattingInside(editor) {
     }
     const toolbarBounds = toolbar.getBoundingClientRect();
     const targetLeft = moreFormattingLeft(left, right, trigger.getBoundingClientRect().right, toolbarBounds.width);
-    const previousShift = parseFloat(toolbar.style.getPropertyValue('--cosmos-more-formatting-shift')) || 0;
+    const previousShift = Number.parseFloat(toolbar.style.getPropertyValue('--cosmos-more-formatting-shift')) || 0;
     const shift = previousShift + targetLeft - toolbarBounds.left;
     if (Math.abs(shift - previousShift) >= 0.5) {
       toolbar.style.setProperty('--cosmos-more-formatting-shift', `${shift}px`);

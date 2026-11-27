@@ -106,30 +106,11 @@ public final class TwoFactorHttpFilter implements Filter {
         && ("init".equals(vaadinRequestType) || "heartbeat".equals(vaadinRequestType))) {
       return true;
     }
-    if (vaadinRequestType == null
-        && ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()))
-        && twoFactorFlow != null
-        && twoFactorFlow.help()
-        && (MessageAttachmentLink.id(servletPath) != null
-            || MessageAttachmentLink.downloadId(servletPath) != null)) {
-      // Der Controller prüft Sitzungs- und konkrete Ticketrechte.
-      return true;
-    }
-
+    boolean browserRead =
+        vaadinRequestType == null
+            && ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()));
     if (twoFactorFlow != null) {
-      if (twoFactorFlow.help()
-          && "POST".equals(httpRequest.getMethod())
-          && RECOVERY_IMAGE_UPLOAD.matcher(servletPath).matches()) {
-        // Flow löst das konkrete Upload-Element der Sitzung auf. Der Handler prüft den Entwurf.
-        return true;
-      }
-      return vaadinRequestType == null
-          && ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()))
-          && (twoFactorFlow.path().equals(servletPath)
-              || !twoFactorFlow.help()
-                  && (servletPath.startsWith(TwoFactorDocumentsController.PATH + "/")
-                      || RECOVERY_DOWNLOAD.matcher(servletPath).matches())
-              || isPublicResourcePath(servletPath));
+      return isPermittedFlowRequest(httpRequest, servletPath, browserRead, twoFactorFlow);
     }
 
     return vaadinRequestType == null
@@ -140,8 +121,31 @@ public final class TwoFactorHttpFilter implements Filter {
             || servletPath.startsWith("/oauth2/authorization/")
             || servletPath.startsWith("/login/oauth2/code/")
             || servletPath.startsWith(TwoFactorDocumentsController.PATH + "/")
-            || ("GET".equals(httpRequest.getMethod()) || "HEAD".equals(httpRequest.getMethod()))
-                && isPublicResourcePath(servletPath));
+            || browserRead && isPublicResourcePath(servletPath));
+  }
+
+  private boolean isPermittedFlowRequest(
+      HttpServletRequest request, String path, boolean browserRead, TwoFactorFlow flow) {
+    if (flow.help()
+        && "POST".equals(request.getMethod())
+        && RECOVERY_IMAGE_UPLOAD.matcher(path).matches()) {
+      // Flow löst das konkrete Upload-Element der Sitzung auf. Der Handler prüft den Entwurf.
+      return true;
+    }
+    if (!browserRead) {
+      return false;
+    }
+    if (flow.help()) {
+      // Der Controller prüft Sitzungs- und konkrete Ticketrechte.
+      return MessageAttachmentLink.id(path) != null
+          || MessageAttachmentLink.downloadId(path) != null
+          || flow.path().equals(path)
+          || isPublicResourcePath(path);
+    }
+    return flow.path().equals(path)
+        || path.startsWith(TwoFactorDocumentsController.PATH + "/")
+        || RECOVERY_DOWNLOAD.matcher(path).matches()
+        || isPublicResourcePath(path);
   }
 
   private boolean isVaadinServiceEndpoint(String servletPath) {

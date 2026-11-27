@@ -75,10 +75,10 @@ class MessageImageProcessorTest {
   void rejectsFilesBeyondTheConfiguredSizeAndUnsupportedFormats() throws IOException {
     byte[] upload = createImage("png", BufferedImage.TYPE_INT_ARGB, 32, 16);
     int limit = upload.length - 1;
+    ByteArrayInputStream oversizedUpload = new ByteArrayInputStream(upload);
     InvalidImage oversized =
         assertThrows(
-            InvalidImage.class,
-            () -> messageImageProcessor.normalize(new ByteArrayInputStream(upload), limit));
+            InvalidImage.class, () -> messageImageProcessor.normalize(oversizedUpload, limit));
     assertEquals(Problem.SIZE, oversized.problem());
 
     byte[] unsupported = createImage("gif", BufferedImage.TYPE_INT_RGB, 32, 16);

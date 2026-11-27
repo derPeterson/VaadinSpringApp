@@ -125,30 +125,31 @@ class SupportTicketServiceTest {
   @Test
   void storageReleaseRequiresRequesterConsentAndTheAssignedAdministrator() {
     Ticket request = supportTicketService.requestDraftStorageRelease(owner);
+    Long requestId = request.id();
+    Long requestVersion = request.version();
     assertEquals(Type.DRAFT_STORAGE_RELEASE, request.type());
     assertThrows(
         SupportTicketService.DraftStorageRequestAlreadyOpen.class,
         () -> supportTicketService.requestDraftStorageRelease(owner));
     assertThrows(
         AccessDeniedException.class,
-        () -> supportTicketService.releaseDraftStorage(owner, request.id(), request.version()));
+        () -> supportTicketService.releaseDraftStorage(owner, requestId, requestVersion));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> supportTicketService.releaseDraftStorage(administrator, requestId, requestVersion));
+    Ticket claimed = supportTicketService.claimTicket(administrator, requestId, requestVersion);
+    Long claimedId = claimed.id();
+    Long claimedVersion = claimed.version();
     assertThrows(
         AccessDeniedException.class,
         () ->
             supportTicketService.releaseDraftStorage(
-                administrator, request.id(), request.version()));
-    Ticket claimed =
-        supportTicketService.claimTicket(administrator, request.id(), request.version());
-    assertThrows(
-        AccessDeniedException.class,
-        () ->
-            supportTicketService.releaseDraftStorage(
-                otherAdministrator, claimed.id(), claimed.version()));
+                otherAdministrator, claimedId, claimedVersion));
     assertThrows(
         IllegalStateException.class,
         () ->
             supportTicketService.closeTicketAsAdministrator(
-                administrator, claimed.id(), claimed.version()));
+                administrator, claimedId, claimedVersion));
 
     doThrow(new IllegalStateException("Busy"))
         .doNothing()
@@ -156,21 +157,19 @@ class SupportTicketServiceTest {
         .removeForTicket(testUserEntity.getId(), claimed.id());
     assertThrows(
         IllegalStateException.class,
-        () ->
-            supportTicketService.releaseDraftStorage(
-                administrator, claimed.id(), claimed.version()));
+        () -> supportTicketService.releaseDraftStorage(administrator, claimedId, claimedVersion));
     assertTrue(
         supportTicketService.loadTicketConversation(administrator, claimed.id(), true).stream()
             .noneMatch(reply -> reply.kind() == Kind.DRAFT_STORAGE_RELEASED));
     Ticket released =
-        supportTicketService.releaseDraftStorage(administrator, claimed.id(), claimed.version());
+        supportTicketService.releaseDraftStorage(administrator, claimedId, claimedVersion);
+    Long releasedId = released.id();
+    Long releasedVersion = released.version();
     assertTrue(released.draftStorageReleased());
     assertEquals(Status.IN_PROGRESS, released.status());
     assertThrows(
         IllegalStateException.class,
-        () ->
-            supportTicketService.releaseDraftStorage(
-                administrator, released.id(), released.version()));
+        () -> supportTicketService.releaseDraftStorage(administrator, releasedId, releasedVersion));
     verify(userNotificationService, never()).recordDraftStorageReleased(any(), any());
     List<Reply> releaseEntries =
         supportTicketService.loadTicketConversation(administrator, released.id(), true).stream()
@@ -184,8 +183,7 @@ class SupportTicketServiceTest {
             .noneMatch(reply -> reply.kind() == Kind.DRAFT_STORAGE_RELEASED));
 
     Ticket closed =
-        supportTicketService.closeTicketAsAdministrator(
-            administrator, released.id(), released.version());
+        supportTicketService.closeTicketAsAdministrator(administrator, releasedId, releasedVersion);
     assertEquals(Status.CLOSED, closed.status());
     verify(userNotificationService)
         .recordDraftStorageReleased(

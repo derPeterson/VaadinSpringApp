@@ -3,6 +3,7 @@ package de.derpeterson.app.service;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -782,7 +783,7 @@ class UserNotificationServicePersistenceTest {
         messageAttachmentService.upload(request, draft, pngUpload(), "capture.png");
     assertEquals("capture.png", firstImage.originalFilename());
     assertEquals(firstImage.originalFilename(), secondImage.originalFilename());
-    assertFalse(firstImage.id().equals(secondImage.id()));
+    assertNotEquals(firstImage.id(), secondImage.id());
     assertTrue(firstImage.byteCount() > 0);
     assertEquals(
         List.of(firstImage, secondImage),

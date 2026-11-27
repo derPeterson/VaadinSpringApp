@@ -256,8 +256,10 @@ public class ConfigService {
             MESSAGE_FILE_UPLOAD_MB,
             MESSAGE_IMAGE_MAX_COUNT,
             MESSAGE_ATTACHMENT_DRAFT_BUDGET_FACTOR ->
-            eventPublisher.publishEvent(new MessageUploadLimitsChanged());
-        default -> {}
+            eventPublisher.publishEvent(MessageUploadLimitsChanged.INSTANCE);
+        default -> {
+          // Nur Upload-Grenzen mÃ¼ssen an geÃ¶ffnete Editoren gemeldet werden.
+        }
       }
       if (configEntry == ConfigEntry.MAINTENANCE_MODE
           && ("true".equalsIgnoreCase(configValue) || "false".equalsIgnoreCase(configValue))) {

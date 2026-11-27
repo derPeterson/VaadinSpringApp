@@ -16,6 +16,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.RequiredArgsConstructor;
@@ -140,10 +141,11 @@ public class AttachmentCleanupService {
             try {
               if (completion == STATUS_ROLLED_BACK) {
                 TransactionTemplate failureTransaction =
-                    new TransactionTemplate(transactions.getTransactionManager());
+                    new TransactionTemplate(
+                        Objects.requireNonNull(transactions.getTransactionManager()));
                 failureTransaction.setPropagationBehavior(
                     TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-                failureTransaction.executeWithoutResult(_ -> record(job, false, 0, 0));
+                failureTransaction.executeWithoutResult(_ -> saveHistory(job, false, 0, 0));
               }
             } finally {
               running.set(false);
@@ -158,7 +160,7 @@ public class AttachmentCleanupService {
       transactions.executeWithoutResult(_ -> performCleanup(job));
     } catch (RuntimeException failure) {
       log.error("Draft attachment cleanup failed: trigger={}", job.trigger(), safeFailure(failure));
-      transactions.executeWithoutResult(_ -> record(job, false, 0, 0));
+      transactions.executeWithoutResult(_ -> saveHistory(job, false, 0, 0));
     }
   }
 
@@ -183,13 +185,13 @@ public class AttachmentCleanupService {
         affectedAccounts.add(owner);
       }
     }
-    record(job, true, removedCount, releasedBytes);
+    saveHistory(job, true, removedCount, releasedBytes);
     int historyDays = config.getInteger(ConfigEntry.ATTACHMENT_CLEANUP_HISTORY_DAYS);
     runs.deleteByStartedAtBefore(job.started().minus(Duration.ofDays(historyDays)));
     broadcaster.afterChange(affectedAccounts);
   }
 
-  private void record(Job job, boolean successful, long count, long bytes) {
+  private void saveHistory(Job job, boolean successful, long count, long bytes) {
     runs.save(
         new AttachmentCleanupRun(
             job.started(),
@@ -197,8 +199,6 @@ public class AttachmentCleanupService {
             job.scope(),
             job.ticketId(),
             job.force(),
-            successful,
-            count,
-            bytes));
+            new AttachmentCleanupRun.Outcome(successful, count, bytes)));
   }
 }

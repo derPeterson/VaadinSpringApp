@@ -36,7 +36,7 @@ function inlineFormat(state, format) {
 
   // Leerraum am Absatzrand liegt außerhalb der Inline-Markierung.
   const leading = selected.match(/^\s*/)[0].length;
-  const trailing = selected.match(/\s*$/)[0].length;
+  const trailing = selected.length - selected.trimEnd().length;
   const contentFrom = from + leading;
   const contentTo = to - trailing;
   const content = state.sliceDoc(contentFrom, contentTo);

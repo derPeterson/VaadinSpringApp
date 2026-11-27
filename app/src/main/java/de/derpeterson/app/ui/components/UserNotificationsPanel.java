@@ -71,6 +71,8 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
   private static final String COSMOS_PANEL_HEADING_CLASS = PANEL_HEADING;
   private static final String COSMOS_NOTIFICATION_BODY_CLASS = "cosmos-notification-body";
 
+  private static final String MESSAGE_TIME_CLASS = "cosmos-notification-message-time";
+
   private static final int PREVIEW_LIMIT = 5;
   private final transient MessageProperties messageProperties;
   private final transient UserNotificationService userNotificationService;
@@ -843,27 +845,31 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
                   .filter(candidate -> part.attachmentId().equals(candidate.id()))
                   .findFirst()
                   .orElse(null);
-      if (attachment != null) {
-        Span icon = new Span((attachment.image() ? AppIcon.PICTURE : AppIcon.FILE_TEXT).create());
-        icon.addClassName("cosmos-notification-inline-attachment");
-        icon.getElement().setAttribute("role", "img");
-        icon.getElement()
-            .setAttribute(
-                "aria-label",
-                attachment.image()
-                    ? messageProperties.getMessageImageAttachment()
-                    : messageProperties.getMessageFileAttachment());
-        body.add(icon);
-      }
-      if (!part.text().isEmpty()) {
-        body.add(new Text(part.text()));
-      }
-      if (attachment != null) {
-        String description =
-            part.alternative().isBlank() ? attachment.description() : part.alternative();
-        if (description != null && !description.isBlank()) {
-          body.add(new Text((part.text().isEmpty() ? "" : " ") + "(" + description + ")"));
-        }
+      appendPreviewPart(body, part, attachment);
+    }
+  }
+
+  private void appendPreviewPart(Div body, PreviewPart part, AttachmentPreview attachment) {
+    if (attachment != null) {
+      Span icon = new Span((attachment.image() ? AppIcon.PICTURE : AppIcon.FILE_TEXT).create());
+      icon.addClassName("cosmos-notification-inline-attachment");
+      icon.getElement().setAttribute("role", "img");
+      icon.getElement()
+          .setAttribute(
+              "aria-label",
+              attachment.image()
+                  ? messageProperties.getMessageImageAttachment()
+                  : messageProperties.getMessageFileAttachment());
+      body.add(icon);
+    }
+    if (!part.text().isEmpty()) {
+      body.add(new Text(part.text()));
+    }
+    if (attachment != null) {
+      String description =
+          part.alternative().isBlank() ? attachment.description() : part.alternative();
+      if (description != null && !description.isBlank()) {
+        body.add(new Text((part.text().isEmpty() ? "" : " ") + "(" + description + ")"));
       }
     }
   }
@@ -878,7 +884,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         new Span(
             UserNotificationTexts.formatNotificationMetadataTimestamp(
                 item.createdAt(), UI.getCurrent().getLocale()));
-    notificationTimeSpan.addClassName("cosmos-notification-message-time");
+    notificationTimeSpan.addClassName(MESSAGE_TIME_CLASS);
     Badge notificationStatusBadge =
         new Badge(UserNotificationTexts.getNotificationRelevanceText(messageProperties, item));
     notificationStatusBadge.addClassName("cosmos-notification-preview-state");
@@ -899,7 +905,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
 
   public static Div notificationMetadata(
       Badge sourceBadge, Span timeSpan, int attachmentCount, MessageProperties messageProperties) {
-    timeSpan.addClassName("cosmos-notification-message-time");
+    timeSpan.addClassName(MESSAGE_TIME_CLASS);
     Div notificationMetadataDiv = new Div(sourceBadge, separatedMetadata(timeSpan));
     notificationMetadataDiv.addClassName("cosmos-notification-message-meta");
     addAttachmentMetadata(notificationMetadataDiv, attachmentCount, messageProperties);
@@ -916,8 +922,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     SvgIcon paperclip = AppIcon.PAPERCLIP.create();
     paperclip.getElement().setAttribute(ARIA_HIDDEN, "true");
     Span attachments = new Span(paperclip, new Text(count));
-    attachments.addClassNames(
-        "cosmos-notification-message-time", "cosmos-notification-attachment-count");
+    attachments.addClassNames(MESSAGE_TIME_CLASS, "cosmos-notification-attachment-count");
     attachments.getElement().setAttribute("role", "img");
     attachments
         .getElement()

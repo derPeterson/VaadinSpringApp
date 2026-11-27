@@ -518,18 +518,14 @@ public class UserNotificationService {
         userNotificationRepository.findByRequestKey(requestKey);
     if (existingNotification.isPresent()) {
       UserNotificationEntity notificationEntity = existingNotification.get();
-      if (notificationEntity.getSender() == null
-          || !notificationEntity.getSender().getId().equals(senderUser.getId())
-          || !Objects.equals(notificationTitle, notificationEntity.getTitle())
-          || !Objects.equals(notificationBody, notificationEntity.getBody())
-          || !Objects.equals(bodyHtml, notificationEntity.getBodyHtml())
-          || !messageAttachmentService
-              .notificationAttachments(notificationEntity.getId())
-              .equals(draftAttachments == null ? List.of() : draftAttachments.attachments())
-          || notificationEntity.isBroadcast() != preview.selection().everyone()
-          || !userNotificationRecipientRepository
-              .recipientIds(notificationEntity.getId())
-              .equals(preview.ids())) {
+      if (conflictsWithPreviousSend(
+          notificationEntity,
+          senderUser,
+          notificationTitle,
+          notificationBody,
+          bodyHtml,
+          draftAttachments,
+          preview)) {
         throw new Rejected(Problem.REQUEST_CONFLICT);
       }
       log.debug(
@@ -566,6 +562,28 @@ public class UserNotificationService {
       messageAttachmentService.attachToNotification(draftAttachments, notificationEntity.getId());
     }
     return sent(notificationEntity);
+  }
+
+  private boolean conflictsWithPreviousSend(
+      UserNotificationEntity notificationEntity,
+      UserEntity senderUser,
+      String notificationTitle,
+      String notificationBody,
+      String bodyHtml,
+      DraftAttachments draftAttachments,
+      Preview preview) {
+    return notificationEntity.getSender() == null
+        || !notificationEntity.getSender().getId().equals(senderUser.getId())
+        || !Objects.equals(notificationTitle, notificationEntity.getTitle())
+        || !Objects.equals(notificationBody, notificationEntity.getBody())
+        || !Objects.equals(bodyHtml, notificationEntity.getBodyHtml())
+        || !messageAttachmentService
+            .notificationAttachments(notificationEntity.getId())
+            .equals(draftAttachments == null ? List.of() : draftAttachments.attachments())
+        || notificationEntity.isBroadcast() != preview.selection().everyone()
+        || !userNotificationRecipientRepository
+            .recipientIds(notificationEntity.getId())
+            .equals(preview.ids());
   }
 
   @Transactional(readOnly = true)

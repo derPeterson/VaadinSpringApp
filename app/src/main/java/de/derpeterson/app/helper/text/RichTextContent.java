@@ -26,6 +26,8 @@ public final class RichTextContent {
   // Ein Ticketverweis besteht aus einer Raute und der sichtbaren Dezimalnummer.
   private static final Pattern TICKET_REFERENCE = Pattern.compile("#(?:ticket-)?([1-9]\\d{0,18})");
   static final String TICKET_LINK_PREFIX = "#ticket-";
+  private static final String LINK_SELECTOR = "a[href]";
+  private static final String STYLE_ATTRIBUTE = "style";
   static final String LINK_TITLE = "title";
   static final String ALIGNMENT_CLASS_PREFIX = "cosmos-rich-align-";
   static final Set<String> ALIGNMENT_DIRECTIONS = Set.of("left", "center", "right");
@@ -145,7 +147,7 @@ public final class RichTextContent {
     }
     Set<UUID> imageIds = normalizeImages(cleaned);
     Set<UUID> attachmentIds = new LinkedHashSet<>(imageIds);
-    for (Element link : cleaned.body().select("a[href]")) {
+    for (Element link : cleaned.body().select(LINK_SELECTOR)) {
       UUID linkedAttachmentId = MessageAttachmentLink.referenceId(link.attr("href"));
       if (linkedAttachmentId != null) {
         attachmentIds.add(linkedAttachmentId);
@@ -179,18 +181,18 @@ public final class RichTextContent {
   /** Liefert Klartext und die Position interner Anhangsverweise in Lesereihenfolge. */
   public List<PreviewPart> previewParts() {
     List<PreviewPart> parts = new ArrayList<>();
-    StringBuilder text = new StringBuilder();
+    StringBuilder previewText = new StringBuilder();
     Element body = Jsoup.parseBodyFragment(html).body();
     NodeTraversor.filter(
         (node, _) -> {
           if (node instanceof TextNode textNode) {
-            text.append(textNode.getWholeText());
+            previewText.append(textNode.getWholeText());
           }
           if (!(node instanceof Element element)) {
             return FilterResult.CONTINUE;
           }
-          if (element.isBlock() && !text.isEmpty() || element.normalName().equals("br")) {
-            text.append(' ');
+          if (element.isBlock() && !previewText.isEmpty() || element.normalName().equals("br")) {
+            previewText.append(' ');
           }
           UUID attachmentId =
               switch (element.normalName()) {
@@ -201,16 +203,16 @@ public final class RichTextContent {
           if (attachmentId == null) {
             return FilterResult.CONTINUE;
           }
-          if (!text.isEmpty()) {
-            parts.add(new PreviewPart(text.toString(), null, ""));
-            text.setLength(0);
+          if (!previewText.isEmpty()) {
+            parts.add(new PreviewPart(previewText.toString(), null, ""));
+            previewText.setLength(0);
           }
           parts.add(new PreviewPart(element.text(), attachmentId, element.attr("alt")));
           return FilterResult.SKIP_CHILDREN;
         },
         body);
-    if (!text.isEmpty()) {
-      parts.add(new PreviewPart(text.toString(), null, ""));
+    if (!previewText.isEmpty()) {
+      parts.add(new PreviewPart(previewText.toString(), null, ""));
     }
     return List.copyOf(parts);
   }
@@ -228,7 +230,7 @@ public final class RichTextContent {
       }
     }
     if (alternative == null) {
-      for (Element link : document.body().select("a[href]")) {
+      for (Element link : document.body().select(LINK_SELECTOR)) {
         if (MessageAttachmentLink.reference(id).equals(link.attr("href"))) {
           link.unwrap();
         }
@@ -257,7 +259,7 @@ public final class RichTextContent {
         image.attr(IMAGE_SIZE_ATTRIBUTE, imageSize);
       } else if (IMAGE_PERCENTAGE.matcher(imageSize).matches()) {
         image.attr(IMAGE_SIZE_ATTRIBUTE, imageSize);
-        image.attr("style", "max-width: " + imageSize + "%");
+        image.attr(STYLE_ATTRIBUTE, "max-width: " + imageSize + "%");
       }
       imageIds.add(id);
     }
@@ -276,7 +278,7 @@ public final class RichTextContent {
     for (Element image : document.body().select("img[src]")) {
       image.attr("loading", "lazy");
     }
-    for (Element link : document.body().select("a[href]")) {
+    for (Element link : document.body().select(LINK_SELECTOR)) {
       String target = link.attr("href");
       UUID linkedAttachmentId = MessageAttachmentLink.referenceId(target);
       if (linkedAttachmentId != null) {
@@ -324,7 +326,19 @@ public final class RichTextContent {
             .filter(ALIGNMENT_DIRECTIONS::contains)
             .findFirst()
             .orElse("");
-    for (String declaration : element.attr("style").split(";")) {
+    alignment = retainInlineFormatting(element, alignment);
+    element.removeAttr(STYLE_ATTRIBUTE);
+    element.removeAttr("class");
+    if (!alignment.isEmpty()) {
+      element.addClass(ALIGNMENT_CLASS_PREFIX + alignment);
+    }
+    if (!codeLanguage.isEmpty()) {
+      element.addClass(codeLanguage);
+    }
+  }
+
+  private static String retainInlineFormatting(Element element, String alignment) {
+    for (String declaration : element.attr(STYLE_ATTRIBUTE).split(";")) {
       String[] parts = declaration.split(":", 2);
       if (parts.length != 2) {
         continue;
@@ -340,14 +354,7 @@ public final class RichTextContent {
         retainDecoration(element, parts[1]);
       }
     }
-    element.removeAttr("style");
-    element.removeAttr("class");
-    if (!alignment.isEmpty()) {
-      element.addClass(ALIGNMENT_CLASS_PREFIX + alignment);
-    }
-    if (!codeLanguage.isEmpty()) {
-      element.addClass(codeLanguage);
-    }
+    return alignment;
   }
 
   private static String canonicalCodeLanguage(String className) {
@@ -369,7 +376,7 @@ public final class RichTextContent {
   }
 
   private static void normalizeLinks(Document draft) {
-    for (Element link : draft.body().select("a[href]")) {
+    for (Element link : draft.body().select(LINK_SELECTOR)) {
       String destination = link.attr("href").strip();
       Matcher reference = TICKET_REFERENCE.matcher(destination);
       if (reference.matches()) {

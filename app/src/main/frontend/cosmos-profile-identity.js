@@ -13,7 +13,7 @@ class CosmosProfileIdentity extends HTMLElement {
     this.toggleAttribute('data-stacked', hasClippedLine);
 
     // Erst die endgültige Darstellung entscheidet, ob der Tooltip einen Tabstopp braucht.
-    identityLines.forEach(updateOverflowTooltipTabStop);
+    identityLines.forEach(line => updateOverflowTooltipTabStop(line));
   };
 
   #resizeObserver = new ResizeObserver(([entry]) => {

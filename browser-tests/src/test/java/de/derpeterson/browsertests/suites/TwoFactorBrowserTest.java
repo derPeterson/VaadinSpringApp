@@ -317,23 +317,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
               .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request"));
       verifyTicketAttachments(
           phone, initialMessage, imageFilename, longFilename, publicText, imagePath);
-      phone.setViewportSize(390, 844);
-      Download accessiblePdf = downloadTicketFile(phone, initialMessage, "recovery.pdf");
-      assertArrayEquals(publicPdf, Files.readAllBytes(accessiblePdf.path()));
-      Locator storedImage = initialMessage.locator(".cosmos-formatted-text img");
-      assertThat(storedImage).hasAttribute("src", imagePath);
-      storedImage.tap();
-      Locator imageDialog = phone.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
-      assertThat(imageDialog.locator("img")).hasAttribute("src", imagePath);
-      imageDialog
-          .getByRole(
-              AriaRole.BUTTON,
-              new Locator.GetByRoleOptions()
-                  .setName(uiTexts.getNotificationsClose())
-                  .setExact(true))
-          .last()
-          .tap();
-      assertThat(imageDialog).hasCount(0);
+      verifyRequesterAttachmentActions(phone, initialMessage, publicPdf, imagePath);
 
       verifyMoreFormattingWithTouch(field);
       writeMobileRecoveryReply(phone, field, body, ticketNumber);
@@ -365,22 +349,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           publicText,
           imagePath);
       browserPage.setViewportSize(1280, 900);
-      Locator administrativeMessage =
-          browserPage
-              .locator(".support-message-thread .support-message")
-              .filter(new Locator.FilterOptions().setHasText("Second line updated"));
-      assertThat(administrativeMessage.locator("a")).hasText("Reference");
-      assertThat(administrativeMessage.locator("a")).hasAttribute("href", adminTicketPath);
-      Locator code = administrativeMessage.locator("pre.language-java code");
-      assertThat(code.locator(".token.keyword").first()).hasText("int");
-      browserContext.grantPermissions(List.of("clipboard-read", "clipboard-write"));
-      browserPage.bringToFront();
-      code.evaluate("code => window.getSelection().selectAllChildren(code)");
-      browserPage.keyboard().press("Control+c");
-      String copiedCode = (String) browserPage.evaluate("navigator.clipboard.readText()");
-      assertEquals(
-          "int count = 3;\n  if (count < 5) print(\"Grüße & Co\");",
-          copiedCode.replace("\r\n", "\n"));
+      verifyAdminReplyFormattingAndCopiedCode(adminTicketPath);
 
       UiActions.complete(browserPage, () -> browserPage.locator("#support-claim").click());
       browserPage.locator("#support-internal-note").click();
@@ -613,6 +582,44 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     fullscreen.tap();
     assertThat(field.locator("[data-editor-fullscreen]")).hasCount(0);
     assertThat(body.locator("table td")).hasText("Touch cell");
+  }
+
+  private void verifyAdminReplyFormattingAndCopiedCode(String adminTicketPath) {
+    Locator administrativeMessage =
+        browserPage
+            .locator(".support-message-thread .support-message")
+            .filter(new Locator.FilterOptions().setHasText("Second line updated"));
+    assertThat(administrativeMessage.locator("a")).hasText("Reference");
+    assertThat(administrativeMessage.locator("a")).hasAttribute("href", adminTicketPath);
+    Locator code = administrativeMessage.locator("pre.language-java code");
+    assertThat(code.locator(".token.keyword").first()).hasText("int");
+    browserContext.grantPermissions(List.of("clipboard-read", "clipboard-write"));
+    browserPage.bringToFront();
+    code.evaluate("code => window.getSelection().selectAllChildren(code)");
+    browserPage.keyboard().press("Control+c");
+    String copiedCode = (String) browserPage.evaluate("navigator.clipboard.readText()");
+    assertEquals(
+        "int count = 3;\n  if (count < 5) print(\"Grüße & Co\");",
+        copiedCode.replace("\r\n", "\n"));
+  }
+
+  private void verifyRequesterAttachmentActions(
+      Page phone, Locator initialMessage, byte[] publicPdf, String imagePath) throws IOException {
+    phone.setViewportSize(390, 844);
+    Download accessiblePdf = downloadTicketFile(phone, initialMessage, "recovery.pdf");
+    assertArrayEquals(publicPdf, Files.readAllBytes(accessiblePdf.path()));
+    Locator storedImage = initialMessage.locator(".cosmos-formatted-text img");
+    assertThat(storedImage).hasAttribute("src", imagePath);
+    storedImage.tap();
+    Locator imageDialog = phone.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
+    assertThat(imageDialog.locator("img")).hasAttribute("src", imagePath);
+    imageDialog
+        .getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsClose()).setExact(true))
+        .last()
+        .tap();
+    assertThat(imageDialog).hasCount(0);
   }
 
   private void verifyMoreFormattingWithTouch(Locator field) {

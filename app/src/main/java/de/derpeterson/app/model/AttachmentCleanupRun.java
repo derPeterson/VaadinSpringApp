@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "attachment_cleanup_runs")
@@ -28,6 +29,8 @@ public class AttachmentCleanupRun {
     MANUAL,
     REQUEST
   }
+
+  public record Outcome(boolean successful, long removedCount, long releasedBytes) {}
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,12 +55,10 @@ public class AttachmentCleanupRun {
   public AttachmentCleanupRun(
       Instant startedAt,
       Trigger triggerType,
-      Set<Long> scope,
-      Long ticketId,
+      @Nullable Set<Long> scope,
+      @Nullable Long ticketId,
       boolean forced,
-      boolean successful,
-      long removedCount,
-      long releasedBytes) {
+      Outcome outcome) {
     this.startedAt = startedAt;
     this.triggerType = triggerType;
     if (scope != null) {
@@ -68,9 +69,9 @@ public class AttachmentCleanupRun {
     }
     this.ticketId = ticketId;
     this.forced = forced;
-    this.successful = successful;
-    this.removedCount = removedCount;
-    this.releasedBytes = releasedBytes;
+    this.successful = outcome.successful();
+    this.removedCount = outcome.removedCount();
+    this.releasedBytes = outcome.releasedBytes();
   }
 
   public List<Long> selectedAccountIds() {

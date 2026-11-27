@@ -20,7 +20,35 @@ public class MessageImageProcessor {
   private static final double SMALLER_IMAGE_SCALE = 0.75;
   private final AvatarImageProcessor rasterProcessor;
 
-  public record Image(String mediaType, int width, int height, byte[] bytes) {}
+  public static final class Image {
+    private final String mediaType;
+    private final int width;
+    private final int height;
+    private final byte[] bytes;
+
+    public Image(String mediaType, int width, int height, byte[] bytes) {
+      this.mediaType = mediaType;
+      this.width = width;
+      this.height = height;
+      this.bytes = bytes;
+    }
+
+    public String mediaType() {
+      return mediaType;
+    }
+
+    public int width() {
+      return width;
+    }
+
+    public int height() {
+      return height;
+    }
+
+    public byte[] bytes() {
+      return bytes;
+    }
+  }
 
   public Image normalize(InputStream stream, int uploadLimit) throws IOException {
     byte[] upload = AvatarImageProcessor.readLimited(stream, uploadLimit);

@@ -16,7 +16,7 @@ document.addEventListener('vaadin-overlay-open', event => {
   const lines = dialog.querySelectorAll('.cosmos-overflow-tooltip');
   if (!lines.length) return;
 
-  const update = () => lines.forEach(updateOverflowTooltipTabStop);
+  const update = () => lines.forEach(line => updateOverflowTooltipTabStop(line));
   const resizeObserver = new ResizeObserver(() => {
     if (dialog.isConnected) {
       update();
@@ -26,7 +26,7 @@ document.addEventListener('vaadin-overlay-open', event => {
   });
   update();
   lines.forEach(line => resizeObserver.observe(line));
-  document.fonts.ready.then(() => {
+  void document.fonts.ready.then(() => {
     if (dialog.isConnected && dialog.opened) update();
   });
   overlay.addEventListener('vaadin-overlay-closed', () => resizeObserver.disconnect(), { once: true });

@@ -16,15 +16,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 record MessageAttachmentListItem(Attachment attachment, String displayName)
     implements Serializable {
   static List<MessageAttachmentListItem> from(
       List<Attachment> attachments, MessageProperties texts) {
-    Set<String> reservedNames = new HashSet<>();
-    for (Attachment attachment : attachments) {
-      reservedNames.add(filename(attachment, texts));
-    }
+    Set<String> reservedNames =
+        attachments.stream()
+            .map(attachment -> filename(attachment, texts))
+            .collect(Collectors.toCollection(HashSet::new));
     Map<String, Integer> lastCopyNumberByFilename = new HashMap<>();
     return attachments.stream()
         .map(attachment -> {

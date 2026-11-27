@@ -15,7 +15,6 @@ import com.vaadin.flow.component.html.Hr;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
@@ -63,9 +62,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.util.WebUtils;
 
 /** Native Upload-Aktion und bearbeitbare Anhänge zu einem konkreten Nachrichtenentwurf. */
 @StyleSheet("custom-theme/cosmos-message-attachments.css")
@@ -116,7 +117,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private final AtomicInteger activeUploads = new AtomicInteger();
   private UploadManager upload;
   private boolean uploadBatchActive;
-  private volatile Draft draft;
+  // Der Upload-Thread liest den Entwurf außerhalb der Vaadin-Sitzungssperre.
+  private final AtomicReference<Draft> activeDraft = new AtomicReference<>();
   private String draftStorageScope;
   private SerializableConsumer<Serializable> formDraftRestorer;
   private List<Attachment> attachments = List.of();
@@ -152,16 +154,16 @@ public final class MessageAttachmentEditor extends VerticalLayout {
                 }
               }));
       connectUploadManager();
-      if (draft == null) {
+      if (activeDraft.get() == null) {
         restore(null);
       } else {
         rememberDraftInTab();
       }
-      if (draft != null) {
+      if (activeDraft.get() != null) {
         HttpSession session = request.getSession(false);
         cleanupListener =
             messageAttachmentService.onCleanup(
-                draft.ownerId(), () -> ui.access(() -> refreshAfterCleanup(session)));
+                activeDraft.get().ownerId(), () -> ui.access(() -> refreshAfterCleanup(session)));
       }
       editor
           .getElement()
@@ -200,14 +202,14 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   public void saveFormDraft(Serializable content) {
     HttpSession session = request.getSession(false);
-    if (draft == null || draftStorageScope == null || session == null) {
+    if (activeDraft.get() == null || draftStorageScope == null || session == null) {
       return;
     }
-    synchronized (session) {
+    synchronized (WebUtils.getSessionMutex(session)) {
       FormDrafts forms = (FormDrafts) session.getAttribute(FORM_DRAFTS);
       if (content == null) {
         if (forms != null) {
-          forms.entries.remove(draft);
+          forms.entries.remove(activeDraft.get());
         }
         return;
       }
@@ -215,12 +217,12 @@ public final class MessageAttachmentEditor extends VerticalLayout {
         forms = new FormDrafts();
         session.setAttribute(FORM_DRAFTS, forms);
       }
-      forms.entries.put(draft, new FormDraft(draftStorageScope, content));
+      forms.entries.put(activeDraft.get(), new FormDraft(draftStorageScope, content));
     }
   }
 
   private Serializable retainedForm(HttpSession session, Draft retainedDraft) {
-    synchronized (session) {
+    synchronized (WebUtils.getSessionMutex(session)) {
       FormDrafts forms = (FormDrafts) session.getAttribute(FORM_DRAFTS);
       FormDraft form = forms == null ? null : forms.entries.get(retainedDraft);
       return form != null && form.scope().equals(draftStorageScope) ? form.content() : null;
@@ -229,8 +231,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   @ClientCallable
   public void resumeDraft(String currentDraftId, String retainedDraftId) {
-    if (draft == null
-        || !draft.id().toString().equals(currentDraftId)
+    if (activeDraft.get() == null
+        || !activeDraft.get().id().toString().equals(currentDraftId)
         || hasAttachments()
         || uploading()
         || !editor.isEmpty()) {
@@ -239,7 +241,8 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     try {
       HttpSession session = request.getSession(false);
       DraftAttachments retained =
-          messageAttachmentService.resumeDraft(session, draft, UUID.fromString(retainedDraftId));
+          messageAttachmentService.resumeDraft(
+              session, activeDraft.get(), UUID.fromString(retainedDraftId));
       Serializable form =
           formDraftRestorer == null ? null : retainedForm(session, retained.draft());
       if (!retained.attachments().isEmpty() || form != null) {
@@ -262,37 +265,42 @@ public final class MessageAttachmentEditor extends VerticalLayout {
           .executeJs(
               "window.CosmosMessageImages.rememberDraft(this, $0, $1)",
               draftStorageScope,
-              draft.id().toString());
+              activeDraft.get().id().toString());
     }
   }
 
   private void refreshAfterCleanup(HttpSession session) {
-    if (draft != null && isAttached()) {
-      try {
-        List<Attachment> refreshed = messageAttachmentService.draftAttachments(session, draft);
-        if (!attachments.equals(refreshed)) {
-          Set<UUID> retainedIds =
-              refreshed.stream().map(Attachment::id).collect(Collectors.toSet());
-          String original = editor.getValue();
-          String restored = original;
-          for (Attachment attachment : attachments) {
-            if (!retainedIds.contains(attachment.id())) {
-              restored = RichTextContent.changeImage(restored, attachment.id(), null);
-            }
-          }
-          if (!Objects.equals(original, restored)) {
-            editor.setValue(restored);
-          }
-          updateAttachments(refreshed);
-        }
-        if (storageLimitNotification != null
-            && messageAttachmentService.hasDraftCapacity(session, draft)) {
-          storageLimitNotification.close();
-          storageLimitNotification = null;
-        }
-      } catch (MessageAttachmentService.Rejected | AccessDeniedException _) {
-        // Die Sitzung kann zwischen Bereinigung und Aktualisierung abgelaufen sein.
+    Draft current = activeDraft.get();
+    if (current == null || !isAttached()) {
+      return;
+    }
+    try {
+      List<Attachment> refreshed = messageAttachmentService.draftAttachments(session, current);
+      if (!attachments.equals(refreshed)) {
+        removeDeletedReferences(refreshed);
+        updateAttachments(refreshed);
       }
+      if (storageLimitNotification != null
+          && messageAttachmentService.hasDraftCapacity(session, current)) {
+        storageLimitNotification.close();
+        storageLimitNotification = null;
+      }
+    } catch (MessageAttachmentService.Rejected | AccessDeniedException _) {
+      // Die Sitzung kann zwischen Bereinigung und Aktualisierung abgelaufen sein.
+    }
+  }
+
+  private void removeDeletedReferences(List<Attachment> retained) {
+    Set<UUID> retainedIds = retained.stream().map(Attachment::id).collect(Collectors.toSet());
+    String original = editor.getValue();
+    String updated = original;
+    for (Attachment attachment : attachments) {
+      if (!retainedIds.contains(attachment.id())) {
+        updated = RichTextContent.changeImage(updated, attachment.id(), null);
+      }
+    }
+    if (!Objects.equals(original, updated)) {
+      editor.setValue(updated);
     }
   }
 
@@ -526,19 +534,21 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   public DraftAttachments rememberedDraft() {
-    return draft == null ? null : new DraftAttachments(draft, attachments);
+    Draft current = activeDraft.get();
+    return current == null ? null : new DraftAttachments(current, attachments);
   }
 
   public void restore(DraftAttachments selection) {
     if (selection == null) {
-      draft = messageAttachmentService.startDraft(request);
+      activeDraft.set(messageAttachmentService.startDraft(request));
       attachments = List.of();
     } else {
-      draft = selection.draft();
-      attachments = messageAttachmentService.draftAttachments(request.getSession(false), draft);
+      activeDraft.set(selection.draft());
+      attachments =
+          messageAttachmentService.draftAttachments(request.getSession(false), activeDraft.get());
     }
     refreshUploadLimits();
-    dropZone.getElement().setAttribute("data-upload-draft", draft.id().toString());
+    dropZone.getElement().setAttribute("data-upload-draft", activeDraft.get().id().toString());
     if (upload != null) {
       upload.clearFileList();
     }
@@ -562,53 +572,23 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     }
   }
 
-  private void receive(UploadEvent event) throws IOException {
-    Draft uploadDraft = draft;
-    if (uploadDraft == null
-        || !uploadDraft.id().toString().equals(event.getRequest().getHeader(DRAFT_HEADER))) {
-      event.reject();
+  private void uploadCompleted(
+      Draft uploadDraft,
+      HttpSession session,
+      Attachment attachment,
+      boolean insertInline,
+      String clipboardPosition) {
+    if (!uploadDraft.equals(activeDraft.get())) {
       return;
     }
-    String placement = event.getRequest().getHeader(INLINE_HEADER);
-    boolean fromClipboard = "clipboard".equals(placement);
-    boolean insertInline = fromClipboard || "drop".equals(placement);
-    String clipboardPosition =
-        fromClipboard ? event.getRequest().getHeader(CLIPBOARD_POSITION_HEADER) : null;
-    HttpServletRequest uploadRequest = (HttpServletRequest) event.getRequest();
-    HttpSession session = uploadRequest.getSession(false);
-    activeUploads.incrementAndGet();
-    try (InputStream stream = event.getInputStream()) {
-      Attachment attachment =
-          messageAttachmentService.upload(
-              uploadRequest, uploadDraft, stream, fromClipboard ? null : event.getFileName());
-      event
-          .getUI()
-          .accessSynchronously(() -> {
-            if (uploadDraft.equals(draft)) {
-              reload(session);
-              rememberDraftInTab();
-              if (insertInline && attachment.isImage()) {
-                insert(attachment, clipboardPosition);
-              }
-              NotificationHelper.getInstance()
-                  .showSuccessWhenNoErrorIsOpen(
-                      texts::getBaseSuccessTitle, texts::getMessageFileUploadSuccess);
-            }
-          });
-    } catch (MessageAttachmentService.Rejected failure) {
-      reject(event, uploadDraft, failure.problem());
-    } catch (AvatarImageProcessor.InvalidImage failure) {
-      reject(
-          event,
-          uploadDraft,
-          failure.problem() == AvatarImageProcessor.Problem.SIZE
-              ? Problem.IMAGE_TOO_LARGE
-              : Problem.UNAVAILABLE);
-    } catch (IOException | AccessDeniedException _) {
-      reject(event, uploadDraft, Problem.UNAVAILABLE);
-    } finally {
-      activeUploads.decrementAndGet();
+    reload(session);
+    rememberDraftInTab();
+    if (insertInline && attachment.isImage()) {
+      insert(attachment, clipboardPosition);
     }
+    NotificationHelper.getInstance()
+        .showSuccessWhenNoErrorIsOpen(
+            texts::getBaseSuccessTitle, texts::getMessageFileUploadSuccess);
   }
 
   private void reject(UploadEvent event, Draft uploadDraft, Problem problem) {
@@ -626,7 +606,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     event
         .getUI()
         .access(() -> {
-          if (uploadDraft.equals(draft)) {
+          if (uploadDraft.equals(activeDraft.get())) {
             showUploadLimit(problem);
           }
         });
@@ -700,7 +680,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void reload(HttpSession session) {
-    updateAttachments(messageAttachmentService.draftAttachments(session, draft));
+    updateAttachments(messageAttachmentService.draftAttachments(session, activeDraft.get()));
   }
 
   private void updateAttachments(List<Attachment> refreshedAttachments) {
@@ -861,7 +841,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void confirmDeletion(MessageAttachmentListItem item) {
-    Draft currentDraft = draft;
+    Draft currentDraft = activeDraft.get();
     boolean isImage = item.attachment().isImage();
     deleteImageDialog.open(
         new PortalConfirmationDialog.Prompt(
@@ -876,7 +856,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             texts::getPortalDeleteAction,
             true),
         () -> {
-          if (currentDraft.equals(draft)) {
+          if (currentDraft.equals(activeDraft.get())) {
             remove(item.attachment());
           }
         });
@@ -912,7 +892,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
   private void insertAttachmentLink(MessageAttachmentListItem item) {
     Attachment attachment = item.attachment();
-    Draft currentDraft = draft;
+    Draft currentDraft = activeDraft.get();
     Dialog linkDialog =
         CosmosFormattedText.imageDialog(
             texts.getMessageImageInsertLink(), AppIcon.EDITOR_LINK, texts);
@@ -942,7 +922,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             texts.getMessageImageInsertLink(),
             AppIcon.CHECK.create(),
             _ -> {
-              if (currentDraft.equals(draft)
+              if (currentDraft.equals(activeDraft.get())
                   && attachments.stream()
                       .anyMatch(
                           currentAttachment -> currentAttachment.id().equals(attachment.id()))) {
@@ -965,13 +945,13 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void remove(Attachment attachment) {
-    messageAttachmentService.remove(request.getSession(false), draft, attachment.id());
+    messageAttachmentService.remove(request.getSession(false), activeDraft.get(), attachment.id());
     editor.setValue(RichTextContent.changeImage(editor.getValue(), attachment.id(), null));
     reload(request.getSession(false));
   }
 
   private void editDescription(Attachment attachment) {
-    Draft currentDraft = draft;
+    Draft currentDraft = activeDraft.get();
     boolean isImage = attachment.isImage();
     Dialog dialog =
         CosmosFormattedText.imageDialog(texts.getMessageFileEdit(), AppIcon.EDIT, texts);
@@ -1008,7 +988,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
             texts.getAccountSettingsSave(),
             AppIcon.CHECK.create(),
             _ -> {
-              if (currentDraft.equals(draft)) {
+              if (currentDraft.equals(activeDraft.get())) {
                 saveDescription(attachment, description.getValue());
                 dialog.close();
               }
@@ -1024,7 +1004,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private void saveDescription(Attachment attachment, String description) {
     Attachment updated =
         messageAttachmentService.describe(
-            request.getSession(false), draft, attachment.id(), description);
+            request.getSession(false), activeDraft.get(), attachment.id(), description);
     if (updated.isImage()) {
       String alternative = updated.description() == null ? "" : updated.description();
       editor.setValue(RichTextContent.changeImage(editor.getValue(), attachment.id(), alternative));
@@ -1033,7 +1013,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   }
 
   private void showHiddenUploadFailure(String failedDraftId) {
-    Draft failedDraft = draft;
+    Draft failedDraft = activeDraft.get();
     if (failedDraft == null || !failedDraft.id().toString().equals(failedDraftId)) {
       return;
     }
@@ -1044,7 +1024,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
         AppIcon.PAPERCLIP,
         () -> {
           notifications.closeAndClearAllNotifications();
-          if (isAttached() && failedDraft.equals(draft)) {
+          if (isAttached() && failedDraft.equals(activeDraft.get())) {
             attachmentDetails.setOpened(true);
             uploadQueue.setOpened(true);
             uploadQueue
@@ -1088,7 +1068,42 @@ public final class MessageAttachmentEditor extends VerticalLayout {
 
     @Override
     public void handleUploadRequest(UploadEvent event) throws IOException {
-      receive(event);
+      Draft uploadDraft = activeDraft.get();
+      if (uploadDraft == null
+          || !uploadDraft.id().toString().equals(event.getRequest().getHeader(DRAFT_HEADER))) {
+        event.reject();
+        return;
+      }
+      String placement = event.getRequest().getHeader(INLINE_HEADER);
+      boolean fromClipboard = "clipboard".equals(placement);
+      boolean insertInline = fromClipboard || "drop".equals(placement);
+      String clipboardPosition =
+          fromClipboard ? event.getRequest().getHeader(CLIPBOARD_POSITION_HEADER) : null;
+      HttpServletRequest uploadRequest = (HttpServletRequest) event.getRequest();
+      HttpSession session = uploadRequest.getSession(false);
+      activeUploads.incrementAndGet();
+      try (InputStream stream = event.getInputStream()) {
+        Attachment attachment =
+            messageAttachmentService.upload(
+                uploadRequest, uploadDraft, stream, fromClipboard ? null : event.getFileName());
+        event
+            .getUI()
+            .accessSynchronously(() ->
+                uploadCompleted(uploadDraft, session, attachment, insertInline, clipboardPosition));
+      } catch (MessageAttachmentService.Rejected failure) {
+        reject(event, uploadDraft, failure.problem());
+      } catch (AvatarImageProcessor.InvalidImage failure) {
+        reject(
+            event,
+            uploadDraft,
+            failure.problem() == AvatarImageProcessor.Problem.SIZE
+                ? Problem.IMAGE_TOO_LARGE
+                : Problem.UNAVAILABLE);
+      } catch (IOException | AccessDeniedException _) {
+        reject(event, uploadDraft, Problem.UNAVAILABLE);
+      } finally {
+        activeUploads.decrementAndGet();
+      }
     }
   }
 }

@@ -193,13 +193,13 @@ class ConfigServicePersistenceTest {
               return null;
             })
         .when(publisher)
-        .publishEvent(new MessageUploadLimitsChanged());
+        .publishEvent(MessageUploadLimitsChanged.INSTANCE);
 
     uploadSettings.set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "22");
     uploadSettings.set(ConfigEntry.MESSAGE_FILE_UPLOAD_MB, "22");
     uploadSettings.set(ConfigEntry.SERVICE_NAME, "Cosmos");
 
-    verify(publisher).publishEvent(new MessageUploadLimitsChanged());
+    verify(publisher).publishEvent(MessageUploadLimitsChanged.INSTANCE);
   }
 
   @Test

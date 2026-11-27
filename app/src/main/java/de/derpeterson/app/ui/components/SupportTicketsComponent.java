@@ -492,10 +492,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
         new MessageAttachmentEditor(
             messageAttachmentService, httpRequest, messageProperties, ticketMessageInput);
     attachmentEditor.onFormDraftRestored(content -> {
-      if (content instanceof TicketFormDraft retained) {
-        ticketMessageInput.restoreDraft(retained.text());
-        replyMode.setSelectedTab(
-            administration && retained.internal() ? internalNoteMode : publicReplyMode);
+      if (content instanceof TicketFormDraft(String text, boolean internal)) {
+        ticketMessageInput.restoreDraft(text);
+        replyMode.setSelectedTab(administration && internal ? internalNoteMode : publicReplyMode);
       }
     });
     updateAttachmentDraftScope();
@@ -1163,36 +1162,34 @@ public final class SupportTicketsComponent extends VerticalLayout {
       failed(messageProperties::getSupportTicketUnavailable);
       return false;
     }
-    if (administration
-        && matchingTicket != null
-        && (directJump || !ticketFilterPanel.matches(matchingTicket, administratorId))) {
-      ticketFilterPanel.resetApplied();
-    }
     if (administration) {
-      if (matchingTicket != null) {
-        Type categoryType = selectedCategoryType();
-        if (categoryType != null && matchingTicket.type() != categoryType) {
-          ticketCategories.setSelectedTab(allTickets);
-        }
-        currentPage =
-            supportTicketService.findTicketPageIndex(
-                httpRequest, matchingTicket.id(), inboxQuery().filter(), pageSize);
-      }
-      selectedTicket = matchingTicket;
-      applyInbox(
-          supportTicketService.loadTicketInbox(httpRequest, selectedTicketId(), inboxQuery()));
-      if (matchingTicket == null) {
-        failed(messageProperties::getSupportTicketUnavailable);
-      }
-      return matchingTicket != null;
+      openInAdminInbox(matchingTicket, directJump);
+    } else {
+      userTicketSelectionCleared = false;
+      applyTickets(ticketsToDisplay, matchingTicket);
+      refreshConversation();
     }
-    userTicketSelectionCleared = false;
-    applyTickets(ticketsToDisplay, matchingTicket);
-    refreshConversation();
     if (matchingTicket == null) {
       failed(messageProperties::getSupportTicketUnavailable);
     }
     return matchingTicket != null;
+  }
+
+  private void openInAdminInbox(Ticket ticket, boolean directJump) {
+    if (ticket != null) {
+      if (directJump || !ticketFilterPanel.matches(ticket, administratorId)) {
+        ticketFilterPanel.resetApplied();
+      }
+      Type categoryType = selectedCategoryType();
+      if (categoryType != null && ticket.type() != categoryType) {
+        ticketCategories.setSelectedTab(allTickets);
+      }
+      currentPage =
+          supportTicketService.findTicketPageIndex(
+              httpRequest, ticket.id(), inboxQuery().filter(), pageSize);
+    }
+    selectedTicket = ticket;
+    applyInbox(supportTicketService.loadTicketInbox(httpRequest, selectedTicketId(), inboxQuery()));
   }
 
   private InboxQuery inboxQuery() {
@@ -1908,18 +1905,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
       return;
     }
     if (draftTarget != null) {
-      DraftAttachments draftAttachments =
-          attachmentEditor == null ? null : attachmentEditor.rememberedDraft();
-      boolean hasImages =
-          attachmentEditor != null
-              && (attachmentEditor.hasAttachments() || attachmentEditor.uploading());
-      if (ticketMessageInput.isEmpty() && !hasImages) {
-        drafts.remove(draftTarget);
-      } else {
-        drafts.put(
-            draftTarget,
-            new Draft(ticketMessageInput.getValue(), isInternalNote(), draftAttachments));
-      }
+      rememberConversationDraft();
     }
     draftTarget = target;
     Draft draft = drafts.remove(target);
@@ -1932,6 +1918,21 @@ public final class SupportTicketsComponent extends VerticalLayout {
     ticketMessageInput.setInvalid(false);
     replyMode.setSelectedTab(
         draft != null && draft.internal() ? internalNoteMode : publicReplyMode);
+  }
+
+  private void rememberConversationDraft() {
+    DraftAttachments draftAttachments =
+        attachmentEditor == null ? null : attachmentEditor.rememberedDraft();
+    boolean hasAttachments =
+        attachmentEditor != null
+            && (attachmentEditor.hasAttachments() || attachmentEditor.uploading());
+    if (ticketMessageInput.isEmpty() && !hasAttachments) {
+      drafts.remove(draftTarget);
+    } else {
+      drafts.put(
+          draftTarget,
+          new Draft(ticketMessageInput.getValue(), isInternalNote(), draftAttachments));
+    }
   }
 
   private void updateAttachmentDraftScope() {

@@ -29,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.WebUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -103,7 +104,7 @@ public class MessageAttachmentService {
     if (session == null) {
       throw new AccessDeniedException("Message attachment session unavailable");
     }
-    synchronized (session) {
+    synchronized (WebUtils.getSessionMutex(session)) {
       UUID sessionKey = (UUID) session.getAttribute(SESSION_KEY);
       if (sessionKey == null) {
         sessionKey = UUID.randomUUID();
@@ -156,7 +157,7 @@ public class MessageAttachmentService {
     return draftAttachmentsBroadcaster.registerLimitChanges(refreshLimits);
   }
 
-  @Transactional
+  @Transactional(rollbackFor = IOException.class)
   public Attachment upload(
       HttpServletRequest request, Draft draft, InputStream stream, String originalFilename)
       throws IOException {
@@ -295,7 +296,8 @@ public class MessageAttachmentService {
       }
       return;
     }
-    List<Attachment> current = draftAttachments(session, selection.draft());
+    requireDraftSession(session, selection.draft());
+    List<Attachment> current = draftAttachments(selection.draft(), Instant.now());
     if (!current.equals(selection.attachments())
         || !selection.ids().containsAll(attachmentIds)
         || current.stream().anyMatch(item -> imageIds.contains(item.id()) && !item.isImage())) {

@@ -657,6 +657,10 @@ public class SupportTicketService {
 
   @Transactional(readOnly = true)
   public boolean canReadReplyAttachment(HttpServletRequest request, Long replyId) {
+    return isReplyAttachmentVisible(request, replyId);
+  }
+
+  private boolean isReplyAttachmentVisible(HttpServletRequest request, Long replyId) {
     SupportReplyEntity reply = supportReplyRepository.findById(replyId).orElse(null);
     if (reply == null) {
       return false;
@@ -680,7 +684,7 @@ public class SupportTicketService {
 
   @Transactional(readOnly = true)
   public List<Attachment> replyAttachments(HttpServletRequest request, Long replyId) {
-    return canReadReplyAttachment(request, replyId)
+    return isReplyAttachmentVisible(request, replyId)
         ? messageAttachmentService.replyAttachments(replyId)
         : List.of();
   }
@@ -741,7 +745,8 @@ public class SupportTicketService {
       String text,
       boolean internal,
       boolean administration) {
-    return replyToTicket(httpRequest, id, version, text, internal, administration, false, null);
+    return replyToTicket(
+        httpRequest, id, version, new ReplyContent(text, false, null), internal, administration);
   }
 
   @Transactional
@@ -752,7 +757,8 @@ public class SupportTicketService {
       String html,
       boolean internal,
       boolean administration) {
-    return replyToTicket(request, id, version, html, internal, administration, true, null);
+    return replyToTicket(
+        request, id, version, new ReplyContent(html, true, null), internal, administration);
   }
 
   @Transactional
@@ -765,18 +771,23 @@ public class SupportTicketService {
       boolean administration,
       DraftAttachments draftAttachments) {
     return replyToTicket(
-        request, id, version, html, internal, administration, true, draftAttachments);
+        request,
+        id,
+        version,
+        new ReplyContent(html, true, draftAttachments),
+        internal,
+        administration);
   }
+
+  private record ReplyContent(String text, boolean formatted, DraftAttachments attachments) {}
 
   private Ticket replyToTicket(
       HttpServletRequest httpRequest,
       Long id,
       Long version,
-      String text,
+      ReplyContent replyContent,
       boolean internal,
-      boolean administration,
-      boolean formatted,
-      DraftAttachments draftAttachments) {
+      boolean administration) {
     TwoFactorAuthorization.Owner actor = twoFactorAuthorization.owner(httpRequest);
     requireAccessibleTicketEntity(httpRequest, id, administration);
     SupportTicketEntity ticket = lockTicketEntityAtVersion(id, version);
@@ -786,12 +797,15 @@ public class SupportTicketService {
     if (administration) {
       requireAssignee(ticket, actor);
     }
-    RichTextContent content = formatted ? RichTextContent.parse(text) : null;
+    RichTextContent content =
+        replyContent.formatted() ? RichTextContent.parse(replyContent.text()) : null;
+    DraftAttachments draftAttachments = replyContent.attachments();
     SupportReplyEntity reply =
         appendTicketReply(
             ticket,
             userRepository.getReferenceById(actor.id()),
-            ticketMessageText(httpRequest.getSession(false), text, content, draftAttachments),
+            ticketMessageText(
+                httpRequest.getSession(false), replyContent.text(), content, draftAttachments),
             administration ? ReplyAuthor.SUPPORT : ReplyAuthor.REQUESTER,
             internal,
             Kind.MESSAGE,

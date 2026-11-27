@@ -42,6 +42,9 @@ import java.util.UUID;
 @JsModule("./cosmos-code-highlight.js")
 @NpmPackage(value = "prismjs", version = "1.30.0")
 public final class CosmosFormattedText extends Div {
+  private static final String ARIA_HIDDEN = "aria-hidden";
+  private static final String OVERLAY_CLOSE = "cosmos-overlay-close";
+
   public enum AttachmentPresentation {
     TICKET,
     NOTIFICATION
@@ -145,7 +148,7 @@ public final class CosmosFormattedText extends Div {
       Span filenameWidthsSpan =
           new Span(items.stream().map(item -> new Span(item.displayName())).toArray(Span[]::new));
       filenameWidthsSpan.addClassName("cosmos-message-ticket-filename-widths");
-      filenameWidthsSpan.getElement().setAttribute("aria-hidden", "true");
+      filenameWidthsSpan.getElement().setAttribute(ARIA_HIDDEN, "true");
       add(filenameWidthsSpan);
     } else {
       Hr attachmentSeparator = new Hr();
@@ -193,12 +196,12 @@ public final class CosmosFormattedText extends Div {
   static Span attachmentSummary(Span title, Span count) {
     Span icon = new Span(AppIcon.PAPERCLIP.create());
     icon.addClassName(CosmosCssClasses.PANEL_ICON);
-    icon.getElement().setAttribute("aria-hidden", "true");
+    icon.getElement().setAttribute(ARIA_HIDDEN, "true");
     Span summary = new Span(icon, title);
     if (count != null) {
       Span separator = new Span("·");
       separator.addClassName("cosmos-message-attachments-summary-meta");
-      separator.getElement().setAttribute("aria-hidden", "true");
+      separator.getElement().setAttribute(ARIA_HIDDEN, "true");
       count.addClassName("cosmos-message-attachments-summary-meta");
       summary.add(new Text(" "), separator, new Text(" "), count);
     }
@@ -241,7 +244,7 @@ public final class CosmosFormattedText extends Div {
     if (!attachment.isImage()) {
       Div icon = new Div(fileIcon(attachment).create());
       icon.addClassName("cosmos-message-file-thumbnail");
-      icon.getElement().setAttribute("aria-hidden", "true");
+      icon.getElement().setAttribute(ARIA_HIDDEN, "true");
       return icon;
     }
     Button open = new Button(imageThumbnail(attachment, texts), _ -> openImage(attachment, texts));
@@ -297,7 +300,7 @@ public final class CosmosFormattedText extends Div {
 
     Button infoButton = new Button(AppIcon.INFO_CIRCLE.create());
     infoButton.setAriaLabel(texts.getMessageAttachmentInfo());
-    infoButton.addClassName("cosmos-overlay-close");
+    infoButton.addClassName(OVERLAY_CLOSE);
     Popover info = new Popover();
     info.setTarget(infoButton);
     info.setOpenOnClick(true);
@@ -311,10 +314,10 @@ public final class CosmosFormattedText extends Div {
         new Button(
             AppIcon.DOWNLOAD.create(), event -> downloadAttachment(attachment, event.getSource()));
     downloadButton.setAriaLabel(texts.getMessageImageDownload());
-    downloadButton.addClassName("cosmos-overlay-close");
+    downloadButton.addClassName(OVERLAY_CLOSE);
     Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
     closeDialogButton.setAriaLabel(texts.getNotificationsClose());
-    closeDialogButton.addClassNames("cosmos-overlay-close", "cosmos-message-image-lightbox-close");
+    closeDialogButton.addClassNames(OVERLAY_CLOSE, "cosmos-message-image-lightbox-close");
     HorizontalLayout controlsLayout =
         new HorizontalLayout(infoButton, downloadButton, closeDialogButton);
     controlsLayout.addClassName("cosmos-message-image-lightbox-controls");
@@ -356,7 +359,7 @@ public final class CosmosFormattedText extends Div {
 
     Button closeDialogButton = new Button(AppIcon.CLOSE_CIRCLE.create(), _ -> dialog.close());
     closeDialogButton.setAriaLabel(texts.getNotificationsClose());
-    closeDialogButton.addClassName("cosmos-overlay-close");
+    closeDialogButton.addClassName(OVERLAY_CLOSE);
     Div headerDiv = new Div(shellIconDiv, headingDiv, closeDialogButton);
     headerDiv.addClassName("account-change-dialog-header");
     dialog.getHeader().add(headerDiv);
