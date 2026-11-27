@@ -4,6 +4,12 @@
 
 ### DE
 
+### EN
+
+## [0.5.0] - 2026-11-27
+
+### DE
+
 #### Mit Bildern und Dateien schreiben
 
 Mitteilungen und Ticketantworten unterstützen jetzt Bild- und Dateianhänge.
