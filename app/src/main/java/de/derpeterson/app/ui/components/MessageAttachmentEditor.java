@@ -29,6 +29,7 @@ import com.vaadin.flow.component.upload.UploadFormat;
 import com.vaadin.flow.component.upload.UploadManager;
 import com.vaadin.flow.component.virtuallist.VirtualList;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.server.streams.UploadEvent;
 import com.vaadin.flow.server.streams.UploadHandler;
@@ -52,9 +53,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serializable;
 import java.text.NumberFormat;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -66,6 +70,14 @@ import org.springframework.security.access.AccessDeniedException;
 /** Native Upload-Aktion und bearbeitbare Anhänge zu einem konkreten Nachrichtenentwurf. */
 @StyleSheet("custom-theme/cosmos-message-attachments.css")
 public final class MessageAttachmentEditor extends VerticalLayout {
+  private static final String FORM_DRAFTS = MessageAttachmentEditor.class.getName() + ".formDrafts";
+
+  private record FormDraft(String scope, Serializable content) implements Serializable {}
+
+  private static final class FormDrafts implements Serializable {
+    private final Map<Draft, FormDraft> entries = new HashMap<>();
+  }
+
   private static final String DRAFT_HEADER = "X-Message-Image-Draft";
   private static final String LIMIT_REJECTION_HEADER = "X-Cosmos-Upload-Limit";
   private static final String INLINE_HEADER = "X-Message-Image-Inline";
@@ -106,6 +118,7 @@ public final class MessageAttachmentEditor extends VerticalLayout {
   private boolean uploadBatchActive;
   private volatile Draft draft;
   private String draftStorageScope;
+  private SerializableConsumer<Serializable> formDraftRestorer;
   private List<Attachment> attachments = List.of();
 
   public MessageAttachmentEditor(
@@ -180,6 +193,39 @@ public final class MessageAttachmentEditor extends VerticalLayout {
     this.draftStorageScope = draftStorageScope;
   }
 
+  public void onFormDraftRestored(SerializableConsumer<Serializable> restorer) {
+    formDraftRestorer = restorer;
+  }
+
+  public void saveFormDraft(Serializable content) {
+    HttpSession session = request.getSession(false);
+    if (draft == null || draftStorageScope == null || session == null) {
+      return;
+    }
+    synchronized (session) {
+      FormDrafts forms = (FormDrafts) session.getAttribute(FORM_DRAFTS);
+      if (content == null) {
+        if (forms != null) {
+          forms.entries.remove(draft);
+        }
+        return;
+      }
+      if (forms == null) {
+        forms = new FormDrafts();
+        session.setAttribute(FORM_DRAFTS, forms);
+      }
+      forms.entries.put(draft, new FormDraft(draftStorageScope, content));
+    }
+  }
+
+  private Serializable retainedForm(HttpSession session, Draft retainedDraft) {
+    synchronized (session) {
+      FormDrafts forms = (FormDrafts) session.getAttribute(FORM_DRAFTS);
+      FormDraft form = forms == null ? null : forms.entries.get(retainedDraft);
+      return form != null && form.scope().equals(draftStorageScope) ? form.content() : null;
+    }
+  }
+
   @ClientCallable
   public void resumeDraft(String currentDraftId, String retainedDraftId) {
     if (draft == null
@@ -190,11 +236,16 @@ public final class MessageAttachmentEditor extends VerticalLayout {
       return;
     }
     try {
+      HttpSession session = request.getSession(false);
       DraftAttachments retained =
-          messageAttachmentService.resumeDraft(
-              request.getSession(false), draft, UUID.fromString(retainedDraftId));
-      if (!retained.attachments().isEmpty()) {
+          messageAttachmentService.resumeDraft(session, draft, UUID.fromString(retainedDraftId));
+      Serializable form =
+          formDraftRestorer == null ? null : retainedForm(session, retained.draft());
+      if (!retained.attachments().isEmpty() || form != null) {
         restore(retained);
+        if (form != null) {
+          formDraftRestorer.accept(form);
+        }
         fireEvent(new AttachmentsChangedEvent(this));
         return;
       }

@@ -639,7 +639,10 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     assertMessageContent(preview, "Value");
     assertThat(preview.locator("pre .token.keyword").first()).hasText("int");
     assertThat(compose.send()).isEnabled();
-    compose.editDraft().click();
+    browserPage.reload();
+    assertThat(compose.title()).hasValue(subject);
+    assertMessageContent(body, "Value");
+    assertThat(compose.send()).isHidden();
     RichEditorInput.selectMode(field, true);
 
     Locator markdown = RichEditorInput.markdown(field);

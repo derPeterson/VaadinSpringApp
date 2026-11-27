@@ -12,6 +12,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
+import com.vaadin.flow.function.SerializableRunnable;
 import de.derpeterson.app.helper.text.RichTextContent;
 import de.derpeterson.app.helper.text.RichTextMarkdown;
 import de.derpeterson.app.i18n.MessageProperties;
@@ -210,6 +211,10 @@ public final class CosmosRichTextEditor extends CustomField<String> {
     if (!html.isEmpty()) {
       installEditor(editorTexts);
     }
+  }
+
+  public void onDraftCleared(SerializableRunnable listener) {
+    clearDraftButton.addClickListener(_ -> listener.run());
   }
 
   public int textLength() {

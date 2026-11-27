@@ -103,6 +103,9 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   geprüft. Bei Ticketantworten müssen Text, Anhänge und Antwortmodus dem
   richtigen Vorgang zugeordnet bleiben. Parallele Tabs dürfen sich dabei
   keine Entwürfe überschreiben. Fehlende Wiederherstellung gezielt ergänzen.
+  **Stand:** Formulardaten bleiben in der Sitzung und sind über die Kennung
+  des jeweiligen Tab-Entwurfs wieder erreichbar. Die 188 UI-Tests bestanden.
+  Der erweiterte Browserfall und die Ticketabläufe sind noch zu prüfen.
 - [ ] **Punkt 10 · Zwischenablage aus OnlyOffice, PDF und Notepad++ prüfen.** Aus einem
   OnlyOffice-Beispieldokument eine nummerierte Liste mit Link und
   Hervorhebungen kopieren. Reihenfolge, Linkziel und unterstützte Formatierung

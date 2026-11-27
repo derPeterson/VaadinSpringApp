@@ -98,6 +98,8 @@ public final class SupportTicketsComponent extends VerticalLayout {
 
   private record DraftTarget(Long ticketId) implements Serializable {}
 
+  private record TicketFormDraft(String text, boolean internal) implements Serializable {}
+
   private record Draft(String text, boolean internal, DraftAttachments draftAttachments)
       implements Serializable {}
 
@@ -489,11 +491,19 @@ public final class SupportTicketsComponent extends VerticalLayout {
     attachmentEditor =
         new MessageAttachmentEditor(
             messageAttachmentService, httpRequest, messageProperties, ticketMessageInput);
+    attachmentEditor.onFormDraftRestored(content -> {
+      if (content instanceof TicketFormDraft retained) {
+        ticketMessageInput.restoreDraft(retained.text());
+        replyMode.setSelectedTab(
+            administration && retained.internal() ? internalNoteMode : publicReplyMode);
+      }
+    });
     updateAttachmentDraftScope();
     attachmentEditor.configureDraftStorageRelease(supportTicketService);
     attachmentEditor.addMutationListener(_ -> {
       ticketMessageInput.setInvalid(false);
       ticketMessageInput.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
+      saveTicketFormDraft();
     });
     messageField.add(attachmentEditor);
     messageField.addClassName(CosmosCssClasses.EDITOR_WORKSPACE);
@@ -502,6 +512,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
   private void configureEditor() {
     ticketMessageInput.setId("support-reply");
     ticketMessageInput.addClassName("support-message-input");
+    ticketMessageInput.onDraftCleared(this::saveTicketFormDraft);
     ticketMessageInput.setRequiredIndicatorVisible(true);
     Span messageCount = new Span("0 / " + ticketMessageInput.getMaxLength());
     messageCount.addClassName("cosmos-notification-compose-counter");
@@ -510,6 +521,9 @@ public final class SupportTicketsComponent extends VerticalLayout {
       ticketMessageInput.setInvalid(false);
       messageCount.setText(
           ticketMessageInput.textLength() + " / " + ticketMessageInput.getMaxLength());
+      if (event.isFromClient()) {
+        saveTicketFormDraft();
+      }
     });
     messageField.add(ticketMessageInput, messageCount);
     messageField.addClassName("cosmos-notification-compose-field");
@@ -520,7 +534,12 @@ public final class SupportTicketsComponent extends VerticalLayout {
     replyMode.addClassName("cosmos-segmented-tabs");
     replyMode.setVisible(administration);
     if (administration) {
-      replyMode.addSelectedChangeListener(event -> updateAdminComposerLabels());
+      replyMode.addSelectedChangeListener(event -> {
+        updateAdminComposerLabels();
+        if (event.isFromClient()) {
+          saveTicketFormDraft();
+        }
+      });
     }
     watchTicketSwitch.setId("support-subscription");
     watchTicketSwitch.setVisible(false);
@@ -1914,6 +1933,16 @@ public final class SupportTicketsComponent extends VerticalLayout {
         draftTarget == null ? null : "support-" + draftTarget.ticketId());
   }
 
+  private void saveTicketFormDraft() {
+    if (attachmentEditor != null && draftTarget != null) {
+      boolean internal = administration && isInternalNote();
+      attachmentEditor.saveFormDraft(
+          ticketMessageInput.isEmpty() && !internal
+              ? null
+              : new TicketFormDraft(ticketMessageInput.getValue(), internal));
+    }
+  }
+
   private void refreshUserConversation(List<Reply> messages, UserIdentity requester) {
     boolean showConversation = !messages.isEmpty();
     HorizontalLayout refreshActions =
@@ -2251,6 +2280,7 @@ public final class SupportTicketsComponent extends VerticalLayout {
         ticketMessageInput.clear();
         ticketMessageInput.setInvalid(false);
         if (attachmentEditor != null) {
+          attachmentEditor.saveFormDraft(null);
           attachmentEditor.restore(null);
           ticketMessageInput.setRequiredIndicatorVisible(true);
         }

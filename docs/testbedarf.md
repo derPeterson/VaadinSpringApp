@@ -24,6 +24,10 @@
   den Anhang und seine Metadaten erreichen. Der Download erfolgt über die
   eigene Aktion. **Offen** · Nachtest mit der Versandvorschau in DE und EN
   und Gegencheck der Ticketansichten.
+- **Vollständigen Entwurf nach F5 fortsetzen** · Titel, Text, Empfänger
+  und Uploads in Benachrichtigungen sowie Text und Antwortmodus je Ticket
+  wiederherstellen. Die Versandvorschau erfordert eine erneute Prüfung.
+  **Offen** · Erweiterter Browserfall `EDITOR-01` und gezielte Ticketprüfung.
 
 Menschliche Sonderprüfungen und Abnahmen stehen im
 [manuellen Katalog](manual-tests/README.md#hum-01).

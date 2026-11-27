@@ -290,8 +290,10 @@ Bestätigung und Vorgangsschlüssel sichern
 den Versand gegen unbeabsichtigte Wiederholung. Das Versandarchiv ist von der
 persönlichen Inbox getrennt.
 
-Beim Neuladen desselben Tabs sind hochgeladene Entwurfsanhänge innerhalb
-derselben Anmeldung wieder erreichbar. Gibt die Administration den
+Beim Neuladen desselben Tabs bleiben in derselben Anmeldung Titel, Text,
+Empfängerauswahl und hochgeladene Anhänge erhalten. Eine zuvor geprüfte
+Versandvorschau wird erneut geprüft. Ticketentwürfe behalten Text und
+Antwortmodus für den jeweiligen Vorgang. Gibt die Administration den
 Entwurfsspeicher frei, aktualisieren sich die geöffneten Entwürfe automatisch.
 Eine bereits geprüfte Versandvorschau kehrt dabei zum Formular zurück und
 der übrige Nachrichtentext bleibt zur Bearbeitung erhalten.

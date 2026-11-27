@@ -69,6 +69,7 @@ import de.derpeterson.app.ui.components.NotificationRecipientPopover;
 import de.derpeterson.app.ui.components.UserNotificationsPanel;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -78,6 +79,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -147,6 +149,10 @@ public class AdminUserNotificationsSection extends VerticalLayout {
   private UUID sendRequestUuid = UUID.randomUUID();
   private int historyPageIndex;
 
+  private record NotificationFormDraft(
+      String title, String text, boolean everyone, Set<Long> recipientIds)
+      implements Serializable {}
+
   public AdminUserNotificationsSection(
       MessageProperties messageProperties,
       UserNotificationService userNotificationService,
@@ -173,6 +179,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
                 notificationBodyField);
     if (attachmentEditor != null) {
       attachmentEditor.setDraftStorageScope("notification");
+      attachmentEditor.onFormDraftRestored(this::restoreNotificationDraft);
       attachmentEditor.addMutationListener(_ -> {
         notificationBodyField.setInvalid(false);
         notificationBodyField.setRequiredIndicatorVisible(!attachmentEditor.hasAttachments());
@@ -181,6 +188,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
         } else {
           invalidatePreview();
         }
+        saveNotificationDraft();
       });
     }
 
@@ -261,31 +269,44 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     notificationBodyField.setId("admin-notifications-body");
     notificationTitleField.setMaxLength(UserNotificationService.TITLE_LIMIT);
     notificationBodyField.addClassName("admin-notification-body-field");
+    notificationBodyField.onDraftCleared(this::saveNotificationDraft);
     notificationTitleField.setManualValidation(true);
     notificationTitleField.setWidthFull();
     notificationTitleField.setRequiredIndicatorVisible(true);
     notificationTitleField.setValueChangeMode(ValueChangeMode.EAGER);
-    notificationTitleField.addValueChangeListener(_ -> {
+    notificationTitleField.addValueChangeListener(event -> {
       notificationTitleField.setInvalid(false);
       refreshNotificationCharacterCounts();
       invalidatePreview();
+      if (event.isFromClient()) {
+        saveNotificationDraft();
+      }
     });
     notificationBodyField.setRequiredIndicatorVisible(true);
-    notificationBodyField.addValueChangeListener(_ -> {
+    notificationBodyField.addValueChangeListener(event -> {
       notificationBodyField.setInvalid(false);
       refreshNotificationCharacterCounts();
       invalidatePreview();
+      if (event.isFromClient()) {
+        saveNotificationDraft();
+      }
     });
 
-    sendToEveryoneSwitch.addValueChangeListener(_ -> {
+    sendToEveryoneSwitch.addValueChangeListener(event -> {
       recipientComboBox.setInvalid(false);
       everyoneRecipientsTextField.setInvalid(false);
       refreshRecipientSelectionControls();
       invalidatePreview();
+      if (event.isFromClient()) {
+        saveNotificationDraft();
+      }
     });
-    recipientComboBox.addValueChangeListener(_ -> {
+    recipientComboBox.addValueChangeListener(event -> {
       recipientComboBox.setInvalid(false);
       invalidatePreview();
+      if (event.isFromClient()) {
+        saveNotificationDraft();
+      }
     });
 
     previewButton.setId("admin-notifications-preview");
@@ -301,6 +322,46 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     sendNotificationButton.addThemeVariants(ButtonVariant.PRIMARY);
     sendNotificationButton.setEnabled(false);
     sendNotificationButton.addClickListener(_ -> sendReviewedNotification());
+  }
+
+  private void saveNotificationDraft() {
+    if (attachmentEditor == null) {
+      return;
+    }
+    Set<Long> recipientIds =
+        recipientComboBox.getValue().stream()
+            .map(Target::id)
+            .collect(Collectors.toUnmodifiableSet());
+    boolean everyone = sendToEveryoneSwitch.getValue();
+    boolean hasDraft =
+        !notificationTitleField.isEmpty()
+            || !notificationBodyField.isEmpty()
+            || everyone
+            || !recipientIds.isEmpty();
+    attachmentEditor.saveFormDraft(
+        hasDraft
+            ? new NotificationFormDraft(
+                notificationTitleField.getValue(),
+                notificationBodyField.getValue(),
+                everyone,
+                recipientIds)
+            : null);
+  }
+
+  private void restoreNotificationDraft(Serializable content) {
+    if (content instanceof NotificationFormDraft retained
+        && notificationTitleField.isEmpty()
+        && recipientComboBox.isEmpty()
+        && !sendToEveryoneSwitch.getValue()) {
+      notificationTitleField.setValue(retained.title());
+      notificationBodyField.restoreDraft(retained.text());
+      recipientComboBox.setValue(
+          eligibleTargets.stream()
+              .filter(target -> retained.recipientIds().contains(target.id()))
+              .collect(Collectors.toSet()));
+      sendToEveryoneSwitch.setValue(retained.everyone());
+      clearPreview();
+    }
   }
 
   public void configureDraftStorageRelease(SupportTicketService supportTicketService) {
@@ -837,6 +898,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
             notificationBodyField.getValue(),
             reviewedRecipientPreview,
             reviewedAttachments);
+        attachmentEditor.saveFormDraft(null);
         attachmentEditor.restore(null);
         notificationBodyField.setRequiredIndicatorVisible(true);
       }
