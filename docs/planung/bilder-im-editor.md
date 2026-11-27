@@ -144,6 +144,10 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   stabil. Direkte Messungen bei 320, 390, 820 und 1280 px blieben in beiden
   Modi beim Aufklappen stabil. Der englische Nachtest und die vertiefte
   Sichtung der Ticketabläufe stehen aus.
+  **Bedienbarkeit:** Beim Scrollen bis zur Anhangsliste verschwindet
+  „Minimieren“ in allen vier geprüften Breiten oberhalb des Ausschnitts.
+  Escape beendet das Vollbild und erhält den Text. Für die Sichtung steht
+  eine jederzeit sichtbare Rückkehr zum Editor als Vorschlag im Raum.
 - [ ] **Punkt 12 · Testbedarf schließen, große Testrunde und Browser-Erkundung.**
   1. Nach der Umsetzung die Änderungen im gesamten Branch mit den bestehenden
      Tests und dem [offenen Testbedarf](../testbedarf.md) abgleichen. Jede
@@ -174,6 +178,16 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
      oder die offenen Zustände sinnvolle neue Prüfungen ergeben oder bis der
      Benutzer die Erkundung beendet. Die gemessene aktive Zeit, geprüfte
      Kombinationen, verbleibende Fehler und ungeprüfte Abläufe am Ende benennen.
+  **Zwischenstand:** Im deutschen Browserlauf akzeptierten zwei Tabs je
+  20 MB bei 50 MB gemeinsamem Budget. Nach dem zweiten Reload war der
+  ursprüngliche Anhang weiterhin verfügbar und herunterladbar. Chromium
+  und Edge teilten beim Gegencheck dieselbe Bytegrenze. Ein zusätzliches
+  Byte wurde abgewiesen und gelöschter Platz war sofort ohne F5 nutzbar.
+  In zehn Kombinationen blieb Eingabe nach einem Dateilink außerhalb des
+  Links. Geprüft wurden beide Editormodi sowie Anfang, Ende, Textmitte,
+  markierter Text und der Wechsel in eine neue Zeile. Der Download im
+  Dateibetrachter lässt die Ansicht geöffnet. Ein Klick außerhalb der
+  Benutzerauswahl schließt im Bereinigungsdialog nur die Liste.
 
 ### Nacharbeit aus der gemeinsamen Sichtung
 
