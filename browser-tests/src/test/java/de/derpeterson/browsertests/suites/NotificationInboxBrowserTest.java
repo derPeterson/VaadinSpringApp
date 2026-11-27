@@ -57,7 +57,7 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
       """
       1. Drei eigene Nachrichten über das echte Versandformular senden, eine mit 120 Zeichen Betreff und 4000 Zeichen Inhalt.
       2. Empfänger am Smartphone anmelden und die Vorschau öffnen.
-      3. In Vorschau und Inbox vollständige Details öffnen: weiterhin ungelesen; Inbox-Link nur aus der Vorschau.
+      3. Karten-Hover, Tastaturfokus und unabhängige Aktionen prüfen. In Vorschau und Inbox vollständige Details öffnen: weiterhin ungelesen; Inbox-Link nur aus der Vorschau.
       4. Lange Titel und Texte bleiben lesbar. Die Filter zeigen den tatsächlichen Lesestatus.
       5. Einen Eintrag ausdrücklich lesen; Sammellöschen entfernt nur diesen und erhält zwei ungelesene Einträge.
       6. Einzelnes X entfernt einen weiteren Eintrag ohne Detailöffnung; alle als gelesen markieren, Sammellöschen und persistente leere Inbox prüfen.
@@ -74,6 +74,9 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
     send(recipient, prefix + " first", "First body");
     send(recipient, prefix + " second", "Second body");
     send(recipient, subject, body);
+    try (BrowserActor touchBrowserActor = new BrowserActor(testBrowser, true)) {
+      verifyPreviewOpensByTouch(touchBrowserActor, recipient, prefix + " second");
+    }
     try (BrowserActor browserActor = new BrowserActor(testBrowser)) {
       browserActor.login(recipient, BrowserTestAccounts.USER_PASSWORD);
       new UserMenu(browserActor.browserPage).selectTestLanguage();
@@ -112,8 +115,10 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
     assertThat(inbox.rows(inbox.preview())).hasCount(3);
     Locator previewClose = inbox.button(inbox.preview(), uiTexts.getNotificationsClose());
     assertThat(previewClose).hasAccessibleName(uiTexts.getNotificationsClose());
-    assertLongTitleWrapsOnMobile(inbox.row(inbox.preview(), subject));
-    assertSingleTabStopForOpening(inbox.row(inbox.preview(), subject));
+    Locator previewRow = inbox.row(inbox.preview(), subject);
+    assertLongTitleWrapsOnMobile(previewRow);
+    assertSingleTabStopForOpening(previewRow);
+    verifyPreviewHighlight(recipientPage, previewRow);
     assertPreviewDeleteCanBeCancelled(recipientPage, inbox, subject);
     inbox.openDetail(inbox.preview(), subject, body, true);
     assertDetailTextFits(inbox.dialog());
@@ -125,6 +130,46 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
 
     assertThat(inbox.rows(inbox.preview())).hasCount(3);
     inbox.button(inbox.preview(), uiTexts.getNotificationsHistory()).click();
+  }
+
+  private void verifyPreviewOpensByTouch(
+      BrowserActor touchBrowserActor, String recipientEmail, String subject) {
+    touchBrowserActor.login(recipientEmail, BrowserTestAccounts.USER_PASSWORD);
+    new UserMenu(touchBrowserActor.browserPage).selectTestLanguage();
+    NotificationInboxPage inbox = new NotificationInboxPage(touchBrowserActor.browserPage);
+    inbox.open();
+    inbox.openPreview();
+    Locator previewRow = inbox.row(inbox.preview(), subject);
+    previewRow.locator(".cosmos-notification-preview-message").tap();
+    assertThat(inbox.dialog().locator(".cosmos-notification-detail-title")).hasText(subject);
+    inbox.closeDetail();
+    previewRow.locator(".cosmos-notification-row-open").tap();
+    assertThat(inbox.dialog().locator(".cosmos-notification-detail-title")).hasText(subject);
+  }
+
+  private void verifyPreviewHighlight(Page recipientPage, Locator previewRow) {
+    Locator titleButton = previewRow.locator(".cosmos-notification-title");
+    Locator markReadButton = previewRow.locator(".cosmos-notification-preview-mark-read");
+    recipientPage.mouse().move(0, 0);
+    String idleBackground =
+        (String) previewRow.evaluate("row => getComputedStyle(row).backgroundColor");
+    String idleTitleColor =
+        (String) titleButton.evaluate("button => getComputedStyle(button).color");
+
+    previewRow.locator(".cosmos-notification-preview-message").hover();
+    assertThat(previewRow).not().hasCSS("background-color", idleBackground);
+    assertThat(titleButton).not().hasCSS("color", idleTitleColor);
+    markReadButton.hover();
+    assertThat(previewRow).hasCSS("background-color", idleBackground);
+    assertThat(titleButton).hasCSS("color", idleTitleColor);
+    previewRow.locator(".cosmos-notification-preview-dismiss").hover();
+    assertThat(previewRow).hasCSS("background-color", idleBackground);
+
+    recipientPage.mouse().move(0, 0);
+    markReadButton.press("Shift+Tab");
+    assertThat(titleButton).isFocused();
+    assertThat(previewRow).not().hasCSS("background-color", idleBackground);
+    assertThat(titleButton).not().hasCSS("color", idleTitleColor);
   }
 
   private void verifyExplicitRead(

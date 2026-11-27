@@ -2,8 +2,8 @@
 
 Stand **Pakete 1 bis 4 umgesetzt, gemeinsame Sichtung abgeschlossen**.
 Die drei offenen automatisierten Browserprüfungen stehen im
-[Testbedarf](../testbedarf.md#browser-tests). Die Designfrage zur
-Glockenvorschau ist für eine spätere Besprechung vorgemerkt. Punkt 5
+[Testbedarf](../testbedarf.md#browser-tests). Das Karten-Highlight der
+Glockenvorschau ist nach der interaktiven Skizze umgesetzt. Punkt 5
 ist abgeschlossen. Die Projektskills werden im Alltag erprobt.
 Arbeitsbranch ist `feature/editor-und-cosmos-folgearbeiten` auf Basis von
 Release 0.4.0 mit anschließendem Snapshot.
@@ -96,13 +96,10 @@ Stand **Besprochene Hover- und Fokus-Anpassungen umgesetzt und abgenommen**.
 Die CSS-Prüfungen bestanden. Für den geänderten Aufbau der
 Zwei-Faktor-Anmeldung bestanden 99 JUnit-Tests.
 
-**Offen für eine spätere Designbesprechung.** In der Vorschau über die
-Benachrichtigungsglocke öffnet ein Klick auf die Karte bereits die
-Nachricht. Der Titel ist zusätzlich ein Button, wirkt aber wie ein Teil
-der Karte. Gemeinsam festlegen, wie die Karte als durchgehende
-Öffnen-Aktion erkennbar wird, der Titel optisch zur Karte gehört und
-Tastaturfokus und Einzelaktionen verständlich bleiben. Der aktuelle Stand
-dieser Vorschau bleibt bis zur Besprechung bestehen.
+**Glockenvorschau.** Die Kartenfläche und der Titel reagieren gemeinsam
+auf Hover und Tastaturfokus am Titel. Die Buttons zum Lesen und Löschen
+behalten ihren eigenen Hover. Per Tipp öffnen Karte und Augen-Symbol
+die Mitteilung.
 
 Bildanhänge und weitere Editor-Aktionen gehören zur Abnahme der
 Editor-Pakete 1 und 2.

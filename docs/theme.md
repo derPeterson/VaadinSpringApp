@@ -492,8 +492,11 @@ umbrechen neben ihnen. Der native
 Titelbutton behält Flexdarstellung statt des früheren lokalen Blocklayouts,
 damit seine Shadow-DOM-Slots keinen zusätzlichen Textzeilenraum erzeugen.
 Beim Tabben öffnet der Titel die Mitteilung. Das Augen-Icon bleibt als sichtbare
-Mausaktion verfügbar und wird beim Tabben übersprungen.
-Die sichtbare Wirkung ist noch manuell zu beurteilen; XL ist keine Voreinstellung.
+Maus- und Tippaktion verfügbar und wird beim Tabben übersprungen. In der
+Glockenvorschau hellt sich die anklickbare Karte beim Überfahren oder bei
+Tastaturfokus auf dem Titel mit `--cosmos-hover-background` auf. Der Titel
+nutzt dabei `--cosmos-primary-text-color`. Beim Überfahren von „Als gelesen
+markieren“ oder „Löschen“ zeigt der jeweilige Button seinen eigenen Hover.
 
 In der Glockenvorschau und Gesamtübersicht ersetzen kleine Icons eingebettete
 Bilder und Dateiverweise direkt im Text. Vorhandene Alternativtexte und

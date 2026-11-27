@@ -1825,13 +1825,13 @@ vaadin-popover[theme~="cosmos-reference"][theme~="cosmos-notifications"]::part(c
     padding: var(--cosmos-space-m);
     border-radius: 9px;
     border-left: 3px solid var(--cosmos-text-secondary-color);
-    background: var(--cosmos-card-background);
+    background: var(--cosmos-notification-preview-highlight, var(--cosmos-card-background));
 }
 
 #notifications-preview.cosmos-reference-overlay .cosmos-notification-preview-row.cosmos-notification-row--unread {
     border-left: 3px solid var(--cosmos-primary-background);
     border-left-color: var(--cosmos-primary-background);
-    background: var(--cosmos-base-color);
+    background: var(--cosmos-notification-preview-highlight, var(--cosmos-base-color));
 }
 
 #notifications-preview.cosmos-reference-overlay .cosmos-notification-title {
@@ -1840,13 +1840,29 @@ vaadin-popover[theme~="cosmos-reference"][theme~="cosmos-notifications"]::part(c
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--cosmos-heading-color);
+    color: var(--cosmos-notification-preview-title-highlight, var(--cosmos-heading-color));
     grid-column: 1;
     margin: 0;
     width: 100%;
     font: 600 var(--cosmos-font-size-s)/var(--cosmos-line-height-s) var(--cosmos-font-family);
     text-align: left;
     justify-content: flex-start;
+}
+
+#notifications-preview.cosmos-reference-overlay
+    .cosmos-notification-preview-row:has(> .cosmos-notification-title:is(:focus-visible, [focus-ring])) {
+    --cosmos-notification-preview-highlight: var(--cosmos-hover-background);
+    --cosmos-notification-preview-title-highlight: var(--cosmos-primary-text-color);
+}
+
+@media (hover: hover) {
+    #notifications-preview.cosmos-reference-overlay
+        .cosmos-notification-preview-row:hover:not(
+            :has(> .cosmos-notification-preview-actions > vaadin-button:hover:not(.cosmos-notification-row-open))
+        ) {
+        --cosmos-notification-preview-highlight: var(--cosmos-hover-background);
+        --cosmos-notification-preview-title-highlight: var(--cosmos-primary-text-color);
+    }
 }
 
 #notifications-preview.cosmos-reference-overlay .cosmos-notification-preview-footer {
