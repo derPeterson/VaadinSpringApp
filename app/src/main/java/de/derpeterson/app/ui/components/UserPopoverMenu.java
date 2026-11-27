@@ -134,12 +134,10 @@ public class UserPopoverMenu {
 
     profileNameSpan = new Span();
     profileNameSpan.addClassName("portal-menu-name");
-    profileNameSpan.getElement().setAttribute("tabindex", "0");
     refreshProfileName();
 
     Span accountEmailSpan = new Span(currentUser.getEmail());
     accountEmailSpan.addClassName("portal-menu-email");
-    accountEmailSpan.getElement().setAttribute("tabindex", "0");
     Tooltip.forComponent(accountEmailSpan).setText(accountEmailSpan.getText());
 
     menuPresenceBadge = new Badge();

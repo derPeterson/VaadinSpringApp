@@ -926,6 +926,23 @@ vaadin-button.cosmos-overlay-close:hover:not([disabled]),
     --vaadin-button-tertiary-background: var(--cosmos-hover-background);
     border-color: color-mix(in srgb, var(--cosmos-color-white) 22%, transparent);
 }
+vaadin-button:is(.cosmos-overlay-close, .cosmos-icon-button, .admin-user-pagination-arrow):is(
+        :focus-visible,
+        [focus-ring]
+    ) {
+    outline: var(--cosmos-compact-button-outline, var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color));
+    outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
+}
+
+vaadin-button[data-cosmos-pointer-focus] {
+    --cosmos-compact-button-outline: none;
+}
+
+:is(.cosmos-overflow-tooltip, .cosmos-profile-identity-line)[tabindex="0"]:focus-visible {
+    outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
+}
+
 vaadin-button.cosmos-overlay-close::part(prefix),
 vaadin-button.cosmos-overlay-close::part(suffix) {
     margin: 0;
@@ -1032,12 +1049,24 @@ vaadin-button.cosmos-overlay-close > vaadin-icon {
     color: var(--cosmos-text-disabled-color);
     -webkit-text-fill-color: var(--cosmos-text-disabled-color);
 }
-:is(.cosmos-reference-portal, .cosmos-reference-overlay) [focused]::part(input-field) {
-    outline: 1px solid var(--cosmos-primary-text-color);
-    outline-offset: 2px;
-}
 :is(.cosmos-reference-portal, .cosmos-reference-overlay) [invalid]::part(input-field) {
+    --cosmos-field-focus-width: var(--cosmos-focus-ring-width);
+    --cosmos-field-focus-color: var(--cosmos-error-color);
     border-color: var(--cosmos-error-color);
+}
+:is(.cosmos-reference-portal, .cosmos-reference-overlay) [readonly]::part(input-field) {
+    --cosmos-field-focus-style: dashed;
+}
+/* Die Einheitenauswahl markiert dieselbe Feldkante wie die Zahl. */
+:is(.cosmos-reference-portal, .cosmos-reference-overlay) [focused]::part(input-field),
+.cosmos-theme
+    .cosmos-duration-field
+    > :is(vaadin-integer-field, vaadin-big-decimal-field):has(.cosmos-duration-unit-select[focused])::part(
+        input-field
+    ) {
+    outline: var(--cosmos-field-focus-width, var(--cosmos-border-width)) var(--cosmos-field-focus-style, solid)
+        var(--cosmos-field-focus-color, var(--cosmos-focus-ring-color));
+    outline-offset: calc(-1 * var(--cosmos-field-focus-width, var(--cosmos-border-width)));
 }
 .cosmos-reference-portal #account-email::part(input-field) {
     border: 1px dashed var(--cosmos-control-border-color);

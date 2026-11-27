@@ -1,12 +1,12 @@
 # Editor und Cosmos-Folgearbeiten
 
-Stand **Pakete 1 bis 3 umgesetzt, gemeinsame Sichtung offen**. Arbeitsbranch ist
-`feature/editor-und-cosmos-folgearbeiten` auf Basis von Release 0.4.0
-mit anschließendem Snapshot. Die gezielten Browserprüfungen sind im
-[Testbedarf](../testbedarf.md#browser-tests) erfasst. Punkt 4 hält die
-umgesetzten Hover-Anpassungen und die offene Designfrage zur
-Glockenvorschau fest. Punkt 5 ist abgeschlossen. Die Projektskills
-werden im Alltag erprobt.
+Stand **Pakete 1 bis 4 umgesetzt, gemeinsame Sichtung abgeschlossen**.
+Die drei offenen automatisierten Browserprüfungen stehen im
+[Testbedarf](../testbedarf.md#browser-tests). Die Designfrage zur
+Glockenvorschau ist für eine spätere Besprechung vorgemerkt. Punkt 5
+ist abgeschlossen. Die Projektskills werden im Alltag erprobt.
+Arbeitsbranch ist `feature/editor-und-cosmos-folgearbeiten` auf Basis von
+Release 0.4.0 mit anschließendem Snapshot.
 
 ## 1. Bilder im Editor
 
@@ -15,7 +15,7 @@ Er beschreibt Upload, Speicherung, Alternativtext, die Darstellung in beiden
 Schreibansichten und die Rechte beim Abruf in Vorschau, Postfach und Ticket.
 Dateiauswahl, Einfügen aus der Zwischenablage, Nachrichten ohne Text
 sowie eine Großansicht gehören zur ersten Stufe.
-Offene Fragen aus der Sichtung stehen in der
+Die abgenommenen Ergebnisse stehen in der
 [Sammelliste für Bilder](bilder-im-editor.md#sammelliste-zur-sichtung).
 
 ## 2. Syntax-Highlighting im Cosmos-Stil
@@ -28,8 +28,8 @@ durch einen Dialog ersetzt.
 
 ## 3. Empfängerliste gesendeter Benachrichtigungen
 
-Stand **Funktion und übrige Gestaltung abgenommen**. Für die manuelle
-Abnahme bleibt die Schriftgröße des `+N`-Zählers am Desktop offen.
+Stand **Funktion und Gestaltung abgenommen**, einschließlich der
+Schriftgröße des `+N`-Zählers am Desktop.
 Die JUnit-Prüfungen decken die Metadaten und den wiederverwendeten Suchdialog
 auf Deutsch und Englisch, die Zuordnung je Mitteilung und den Umgang mit
 umbenannten, gelöschten und fremden Konten ab. Die gezielte UI-Testsuite
@@ -62,8 +62,7 @@ Ein Tipp öffnete auf 390 px die Empfängersuche für die ausgewählte Mitteilun
 
 ## 4. Buttons und Beschriftungen
 
-Stand **Besprochene Hover-Anpassungen umgesetzt, Designfrage zur
-Glockenvorschau vorgemerkt**.
+Stand **Besprochene Hover- und Fokus-Anpassungen umgesetzt und abgenommen**.
 
 - **Details-Schalter.** In der Zwei-Faktor-Anmeldung öffnet allein
   „Details“ den Bereich „Zugangsprobleme und Alternativen“. Wie bei den
@@ -95,8 +94,7 @@ Glockenvorschau vorgemerkt**.
   der Startseite verwenden die gemeinsame Rundung mit 16 px.
 
 Die CSS-Prüfungen bestanden. Für den geänderten Aufbau der
-Zwei-Faktor-Anmeldung bestanden 99 JUnit-Tests. Die Sichtprüfung erfolgt
-im Browser.
+Zwei-Faktor-Anmeldung bestanden 99 JUnit-Tests.
 
 **Offen für eine spätere Designbesprechung.** In der Vorschau über die
 Benachrichtigungsglocke öffnet ein Klick auf die Karte bereits die
@@ -106,8 +104,25 @@ der Karte. Gemeinsam festlegen, wie die Karte als durchgehende
 Tastaturfokus und Einzelaktionen verständlich bleiben. Der aktuelle Stand
 dieser Vorschau bleibt bis zur Besprechung bestehen.
 
-Bildanhänge und weitere Editor-Aktionen gehören zur Sichtung der
+Bildanhänge und weitere Editor-Aktionen gehören zur Abnahme der
 Editor-Pakete 1 und 2.
+
+### Tastaturfokus
+
+Stand **Umgesetzt, geprüft und anhand der Screenshots abgenommen**.
+Eingabefelder und das Prozentfeld im Editor zeigen den Fokus bündig auf
+der Feldkante. Der Tastaturrahmen kompakter Symbolbuttons liegt auf der
+Buttonkante. Beim Klick auf den bereits fokussierten Button tritt er zurück
+und erscheint bei Tastaturbedienung wieder.
+Lesbare Profil- und Dialogangaben werden beim Tabben übersprungen.
+Abgeschnittene Angaben behalten ihren Tastaturzugang zum Tooltip.
+In Inbox und Glockenvorschau ist der Titel der Tabstopp zum Öffnen der
+Nachricht. Textaktionen im Bereinigungsverlauf zeigen ihren Fokus mit
+einer durchgehenden Unterstreichung.
+
+Die letzte gezielte Browserprüfung bestand mit je sieben Fällen in Deutsch
+und Englisch auf demselben Anwendungsstand. Die Sichtung erfolgte anhand
+der Vorher-Nachher-Aufnahmen.
 
 ## 5. Projektskills
 

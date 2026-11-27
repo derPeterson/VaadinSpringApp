@@ -568,17 +568,6 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
 
     Div notificationMetadataDiv = messageMetadata(item, attachments.size());
     notificationMetadataDiv.addClassName("cosmos-notification-inbox-meta");
-    Button openNotificationButton =
-        new Button(
-            AppIcon.EYE.create(), e -> runNotificationAction(() -> openNotificationDetails(item)));
-    openNotificationButton.addClassNames(
-        COSMOS_NOTIFICATION_ROW_ACTION_CLASS, "cosmos-notification-row-open");
-    openNotificationButton.setTooltipText(messageProperties.getNotificationsOpen());
-    openNotificationButton.setAriaLabel(
-        messageProperties.getNotificationsOpen()
-            + ": "
-            + UserNotificationTexts.getNotificationTitleText(messageProperties, item));
-
     Button markNotificationReadButton =
         new Button(AppIcon.CHECK.create(), e -> confirmMarkRead(item));
     markNotificationReadButton.setVisible(item.unread());
@@ -590,7 +579,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
             + ": "
             + UserNotificationTexts.getNotificationTitleText(messageProperties, item));
     Div rowActionsDiv =
-        new Div(openNotificationButton, markNotificationReadButton, dismissButton(item));
+        new Div(openNotificationIconButton(item), markNotificationReadButton, dismissButton(item));
     rowActionsDiv.addClassName("cosmos-notification-inbox-actions");
     Div notificationBodyDiv = new Div();
     setPreviewBody(notificationBodyDiv, item, attachments);
@@ -608,6 +597,22 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         .addEventListener("click", e -> runNotificationAction(() -> openNotificationDetails(item)))
         .setFilter("!event.composedPath().some(node => node.localName === 'vaadin-button')");
     return notificationRowDiv;
+  }
+
+  private Button openNotificationIconButton(Item item) {
+    Button openIconButton =
+        new Button(
+            AppIcon.EYE.create(), e -> runNotificationAction(() -> openNotificationDetails(item)));
+    openIconButton.addClassNames(
+        COSMOS_NOTIFICATION_ROW_ACTION_CLASS, "cosmos-notification-row-open");
+    openIconButton.setTooltipText(messageProperties.getNotificationsOpen());
+    openIconButton.setAriaLabel(
+        messageProperties.getNotificationsOpen()
+            + ": "
+            + UserNotificationTexts.getNotificationTitleText(messageProperties, item));
+    // Der Nachrichtentitel bietet dieselbe Aktion bereits in der Tab-Reihenfolge an.
+    openIconButton.setTabIndex(-1);
+    return openIconButton;
   }
 
   private Button dismissButton(Item item) {
@@ -631,16 +636,6 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     setPreviewBody(previewBodyDiv, item, attachments);
     previewBodyDiv.addClassNames(
         COSMOS_NOTIFICATION_BODY_CLASS, "cosmos-notification-preview-message");
-    Button open =
-        new Button(
-            AppIcon.EYE.create(), e -> runNotificationAction(() -> openNotificationDetails(item)));
-    open.setAriaLabel(
-        messageProperties.getNotificationsOpen()
-            + ": "
-            + UserNotificationTexts.getNotificationTitleText(messageProperties, item));
-    open.addClassNames(COSMOS_NOTIFICATION_ROW_ACTION_CLASS, "cosmos-notification-row-open");
-    open.setTooltipText(messageProperties.getNotificationsOpen());
-
     Button markNotificationReadButton =
         new Button(AppIcon.CHECK.create(), e -> confirmMarkRead(item));
     markNotificationReadButton.addClassNames(
@@ -651,7 +646,8 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
         messageProperties.getNotificationsMarkRead()
             + ": "
             + UserNotificationTexts.getNotificationTitleText(messageProperties, item));
-    Div previewActionsDiv = new Div(open, markNotificationReadButton, dismissButton(item));
+    Div previewActionsDiv =
+        new Div(openNotificationIconButton(item), markNotificationReadButton, dismissButton(item));
     previewActionsDiv.addClassName("cosmos-notification-preview-actions");
     Div previewRowDiv =
         new Div(previewTitleButton, previewBodyDiv, previewMetadataDiv, previewActionsDiv);

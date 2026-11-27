@@ -1,8 +1,8 @@
 # Syntax-Highlighting im Editor
 
 Teil der [Editor- und Cosmos-Folgearbeiten](editor-und-cosmos-folgearbeiten.md#2-syntax-highlighting-im-cosmos-stil).
-Stand **Vorschau, Nachrichtenanzeige und Markdown-Quellansicht umgesetzt,
-gemeinsame Sichtung offen**. Prism hebt Codeblöcke mit den zehn vom Editor
+Stand **Vorschau, Nachrichtenanzeige und Markdown-Quellansicht umgesetzt
+und gemeinsam abgenommen**. Prism hebt Codeblöcke mit den zehn vom Editor
 unterstützten Sprachkennungen hervor. CodeMirror färbt Markdown- und
 HTML-Syntax. Code innerhalb der Backticks bleibt in der Quellansicht
 einfarbig. Die vorhandene serverseitige Konvertierung bleibt die Grundlage
@@ -91,7 +91,7 @@ am rechten Kartenrand. Die Einträge folgen innerhalb ihrer Abschnitte
 der Reihenfolge beider Editorleisten. Unter „Werkzeuge“ erklärt die Feldhilfe
 Auswahl, Einfügen und Spracherkennung sowie das Tabellenmenü und den HTML-Fall.
 Die Java-Beispielmethode wurde mit dem Produktionsbundle als `java` erkannt.
-Die gemeinsame Sichtung im Editor ist offen.
+Die gemeinsame Sichtung im Editor ist abgeschlossen.
 
 ## Prüfungen und gemeinsame Sichtung
 

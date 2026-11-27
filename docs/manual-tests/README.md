@@ -170,6 +170,9 @@ Offene automatisierte Browserprüfungen stehen im [Testbedarf](../testbedarf.md#
 | Einheitliche Dauerfelder | 2FA-Pilot mit Vergleichsaufnahmen; übrige Felder vom Benutzer gesichtet und ohne weitere Screenshotrunde übernommen |
 | Zahlenposition beim Leeren | Korrektur des Positionssprungs zwischen Wert und Platzhalter in Zahlen- und Dauerfeldern abgenommen. |
 | TextArea-Fokusrahmen und Größenänderung | Fokusrahmen abgenommen. Größenänderung im Mail-Test und Mitteilungsentwurf am Desktop und in der Smartphone-Ansicht bestätigt. |
+| Editor und Anhänge | Werkzeugleiste, Vollbild, Bildgrößen-Overlay, Syntaxfarben, Uploads und Dateiansichten im Rahmen der gemeinsamen Sichtung abgenommen. |
+| Ticketverlauf, Benachrichtigungen und Entwurfsspeicher | Ticketansichten für Administration und Antragsteller, Empfängerliste, Freigabe und Bereinigungsverlauf sowie Benachrichtigungsansichten und Rückmeldungen abgenommen. |
+| Cosmos-Fokus | Fokusdarstellung und Tastaturführung anhand der Vorher-Nachher-Aufnahmen abgenommen. |
 | Buttonlayouts | Sichtung der umgestellten Dialog- und Seitenaktionen vom Benutzer abgeschlossen. |
 | Zentrales Switch-Grundstyling | Gemeinsame Bahn-/Griffgestaltung, Farben und Fokus im Rahmen der Nachbearbeitung vom Benutzer abgenommen; Anordnung und Beschriftung bleiben lokal. |
 | Einheitliche Schließen-Icons | Gemeinsame Größe von 18 px für Dialoge, Popovers und Notifications einschließlich Kreis-X in der Empfängerliste abgenommen. |

@@ -53,12 +53,10 @@ public class PortalSidebarComponent extends Div {
     accountAvatar = new OverlayUserIcon(messageProperties, user, status, IconSize.PIXEL_48, true);
     accountAvatar.addClassName("account-summary-avatar");
     accountNameLabel.addClassName("account-summary-name");
-    accountNameLabel.getElement().setAttribute("tabindex", "0");
     refreshName(user == null ? "" : user.getFirstName(), user == null ? "" : user.getLastName());
 
     Span accountEmailSpan = new Span(user == null ? "" : Objects.toString(user.getEmail(), ""));
     accountEmailSpan.addClassName("account-summary-email");
-    accountEmailSpan.getElement().setAttribute("tabindex", "0");
     Tooltip.forComponent(accountEmailSpan).setText(accountEmailSpan.getText());
 
     presenceBadge.addClassName("account-summary-presence");

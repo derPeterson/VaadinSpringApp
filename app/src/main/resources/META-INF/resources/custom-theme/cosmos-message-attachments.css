@@ -551,6 +551,15 @@
     gap: var(--cosmos-space-xs);
 }
 
+.cosmos-theme
+    :is(
+        .cosmos-message-attachment-actions > vaadin-button:not(.cosmos-message-attachment-insert),
+        .cosmos-message-read-attachments .cosmos-message-attachment-row > vaadin-button
+    ):is(:focus-visible, [focus-ring]) {
+    outline: var(--cosmos-compact-button-outline, var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color));
+    outline-offset: calc(-1 * var(--cosmos-focus-ring-width));
+}
+
 .cosmos-message-attachment-row .cosmos-message-image-thumbnail-button {
     --vaadin-button-gap: 0;
     inline-size: var(--cosmos-control-height);

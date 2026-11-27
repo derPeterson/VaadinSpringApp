@@ -1,7 +1,7 @@
 # Bilder im Editor
 
 Teil der [nächsten Umsetzung](editor-und-cosmos-folgearbeiten.md#1-bilder-im-editor).
-Stand **Umgesetzt, gemeinsame Sichtung offen**. Die
+Stand **Umgesetzt und gemeinsam abgenommen**. Die
 vorhandenen Editoransichten akzeptieren Bildanhänge und die Zwischenablage.
 Vorschau, Posteingang, Versandhistorie und Ticketverlauf zeigen Bilder
 entsprechend der Leserechte. Gezielte JUnit- und H2-Tests prüfen die
@@ -17,7 +17,7 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
 
 ### Sammelticket aus der Sichtung am 27.11.2026
 
-**Stand** · Umsetzung freigegeben. Die gemeinsame Sichtung der Ergebnisse steht aus.
+**Stand** · Die Ergebnisse der Umsetzung sind gemeinsam abgenommen.
 
 1. **Bildgrößen-Overlay.** Der bisherige Stand vor der Prozenteingabe zeigte
    „Klein“, „Mittel“ und „Groß“ in einer Zeile. In der Skizze umrahmen ein
@@ -43,7 +43,7 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    eigenen Fokus. Die Breite des Editors begrenzt das Overlay. Die
    Browser-Sichtung in DE und EN hat bei 1440 und 360 px den Fokus am Prozentfeld,
    die vollständigen Beschriftungen und den Wechsel zwischen frei eingegebener
-   Größe und Preset bestätigt. Gemeinsame Sichtung offen.
+   Größe und Preset bestätigt.
 2. **Editorhöhe beim Scrollen im Vollbild.** Unter Admin → Benachrichtigungen
    den Editor maximieren und auf der Seite in Richtung „Eigene gesendete
    Benachrichtigungen“ scrollen. Dabei schrumpft laut Sichtung die Schreibfläche.
@@ -62,7 +62,7 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Konten „2 Benutzer“ anzeigen. Für andere Mehrfachauswahlen dieselbe kurze
    Form mit der jeweiligen Zahl verwenden. Die Darstellung des Badges
    „Sofortbereinigung“ auf dem Desktop bei üblichen Tabellenbreiten mitprüfen.
-   **Stand** · Kurze Benutzerzahl umgesetzt. Sichtung des Badges offen.
+   **Stand** · Kurze Benutzerzahl umgesetzt und Darstellung abgenommen.
 5. **Benutzerauslöser bündig in der Tabelle.** In der Spalte „Benutzer“ den
    zusätzlichen linken Einzug des anklickbaren Textes für ein Konto, mehrere
    und alle Konten entfernen. Der Text beginnt bündig am üblichen Zellrand.
@@ -88,7 +88,6 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Containerabfragen gilt nur im Editor. Passt der Name nicht in eine Zeile,
    stehen zwei Zeilen bereit, bei Überlänge mit Auslassungspunkten. Der volle
    Dateiname ist über die Bild- oder Dateiansicht unter „Info“ abrufbar.
-   Gemeinsame Sichtung offen.
 7. **Editor-Werkzeugleiste nach Variante A „Drei Punkte“.** Die ausgewählte
    Cosmos-Skizze für Desktop, Tablet und Smartphone umsetzen. Häufige
    Formatierungen und die Editoraktionen bleiben direkt erreichbar. Aufzählung,
@@ -104,7 +103,7 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
    Das Absatzmenü belegt in beiden Modi dieselbe Breite, damit die restlichen
    Werkzeuge beim Umschalten an ihrer Position bleiben. Das Drei-Punkte-Menü
    öffnet sich nach links innerhalb der Editorbreite. Bei Maus und Touch
-   bleibt der Fokus am Auslöser. Gemeinsame Sichtung offen.
+   bleibt der Fokus am Auslöser.
 8. **Überschriften, Texte und Aktionen der Notifications abstimmen.** Die
    [appweite Übersicht](sichtung-meldungen-und-metadaten.md) der global
    eingeblendeten Meldungen als Grundlage verwenden. „Erfolgreich“
@@ -131,7 +130,7 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
     großen Dateisymbols. Das Symbol soll bei geöffneter Info vollständig
     sichtbar bleiben.
     **Stand** · Bei Dateien öffnet die begrenzte Info oberhalb der
-    Werkzeugleiste. Die Darstellung auf schmalen Fenstern ist zur Sichtung offen.
+    Werkzeugleiste. Die Darstellung ist abgenommen.
 
     Beide Beobachtungen stammen aus dem [Prüfstand](../status.md).
 11. **Codeblöcke in der echten Vorschau sichten.** Für jede unterstützte
@@ -149,12 +148,12 @@ Basis ist der gemeinsame Editor für „Formatiert“ und „Markdown“.
     CSS-Selektoren erhalten den blauen Akzent. Die Belegbilder zeigen alle
     zwölf Beispiele vor und nach der Farbänderung. Die Syntaxfarben sind abgenommen.
 
-### Offene Punkte für die nächste Abarbeitung
+### Abgenommene Folgearbeiten
 
 Zusammengehörige Änderungen erhalten jeweils einen eigenen Zwischencommit mit
 deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehmen.
 
-- [ ] **Punkt 1 · Anhangsmetadaten in Benachrichtigungen vereinheitlichen.**
+- [x] **Punkt 1 · Anhangsmetadaten in Benachrichtigungen vereinheitlichen.**
   Versandvorschau, Glocken-Overlay, „Alle Benachrichtigungen“, Lesedialog und
   Versandhistorie verwenden in ihren Metadaten eine blaue Büroklammer in
   passender Größe mit der Anzahl, abgesetzt durch einen Mittelpunkt. Bei
@@ -164,8 +163,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Die Anhangsanzahl mit Limit bleibt beim Erstellen im Uploadbereich.
   **Stand:** Metadaten und eingeklappte Versandhistorie umgesetzt. 263
   gezielte JUnit-Tests und CSS-Prüfungen bestanden. Browsertests in beiden
-  Sprachen bestanden. Gemeinsame Sichtung offen.
-- [ ] **Punkt 2 · Gemeinsames Entwurfsbudget pro Konto.** Die Einstellung für
+  Sprachen bestanden.
+- [x] **Punkt 2 · Gemeinsames Entwurfsbudget pro Konto.** Die Einstellung für
   die Höchstzahl offener Entwürfe wird ein konfigurierbarer Budgetfaktor.
   Die Obergrenze ergibt sich aus dem größeren Einzeldateilimit, der Höchstzahl
   Anhänge je Beitrag und dem Faktor. Den Bereich 1 bis 10 und Standardwert 3
@@ -178,8 +177,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   **Stand:** Faktor und gemeinsames Bytebudget umgesetzt. 274 gezielte
   JUnit-Prüfungen und `EDITOR-10` in beiden Sprachen bestanden. Zwei Tabs
   mit je 20 MB bei 50 MB Budget sowie die genaue Bytegrenze in Chromium
-  und Edge sind geprüft. Gemeinsame Sichtung offen.
-- [ ] **Punkt 3 · Globale Meldungen vollständig erfassen.** Die vorhandene
+  und Edge sind geprüft.
+- [x] **Punkt 3 · Globale Meldungen vollständig erfassen.** Die vorhandene
   [Übersicht](sichtung-meldungen-und-metadaten.md) auf alle Meldungen erweitern.
   Je Stelle Auslöser, Typ, Überschrift und Text aufführen. Meldungen ohne
   Überschrift markieren, etwa bei der Ticketübernahme, und je Fall einen
@@ -187,7 +186,7 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   **Stand:** Appweite Übersicht mit Quellstellen und Empfehlungen erstellt.
   Die Entscheidung zu Überschriften, Texten und Aktionen steht in der
   [Sammelliste zur Sichtung](#sammelliste-zur-sichtung).
-- [ ] **Punkt 4 · Mehrfachauswahl und Benutzeranzeige im Bereinigungsverlauf.**
+- [x] **Punkt 4 · Mehrfachauswahl und Benutzeranzeige im Bereinigungsverlauf.**
   Ein Klick außerhalb der Mehrfachauswahl innerhalb des Dialogs schließt nur
   die Liste und erhält die Auswahl. Im Verlauf erscheint bei einem Konto der
   unterstrichene Name bündig ohne reservierten Iconplatz. Der Klick öffnet
@@ -197,13 +196,13 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   mit 94 Fällen und die CSS-Prüfungen bestanden. Die explizite Kontoauswahl wird
   im aktuellen H2-Schema gespeichert. Die Mehrfachauswahl ist in beiden
   Sprachen geprüft. Der Browser-Gegencheck für ein Konto und alle Konten
-  zeigt jeweils die passenden Details. Gemeinsame Sichtung offen.
-- [ ] **Punkt 5 · MB-Feldhilfen vereinheitlichen.** Die Größenumrechnung als
+  zeigt jeweils die passenden Details.
+- [x] **Punkt 5 · MB-Feldhilfen vereinheitlichen.** Die Größenumrechnung als
   eigenen kurzen Absatz im Erklärungstext formulieren. „1 MB entspricht hier
   1.048.576 Byte.“ Eingaberegeln und Wertebereich separat aufführen.
   **Stand:** In allen drei MB-Feldern umgesetzt. Die 75 Konfigurationstests
-  bestanden. Sichtung offen.
-- [ ] **Punkt 6 · Kompakte Anhangsansichten und gemeinsame Dateiansicht.**
+  bestanden.
+- [x] **Punkt 6 · Kompakte Anhangsansichten und gemeinsame Dateiansicht.**
   Die abgestimmte Variante C in den Ticketverlauf für Administration und
   Antragsteller übernehmen. Die kompakten Anhänge in den Lese- und
   Vorschauansichten der Benachrichtigungen darauf abstimmen. Im Ticket hebt sich
@@ -219,8 +218,8 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   per Tastatur öffnen. Escape schließt zuerst den Infobereich. Dieser
   überdeckt bei schmalem Fenster einen Teil des großen Dateisymbols.
   Der Download lässt die Dateiansicht geöffnet. Browser-Nachtests in
-  beiden Sprachen bestanden. Gemeinsame Sichtung offen.
-- [ ] **Punkt 7 · Bildgröße im Editor frei einstellen.** Im bestehenden
+  beiden Sprachen bestanden.
+- [x] **Punkt 7 · Bildgröße im Editor frei einstellen.** Im bestehenden
   Größen-Popover die Auswahl „Klein“, „Mittel“, „Groß“ und „Benutzerdefiniert“
   ausrichten. Darunter folgen eine eingerückte Trennlinie und der Regler mit
   Eingabefeld für 1,0 bis 100,0 %. Das Seitenverhältnis bleibt erhalten. Wenn
@@ -231,7 +230,7 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   sowie die Browser-Nachtests in beiden Sprachen bestanden. Bei 320, 390
   und 1280 px waren Eingabefeld und Tastaturregler bedienbar. Die Probe
   umfasste 1, 25, 99,9 und 100 % sowie einen abgewiesenen Wert von 0 %.
-- [ ] **Punkt 8 · Drei Stitch-Entwürfe für die Editor-Werkzeugleiste.**
+- [x] **Punkt 8 · Drei Stitch-Entwürfe für die Editor-Werkzeugleiste.**
   Von der aktuellen Ansicht und den vorhandenen Cosmos-Farben ausgehen.
   In drei Varianten Werkzeugleiste und Schreibfläche farblich absetzen und
   die Anordnung der Werkzeuge verbessern. Eine Variante zeigt häufige Aktionen
@@ -248,7 +247,7 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   · [Desktop C](https://stitch.google.com/projects/8558999063336259907?node-id=5222664265521205840)
   · [Tablet](https://stitch.google.com/projects/8558999063336259907?node-id=35801a53767840f08004ef7b470a3043)
   · [Smartphone](https://stitch.google.com/projects/8558999063336259907?node-id=3e2f3b2009ff44b2a8bd53fec636a534)
-- [ ] **Punkt 9 · Entwurf nach Neuladen fortsetzen.** In derselben Anmeldung und im
+- [x] **Punkt 9 · Entwurf nach Neuladen fortsetzen.** In derselben Anmeldung und im
   selben Tab eine Benachrichtigung mit Titel, formatiertem Text, Empfängern
   und Anhängen verfassen. Nach F5 soll der vollständige Entwurf wieder
   bearbeitbar sein. Eine zuvor geprüfte Vorschau wird vor dem Versand erneut
@@ -259,7 +258,7 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   des jeweiligen Tab-Entwurfs wieder erreichbar. Die 188 UI-Tests bestanden.
   Die Browserfälle für Benachrichtigung, Ticketantwort mit internem Vermerk
   und doppelten Reload sind in beiden Sprachen bestanden.
-- [ ] **Punkt 10 · Zwischenablage aus OnlyOffice, PDF und Notepad++ prüfen.** Aus einem
+- [x] **Punkt 10 · Zwischenablage aus OnlyOffice, PDF und Notepad++ prüfen.** Aus einem
   OnlyOffice-Beispieldokument eine nummerierte Liste mit Link und
   Hervorhebungen kopieren. Reihenfolge, Linkziel und unterstützte Formatierung
   sollen im Editor und in der Vorschau erhalten bleiben. Bei markiertem Text
@@ -272,7 +271,7 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Markdown und die Vorschau funktionierten. Der Editor stellt Tabs im
   formatierten Text als Abstände dar. OnlyOffice und Notepad++ waren durch
   simulierte Zwischenablageinhalte vertreten.
-- [ ] **Punkt 11 · Schreibfläche im Vollbild stabil halten.** Zur Umsetzung
+- [x] **Punkt 11 · Schreibfläche im Vollbild stabil halten.** Zur Umsetzung
   freigegeben. Die Änderung erhält einen eigenen Zwischencommit.
   Die eingeklappte Anhangszeile darf Platz unter dem Editor belegen. Beim
   Öffnen zieht die aktuelle Berechnung die gesamte Anhangshöhe ab und
@@ -291,7 +290,7 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   vor und nach dem Aufklappen. In Benachrichtigungen wurde das bei 320,
   390, 820 und 1280 px geprüft, in Anfrage und Administration bei 390,
   820 und 1280 px. Die Tests umfassten beide Schreibansichten und vier
-  Anhänge. Gemeinsame Sichtung offen.
+  Anhänge.
   **Bedienbarkeit:** Beim Scrollen bis zur Anhangsliste verschwindet
   „Minimieren“ in allen vier geprüften Breiten oberhalb des Ausschnitts.
   Escape beendet das Vollbild und erhält den Text. In der Sichtung wurde
@@ -341,10 +340,14 @@ deutscher Beschreibung. So lassen sich einzelne Änderungen gezielt zurücknehme
   Sprache ein erfolgreicher Nachweis am selben Anwendungsimage vor. Die
   direkte Erkundung umfasste zusätzlich 90 Formatierungskombinationen und
   zwölf Höhenvergleiche in Anfrage und Admin-Ticket. Prüfzeiten, Befunde
-  und Nachtests stehen im [Prüfstand](../status.md). Der
-  [Testbedarf](../testbedarf.md) ist leer. Die gemeinsame Sichtung bleibt offen.
+  und Nachtests stehen im [Prüfstand](../status.md). Die später ergänzten
+  Browser-Nachtests stehen im [Testbedarf](../testbedarf.md).
 
 ### Nacharbeit aus der gemeinsamen Sichtung
+
+Die folgenden Abschnitte halten die einzelnen Ausbaustufen fest. Spätere
+Entscheidungen stehen in den [abgenommenen Folgearbeiten](#abgenommene-folgearbeiten)
+und im [Sammelticket vom 27.11.2026](#sammelticket-aus-der-sichtung-am-27112026).
 
 Das Drei-Punkte-Menü und die Löschdialoge sind abgenommen. Die Freigabe
 des Entwurfsspeichers wurde beim Antrag, im Ticketvermerk und in der
@@ -368,9 +371,9 @@ Belegung und den nächsten Upload über mehrere Ansichten hinweg.
 
 Die Entscheidung zur Länge der Kurzvorschau steht separat im [TODO](../../TODO.md).
 Bei 390 px Breite kürzt die mobile Anhangsliste lange Namen und Beschreibungen
-in der gemeinsamen Zeile. Die Darstellung bleibt Teil der gemeinsamen Sichtung.
+in der gemeinsamen Zeile.
 
-### Abarbeitungsliste für die nächste Sichtung
+### Abgenommene Abarbeitungsliste
 
 **Stand** · Die Folgearbeiten zur Anhangsliste, zur Benachrichtigungsvorschau
 und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
@@ -469,8 +472,8 @@ und zur Entwurfsspeicher-Freigabe sind zur Umsetzung freigegeben.
   Anhänge“. Ihre Größe darf an den Dialog angepasst werden.
 
 Die Punkte 1 bis 12 sind umgesetzt. Die Anhangskarten und die Freigabeabläufe
-bauen auf den vorhandenen Cosmos-Bausteinen auf. Die gemeinsame Sichtung
-bleibt offen. Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
+bauen auf den vorhandenen Cosmos-Bausteinen auf und sind abgenommen.
+Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
 
 #### Prüfablauf nach der Umsetzung
 
@@ -491,14 +494,13 @@ bleibt offen. Automatisierte Nachtests stehen im [Testbedarf](../testbedarf.md).
   feste Größenangabe bei einer abgewiesenen Dateiendung und der alleinstehende
   Trennpunkt in der mobilen Glockenvorschau wurden korrigiert und im
   Browser nachgeprüft. Die gezielte Editor-Suite bestand am korrigierten
-  Stand erneut in beiden Sprachen. Die gemeinsame Sichtung bleibt offen.
+  Stand erneut in beiden Sprachen.
   Beginn, Ergebnis und Teststand stehen im [Prüfstand](../status.md).
 
 ### Sammelticket für die Nachtarbeit
 
 **Stand** · Die Nachtarbeit ist umgesetzt und nachgeprüft. Der Upload-Fortschritt
-nach Variante B ist abgenommen. Die gemeinsame Sichtung des neuen
-Bereinigungsassistenten und der Antragsmaske steht aus.
+nach Variante B, der Bereinigungsassistent und die Antragsmaske sind abgenommen.
 
 1. **Speicherbudget pro Entwurf berechnet (umgesetzt).** Es gilt das höhere
    der beiden Größenlimits für Bild- und Dateianhänge mal der
@@ -592,7 +594,7 @@ Bereinigungsassistenten und der Antragsmaske steht aus.
    gezielten 142 JUnit-Tests und der Produktionsbuild sind erfolgreich.
    Assistent und Bestätigung wurden bei 1.440 und 390 px mit der E-Mail-Queue
    verglichen. Die Sofortbereinigung von drei Dateien à 25 MB und der Eintrag im
-   Verlauf wurden direkt im Browser bestätigt. Die Benutzerabnahme steht aus.
+   Verlauf wurden direkt im Browser bestätigt.
    Die verbindliche Vorlage für
    Gestaltung und Ablauf ist
    [E-Mail-Queue → Assistenten](../theme.md#administrative-mailqueue-bereinigung).
@@ -734,7 +736,7 @@ Bereinigungsassistenten und der Antragsmaske steht aus.
 
 #### 1. Bildanhang öffnen
 
-**Variante C umgesetzt, gemeinsame Sichtung offen.** Rund um das Bild
+**Variante C umgesetzt und abgenommen.** Rund um das Bild
 bleibt in der Großansicht ein sichtbarer Abstand.
 Hoch- und Querformat sollen auch auf schmalen Bildschirmen vollständig
 und unverzerrt sichtbar sein.
@@ -757,7 +759,7 @@ Tastaturbedienung und Fokusrückgabe nutzen.
 
 #### 2. Bild und Datei löschen
 
-**Umgesetzt, gemeinsame Sichtung offen.** Die Bestätigungsdialoge „Bild
+**Umgesetzt und abgenommen.** Die Bestätigungsdialoge „Bild
 löschen“ und „Datei löschen“ orientieren sich an „Benutzer löschen“ in
 der Benutzerverwaltung.
 
@@ -778,8 +780,7 @@ der Benutzerverwaltung.
 **Upload-Fortschritt nach Variante B abgenommen.** Zwei Dateien wurden in
 der isolierten Benachrichtigungsansicht gleichzeitig zur Warteschlange
 hinzugefügt. Geprüft wurden der aktive Upload, die wartende Datei, das
-Aufklappen und die kompakte Fehleranzeige. **Editor A umgesetzt, gemeinsame
-Sichtung offen.**
+Aufklappen und die kompakte Fehleranzeige. **Editor A umgesetzt und abgenommen.**
 
 - **Ablage und Upload.** Die gesamte gestrichelte Fläche dient wie beim
   Profilbild der Dateiauswahl. Upload-Icon, „Datei auswählen oder hier
@@ -793,7 +794,7 @@ Sichtung offen.**
   Notification. Eine eingerückte Trennlinie folgt unter der Warteschlange.
   Der [Stitch-Entwurf für den Leerzustand](https://stitch.google.com/projects/8558999063336259907?node-id=487407ee84064131ac72b15e7838431b)
   ist als kompakte Statuszeile mit Upload-Symbol übernommen. Die aktiven
-  Beispieldateien dienen der Orientierung im Entwurf. Sichtung in Vaadin offen.
+  Beispieldateien dienten der Orientierung im Entwurf.
   Das äußere Panel startet geschlossen. Es behält die manuell gewählte
   Stellung auch beim Einfügen aus der Zwischenablage und bei Uploads.
   Bei geschlossenem Panel führt die Fehler-Notification über den Cosmos-Textbutton
@@ -840,7 +841,7 @@ sind Beispieldaten.
   PDF, ZIP und TXT zeigen die passenden Tabler-Dateisymbole. Bilder füllen
   die anklickbare Miniaturfläche zentriert und ohne Rahmen aus.
   Größe, Datum und Uhrzeit stehen in Monospace und
-  sind durch Mittelpunkte getrennt. Die gemeinsame Sichtung steht aus.
+  sind durch Mittelpunkte getrennt.
   [Entwurf A](https://stitch.google.com/projects/8558999063336259907?node-id=cf0c770a41c343ef8bb2a4c0e317d45b)
 - **B · Ablage neben der Dateiliste.** Der Editor bleibt auf ganzer Breite.
   Unter ihm stehen Ablage und Anhänge auf breiten Bildschirmen nebeneinander.
@@ -855,8 +856,8 @@ die Vorlage.
 
 #### 4. Drei-Punkte-Menü der Anhänge
 
-**Menü B mit bestehenden Cosmos-Farben umgesetzt, gemeinsame Sichtung
-offen.** Als Vorlage diente das geöffnete Aktionsmenü der Bildzeile
+**Menü B mit bestehenden Cosmos-Farben umgesetzt und abgenommen.**
+Als Vorlage diente das geöffnete Aktionsmenü der Bildzeile
 aus der Browseransicht.
 Die Dateizeile bleibt optisch ruhig. Das Menü hebt sich mit einer
 eigenständigen Oberfläche, dezentem Schatten und klaren Innenabständen
@@ -881,13 +882,13 @@ Cosmos-Fläche. Der vorhandene Overlay-Schatten trennt sie von der Dateiliste.
 
 #### 5. Rückgängig und Wiederholen
 
-**Umgesetzt und gezielt bedient, gemeinsame Sichtung offen.** In
+**Umgesetzt und abgenommen.** In
 „Formatiert“ richtet sich jeder Button nach dem Verlauf des Editors. Ohne passenden Schritt
 ist der Button tatsächlich deaktiviert und ebenso deutlich gedämpft wie
 die deaktivierten Werkzeuge in „Markdown“. Sobald eine Aktion möglich
 ist, erhält der Button wieder den normalen Cosmos-Stil für bedienbare
-Werkzeuge. Leeren Verlauf, die erste Änderung, Rückgängig, Wiederholen
-und eine neue Änderung nach Rückgängig bei der Sichtung durchspielen.
+Werkzeuge. Der Bedienablauf reicht vom leeren Verlauf über die erste Änderung
+bis zu Rückgängig, Wiederholen und einer neuen Änderung nach Rückgängig.
 
 #### 6. Anhänge im maximierten Editor
 
@@ -905,7 +906,7 @@ Einfügevorgangs aus der Liste und der Rückkehr zur vorherigen Editorgröße.
 
 #### 7. Markdown-Werkzeuge in der oberen Leiste
 
-**Umgesetzt, gemeinsame Sichtung offen.** In „Markdown“ sind die Werkzeuge
+**Umgesetzt und abgenommen.** In „Markdown“ sind die Werkzeuge
 für Markdown-Syntax verfügbar. Die Werkzeuge verwenden die Symbole und
 Positionen aus „Formatiert“ und bearbeiten den Quelltext in CodeMirror.
 
@@ -938,8 +939,7 @@ machen. Beim Wechsel zu „Formatiert“ erscheint die entsprechende Formatierun
 
 **Durchgeführt am 25.11.2026 von 19:04:06 bis 20:36:47 Uhr MEZ.**
 Die isolierte Anwendung wurde in 29 Prüfgruppen eigenständig bedient.
-Acht gefundene Befunde sind behoben und nachgeprüft. Die gemeinsame
-Sichtung steht aus. Die Beobachtungen stehen in der
+Acht gefundene Befunde sind behoben und nachgeprüft. Die Beobachtungen stehen in der
 [Browsererkundung](editor-anhang-browser-erkundung.md#erkundung-nach-den-folgearbeiten).
 Zuerst die seit der [Vormittagserkundung](editor-anhang-browser-erkundung.md#fortsetzung-am-vormittag)
 geänderten Bereiche und die umgesetzten Punkte dieser Sammelliste prüfen.
@@ -959,8 +959,7 @@ offene Prüfszenarien und verweist auf vorhandene Fälle.
 **Gestaltung abgenommen, umgesetzt.** Die kompakte Dateiliste aus
 Variante B ist die Vorlage für den gemeinsamen Editor in Mitteilungen und
 Tickets. Die vorhandenen Cosmos-Komponenten, Icons und Farben verwenden.
-Die gezielten Browsernachtests waren erfolgreich. Die gemeinsame
-Sichtung steht aus.
+Die gezielten Browsernachtests waren erfolgreich. Die gemeinsame Sichtung ist abgeschlossen.
 
 - **Dateiauswahl.** Das vorhandene Bildsymbol ohne sichtbaren Text in der
   oberen Werkzeugleiste auch in Normalgröße anzeigen. Es öffnet die
@@ -1009,7 +1008,7 @@ Entwürfe ab dem ersten Anhang.
 Die Feldhilfen zeigen den wirksamen Standard beim Leeren und erklären die
 Wertebereiche einheitlich. Die Budgetregeln stehen bei der Anhangsanzahl und der
 Zahl offener Entwürfe. JUnit deckt Startvorgaben, gespeicherte Werte und die
-Entwurfsgrenze ab. Gemeinsame Sichtung offen.
+Entwurfsgrenze ab.
 
 Die Aufklappzeile zeigt auch im geschlossenen Zustand die aktuelle Anzahl
 und das konfigurierte Limit, etwa „Anhänge · 2 von 3“.
@@ -1020,7 +1019,7 @@ getrennte Uploads mit demselben Dateinamen ab.
 
 ### 2. Dialoge für Bildanhänge im Cosmos-Stil
 
-**Umgesetzt, gemeinsame Sichtung offen.** Die drei Dialoge verwenden die
+**Umgesetzt und abgenommen.** Die drei Dialoge verwenden die
 vereinbarten Cosmos-Vorlagen.
 
 - **Bild anzeigen.** Referenz ist der Dialog „Benachrichtigung“ mit einem
@@ -1048,7 +1047,7 @@ vereinbarten Cosmos-Vorlagen.
 
 ### 3. Darstellungsgröße eingefügter Bilder
 
-**Im Browser geprüft, gemeinsame Sichtung offen.** Die Werkzeugleiste am ausgewählten
+**Im Browser geprüft und abgenommen.** Die Werkzeugleiste am ausgewählten
 Bild bietet „Klein“, „Mittel“ und „Groß“ je Platzierung. „Groß“ entspricht
 der bisherigen Darstellung. Das Seitenverhältnis und die Größenwahl bleiben
 beim Wechsel zwischen „Formatiert“ und „Markdown“ und beim Senden erhalten.
@@ -1056,7 +1055,7 @@ Ein Klick in der Nachrichtenanzeige öffnet die Großansicht des gespeicherten B
 
 ### 4. Anhänge in Benachrichtigungen und Tickets
 
-**Umgesetzt, gemeinsame Sichtung offen.** In Vorschau, Postfach, Versandhistorie
+**Umgesetzt und abgenommen.** In Vorschau, Postfach, Versandhistorie
 und Ticketverlauf führt der aufklappbare Bereich „Anhänge“ die Bilder des Beitrags
 auf, einschließlich der im Text platzierten Bilder. Die Liste bietet
 Großansicht und Download. Beiträge mit ausschließlich einem Anhang zeigen die
@@ -1064,7 +1063,7 @@ Liste zunächst aufgeklappt.
 
 ### 5. Interne Bildverweise im Text
 
-**Im Browser geprüft, gemeinsame Sichtung offen.** „Als Link einfügen“ im Aktionenmenü
+**Im Browser geprüft und abgenommen.** „Als Link einfügen“ im Aktionenmenü
 verknüpft einen frei wählbaren Text wie „Siehe Anhang“ mit dem ausgewählten
 Bild des Beitrags. Der Link öffnet denselben Bilddialog wie die Miniatur.
 Server und Nachrichtenanzeige prüfen die Zuordnung zum jeweiligen Beitrag.
@@ -1072,7 +1071,7 @@ JUnit prüft die Bildgröße und den Anhangsverweis beim Markdown-Rundweg.
 
 ### 6. Weitere Dateitypen als Anhänge
 
-**Browserabläufe geprüft, gemeinsame Sichtung offen.** Die Anhangsliste
+**Browserabläufe geprüft und Darstellung abgenommen.** Die Anhangsliste
 unterstützt PDF, ZIP und UTF-8-Textdateien.
 Unter „Uploads“ gilt für diese Dateien ein eigenes Größenlimit von
 1 bis 100 MB pro Datei mit 5 MB als Standard. Die einstellbare Anzahl
@@ -1305,8 +1304,8 @@ maßgeblich.
   einschließlich Abruf mit dem falschen Konto. Abbruch und fehlerhaften
   Upload in einem der vorhandenen Abläufe abdecken. Dauerhafte Prüfungen bei
   der Umsetzung mit dem [Testbedarf](../testbedarf.md) abgleichen.
-- **Gemeinsame Sichtung.** Dialog, Fokus, Rückmeldung und Bilddarstellung auf
-  Desktop und Smartphone ansehen. Mitteilung, Anfrageerstellung, Antworten
+- **Gemeinsame Sichtung abgeschlossen.** Gegenstand waren Dialog, Fokus,
+  Rückmeldung und Bilddarstellung. Mitteilung, Anfrageerstellung, Antworten
   im Portal und in der Administration sowie interne Admin-Notizen bieten
   den gleichen Bildablauf. Die Zugriffsprüfung gilt auch bei einer direkt
   aufgerufenen Bildadresse.

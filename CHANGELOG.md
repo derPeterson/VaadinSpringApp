@@ -15,6 +15,28 @@ die konfigurierte Grenze.
 Anhänge lassen sich über „Als Link einfügen“ im Drei-Punkte-Menü verlinken.
 Bilder lassen sich zusätzlich direkt in den Text einfügen.
 
+Eingabefelder zeigen den Fokus direkt auf ihrer Feldkante. Beim Tabben
+werden vollständig sichtbare Angaben im Profil, im Benutzermenü und in
+Löschdialogen übersprungen. Abgeschnittene Angaben lassen sich per Tooltip
+lesen. In der Glockenvorschau und im Postfach öffnet der Nachrichtentitel
+die Mitteilung per Tastatur.
+
+##### Weitere Verbesserungen
+
+- Die Werkzeugleiste bündelt seltener benötigte Aktionen unter „Weitere
+  Formatierungen“. Beim Wechsel zwischen „Formatiert“ und „Markdown“ bleibt
+  die Leiste gleich groß. Im Vollbild behält die Schreibfläche ihre Höhe.
+- Die Größe von Bildern im Text lässt sich auf 1 bis 100 Prozent einstellen,
+  mit einer Nachkommastelle. Codeblöcke in der Vorschau und in gesendeten
+  Nachrichten zeigen farbige Syntax.
+- Anhänge im Ticketverlauf erscheinen in einer kompakten Liste. Bilder und
+  Dateien lassen sich öffnen und von dort herunterladen. „Info“ zeigt den
+  vollständigen Dateinamen, die Größe, den Uploadzeitpunkt und eine vorhandene Beschreibung.
+- Offene Entwürfe teilen sich das Upload-Budget eines Kontos über alle Tabs.
+  Nach dem Neuladen im selben Tab lässt sich der Entwurf in derselben Anmeldung
+  fortsetzen. Bei ausgeschöpftem Budget lässt sich eine Freigabe beantragen.
+- Die Administration kann Entwurfsspeicher per Ticket freigeben und Bereinigungsläufe für ausgewählte Konten im Upload-Assistenten starten und nachvollziehen. <!-- audience: admin -->
+
 ### EN
 
 The collapsible upload list shows each file's size and its progress or queued
@@ -25,6 +47,26 @@ If an attachment exceeds a size or count limit, an error message shows the confi
 
 Use “Insert as link” in the three-dot menu to link to an attachment. Images can
 also be inserted directly into the message.
+
+Input fields show focus directly on their border. Tab navigation skips fully
+visible details in the profile, the user menu, and delete dialogs. Tooltips
+provide the full text when details are truncated. In the bell preview and
+inbox, the message title opens the notification by keyboard.
+
+##### Further improvements
+
+- The toolbar groups less frequently used actions under “More formatting”.
+  It keeps the same size when switching between formatted and Markdown modes.
+  The writing area keeps its height in full-screen mode.
+- Inline images can be resized from 1 to 100 percent in steps of 0.1 percentage
+  points. Code blocks use syntax highlighting in previews and sent messages.
+- Attachments appear in a compact list in the ticket conversation. Images and
+  files can be opened and downloaded from the viewer. “Info” shows the full
+  filename, size, upload time, and any description.
+- Open drafts share the account's upload budget across tabs. Reloading the same
+  tab lets you resume your draft while signed in. You can request a cleanup when
+  the budget is full.
+- Administrators can free draft storage from a ticket and use the upload assistant to run and review cleanups for selected accounts. <!-- audience: admin -->
 
 ## [0.4.0] - 2026-11-24
 

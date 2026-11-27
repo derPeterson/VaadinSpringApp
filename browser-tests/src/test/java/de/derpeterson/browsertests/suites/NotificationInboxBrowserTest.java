@@ -113,6 +113,7 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
     Locator previewClose = inbox.button(inbox.preview(), uiTexts.getNotificationsClose());
     assertThat(previewClose).hasAccessibleName(uiTexts.getNotificationsClose());
     assertLongTitleWrapsOnMobile(inbox.row(inbox.preview(), subject));
+    assertSingleTabStopForOpening(inbox.row(inbox.preview(), subject));
     assertPreviewDeleteCanBeCancelled(recipientPage, inbox, subject);
     inbox.openDetail(inbox.preview(), subject, body, true);
     assertDetailTextFits(inbox.dialog());
@@ -131,6 +132,7 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
     assertThat(inbox.inbox()).isVisible();
     assertThat(inbox.preview()).not().isVisible();
     assertLongTitleWrapsOnMobile(inbox.row(inbox.inbox(), subject));
+    assertSingleTabStopForOpening(inbox.row(inbox.inbox(), subject));
     inbox.openDetail(inbox.inbox(), subject, body, false);
 
     assertThat(recipientPage.locator("#notifications-inbox-unread-total")).hasText("3");
@@ -191,6 +193,17 @@ public class NotificationInboxBrowserTest extends BrowserFixture {
             titleLabel.evaluate(
                 "label => label.offsetHeight > parseFloat(getComputedStyle(label).lineHeight)"),
         "Der lange Titel bricht neben den Werkzeugen um.");
+  }
+
+  private void assertSingleTabStopForOpening(Locator row) {
+    Locator title = row.locator(".cosmos-notification-title");
+    assertThat(row.locator(".cosmos-notification-row-open")).hasAttribute("tabindex", "-1");
+    title.press("Tab");
+    assertThat(
+            row.getByRole(
+                AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName(uiTexts.getNotificationsMarkRead() + ": ")))
+        .isFocused();
   }
 
   private void assertDetailTextFits(Locator detail) {

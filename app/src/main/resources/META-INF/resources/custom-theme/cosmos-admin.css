@@ -1334,11 +1334,6 @@ vaadin-app-layout.cosmos-reference-admin vaadin-text-area:is(.admin-notification
     resize: vertical;
     overflow: hidden;
 }
-/* Der Fokusrahmen liegt innerhalb der Eingabefläche, damit er sichtbar bleibt. */
-vaadin-app-layout.cosmos-reference-admin
-    vaadin-text-area:is(.admin-notification-body-field, .cosmos-mail-body-field)[focused]::part(input-field) {
-    outline-offset: -2px;
-}
 vaadin-app-layout.cosmos-reference-admin .admin-notification-body-field {
     min-height: 144px;
 }

@@ -1,3 +1,5 @@
+import { updateOverflowTooltipTabStop } from './cosmos-overflow-tooltip.js';
+
 class CosmosProfileIdentity extends HTMLElement {
   #inlineSize = -1;
 
@@ -6,9 +8,12 @@ class CosmosProfileIdentity extends HTMLElement {
 
     // Maßgeblich ist immer die verfügbare Breite der kompakten Zeile.
     this.removeAttribute('data-stacked');
-    const identityLines = this.querySelectorAll('.cosmos-profile-identity-line');
-    const hasClippedLine = Array.from(identityLines).some(line => line.scrollWidth > line.clientWidth);
+    const identityLines = Array.from(this.querySelectorAll('.cosmos-profile-identity-line'));
+    const hasClippedLine = identityLines.some(line => line.scrollWidth > line.clientWidth);
     this.toggleAttribute('data-stacked', hasClippedLine);
+
+    // Erst die endgültige Darstellung entscheidet, ob der Tooltip einen Tabstopp braucht.
+    identityLines.forEach(updateOverflowTooltipTabStop);
   };
 
   #resizeObserver = new ResizeObserver(([entry]) => {

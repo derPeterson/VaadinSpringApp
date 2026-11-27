@@ -3,7 +3,8 @@
 ## Nächste Umsetzung
 
 - [ ] [Editor und Cosmos-Folgearbeiten](docs/planung/editor-und-cosmos-folgearbeiten.md)
-  in den freigegebenen Paketen umsetzen und anschließend gemeinsam sichten.
+  nach den drei offenen [Browser-Nachtests](docs/testbedarf.md#browser-tests)
+  abschließen. Die gemeinsame Sichtung ist abgenommen.
 
 ## Zurückgestellte Planungen
 

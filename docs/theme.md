@@ -211,24 +211,30 @@ die Regeln in `cosmos-theme.css`: 36-px-Button und festes 18-px-Kreis-X. Die Ico
 kommt ausschließlich aus `--cosmos-close-icon-size` in `cosmos-tokens.css`, unabhängig
 von geerbter Schriftgröße oder Seitenrahmen. Keine em-Größen oder lokalen Kopien
 in Shell-, Aura- oder Bereichs-CSS ergänzen. Die Empfängerliste verwendet denselben Stil.
+Der Tastaturrahmen von Schließen-Buttons, quadratischen Symbolaktionen, Seitenpfeilen
+und kompakten Anhangsaktionen liegt auf der Buttonkante. Beim Klick auf einen bereits fokussierten Button wechselt
+`cosmos-compact-button-focus.js` zur Mausdarstellung. Die nächste Tastatureingabe
+stellt die Fokusmarkierung wieder her. Der Initialfokus in Dialogen bleibt nativ.
 
 Beschriftete Felder erhalten keine dekorativen Präfixicons. Suchlupe und native
 rechte Feldaktionen bleiben erhalten. Feldicons sind neutral in Ruhe, heller bei
 Hover und akzentblau bei Fokus beziehungsweise geöffnetem Picker.
 Disabled ist auch an Label, Wert und Platzhalter erkennbar. Read-only, Fehler und
 Tastaturfokus bleiben unterscheidbar.
+Der Fokus von Eingabefeldern liegt direkt auf der Feldkante. Schreibgeschützte
+Felder behalten ihre gestrichelte Kontur, und ungültige Felder zeigen bei Fokus
+eine stärkere rote Kontur. Beim Dauerfeld markiert auch der Fokus der
+Einheitenauswahl die gemeinsame Feldkante.
 
 Zentrierte Zahlen- und Dauerfelder mit Löschen-Button reservieren dessen Platz
 auch bei leerem Wert. Die Aktion bleibt dabei unsichtbar und nicht bedienbar;
 der Placeholder springt dadurch nicht in eine breitere Eingabefläche. Die Regel
 liegt gemeinsam in `cosmos-duration-field.css` und verwendet `::part(clear-button)`.
 
-Im Mail-Test und Mitteilungsentwurf sitzt der native Ziehgriff auf `vaadin-text-area`.
-Vaadin berechnet die Höhe von `::part(input-field)` selbst und setzt die vom Browser
-dort gespeicherte Ziehhöhe zurück. Der blaue Fokusrahmen liegt bei diesen beiden
-Feldern innerhalb der Eingabefläche, damit ihn der Host nicht abschneidet.
-Bei Ticketnachrichten trägt der Host ebenfalls den Ziehgriff. Das Feld reserviert
-in `cosmos-mfa.css` Platz für den äußeren Fokusrahmen um die Eingabefläche.
+Im Mail-Test sitzt der native Ziehgriff auf `vaadin-text-area`. Vaadin berechnet
+die Höhe von `::part(input-field)` selbst und setzt die vom Browser dort gespeicherte
+Ziehhöhe zurück. Der gemeinsame Fokusrahmen an der Feldkante bleibt auch bei
+abgeschnittenem Überlauf sichtbar.
 
 Bearbeitbare `TextField`-, `EmailField`-, `PasswordField`- und `TextArea`-Eingaben
 aktivieren das native Löschkreuz mit `setClearButtonVisible(true)`. Das gilt auch
@@ -423,6 +429,10 @@ Die fünf mit „Details“ beschrifteten Schalter verwenden in `cosmos-theme.cs
 Blaugrau für die Schrift und Weiß beim Überfahren. Der Pfeil behält seine
 Cosmos-Akzentfarbe.
 
+Löschdialoge führen reine Anzeigen im Tab-Pfad nur dann, wenn ein Tooltip
+abgeschnittene Angaben zugänglich macht. Vollständig umbrochene Texte können
+direkt gelesen werden. Eingaben und Aktionen bleiben reguläre Fokusziele.
+
 `PortalConfirmationDialog`, die Sammel-Lesebestätigung und administrative
 Benutzerlöschung verwenden `ConfirmDialog`. Formular-/Identitätsdialoge bleiben `Dialog`s.
 
@@ -481,6 +491,8 @@ Titel und Nachricht. Die Werkzeuge bleiben auch mobil rechts oben; lange Titel
 umbrechen neben ihnen. Der native
 Titelbutton behält Flexdarstellung statt des früheren lokalen Blocklayouts,
 damit seine Shadow-DOM-Slots keinen zusätzlichen Textzeilenraum erzeugen.
+Beim Tabben öffnet der Titel die Mitteilung. Das Augen-Icon bleibt als sichtbare
+Mausaktion verfügbar und wird beim Tabben übersprungen.
 Die sichtbare Wirkung ist noch manuell zu beurteilen; XL ist keine Voreinstellung.
 
 In der Glockenvorschau und Gesamtübersicht ersetzen kleine Icons eingebettete
@@ -1001,7 +1013,8 @@ die Erklärung für Maus und Tastatur ergänzen.
 In der Benutzerverwaltung öffnet der relative Wert in „Letzte Aktivität“ ein
 natives Popover mit Datum, Uhrzeit und UTC-Offset. Der Auslöser verwendet
 `cosmos-inline-button` mit gepunkteter Unterstreichung. Beim Tastaturfokus wird
-die Unterstreichung stärker. Tooltip und Popover zeigen dieselbe Überschrift
+die Unterstreichung durchgehend und stärker. Die Textaktion im Upload-Bereinigungsverlauf
+verwendet dieselbe Markierung. Tooltip und Popover zeigen dieselbe Überschrift
 und Zeitangabe. Der Tooltip pausiert, solange das Popover geöffnet ist. Der
 Fokus bleibt beim Öffnen am Zeitwert. Der Inhalt mit Space M Innenabstand ist
 in `admin-users.css` gestaltet.
@@ -1012,8 +1025,10 @@ Im geöffneten Benutzermenü und in der Profilkarte der Seitennavigation misst
 Bei Überlauf stehen Avatar, vollständiger Name, E-Mail und Statusbadge zentriert
 untereinander. Das gilt unabhängig von der Bildschirmgröße. Gestaltungsregeln
 stehen in `cosmos-shell.css`. Im mobilen Löschdialog sind es höchstens zwei
-Zeilen je Angabe. Tooltips zeigen die vollständigen Werte bei Hover oder
-Tastaturfokus.
+Zeilen je Angabe. Tooltips zeigen die vollständigen Werte bei Hover.
+In der Profilkarte, im Benutzermenü und in Bestätigungen erhalten solche Anzeigen
+nur bei tatsächlichem Überlauf einen Tabstopp für den Tooltip. Statische
+Dialogangaben mit Überlauf-Tooltip verwenden dazu die Klasse `cosmos-overflow-tooltip`.
 Reine Avatare bleiben Anzeigeelemente; interaktive Container geben ihren Zeiger vor.
 
 ### Formatierte Textfelder

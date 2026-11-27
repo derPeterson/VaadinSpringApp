@@ -89,6 +89,7 @@ vaadin-button.admin-user-activity-trigger::part(label) {
 }
 
 vaadin-button.admin-user-activity-trigger:is(:focus-visible, [focus-ring])::part(label) {
+    text-decoration-style: solid;
     text-decoration-thickness: var(--cosmos-focus-ring-width);
 }
 

@@ -580,14 +580,14 @@ body .tox.tox-hugerte-aux .tox-pop__dialog:has([data-mce-name="cosmosimagesizecu
 }
 
 .tox .cosmos-message-image-size-percentage:focus-within {
-    border-color: var(--cosmos-input-focus-border);
+    outline: var(--cosmos-border-width) solid var(--cosmos-focus-ring-color);
+    outline-offset: calc(-1 * var(--cosmos-border-width));
 }
 
 .cosmos-message-image-size-percentage > input::-webkit-inner-spin-button {
     appearance: none;
 }
 
-.cosmos-message-image-size-percentage:focus-within,
 .cosmos-message-image-size-controls > input[type="range"]:focus-visible {
     outline: var(--cosmos-focus-ring-width) solid var(--cosmos-focus-ring-color);
     outline-offset: var(--cosmos-border-width);

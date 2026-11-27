@@ -66,12 +66,14 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
         browserPage,
         deleteUserDialog.root().locator(".admin-user-delete-name"),
         firstName + " " + lastName,
-        viewportWidth < 640 ? 2 : 1);
+        viewportWidth < 640 ? 2 : 1,
+        true);
     assertIdentityText(
         browserPage,
         deleteUserDialog.root().locator(".admin-user-delete-identity .cosmos-panel-description"),
         accountEmailAddress,
-        viewportWidth < 640 ? 2 : 1);
+        viewportWidth < 640 ? 2 : 1,
+        viewportWidth < 640);
     assertTrue(
         (boolean)
             deleteUserDialog
@@ -148,8 +150,8 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
           (boolean) identityLine.evaluate("line => line.scrollWidth <= line.clientWidth"),
           "Die vollständige Angabe muss in die verfügbare Breite passen.");
     }
-    assertNativeIdentityTooltip(accountBrowserPage, identityLines.first(), fullName, true);
-    assertNativeIdentityTooltip(accountBrowserPage, identityLines.last(), emailAddress, true);
+    assertReadableIdentityLine(accountBrowserPage, identityLines.first(), fullName);
+    assertReadableIdentityLine(accountBrowserPage, identityLines.last(), emailAddress);
   }
 
   private void assertShorterNameRestoresCompactIdentity(
@@ -165,16 +167,24 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
         accountBrowserPage,
         accountBrowserPage.locator(".account-summary-name"),
         "Updated Profile",
-        1);
+        1,
+        false);
     UserMenu accountUserMenu = new UserMenu(accountBrowserPage);
     accountUserMenu.open();
     assertThat(accountBrowserPage.locator(".portal-menu-identity"))
         .not()
         .hasAttribute("data-stacked", "");
     assertIdentityText(
-        accountBrowserPage, accountBrowserPage.locator(".portal-menu-name"), "Updated Profile", 1);
-    // Ohne Fokuswechsel würde Escape zunächst nur den nativen Tooltip schließen.
-    accountBrowserPage.locator(".portal-menu-primary").focus();
+        accountBrowserPage,
+        accountBrowserPage.locator(".portal-menu-name"),
+        "Updated Profile",
+        1,
+        false);
+    assertReadableIdentityLine(
+        accountBrowserPage, accountBrowserPage.locator(".portal-menu-email"), accountEmailAddress);
+    accountBrowserPage.locator("vaadin-popover.portal-user-menu-popover").focus();
+    accountBrowserPage.keyboard().press("Tab");
+    assertThat(accountBrowserPage.locator(".portal-menu-primary")).isFocused();
     assertThat(accountBrowserPage.getByRole(AriaRole.TOOLTIP)).not().isVisible();
     accountUserMenu.close();
     assertNativeIdentityTooltip(
@@ -190,7 +200,11 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
   }
 
   private void assertIdentityText(
-      Page accountBrowserPage, Locator identityTextLocator, String fullText, int maximumLines) {
+      Page accountBrowserPage,
+      Locator identityTextLocator,
+      String fullText,
+      int maximumLines,
+      boolean keyboardTooltip) {
     assertThat(identityTextLocator).hasText(fullText);
     assertTrue(
         (boolean)
@@ -204,7 +218,20 @@ public class IdentityOverflowBrowserTest extends BrowserFixture {
                 """,
                 maximumLines),
         "Benutzerangaben dürfen die vereinbarte Zeilenanzahl nicht überschreiten.");
-    assertNativeIdentityTooltip(accountBrowserPage, identityTextLocator, fullText, true);
+    if (keyboardTooltip) {
+      assertThat(identityTextLocator).hasAttribute("tabindex", "0");
+      assertNativeIdentityTooltip(accountBrowserPage, identityTextLocator, fullText, true);
+    } else {
+      assertReadableIdentityLine(accountBrowserPage, identityTextLocator, fullText);
+    }
+  }
+
+  private void assertReadableIdentityLine(Page page, Locator line, String fullText) {
+    assertThat(line).not().hasAttribute("tabindex", "0");
+    line.hover();
+    assertThat(page.getByRole(AriaRole.TOOLTIP)).hasText(fullText);
+    page.mouse().move(0, 0);
+    assertThat(page.getByRole(AriaRole.TOOLTIP)).not().isVisible();
   }
 
   private void assertNativeIdentityTooltip(

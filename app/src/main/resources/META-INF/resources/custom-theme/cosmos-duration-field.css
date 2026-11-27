@@ -209,16 +209,6 @@
     outline: none;
 }
 
-/* Auch bei Fokus auf der Einheit bleibt nur die gemeinsame Feldfläche umrandet. */
-.cosmos-theme
-    .cosmos-duration-field
-    > :is(vaadin-integer-field, vaadin-big-decimal-field):has(.cosmos-duration-unit-select[focused])::part(
-        input-field
-    ) {
-    outline: 1px solid var(--cosmos-primary-text-color);
-    outline-offset: 2px;
-}
-
 .cosmos-duration-unit-select vaadin-select-value-button > vaadin-select-item {
     min-height: 20px;
     padding: 0;

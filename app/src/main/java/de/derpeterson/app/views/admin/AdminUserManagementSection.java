@@ -714,12 +714,10 @@ public class AdminUserManagementSection extends VerticalLayout {
     }
     deletedUserAvatarIcon.addClassName("admin-user-table-avatar");
     Span deletedUserNameSpan = new Span(getFullName(userEntity));
-    deletedUserNameSpan.addClassName("admin-user-delete-name");
-    deletedUserNameSpan.getElement().setAttribute("tabindex", "0");
+    deletedUserNameSpan.addClassNames("admin-user-delete-name", "cosmos-overflow-tooltip");
     Tooltip.forComponent(deletedUserNameSpan).setText(deletedUserNameSpan.getText());
     Span deletedUserEmailSpan = new Span(Optional.ofNullable(userEntity.getEmail()).orElse("-"));
-    deletedUserEmailSpan.addClassName(COSMOS_PANEL_DESCRIPTION_CLASS);
-    deletedUserEmailSpan.getElement().setAttribute("tabindex", "0");
+    deletedUserEmailSpan.addClassNames(COSMOS_PANEL_DESCRIPTION_CLASS, "cosmos-overflow-tooltip");
     Tooltip.forComponent(deletedUserEmailSpan).setText(deletedUserEmailSpan.getText());
     Div deletedUserHeadingDiv = new Div(deletedUserNameSpan, deletedUserEmailSpan);
     deletedUserHeadingDiv.addClassName(COSMOS_PANEL_HEADING_CLASS);
