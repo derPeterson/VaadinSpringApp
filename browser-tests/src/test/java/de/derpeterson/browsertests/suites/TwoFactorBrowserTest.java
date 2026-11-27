@@ -1664,6 +1664,8 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     String reply = "Öffentliche Antwort für den Ungelesen-Zähler.";
     composer.fill(reply);
     UiActions.complete(admin, () -> admin.locator("#support-add-reply").click());
+    assertThat(admin.locator(".support-message-thread")).containsText(reply);
+    assertThat(composer).hasText("");
     Locator unread = activeCard.locator(".support-ticket-unread");
 
     assertThat(unread).hasText("1");
