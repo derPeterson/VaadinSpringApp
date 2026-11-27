@@ -289,9 +289,13 @@ public class TwoFactorBrowserTest extends BrowserFixture {
       uploadPanel.locator(".cosmos-message-attachments-summary").tap();
       byte[] publicPdf = "%PDF-1.7\n% recovery test\n".getBytes(StandardCharsets.US_ASCII);
       attachToTicket(phone, field, new FilePayload("recovery.pdf", "application/pdf", publicPdf));
+      String longFilename = "Recovery details for the affected device ".repeat(5).strip() + ".txt";
+      byte[] publicText = "Public recovery details".getBytes(StandardCharsets.UTF_8);
+      attachToTicket(phone, field, new FilePayload(longFilename, "text/plain", publicText));
+      String imageFilename = "Screenshot from second device 2026-11-27.png";
       body.tap();
       RichEditorInput.dropFiles(
-          body, List.of(RichEditorInput.attachmentImage("recovery.png", "png", 0x885522)));
+          body, List.of(RichEditorInput.attachmentImage(imageFilename, "png", 0x885522)));
       Locator draftImage = body.locator("img");
       assertThat(draftImage).isVisible();
       String imagePath = draftImage.getAttribute("src");
@@ -311,6 +315,9 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           phone
               .locator(".support-message-thread .support-message")
               .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request"));
+      verifyTicketAttachments(
+          phone, initialMessage, imageFilename, longFilename, publicText, imagePath);
+      phone.setViewportSize(390, 844);
       Download accessiblePdf = downloadTicketFile(phone, initialMessage, "recovery.pdf");
       assertArrayEquals(publicPdf, Files.readAllBytes(accessiblePdf.path()));
       Locator storedImage = initialMessage.locator(".cosmos-formatted-text img");
@@ -328,6 +335,7 @@ public class TwoFactorBrowserTest extends BrowserFixture {
           .tap();
       assertThat(imageDialog).hasCount(0);
 
+      verifyMoreFormattingWithTouch(field);
       writeMobileRecoveryReply(phone, field, body, ticketNumber);
       assertThat(body.locator("a")).hasAttribute("href", "#ticket-" + ticketNumber.substring(1));
       UiActions.complete(phone, () -> phone.locator("#support-add-reply").tap());
@@ -345,6 +353,18 @@ public class TwoFactorBrowserTest extends BrowserFixture {
 
       String adminTicketPath = "/admin?section=support&ticket=" + ticketNumber.substring(1);
       browserPage.navigate(adminTicketPath);
+      Locator administrativeInitialMessage =
+          browserPage
+              .locator(".support-message-thread .support-message")
+              .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request"));
+      verifyTicketAttachments(
+          browserPage,
+          administrativeInitialMessage,
+          imageFilename,
+          longFilename,
+          publicText,
+          imagePath);
+      browserPage.setViewportSize(1280, 900);
       Locator administrativeMessage =
           browserPage
               .locator(".support-message-thread .support-message")
@@ -390,10 +410,120 @@ public class TwoFactorBrowserTest extends BrowserFixture {
               .filter(new Locator.FilterOptions().setHasText("Internal file for the support team"));
       String downloadPath = awaitTicketDownloadPath(browserPage, internalNote, "internal.txt");
       assertEquals(404, RichEditorInput.attachmentStatus(phone, downloadPath));
+      UiActions.complete(phone, () -> phone.locator("#support-reload").tap());
+      assertThat(
+              phone
+                  .locator(".support-message-thread .support-message")
+                  .filter(new Locator.FilterOptions().setHasText("Synthetic recovery request")))
+          .isVisible();
       assertThat(phone.locator(".support-message-thread"))
           .not()
           .containsText("Internal file for the support team");
     }
+  }
+
+  private void verifyTicketAttachments(
+      Page page,
+      Locator message,
+      String imageFilename,
+      String longFilename,
+      byte[] fileBytes,
+      String imagePath)
+      throws IOException {
+    Locator bubble = message.locator(".support-message-copy");
+    Locator attachmentDetails = bubble.locator(".cosmos-message-ticket-attachments");
+    Locator attachmentSummary = attachmentDetails.locator("vaadin-details-summary");
+    Locator fileRow = ticketAttachmentRow(attachmentDetails, longFilename);
+    Locator imageRow = ticketAttachmentRow(attachmentDetails, imageFilename);
+
+    for (int viewportWidth : List.of(1280, 320)) {
+      page.setViewportSize(viewportWidth, 900);
+      assertThat(attachmentSummary).isVisible();
+      assertThat(attachmentDetails).not().hasAttribute("opened", "");
+      double closedWidth = bubble.boundingBox().width;
+      attachmentSummary.click();
+      assertThat(fileRow).isVisible();
+      assertThat(imageRow).isVisible();
+      assertEquals(closedWidth, bubble.boundingBox().width, 1);
+      Locator imageName = imageRow.locator(".cosmos-message-attachment-filename");
+      assertEquals(viewportWidth == 1280 ? 1 : 2, visibleFilenameLines(imageName));
+      Locator longName = fileRow.locator(".cosmos-message-attachment-filename");
+      assertEquals(2, visibleFilenameLines(longName));
+      assertTrue((Boolean) longName.evaluate("name => name.scrollHeight > name.clientHeight"));
+      for (Locator attachmentRow : List.of(fileRow, imageRow)) {
+        assertTrue(
+            (Boolean)
+                attachmentRow.evaluate(
+                    """
+                    row => {
+                      const bubble = row.closest('.support-message-copy').getBoundingClientRect();
+                      return [...row.querySelectorAll('vaadin-button')].every(button => {
+                        const bounds = button.getBoundingClientRect();
+                        return bounds.left >= bubble.left && bounds.right <= bubble.right;
+                      });
+                    }
+                    """),
+            "Vorschau und Download müssen innerhalb der Sprechblase liegen.");
+      }
+      if (viewportWidth == 1280) {
+        attachmentSummary.click();
+        assertThat(fileRow).isHidden();
+      }
+    }
+
+    Locator viewer = page.locator("vaadin-dialog.cosmos-message-image-dialog[opened]");
+    fileRow.locator(".cosmos-message-image-thumbnail-button").click();
+    assertThat(viewer.locator(".cosmos-message-file-lightbox")).isVisible();
+    Locator infoButton =
+        viewer.getByRole(
+            AriaRole.BUTTON,
+            new Locator.GetByRoleOptions()
+                .setName(uiTexts.getMessageAttachmentInfo())
+                .setExact(true));
+    infoButton.click();
+    Locator infoPopover = page.locator("vaadin-popover.cosmos-message-attachment-info[opened]");
+    assertThat(infoPopover).containsText(longFilename);
+    infoButton.click();
+    assertThat(infoPopover).hasCount(0);
+    Download fileDownload =
+        page.waitForDownload(() ->
+            viewer
+                .getByRole(
+                    AriaRole.BUTTON,
+                    new Locator.GetByRoleOptions()
+                        .setName(uiTexts.getMessageImageDownload())
+                        .setExact(true))
+                .click());
+    assertEquals(longFilename, fileDownload.suggestedFilename());
+    assertArrayEquals(fileBytes, Files.readAllBytes(fileDownload.path()));
+    Locator closeButton = viewer.locator(".cosmos-message-image-lightbox-close");
+    closeButton.click();
+    assertThat(viewer).hasCount(0);
+
+    imageRow.locator(".cosmos-message-image-thumbnail-button").click();
+    assertThat(viewer.locator("img")).hasAttribute("src", imagePath);
+    closeButton.click();
+    assertThat(viewer).hasCount(0);
+    assertEquals(
+        imageFilename, downloadTicketFile(page, message, imageFilename).suggestedFilename());
+  }
+
+  private Locator ticketAttachmentRow(Locator attachments, String filename) {
+    return attachments
+        .locator(".cosmos-message-attachment-row")
+        .filter(
+            new Locator.FilterOptions()
+                .setHas(
+                    attachments
+                        .page()
+                        .getByText(filename, new Page.GetByTextOptions().setExact(true))));
+  }
+
+  private int visibleFilenameLines(Locator filename) {
+    return ((Number)
+            filename.evaluate(
+                "name => Math.round(name.clientHeight / parseFloat(getComputedStyle(name).lineHeight))"))
+        .intValue();
   }
 
   private void attachToTicket(Page page, Locator editor, FilePayload file) {
@@ -483,6 +613,20 @@ public class TwoFactorBrowserTest extends BrowserFixture {
     fullscreen.tap();
     assertThat(field.locator("[data-editor-fullscreen]")).hasCount(0);
     assertThat(body.locator("table td")).hasText("Touch cell");
+  }
+
+  private void verifyMoreFormattingWithTouch(Locator field) {
+    for (boolean markdown : List.of(true, false)) {
+      RichEditorInput.selectMode(field, markdown);
+      Locator moreFormattingButton = RichEditorInput.moreFormattingButton(field);
+      Locator overflowToolbar = RichEditorInput.moreFormattingPopup(field);
+      moreFormattingButton.tap();
+      assertThat(overflowToolbar).isVisible();
+      assertThat(moreFormattingButton).isFocused();
+      assertThat(overflowToolbar.locator("button:visible").last()).isInViewport();
+      moreFormattingButton.tap();
+      assertThat(overflowToolbar).isHidden();
+    }
   }
 
   @Test

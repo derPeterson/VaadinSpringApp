@@ -8,12 +8,20 @@ export function moreFormattingLeft(editorLeft, editorRight, buttonRight, toolbar
 export function keepMoreFormattingInside(editor) {
   const frame = editor.getContainer();
   const ownerDocument = frame.ownerDocument;
+  const editorDocument = editor.getDoc();
   let trigger;
   let toolbar;
   let pointerTrigger;
 
   const rememberOpeningMethod = event => {
     pointerTrigger = event.type === 'pointerdown' ? event.target.closest(moreFormattingButton) : null;
+  };
+
+  const closeToolbarBeforeEditing = event => {
+    if (event.button !== 0 || !toolbar?.isConnected) return;
+    // HugeRTE gibt bei der Schließung den Fokus an den Auslöser zurück. Beim
+    // Schreiben muss das geschehen, bevor der Zeiger den Cursor im Text setzt.
+    trigger.click();
   };
 
   const updatePosition = () => {
@@ -61,10 +69,12 @@ export function keepMoreFormattingInside(editor) {
   });
   frame.addEventListener('pointerdown', rememberOpeningMethod, true);
   frame.addEventListener('keydown', rememberOpeningMethod, true);
+  editorDocument.addEventListener('pointerdown', closeToolbarBeforeEditing, true);
   controlsObserver.observe(frame, { subtree: true, attributes: true, attributeFilter: ['aria-controls'] });
   editor.on('remove', () => {
     frame.removeEventListener('pointerdown', rememberOpeningMethod, true);
     frame.removeEventListener('keydown', rememberOpeningMethod, true);
+    editorDocument.removeEventListener('pointerdown', closeToolbarBeforeEditing, true);
     controlsObserver.disconnect();
     positionObserver.disconnect();
     resizeObserver.disconnect();

@@ -567,6 +567,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     compose.open();
     Locator field = compose.root().locator("#admin-notifications-body");
     Locator body = RichEditorInput.body(field);
+    verifyMoreFormattingWithMouseAndKeyboard(field);
     String javaCode =
         """
         private static void restoreDateFilter(
@@ -651,6 +652,48 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     RichEditorInput.toolbar(field, "cosmosmarkdownbold").click();
     markdown.pressSequentially("nested");
     assertEquals("Caret\n\n**nested**", RichEditorInput.markdownValue(field));
+  }
+
+  private void verifyMoreFormattingWithMouseAndKeyboard(Locator field) {
+    for (int viewportWidth : List.of(1280, 360)) {
+      browserPage.setViewportSize(viewportWidth, 900);
+      for (boolean markdown : List.of(false, true)) {
+        RichEditorInput.selectMode(field, markdown);
+        Locator moreFormattingButton = RichEditorInput.moreFormattingButton(field);
+        Locator overflowToolbar = RichEditorInput.moreFormattingPopup(field);
+
+        moreFormattingButton.click();
+        assertThat(overflowToolbar).isVisible();
+        assertThat(moreFormattingButton).isFocused();
+        assertMoreFormattingFitsEditor(field, overflowToolbar);
+        moreFormattingButton.click();
+        assertThat(overflowToolbar).isHidden();
+
+        moreFormattingButton.press("Enter");
+        assertThat(overflowToolbar).isVisible();
+        Locator focusedToolButton = overflowToolbar.locator("button:focus");
+        assertThat(focusedToolButton).isVisible();
+        assertMoreFormattingFitsEditor(field, overflowToolbar);
+        focusedToolButton.press("Escape");
+        assertThat(overflowToolbar).isHidden();
+      }
+    }
+    browserPage.setViewportSize(1280, 900);
+    RichEditorInput.selectMode(field, false);
+  }
+
+  private void assertMoreFormattingFitsEditor(Locator field, Locator overflowToolbar) {
+    Locator editor = field.locator(".tox.tox-hugerte");
+    browserPage.waitForCondition(() -> {
+      BoundingBox editorBounds = editor.boundingBox();
+      BoundingBox menuBounds = overflowToolbar.boundingBox();
+      return editorBounds != null
+          && menuBounds != null
+          && menuBounds.x >= Math.max(0, editorBounds.x) - 1
+          && menuBounds.x + menuBounds.width
+              <= Math.min(browserPage.viewportSize().width, editorBounds.x + editorBounds.width)
+                  + 1;
+    });
   }
 
   @Test
@@ -837,6 +880,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     for (int index = 0; index < cellValues.size(); index++) {
       Locator cell = cells.nth(index);
       cell.click();
+      assertThat(RichEditorInput.moreFormattingPopup(field)).isHidden();
       browserPage.keyboard().type(cellValues.get(index));
       assertThat(cell).hasText(cellValues.get(index));
     }
@@ -927,16 +971,7 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
     RichEditorInput.selectMode(editorField, false);
     Locator sizedImage = editorBody.locator("img[alt='New Second screenshot']");
     assertThat(sizedImage).isVisible();
-    sizedImage.click();
-    Locator sizeField =
-        browserPage.locator(".cosmos-message-image-size-controls input[type=number]");
-    sizeField.fill("25");
-    sizeField.press("Tab");
-    assertThat(sizedImage).hasAttribute("data-size", "small");
-    sizedImage.click();
-    sizeField.fill("37.4");
-    sizeField.press("Enter");
-    assertThat(sizedImage).hasAttribute("data-size", "37.4");
+    verifyImageSizeOnNarrowEditor(sizedImage);
 
     byte[] fileBytes = "First line\nSecond line".getBytes(StandardCharsets.UTF_8);
     browserPage
@@ -1024,6 +1059,60 @@ public class UserNotificationsBrowserTest extends BrowserFixture {
                 .click());
     assertEquals("readme.txt", fileDownload.suggestedFilename());
     assertEquals("First line\nSecond line", Files.readString(fileDownload.path()));
+  }
+
+  private void verifyImageSizeOnNarrowEditor(Locator sizedImage) {
+    browserPage.setViewportSize(360, 900);
+    sizedImage.click();
+    Locator sizePopup =
+        browserPage.locator(".tox-pop__dialog:has([data-mce-name='cosmosimagesizecustom'])");
+    Locator smallButton =
+        verifyImageSizeLabel(sizePopup, "small", uiTexts.getMessageImageSizeSmall());
+    Locator mediumButton =
+        verifyImageSizeLabel(sizePopup, "medium", uiTexts.getMessageImageSizeMedium());
+    verifyImageSizeLabel(sizePopup, "large", uiTexts.getMessageImageSizeLarge());
+    Locator customButton =
+        verifyImageSizeLabel(sizePopup, "custom", uiTexts.getMessageImageSizeCustom());
+    Locator sizeField =
+        sizePopup.getByRole(
+            AriaRole.SPINBUTTON,
+            new Locator.GetByRoleOptions().setName(uiTexts.getMessageImageSizeValue()));
+
+    customButton.press("Enter");
+    assertThat(sizeField).isFocused();
+    sizeField.fill("25");
+    sizeField.press("Tab");
+    assertThat(sizedImage).hasAttribute("data-size", "small");
+    assertThat(smallButton).hasAttribute("aria-pressed", "true");
+    double smallWidth = sizedImage.boundingBox().width;
+
+    sizeField.fill("37.4");
+    sizeField.press("Enter");
+    assertThat(sizedImage).hasAttribute("data-size", "37.4");
+    assertThat(customButton).hasAttribute("aria-pressed", "true");
+    browserPage.waitForCondition(() -> sizedImage.boundingBox().width > smallWidth);
+
+    sizeField.fill("50.0");
+    sizeField.press("Enter");
+    assertThat(sizedImage).hasAttribute("data-size", "medium");
+    assertThat(mediumButton).hasAttribute("aria-pressed", "true");
+    sizeField.fill("37.4");
+    sizeField.press("Enter");
+    assertThat(sizedImage).hasAttribute("data-size", "37.4");
+    browserPage.setViewportSize(1280, 900);
+  }
+
+  private Locator verifyImageSizeLabel(Locator sizePopup, String size, String expectedLabel) {
+    Locator presetButton = sizePopup.locator("[data-mce-name='cosmosimagesize" + size + "']");
+    Locator label = presetButton.locator(".tox-tbtn__select-label");
+    assertThat(label).hasText(expectedLabel);
+    assertThat(label).isInViewport();
+    assertTrue(
+        (Boolean)
+            label.evaluate(
+                "label => label.scrollWidth <= label.clientWidth && label.scrollHeight <= label.clientHeight"),
+        "Die Beschriftung der Bildgröße muss vollständig lesbar sein.");
+    return presetButton;
   }
 
   @Test

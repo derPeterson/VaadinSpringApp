@@ -34,20 +34,21 @@ public final class RichEditorInput {
   }
 
   public static Locator moreFormatting(Locator field, String command) {
-    Locator tool =
-        field
-            .page()
-            .locator(
-                ".tox-hugerte-aux .tox-toolbar__overflow:visible [data-mce-name='"
-                    + command
-                    + "']");
+    Locator tool = moreFormattingPopup(field).locator("[data-mce-name='" + command + "']");
     if (!tool.isVisible()) {
-      toolbar(field, "cosmosmoreformatting")
-          .or(toolbar(field, "cosmosmarkdownmoreformatting"))
-          .filter(new Locator.FilterOptions().setVisible(true))
-          .click();
+      moreFormattingButton(field).click();
     }
     return tool;
+  }
+
+  public static Locator moreFormattingButton(Locator field) {
+    return toolbar(field, "cosmosmoreformatting")
+        .or(toolbar(field, "cosmosmarkdownmoreformatting"))
+        .filter(new Locator.FilterOptions().setVisible(true));
+  }
+
+  public static Locator moreFormattingPopup(Locator field) {
+    return field.page().locator(".tox-hugerte-aux .tox-toolbar__overflow:visible");
   }
 
   public static Locator markdown(Locator field) {
