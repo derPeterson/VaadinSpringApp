@@ -957,8 +957,7 @@ vaadin-app-layout.cosmos-reference-admin
 
 .cosmos-notification-sent-avatar-group {
     --cosmos-avatar-size: var(--cosmos-icon-size-l);
-    width: calc(3 * var(--cosmos-avatar-size) - 2 * var(--vaadin-avatar-group-overlap));
-    margin-inline-start: var(--cosmos-space-xs);
+    inline-size: max-content;
 }
 
 :is(.cosmos-notification-compose-avatar-group, .cosmos-notification-sent-avatar-group) vaadin-avatar {
@@ -1261,9 +1260,9 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 .cosmos-notification-sent-meta {
-    --cosmos-notification-meta-gap: 6px;
+    --cosmos-notification-meta-gap: var(--cosmos-space-xs);
     flex-wrap: wrap;
-    gap: var(--cosmos-space-xs);
+    gap: var(--cosmos-notification-meta-gap);
     overflow-wrap: anywhere;
     margin-top: var(--cosmos-space-xs);
     color: var(--cosmos-text-secondary-color);
@@ -1272,13 +1271,6 @@ vaadin-app-layout.cosmos-reference-admin
 
 .cosmos-notification-sent-timestamp {
     white-space: nowrap;
-}
-
-.cosmos-notification-sent-recipients {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--cosmos-space-xs);
-    max-width: 100%;
 }
 
 .cosmos-notification-sent-actions {
@@ -1506,7 +1498,7 @@ vaadin-app-layout.cosmos-reference-admin
 }
 
 #notifications-preview .cosmos-notification-message-meta {
-    --cosmos-notification-meta-gap: 4px;
+    --cosmos-notification-meta-gap: var(--cosmos-space-xs);
 }
 
 :is(.cosmos-reference-portal, .cosmos-reference-overlay) .cosmos-notification-message-time {
@@ -2231,7 +2223,7 @@ vaadin-combo-box-item.portal-pagination-option {
 #notifications-preview.cosmos-reference-overlay .cosmos-notification-preview-meta {
     grid-column: 1 / -1;
     margin-top: var(--cosmos-space-s);
-    gap: 5px 9px;
+    gap: 5px var(--cosmos-notification-meta-gap);
 }
 
 #notifications-preview.cosmos-reference-overlay .cosmos-notification-preview-actions {

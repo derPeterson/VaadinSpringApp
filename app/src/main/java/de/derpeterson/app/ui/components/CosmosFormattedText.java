@@ -141,6 +141,7 @@ public final class CosmosFormattedText extends Div {
         "cosmos-message-attachments-details", "cosmos-message-read-attachments");
     if (ticket) {
       attachmentDetails.addClassName("cosmos-message-ticket-attachments");
+      attachmentDetails.addThemeVariants(DetailsVariant.AURA_NO_PADDING);
       Span filenameWidthsSpan =
           new Span(items.stream().map(item -> new Span(item.displayName())).toArray(Span[]::new));
       filenameWidthsSpan.addClassName("cosmos-message-ticket-filename-widths");

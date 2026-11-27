@@ -931,7 +931,7 @@ public class UserNotificationsPanel extends CosmosContentCardComponent {
     metadata.add(separatedMetadata(attachments));
   }
 
-  private static Span separatedMetadata(Component value) {
+  public static Span separatedMetadata(Component value) {
     Span separator = new Span("·");
     separator.addClassName("cosmos-notification-meta-separator");
     separator.getElement().setAttribute(ARIA_HIDDEN, "true");

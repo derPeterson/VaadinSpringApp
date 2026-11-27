@@ -1264,7 +1264,6 @@ vaadin-app-layout.cosmos-reference-admin .admin-notification-preview-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
     margin: 0;
     color: var(--cosmos-text-secondary-color);
     font: 400 var(--cosmos-font-size-xs)/var(--cosmos-line-height-s) var(--cosmos-font-family);

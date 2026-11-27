@@ -1081,11 +1081,6 @@ public class AdminUserNotificationsSection extends VerticalLayout {
       return;
     }
 
-    Span separator = new Span(METADATA_SEPARATOR);
-    separator.getElement().setAttribute(ARIA_HIDDEN, "true");
-    Span recipientMetadata = new Span(separator);
-    recipientMetadata.addClassName("cosmos-notification-sent-recipients");
-
     Component trigger;
     if (recipients.isEmpty()) {
       Button recipientCountButton =
@@ -1105,8 +1100,7 @@ public class AdminUserNotificationsSection extends VerticalLayout {
     NotificationRecipientPopover recipientPopover =
         new NotificationRecipientPopover(
             trigger, recipients, sentNotification.recipientCount(), id, messageProperties);
-    recipientMetadata.add(trigger);
-    metadata.add(recipientMetadata, recipientPopover);
+    metadata.add(UserNotificationsPanel.separatedMetadata(trigger), recipientPopover);
   }
 
   public void refreshTexts() {

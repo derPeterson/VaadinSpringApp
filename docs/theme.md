@@ -486,8 +486,13 @@ Die sichtbare Wirkung ist noch manuell zu beurteilen; XL ist keine Voreinstellun
 In der Glockenvorschau und Gesamtübersicht ersetzen kleine Icons eingebettete
 Bilder und Dateiverweise direkt im Text. Vorhandene Alternativtexte und
 Beschreibungen erscheinen in Klammern. Linkbeschriftungen bleiben lesbar.
-Die Metadaten trennen Herkunft, Datum, Uhrzeit, gegebenenfalls Anhangszahl
+Die Metadaten trennen Herkunft, Zeitstempel, gegebenenfalls Anhangszahl
 und Status durch Mittelpunkte.
+Datum und Uhrzeit bilden einen Zeitstempel und bleiben beim Umbruch zusammen.
+Zwischen eigenständigen Metadatenwerten steht auf beiden Seiten des Mittelpunkts
+derselbe Abstand. In Glocken-Overlay und Versandhistorie sind es je 4 px,
+in Versandvorschau, Postfach und Lesedialog je 6 px. In der Versandhistorie
+belegt der Avatarstapel die Breite der sichtbaren Avatare.
 
 Die Nachrichtenkarte im geöffneten Dialog ist eine fachliche `Div`-Zusammensetzung.
 Ihr äußerer Innenabstand stammt aus `cosmos-notifications.css`, nicht aus Aura oder
