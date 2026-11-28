@@ -1,69 +1,53 @@
-# Prüfstand
+# PrÃ¼fstand
 
-## Große Testrunde zu Editor und Anhängen vom 27.11.2026
+## Release 0.5.0 vom 28.11.2026
 
-Die beiden Volltests und die gezielten Nachtests verwendeten vier beziehungsweise
-eine isolierte Umgebung am selben Anwendungsimage.
-`sha256:c577450fe5a2b332bb031ad3eaa0c0b811243f3ddf299991391b99ad469303df`
-gehört zum geprüften Anwendungsstand `fa40a2a0`.
+Der lokale Tag `v0.5.0` zeigt auf `9b78e7ca4db1d7d7f68dc68fb3b2601bccc28bf7`.
+Das fÃ¼r diesen Stand geprÃ¼fte JAR hat die SHA-256-PrÃ¼fsumme
+`0f4d946d9e8a2d3eb644925028e041129d710599a44c6775d30b6b663a39d02a`.
+Der isolierte Start lieferte HTTP 200. Die BrowserlÃ¤ufe verwendeten das Image
+`sha256:18ce55706501642beb3ead0e88c956d9a91ff473cb81c1642ed46357a2fc8874`.
 
-| Prüfung | Ergebnis |
+| PrÃ¼fung | Ergebnis |
 | --- | --- |
-| Produktionsbuild und gemeinsame Java-Coverage | Bestanden. Zeilenabdeckung Anwendung 83,60 %, Shared 100 % |
-| Anwendungs-JUnit | 3.485 bestanden, zwei optionale HTTPS-Prüfungen übersprungen |
+| Produktionsbuild und gemeinsame Java-Coverage | Bestanden. Zeilenabdeckung Anwendung 86,64 %, Shared 100 % |
+| Anwendungs-JUnit | 3.528 bestanden, zwei optionale HTTPS-PrÃ¼fungen Ã¼bersprungen |
 | Browser-Helfertests | 145 bestanden |
-| JavaScript-Offlinetests | 51 bestanden |
-| Offline-Tests für Coverage, Sonar und Release | 19, 50 und 15 bestanden |
-| Stilprüfungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
-| Editor und Anhänge | 16 von 16 Fällen je Sprache am selben Image bestanden |
-| Volltest Deutsch | 303 von 305 im ersten Lauf. Beide offenen Fälle im Nachtest bestanden |
+| JavaScript-Offlinetests | 75 bestanden |
+| Offline-Tests fÃ¼r Coverage, Sonar und Release | 19, 50 und 15 bestanden |
+| StilprÃ¼fungen | Spotless, Checkstyle, Prettier und Stylelint bestanden |
+| Volltest Deutsch | 304 von 305 im ersten Lauf. Der offene Fall bestand im Nachtest mit fÃ¼nf von fÃ¼nf FÃ¤llen |
 | Volltest Englisch | 305 von 305 bestanden |
-| Browser-Aufbau, -Abbau und Bericht | In beiden Volltests und beiden Nachläufen bestanden |
+| Aufbau, Abbau und Berichte | In beiden Volltests und im Nachtest bestanden |
+| SonarQube | Quality Gate grÃ¼n, 80,7 % Abdeckung im neuen Code und keine offenen Befunde oder Hotspots |
 
-Der deutsche Volltest dauerte rund 60 Minuten, der englische 61 Minuten.
-Die Nachweise liegen in der lokal konfigurierten Browser-Ablage.
+Sonar-Analyse `7e94d122-ebf0-47d6-b226-b33cb1450180` gehÃ¶rt zum Release-Commit.
+Der Vergleichsstand `ef184b8e` lag bei 52 offenen Befunden und 49,5 % Abdeckung
+im neuen Code. Die 42 vorhandenen Sonar-Ausnahmen blieben erhalten.
 
-### Deutsche Browser-Nachtests
+### Umfang und deutscher Nachtest
 
-- `MFA-20` schreibt den nächsten Vermerk, sobald die öffentliche
-  Antwort im Verlauf und das leere Eingabefeld sichtbar sind.
-  Der Nachlauf der Ticketansichten bestand mit zwei Fällen.
-- `MFA-16` verwendet für den erwarteten Seitentitel dieselbe
-  Wartezeit wie für die erste Aktion im Browserkontext.
-  Der Nachlauf der Zwei-Faktor-Lebenszyklen bestand mit drei Fällen.
+ZusÃ¤tzliche Regressionen prÃ¼fen die Wiederherstellung von EntwÃ¼rfen, verspÃ¤tete
+UploadausgÃ¤nge nach einem Entwurfswechsel, das Entfernen von Anhangsverweisen,
+Downloadberechtigungen, die manuelle Bereinigung und die Vorschau von AnhÃ¤ngen.
+Die EditorprÃ¼fungen decken auÃŸerdem GrÃ¶ÃŸenwahl, Markdown-MenÃ¼s, den Wechsel
+der Schreibansicht und das Weiterschreiben nach einem Dateilink ab.
 
-### Eigenständige Browser-Erkundung
+Bei `SEC-LINK-01A` erschien der Titel der Startseite im deutschen Volltest
+innerhalb von fÃ¼nf Sekunden noch nicht. Der Fall erreichte den eigentlichen
+PrÃ¼fschritt zur Kontosperre erst im gezielten Nachtest. Dort bestand er mit
+unverÃ¤ndertem Quellstand und demselben Image.
 
-Gezielte Vorprüfungen deckten zwei 20-MB-Dateien in getrennten Tabs bei 50 MB
-Budget, die Bytegrenze in Chromium und Edge, das Wiederverwenden nach Löschen
-ohne F5 und zehn Einfügepositionen für Dateilinks in beiden Editormodi ab.
-Beim Download schloss sich der Dateibetrachter. In der Bereinigung blieb
-die Benutzerauswahl bei einem Klick in den Dialog offen. Beide Abläufe
-wurden korrigiert und sind in den Editorfällen beider Sprachen abgedeckt.
+### Laufzeit und Ablage
 
-Nach den Volltests wurden 90 Kombinationen aus verfügbaren Formatierungsaktionen,
-beiden Editormodi, Textvarianten und drei Fensterbreiten geprüft. In zwölf
-Kombinationen aus beiden Rollen, drei Breiten und beiden Schreibansichten
-blieb die Vollbildhöhe beim Öffnen der Anhänge stabil. Dazu kamen vier
-Uploads im mobilen Ticketvollbild, Einzel- und Gesamtauswahl im
-Bereinigungsverlauf sowie 1, 25, 99,9 und 100 % Bildgröße bei drei Breiten.
-Der Wert 0 % ließ den bisherigen Wert erhalten.
+Die vier isolierten Testumgebungen benÃ¶tigten je Sprache einschlieÃŸlich Aufbau
+und Abbau rund 67 Minuten auf Deutsch und 62 Minuten auf Englisch. Der einmalige
+Imagebau beanspruchte rund drei Minuten im deutschen Lauf. Die vorige
+vergleichbare Vollrunde dauerte rund 60 beziehungsweise 61 Minuten.
+Der deutsche Laufordner belegt 2,27 GiB, der englische 2,16 GiB. Der beobachtete
+Belegungsanstieg auf dem Laufwerk lag einschlieÃŸlich Abschluss bei rund
+2,35 beziehungsweise 2,17 GiB. Die Nachweise liegen in der konfigurierten
+Browser-Ablage.
 
-Die gemessene Browserphase dafür lag zwischen 06:40:06 und 06:51:40 MEZ.
-Darauf entfielen rund zehn Minuten Browserläufe einschließlich der
-Wiederholungen zur Eingrenzung. Die vorherigen Vorprüfungen liefen separat.
-Für PDF wurde aus einer erzeugten Datei extrahierter Text verwendet.
-Für OnlyOffice und Notepad++ wurden Zwischenablageinhalte simuliert.
-
-Die spätere Sichtung hat zwei Details geklärt. Im Vollbild darf die
-Werkzeugleiste mit „Minimieren“ mitscrollen. Die Schreibfläche behält ihre Höhe.
-In schmalen Dateiansichten wird die Info so platziert, dass das Dateisymbol
-sichtbar bleibt. Die [Theme-Dokumentation](theme.md) beschreibt die Darstellung.
-
-### Sonar und offene Nachweise
-
-Das Quality Gate der verfügbaren Sonar-Analyse von `main` ist grün.
-Für diesen Feature-Stand liegt keine eigene Sonar-Analyse vor.
-Automatisierte Nachprüfungen stehen im [Testbedarf](testbedarf.md).
-Gemeinsame Abnahmen und manuelle Sonderprüfungen stehen im
-[manuellen Katalog](manual-tests/README.md).
+Automatisierte FolgeprÃ¼fungen stehen im [Testbedarf](testbedarf.md).
+Menschliche SonderprÃ¼fungen stehen im [manuellen Katalog](manual-tests/README.md).

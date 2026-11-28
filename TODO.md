@@ -37,9 +37,6 @@
   testen, wie sich markierter Code als Kontext mitgeben und der Diff direkt
   in der IDE prüfen lässt. Bei einem passenden Laufzeitfehler auch den
   IntelliJ-Debugger ausprobieren.
-- [ ] Auf dem Feature-Branch die relevanten Projektdateien mit SonarQube for IDE
-  analysieren, berechtigte Findings beheben und die betroffenen Dateien erneut
-  prüfen.
 
 ## Menschliche Abnahmen
 
